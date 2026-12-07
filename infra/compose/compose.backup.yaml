@@ -108,7 +108,7 @@ services:
         target: /volume
 
   azure-cli:
-    image: mcr.microsoft.com/azure-cli:2.93.0-azurelinux3.0@sha256:cf40cc2f8895161698cfb16aec989c60250e66c105b57752b30a20d87d515963
+    image: mcr.microsoft.com/azure-cli:2.94.0-azurelinux3.0@sha256:0bcd21fe0c494530e7fb9fdef3f9f848b1802d7f58b9111345256b2c5f7ff9e0
     pull_policy: missing
     entrypoint:
       - /bin/bash
