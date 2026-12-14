@@ -53,8 +53,8 @@
       },
       "Azure.Core": {
         "type": "Transitive",
-        "resolved": "1.63.0",
-        "contentHash": "5egODg5yWcRV0kkAv22jQL7YmsfupX7intDYbxZMu8giASSQVfG5+mwC+BdJOWvhFT1Y+9KzuvbUGqAVEBzsfw==",
+        "resolved": "1.64.0",
+        "contentHash": "SMmFWcTyRMdwdoLk+3yN9PrnxznDis1T8PpOeDFuB3/56ipMDYkPl7P8z5qNRzWWd9LL0lFJ5qhkhmomYamWUQ==",
         "dependencies": {
           "Microsoft.Bcl.AsyncInterfaces": "10.0.10",
           "Microsoft.Identity.Client": "4.90.0",
@@ -547,7 +547,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Extensions.AspNetCore.DataProtection.Keys": "[1.6.5, )",
-          "Azure.Security.KeyVault.Keys": "[4.10.2, )",
+          "Azure.Security.KeyVault.Keys": "[4.11.0, )",
           "Dewiride.Erp.BuildingBlocks.Auditing": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Caching": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Configuration": "[1.0.0, )",
@@ -852,11 +852,11 @@
       },
       "Azure.Security.KeyVault.Keys": {
         "type": "CentralTransitive",
-        "requested": "[4.10.2, )",
-        "resolved": "4.10.2",
-        "contentHash": "Md0YYVe0cGgLbgVW5tdOn3f78Pdp93rJ6DJZGKQbdBbjEysKdTLn8X5uTml/TTxJ1j1e6pY2kRV6iT7Ry+Z8Jg==",
+        "requested": "[4.11.0, )",
+        "resolved": "4.11.0",
+        "contentHash": "MLJKzNoz1hRwRISkcnQsDxC9873L5EmRyoGNB3Wcg9LVhe0MriHOpsCnbDO3UBfMTjx6T0NOrnMjKC/5L79vtQ==",
         "dependencies": {
-          "Azure.Core": "1.54.0"
+          "Azure.Core": "1.64.0"
         }
       },
       "Azure.Storage.Blobs": {
