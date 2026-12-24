@@ -16,17 +16,30 @@ public sealed class FilterableFields<T>
     {
         ArgumentNullException.ThrowIfNull(selector);
         ArgumentNullException.ThrowIfNull(operators);
-        if (!FieldName.IsValid(name))
-        {
-            throw new ArgumentException($"'{name}' is not a field name; use letters and digits starting with a letter.", nameof(name));
-        }
 
-        _fields.Add(name, new FilterableField(name, selector, typeof(TValue), operators.Count > 0 ? operators : DefaultOperators(typeof(TValue))));
+        return Add(new FilterableField(name, selector, typeof(TValue), operators.Count > 0 ? operators : DefaultOperators(typeof(TValue))));
+    }
 
-        return this;
+    public FilterableFields<T> AddSearch(string name, Func<string, Expression<Func<T, bool>>> matches)
+    {
+        ArgumentNullException.ThrowIfNull(matches);
+
+        return Add(new FilterableField(name, null, typeof(string), [FilterOperator.Contains]) { Search = matches });
     }
 
     internal bool TryGet(string name, [NotNullWhen(true)] out FilterableField? field) => _fields.TryGetValue(name, out field);
+
+    private FilterableFields<T> Add(FilterableField field)
+    {
+        if (!FieldName.IsValid(field.Name))
+        {
+            throw new ArgumentException($"'{field.Name}' is not a field name; use letters and digits starting with a letter.", nameof(field));
+        }
+
+        _fields.Add(field.Name, field);
+
+        return this;
+    }
 
     private static IReadOnlyList<FilterOperator> DefaultOperators(Type valueType)
     {

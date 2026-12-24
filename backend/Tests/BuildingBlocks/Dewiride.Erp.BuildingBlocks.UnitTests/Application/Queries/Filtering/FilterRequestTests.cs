@@ -16,7 +16,8 @@ public sealed class FilterRequestTests
         .Add("status", r => r.Status)
         .Add("score", r => r.Score)
         .Add("code", r => r.Code, FilterOperator.Equal)
-        .Add("currency", r => r.Currency);
+        .Add("currency", r => r.Currency)
+        .AddSearch("text", text => r => r.Name.Contains(text, StringComparison.OrdinalIgnoreCase) || r.Code.Contains(text, StringComparison.OrdinalIgnoreCase));
 
     private static readonly Row[] Rows =
     [
@@ -90,6 +91,9 @@ public sealed class FilterRequestTests
     [InlineData("currency:eq:USD", "Bob")]
     [InlineData("currency:ne:USD", "Alice,Carol")]
     [InlineData("currency:in:EUR|INR", "Alice,Carol")]
+    [InlineData("text:contains:b", "Alice,Bob")]
+    [InlineData("text:contains:b;active:eq:true", "Alice")]
+    [InlineData("text:contains:p%7Cq", "Carol")]
     public void Resolve_KnownFieldsAndOperators_FiltersTheRows(string text, string expected)
     {
         var filter = FilterRequest.Parse(text).Value.Resolve(Fields).Value;
@@ -114,6 +118,8 @@ public sealed class FilterRequestTests
     [InlineData("id:gt:11111111-1111-1111-1111-111111111111", QueryErrors.InvalidOperator, "eq, ne, in")]
     [InlineData("status:contains:op", QueryErrors.InvalidOperator, "eq, ne, in")]
     [InlineData("code:contains:a", QueryErrors.InvalidOperator, "eq")]
+    [InlineData("text:eq:Bob", QueryErrors.InvalidOperator, "contains")]
+    [InlineData("text:in:Bob|Carol", QueryErrors.InvalidOperator, "contains")]
     [InlineData("currency:gt:INR", QueryErrors.InvalidOperator, "eq, ne, in")]
     [InlineData("currency:eq:usd", QueryErrors.InvalidValue, "Currency")]
     [InlineData("currency:eq:XAU", QueryErrors.InvalidValue, "Currency")]
@@ -130,6 +136,16 @@ public sealed class FilterRequestTests
 
         Assert.Equal(expectedCode, result.Error!.Code);
         Assert.Contains(expectedFragment, result.Error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("full name")]
+    [InlineData("1name")]
+    public void Add_NameNoTermCouldCarry_Throws(string name)
+    {
+        Assert.Throws<ArgumentException>(() => new FilterableFields<Row>().Add(name, r => r.Name));
+        Assert.Throws<ArgumentException>(() => new FilterableFields<Row>().AddSearch(name, text => r => r.Name.Contains(text)));
     }
 
     private enum Status

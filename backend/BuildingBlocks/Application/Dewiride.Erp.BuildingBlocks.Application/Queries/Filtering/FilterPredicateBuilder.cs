@@ -20,8 +20,22 @@ internal sealed class FilterPredicateBuilder<T>
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(values);
 
-        var member = ParameterReplacer.Replace(field.Selector.Body, field.Selector.Parameters[0], _parameter);
-        Expression comparison = @operator switch
+        var condition = field switch
+        {
+            { Search: { } search } => OfTheRow(search((string)values[0]!)),
+            { Selector: { } selector } => Comparison(OfTheRow(selector), field, @operator, values),
+            _ => throw new ArgumentException($"'{field.Name}' neither selects a member nor searches.", nameof(field)),
+        };
+        _body = _body is null ? condition : Expression.AndAlso(_body, condition);
+    }
+
+    public ResolvedFilter<T> Build() =>
+        _body is null ? ResolvedFilter<T>.None : new ResolvedFilter<T>(Expression.Lambda<Func<T, bool>>(_body, _parameter));
+
+    private Expression OfTheRow(LambdaExpression lambda) => ParameterReplacer.Replace(lambda.Body, lambda.Parameters[0], _parameter);
+
+    private static Expression Comparison(Expression member, FilterableField field, FilterOperator @operator, IReadOnlyList<object?> values) =>
+        @operator switch
         {
             FilterOperator.Equal => Expression.Equal(member, Constant(values[0], field.ValueType)),
             FilterOperator.NotEqual => Expression.NotEqual(member, Constant(values[0], field.ValueType)),
@@ -33,11 +47,6 @@ internal sealed class FilterPredicateBuilder<T>
             FilterOperator.In => Expression.Call(EnumerableContains.MakeGenericMethod(field.ValueType), TypedArray(values, field.ValueType), member),
             _ => throw new ArgumentOutOfRangeException(nameof(@operator), @operator, "Unknown filter operator."),
         };
-        _body = _body is null ? comparison : Expression.AndAlso(_body, comparison);
-    }
-
-    public ResolvedFilter<T> Build() =>
-        _body is null ? ResolvedFilter<T>.None : new ResolvedFilter<T>(Expression.Lambda<Func<T, bool>>(_body, _parameter));
 
     private static MemberExpression Constant(object? value, Type type)
     {
