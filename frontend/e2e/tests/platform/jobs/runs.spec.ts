@@ -789,6 +789,9 @@ test.describe("background jobs", () => {
         await expect(refusal).toContainText(finishedMeanwhile);
         await expect(refusal).toContainText("Reference: ");
         await expect(refusal).toBeInViewport();
+        await expect
+          .poll(async () => (await refusal.boundingBox())?.width, { message: "the width of the refusal" })
+          .toBeGreaterThanOrEqual(192);
         await expect(cancel).toBeFocused();
         await expect(jobsPage.status(waiting)).toHaveText("Waiting");
         await capture("job-run-cancel-refused", jobsPage.runsCard);

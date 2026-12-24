@@ -191,7 +191,7 @@ function RunAction({
         <p
           ref={refusalRef}
           role="alert"
-          className="w-full max-w-72 text-sm whitespace-normal text-destructive"
+          className="w-full max-w-72 text-sm whitespace-normal text-destructive in-data-[slot=table-cell]:min-w-48"
           data-testid={`${testId}-error`}
         >
           {refusal.message}
