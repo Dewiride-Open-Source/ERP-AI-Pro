@@ -47,7 +47,7 @@ internal sealed partial class StartupRecorder(
     private async Task<Result<ApiStartupId>> RecordAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopeFactory.CreateAsyncScope();
-        var features = scope.ServiceProvider.GetRequiredService<IFeatureManager>();
+        var features = scope.ServiceProvider.GetRequiredService<IVariantFeatureManagerSnapshot>();
         if (!await features.IsEnabledAsync(SystemInfoModule.FeatureFlag, cancellationToken))
         {
             LogSkipped();
