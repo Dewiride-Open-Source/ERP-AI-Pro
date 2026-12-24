@@ -8,7 +8,7 @@ import { repoRoot } from "../../checks/lib/walk.ts";
 import { finalBaseImage, ImageFiles, type ImageFile, osRelease } from "../lib/container-files.ts";
 import { nugetComponent, publishedHosts, shippedPackages } from "../lib/dotnet.ts";
 import { canonicalBody, TextTable } from "../lib/licence-texts.ts";
-import { declaredLicence, npmComponent, packageFolder, pnpmFolders } from "../lib/npm.ts";
+import { declaredLicence, excludedFromWebImage, npmComponent, packageFolder, pnpmFolders } from "../lib/npm.ts";
 
 function withTree(files: Record<string, string>, check: (root: string) => void): void {
   const root = mkdtempSync(join(tmpdir(), "erp-notices-test-"));
@@ -118,10 +118,15 @@ test("declaredLicence reads the licence field in its string, object and legacy a
   assert.equal(declaredLicence({}), undefined);
 });
 
+test("the image optimizers the web image keeps out are left out of its notices", () => {
+  for (const name of ["sharp", "@img/sharp-libvips-linux-x64", "@next/safe-image-optimization", "@next/safe-image-optimization-linux-x64-gnu"]) assert.equal(excludedFromWebImage(name), true, name);
+  for (const name of ["next", "@next/env", "sharpie"]) assert.equal(excludedFromWebImage(name), false, name);
+});
+
 test("finalBaseImage follows stage names to the digest-pinned image of the last stage", () => {
   assert.equal(finalBaseImage("FROM a@sha256:" + "1".repeat(64) + " AS base\nRUN x\nFROM base AS runtime\n"), "a@sha256:" + "1".repeat(64));
-  assert.equal(finalBaseImage(readFileSync(join(repoRoot, "infra", "docker", "web.Dockerfile"), "utf8")).startsWith("docker.io/library/node:24-slim@sha256:"), true);
-  assert.throws(() => finalBaseImage("FROM node:24-slim\n"), /not pinned by digest/);
+  assert.equal(finalBaseImage(readFileSync(join(repoRoot, "infra", "docker", "web.Dockerfile"), "utf8")).startsWith("docker.io/library/node:26-slim@sha256:"), true);
+  assert.throws(() => finalBaseImage("FROM node:26-slim\n"), /not pinned by digest/);
   assert.throws(() => finalBaseImage("RUN x\n"), /has no FROM line/);
 });
 

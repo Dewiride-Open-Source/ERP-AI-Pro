@@ -1,8 +1,8 @@
-FROM docker.io/library/node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS base
+FROM docker.io/library/node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS base
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
     NEXT_TELEMETRY_DISABLED=1
-RUN npm install --global pnpm@12.4.2
+RUN npm install --global pnpm@12.30.1
 WORKDIR /workspace
 
 FROM base AS dependencies
@@ -21,10 +21,11 @@ ENV NEXT_PUBLIC_APP_NAME=$NEXT_PUBLIC_APP_NAME
 COPY frontend/ ./
 RUN pnpm --filter "@dewiride/erp-web..." build \
  && forbidden="$(find apps/web/.next/standalone \( -name sharp -o -name '@img' -o -iname '*libvips*' -o -name 'sharp-*.node' \
-      -o -path '*/.pnpm/sharp@*' -o -path '*/.pnpm/@img+*' \) -print)" \
- && if [ -n "$forbidden" ]; then printf 'The standalone output holds sharp or libvips, which the web image keeps out:\n%s\n' "$forbidden" >&2; exit 1; fi
+      -o -path '*/.pnpm/sharp@*' -o -path '*/.pnpm/@img+*' \
+      -o -path '*/@next/safe-image-optimization*' -o -path '*/.pnpm/@next+safe-image-optimization*' \) -print)" \
+ && if [ -n "$forbidden" ]; then printf 'The standalone output holds an image optimizer, which the web image keeps out:\n%s\n' "$forbidden" >&2; exit 1; fi
 
-FROM docker.io/library/node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS runtime
+FROM docker.io/library/node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS runtime
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \

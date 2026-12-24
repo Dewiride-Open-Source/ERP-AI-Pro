@@ -200,6 +200,8 @@ test("every forbidden path is reported in whichever layer holds it, even when an
       "app/node_modules/.pnpm/@img+sharp-linux-x64@0.35.5/lib/sharp-linux-x64-0.35.5.node",
       "app/node_modules/.pnpm/node_modules/sharp",
       "app/node_modules/.pnpm/@img+colour@1.1.0/node_modules/@img/colour/index.cjs",
+      "app/node_modules/.pnpm/node_modules/@next/safe-image-optimization",
+      "app/node_modules/.pnpm/@next+safe-image-optimization-linux-x64-gnu@0.0.5/node_modules/@next/safe-image-optimization-linux-x64-gnu/worker",
     ]),
     layerOf(["app/runtimes/linux-x64/native/.wh.libmsalruntime.so"]),
   ]);
@@ -210,6 +212,8 @@ test("every forbidden path is reported in whichever layer holds it, even when an
     "layer 1 holds /app/node_modules/.pnpm/@img+sharp-linux-x64@0.35.5/lib/sharp-linux-x64-0.35.5.node: the sharp native addon",
     "layer 1 holds /app/node_modules/.pnpm/node_modules/sharp: the sharp package",
     "layer 1 holds /app/node_modules/.pnpm/@img+colour@1.1.0/node_modules/@img/colour/index.cjs: a package of sharp's @img scope",
+    "layer 1 holds /app/node_modules/.pnpm/node_modules/@next/safe-image-optimization: the image optimizer of Next.js, which the web image keeps out",
+    "layer 1 holds /app/node_modules/.pnpm/@next+safe-image-optimization-linux-x64-gnu@0.0.5/node_modules/@next/safe-image-optimization-linux-x64-gnu/worker: the image optimizer of Next.js, which the web image keeps out",
   ]);
 });
 
@@ -221,7 +225,7 @@ test("forbidden paths of one rule are listed up to the limit and then counted", 
 });
 
 test("paths that only resemble forbidden ones pass", () => {
-  assert.deepEqual(forbiddenProblems([layerOf(["app/sharpness.dll", "app/node_modules/sharpie/index.js", "app/node_modules/.pnpm/imaging/node_modules/img/index.js", "usr/lib/msal.txt"])]), []);
+  assert.deepEqual(forbiddenProblems([layerOf(["app/sharpness.dll", "app/node_modules/sharpie/index.js", "app/node_modules/.pnpm/imaging/node_modules/img/index.js", "app/node_modules/@next/env/dist/index.js", "usr/lib/msal.txt"])]), []);
 });
 
 const required = Object.fromEntries(requiredFiles.map((path) => [path, `content of ${path}`]));

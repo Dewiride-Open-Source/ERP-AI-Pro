@@ -1,15 +1,15 @@
 {
   "image": "web",
   "repository": "ghcr.io/dewiride-open-source/erp-ai-pro/web",
-  "base": "docker.io/library/node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
-  "system": "Debian GNU/Linux 12 (bookworm)",
+  "base": "docker.io/library/node:26-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e",
+  "system": "Debian GNU/Linux 13 (trixie)",
   "source": "https://github.com/Dewiride-Open-Source/ERP-AI-Pro",
   "copyright": "Copyright (c) 2026 Dewiride Technologies Private Limited.",
   "components": {
-    "pkg:generic/node@24.22.3?download_url=https%3A%2F%2Fnodejs.org%2Fdist%2Fv24.22.3%2Fnode-v24.22.3-linux-x64.tar.xz": {
+    "pkg:generic/node@26.15.1?download_url=https%3A%2F%2Fnodejs.org%2Fdist%2Fv26.15.1%2Fnode-v26.15.1-linux-x64.tar.xz": {
       "kind": "runtime",
       "name": "Node.js",
-      "version": "24.22.3",
+      "version": "26.15.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -21,28 +21,13 @@
       "inImage": [
         "/usr/local/LICENSE"
       ],
-      "source": "https://github.com/nodejs/node/tree/v24.22.3",
+      "source": "https://github.com/nodejs/node/tree/v26.15.1",
       "detail": "the runtime of the Node.js base image; /usr/local/LICENSE holds its licence and those of the libraries it bundles"
     },
-    "pkg:npm/corepack@0.36.0": {
-      "kind": "runtime",
-      "name": "corepack",
-      "version": "0.36.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/local/lib/node_modules/corepack/LICENSE.md"
-      ],
-      "source": "https://github.com/nodejs/corepack/tree/v0.36.0",
-      "detail": "part of the Node.js base image; its licence is /usr/local/lib/node_modules/corepack/LICENSE.md"
-    },
-    "pkg:npm/npm@11.19.1": {
+    "pkg:npm/npm@11.21.3": {
       "kind": "runtime",
       "name": "npm",
-      "version": "11.19.1",
+      "version": "11.21.3",
       "licence": "Artistic-2.0",
       "spdx": "Artistic-2.0",
       "copyright": [
@@ -58,25 +43,8 @@
         "/usr/local/lib/node_modules/npm/LICENSE",
         "/usr/local/lib/node_modules/npm/node_modules"
       ],
-      "source": "https://github.com/npm/cli/tree/v11.19.1",
+      "source": "https://github.com/npm/cli/tree/v11.21.3",
       "detail": "part of the Node.js base image; its licence is /usr/local/lib/node_modules/npm/LICENSE, and the packages it bundles keep their licence files in /usr/local/lib/node_modules/npm/node_modules"
-    },
-    "pkg:npm/yarn@1.22.22": {
-      "kind": "runtime",
-      "name": "yarn",
-      "version": "1.22.22",
-      "licence": "BSD-2-Clause",
-      "spdx": "BSD-2-Clause",
-      "copyright": [
-        "Copyright (c) 2016-present, Yarn Contributors. All rights reserved."
-      ],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/opt/yarn-v1.22.22/LICENSE"
-      ],
-      "source": "https://github.com/yarnpkg/yarn/tree/v1.22.22",
-      "detail": "part of the Node.js base image; its licence is /opt/yarn-v1.22.22/LICENSE"
     },
     "pkg:npm/%40date-fns/tz@1.5.0": {
       "kind": "npm",
@@ -214,19 +182,21 @@
       "source": "https://registry.npmjs.org/@microsoft/kiota-serialization-json/-/kiota-serialization-json-1.0.0-preview.111.tgz",
       "supplier": "Person: Microsoft"
     },
-    "pkg:npm/%40next/env@16.4.6": {
+    "pkg:npm/%40next/env@16.5.3": {
       "kind": "npm",
       "name": "@next/env",
-      "version": "16.4.6",
+      "version": "16.5.3",
       "licence": "MIT",
       "spdx": "MIT",
-      "copyright": [],
+      "copyright": [
+        "Copyright (c) 2025 Vercel, Inc."
+      ],
       "texts": [
-        2
+        1
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@next/env/-/env-16.4.6.tgz",
+      "source": "https://registry.npmjs.org/@next/env/-/env-16.5.3.tgz",
       "supplier": "Person: Next.js Team (support@vercel.com)"
     },
     "pkg:npm/%40opentelemetry/api@1.9.1": {
@@ -237,7 +207,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -252,7 +222,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -267,7 +237,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -282,7 +252,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -297,7 +267,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -312,7 +282,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -327,7 +297,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -342,7 +312,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -357,7 +327,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -372,49 +342,17 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
       "source": "https://registry.npmjs.org/@opentelemetry/semantic-conventions/-/semantic-conventions-1.43.0.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40radix-ui/number@1.1.3": {
-      "kind": "npm",
-      "name": "@radix-ui/number",
-      "version": "1.1.3",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/number/-/number-1.1.3.tgz"
-    },
-    "pkg:npm/%40radix-ui/primitive@1.2.0": {
-      "kind": "npm",
-      "name": "@radix-ui/primitive",
-      "version": "1.2.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/primitive/-/primitive-1.2.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-accessible-icon@1.2.0": {
+    "pkg:npm/%40radix-ui/react-accessible-icon@1.2.5": {
       "kind": "npm",
       "name": "@radix-ui/react-accessible-icon",
-      "version": "1.2.0",
+      "version": "1.2.5",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -425,12 +363,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-accessible-icon/-/react-accessible-icon-1.2.0.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-accessible-icon/-/react-accessible-icon-1.2.5.tgz"
     },
-    "pkg:npm/%40radix-ui/react-accordion@1.3.1": {
+    "pkg:npm/%40radix-ui/react-accordion@1.3.6": {
       "kind": "npm",
       "name": "@radix-ui/react-accordion",
-      "version": "1.3.1",
+      "version": "1.3.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -441,12 +379,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-accordion/-/react-accordion-1.3.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-accordion/-/react-accordion-1.3.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-alert-dialog@1.2.1": {
+    "pkg:npm/%40radix-ui/react-alert-dialog@1.2.6": {
       "kind": "npm",
       "name": "@radix-ui/react-alert-dialog",
-      "version": "1.2.1",
+      "version": "1.2.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -457,12 +395,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-alert-dialog/-/react-alert-dialog-1.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-alert-dialog/-/react-alert-dialog-1.2.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-arrow@1.1.17": {
+    "pkg:npm/%40radix-ui/react-arrow@1.1.21": {
       "kind": "npm",
       "name": "@radix-ui/react-arrow",
-      "version": "1.1.17",
+      "version": "1.1.21",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -473,12 +411,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.17.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.21.tgz"
     },
-    "pkg:npm/%40radix-ui/react-aspect-ratio@1.2.0": {
+    "pkg:npm/%40radix-ui/react-aspect-ratio@1.2.4": {
       "kind": "npm",
       "name": "@radix-ui/react-aspect-ratio",
-      "version": "1.2.0",
+      "version": "1.2.4",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -489,12 +427,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-aspect-ratio/-/react-aspect-ratio-1.2.0.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-aspect-ratio/-/react-aspect-ratio-1.2.4.tgz"
     },
-    "pkg:npm/%40radix-ui/react-avatar@1.3.1": {
+    "pkg:npm/%40radix-ui/react-avatar@1.3.5": {
       "kind": "npm",
       "name": "@radix-ui/react-avatar",
-      "version": "1.3.1",
+      "version": "1.3.5",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -505,12 +443,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-avatar/-/react-avatar-1.3.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-avatar/-/react-avatar-1.3.5.tgz"
     },
-    "pkg:npm/%40radix-ui/react-checkbox@1.4.1": {
+    "pkg:npm/%40radix-ui/react-checkbox@1.4.6": {
       "kind": "npm",
       "name": "@radix-ui/react-checkbox",
-      "version": "1.4.1",
+      "version": "1.4.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -521,12 +459,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-checkbox/-/react-checkbox-1.4.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-checkbox/-/react-checkbox-1.4.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-collapsible@1.2.1": {
+    "pkg:npm/%40radix-ui/react-collapsible@1.2.6": {
       "kind": "npm",
       "name": "@radix-ui/react-collapsible",
-      "version": "1.2.1",
+      "version": "1.2.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -537,12 +475,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-collection@1.2.0": {
+    "pkg:npm/%40radix-ui/react-collection@1.2.4": {
       "kind": "npm",
       "name": "@radix-ui/react-collection",
-      "version": "1.2.0",
+      "version": "1.2.4",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -553,12 +491,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.0.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.4.tgz"
     },
-    "pkg:npm/%40radix-ui/react-compose-refs@1.1.5": {
+    "pkg:npm/%40radix-ui/react-compose-refs@1.1.7": {
       "kind": "npm",
       "name": "@radix-ui/react-compose-refs",
-      "version": "1.1.5",
+      "version": "1.1.7",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -569,12 +507,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.5.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz"
     },
-    "pkg:npm/%40radix-ui/react-context@1.3.0": {
+    "pkg:npm/%40radix-ui/react-context@1.3.2": {
       "kind": "npm",
       "name": "@radix-ui/react-context",
-      "version": "1.3.0",
+      "version": "1.3.2",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -585,12 +523,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.0.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz"
     },
-    "pkg:npm/%40radix-ui/react-context-menu@2.4.1": {
+    "pkg:npm/%40radix-ui/react-context-menu@2.5.1": {
       "kind": "npm",
       "name": "@radix-ui/react-context-menu",
-      "version": "2.4.1",
+      "version": "2.5.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -601,12 +539,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-context-menu/-/react-context-menu-2.4.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-context-menu/-/react-context-menu-2.5.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-dialog@1.3.1": {
+    "pkg:npm/%40radix-ui/react-dialog@1.3.6": {
       "kind": "npm",
       "name": "@radix-ui/react-dialog",
-      "version": "1.3.1",
+      "version": "1.3.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -617,12 +555,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-direction@1.2.0": {
+    "pkg:npm/%40radix-ui/react-direction@1.2.2": {
       "kind": "npm",
       "name": "@radix-ui/react-direction",
-      "version": "1.2.0",
+      "version": "1.2.2",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -633,12 +571,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.0.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz"
     },
-    "pkg:npm/%40radix-ui/react-dismissable-layer@1.2.1": {
+    "pkg:npm/%40radix-ui/react-dismissable-layer@1.2.5": {
       "kind": "npm",
       "name": "@radix-ui/react-dismissable-layer",
-      "version": "1.2.1",
+      "version": "1.2.5",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -649,12 +587,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.5.tgz"
     },
-    "pkg:npm/%40radix-ui/react-dropdown-menu@2.2.1": {
+    "pkg:npm/%40radix-ui/react-dropdown-menu@2.3.1": {
       "kind": "npm",
       "name": "@radix-ui/react-dropdown-menu",
-      "version": "2.2.1",
+      "version": "2.3.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -665,12 +603,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.3.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-focus-guards@1.2.0": {
+    "pkg:npm/%40radix-ui/react-focus-guards@1.2.2": {
       "kind": "npm",
       "name": "@radix-ui/react-focus-guards",
-      "version": "1.2.0",
+      "version": "1.2.2",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -681,11 +619,43 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.0.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.2.tgz"
     },
-    "pkg:npm/%40radix-ui/react-focus-scope@1.3.1": {
+    "pkg:npm/%40radix-ui/react-focus-scope@1.3.5": {
       "kind": "npm",
       "name": "@radix-ui/react-focus-scope",
+      "version": "1.3.5",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.5.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-form@0.3.5": {
+      "kind": "npm",
+      "name": "@radix-ui/react-form",
+      "version": "0.3.5",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-form/-/react-form-0.3.5.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-hover-card@1.3.1": {
+      "kind": "npm",
+      "name": "@radix-ui/react-hover-card",
       "version": "1.3.1",
       "licence": "MIT",
       "spdx": "MIT",
@@ -697,44 +667,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-hover-card/-/react-hover-card-1.3.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-form@0.3.0": {
-      "kind": "npm",
-      "name": "@radix-ui/react-form",
-      "version": "0.3.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-form/-/react-form-0.3.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-hover-card@1.2.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-hover-card",
-      "version": "1.2.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-hover-card/-/react-hover-card-1.2.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-id@1.1.4": {
+    "pkg:npm/%40radix-ui/react-id@1.1.7": {
       "kind": "npm",
       "name": "@radix-ui/react-id",
-      "version": "1.1.4",
+      "version": "1.1.7",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -745,12 +683,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.4.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.7.tgz"
     },
-    "pkg:npm/%40radix-ui/react-label@2.1.17": {
+    "pkg:npm/%40radix-ui/react-label@2.1.21": {
       "kind": "npm",
       "name": "@radix-ui/react-label",
-      "version": "2.1.17",
+      "version": "2.1.21",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -761,12 +699,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-label/-/react-label-2.1.17.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-label/-/react-label-2.1.21.tgz"
     },
-    "pkg:npm/%40radix-ui/react-menu@2.2.1": {
+    "pkg:npm/%40radix-ui/react-menu@2.3.1": {
       "kind": "npm",
       "name": "@radix-ui/react-menu",
-      "version": "2.2.1",
+      "version": "2.3.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -777,12 +715,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.3.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-menubar@1.2.1": {
+    "pkg:npm/%40radix-ui/react-menubar@1.3.1": {
       "kind": "npm",
       "name": "@radix-ui/react-menubar",
-      "version": "1.2.1",
+      "version": "1.3.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -793,11 +731,59 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-menubar/-/react-menubar-1.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-menubar/-/react-menubar-1.3.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-navigation-menu@1.4.1": {
+    "pkg:npm/%40radix-ui/react-navigation-menu@1.4.6": {
       "kind": "npm",
       "name": "@radix-ui/react-navigation-menu",
+      "version": "1.4.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-one-time-password-field@0.2.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-one-time-password-field",
+      "version": "0.2.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-one-time-password-field/-/react-one-time-password-field-0.2.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-password-toggle-field@0.2.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-password-toggle-field",
+      "version": "0.2.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-password-toggle-field/-/react-password-toggle-field-0.2.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-popover@1.4.1": {
+      "kind": "npm",
+      "name": "@radix-ui/react-popover",
       "version": "1.4.1",
       "licence": "MIT",
       "spdx": "MIT",
@@ -809,139 +795,11 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.4.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-one-time-password-field@0.2.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-one-time-password-field",
-      "version": "0.2.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-one-time-password-field/-/react-one-time-password-field-0.2.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-password-toggle-field@0.2.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-password-toggle-field",
-      "version": "0.2.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-password-toggle-field/-/react-password-toggle-field-0.2.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-popover@1.3.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-popover",
-      "version": "1.3.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.3.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-popper@1.4.0": {
+    "pkg:npm/%40radix-ui/react-popper@1.5.1": {
       "kind": "npm",
       "name": "@radix-ui/react-popper",
-      "version": "1.4.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.4.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-portal@1.2.0": {
-      "kind": "npm",
-      "name": "@radix-ui/react-portal",
-      "version": "1.2.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.2.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-presence@1.1.11": {
-      "kind": "npm",
-      "name": "@radix-ui/react-presence",
-      "version": "1.1.11",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.11.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-primitive@2.2.0": {
-      "kind": "npm",
-      "name": "@radix-ui/react-primitive",
-      "version": "2.2.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-progress@1.2.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-progress",
-      "version": "1.2.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-progress/-/react-progress-1.2.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-radio-group@1.5.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-radio-group",
       "version": "1.5.1",
       "licence": "MIT",
       "spdx": "MIT",
@@ -953,139 +811,11 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-radio-group/-/react-radio-group-1.5.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.5.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-roving-focus@1.2.1": {
+    "pkg:npm/%40radix-ui/react-portal@1.3.1": {
       "kind": "npm",
-      "name": "@radix-ui/react-roving-focus",
-      "version": "1.2.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-scroll-area@1.4.0": {
-      "kind": "npm",
-      "name": "@radix-ui/react-scroll-area",
-      "version": "1.4.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-scroll-area/-/react-scroll-area-1.4.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-select@2.4.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-select",
-      "version": "2.4.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-select/-/react-select-2.4.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-separator@1.2.0": {
-      "kind": "npm",
-      "name": "@radix-ui/react-separator",
-      "version": "1.2.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-slider@1.6.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-slider",
-      "version": "1.6.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-slider/-/react-slider-1.6.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-slot@1.5.0": {
-      "kind": "npm",
-      "name": "@radix-ui/react-slot",
-      "version": "1.5.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.0.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-switch@1.4.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-switch",
-      "version": "1.4.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-switch/-/react-switch-1.4.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-tabs@1.2.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-tabs",
-      "version": "1.2.1",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.1.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-toast@1.3.1": {
-      "kind": "npm",
-      "name": "@radix-ui/react-toast",
+      "name": "@radix-ui/react-portal",
       "version": "1.3.1",
       "licence": "MIT",
       "spdx": "MIT",
@@ -1097,12 +827,220 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-toast/-/react-toast-1.3.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.3.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-toggle@1.2.1": {
+    "pkg:npm/%40radix-ui/react-presence@1.1.15": {
+      "kind": "npm",
+      "name": "@radix-ui/react-presence",
+      "version": "1.1.15",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.15.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-primitive@2.2.4": {
+      "kind": "npm",
+      "name": "@radix-ui/react-primitive",
+      "version": "2.2.4",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.4.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-progress@1.2.5": {
+      "kind": "npm",
+      "name": "@radix-ui/react-progress",
+      "version": "1.2.5",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-progress/-/react-progress-1.2.5.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-radio-group@1.5.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-radio-group",
+      "version": "1.5.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-radio-group/-/react-radio-group-1.5.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-roving-focus@1.2.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-roving-focus",
+      "version": "1.2.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-scroll-area@1.4.5": {
+      "kind": "npm",
+      "name": "@radix-ui/react-scroll-area",
+      "version": "1.4.5",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-scroll-area/-/react-scroll-area-1.4.5.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-select@2.5.1": {
+      "kind": "npm",
+      "name": "@radix-ui/react-select",
+      "version": "2.5.1",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-select/-/react-select-2.5.1.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-separator@1.2.4": {
+      "kind": "npm",
+      "name": "@radix-ui/react-separator",
+      "version": "1.2.4",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.4.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-slider@1.7.1": {
+      "kind": "npm",
+      "name": "@radix-ui/react-slider",
+      "version": "1.7.1",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-slider/-/react-slider-1.7.1.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-slot@1.5.4": {
+      "kind": "npm",
+      "name": "@radix-ui/react-slot",
+      "version": "1.5.4",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.4.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-switch@1.4.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-switch",
+      "version": "1.4.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-switch/-/react-switch-1.4.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-tabs@1.2.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-tabs",
+      "version": "1.2.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-toast@1.3.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-toast",
+      "version": "1.3.6",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-toast/-/react-toast-1.3.6.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-toggle@1.2.5": {
       "kind": "npm",
       "name": "@radix-ui/react-toggle",
-      "version": "1.2.1",
+      "version": "1.2.5",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1113,12 +1051,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-toggle/-/react-toggle-1.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-toggle/-/react-toggle-1.2.5.tgz"
     },
-    "pkg:npm/%40radix-ui/react-toggle-group@1.2.1": {
+    "pkg:npm/%40radix-ui/react-toggle-group@1.2.6": {
       "kind": "npm",
       "name": "@radix-ui/react-toggle-group",
-      "version": "1.2.1",
+      "version": "1.2.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1129,12 +1067,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-toggle-group/-/react-toggle-group-1.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-toggle-group/-/react-toggle-group-1.2.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-toolbar@1.2.1": {
+    "pkg:npm/%40radix-ui/react-toolbar@1.2.6": {
       "kind": "npm",
       "name": "@radix-ui/react-toolbar",
-      "version": "1.2.1",
+      "version": "1.2.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1145,12 +1083,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-toolbar/-/react-toolbar-1.2.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-toolbar/-/react-toolbar-1.2.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-tooltip@1.4.1": {
+    "pkg:npm/%40radix-ui/react-tooltip@1.5.1": {
       "kind": "npm",
       "name": "@radix-ui/react-tooltip",
-      "version": "1.4.1",
+      "version": "1.5.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1161,12 +1099,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.4.1.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.5.1.tgz"
     },
-    "pkg:npm/%40radix-ui/react-use-callback-ref@1.1.5": {
+    "pkg:npm/%40radix-ui/react-use-callback-ref@1.1.7": {
       "kind": "npm",
       "name": "@radix-ui/react-use-callback-ref",
-      "version": "1.1.5",
+      "version": "1.1.7",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1177,12 +1115,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.5.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz"
     },
-    "pkg:npm/%40radix-ui/react-use-controllable-state@1.3.0": {
+    "pkg:npm/%40radix-ui/react-use-controllable-state@1.3.4": {
       "kind": "npm",
       "name": "@radix-ui/react-use-controllable-state",
-      "version": "1.3.0",
+      "version": "1.3.4",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1193,12 +1131,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.0.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.4.tgz"
     },
-    "pkg:npm/%40radix-ui/react-use-effect-event@0.0.5": {
+    "pkg:npm/%40radix-ui/react-use-effect-event@0.0.7": {
       "kind": "npm",
       "name": "@radix-ui/react-use-effect-event",
-      "version": "0.0.5",
+      "version": "0.0.7",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1209,11 +1147,43 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.5.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz"
     },
-    "pkg:npm/%40radix-ui/react-use-escape-keydown@1.1.6": {
+    "pkg:npm/%40radix-ui/react-use-escape-keydown@1.1.8": {
       "kind": "npm",
       "name": "@radix-ui/react-use-escape-keydown",
+      "version": "1.1.8",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-escape-keydown/-/react-use-escape-keydown-1.1.8.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-use-is-hydrated@0.1.5": {
+      "kind": "npm",
+      "name": "@radix-ui/react-use-is-hydrated",
+      "version": "0.1.5",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "Copyright (c) 2022 WorkOS"
+      ],
+      "texts": [
+        1
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.5.tgz"
+    },
+    "pkg:npm/%40radix-ui/react-use-layout-effect@1.1.6": {
+      "kind": "npm",
+      "name": "@radix-ui/react-use-layout-effect",
       "version": "1.1.6",
       "licence": "MIT",
       "spdx": "MIT",
@@ -1225,44 +1195,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-escape-keydown/-/react-use-escape-keydown-1.1.6.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-use-is-hydrated@0.1.3": {
-      "kind": "npm",
-      "name": "@radix-ui/react-use-is-hydrated",
-      "version": "0.1.3",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.3.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-use-layout-effect@1.1.4": {
-      "kind": "npm",
-      "name": "@radix-ui/react-use-layout-effect",
-      "version": "1.1.4",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.4.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-use-previous@1.1.4": {
+    "pkg:npm/%40radix-ui/react-use-previous@1.1.6": {
       "kind": "npm",
       "name": "@radix-ui/react-use-previous",
-      "version": "1.1.4",
+      "version": "1.1.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1273,28 +1211,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-previous/-/react-use-previous-1.1.4.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-previous/-/react-use-previous-1.1.6.tgz"
     },
-    "pkg:npm/%40radix-ui/react-use-rect@1.1.4": {
-      "kind": "npm",
-      "name": "@radix-ui/react-use-rect",
-      "version": "1.1.4",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2022 WorkOS"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-rect/-/react-use-rect-1.1.4.tgz"
-    },
-    "pkg:npm/%40radix-ui/react-use-size@1.1.5": {
+    "pkg:npm/%40radix-ui/react-use-size@1.1.8": {
       "kind": "npm",
       "name": "@radix-ui/react-use-size",
-      "version": "1.1.5",
+      "version": "1.1.8",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1305,12 +1227,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.5.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.8.tgz"
     },
-    "pkg:npm/%40radix-ui/react-visually-hidden@1.2.13": {
+    "pkg:npm/%40radix-ui/react-visually-hidden@1.2.17": {
       "kind": "npm",
       "name": "@radix-ui/react-visually-hidden",
-      "version": "1.2.13",
+      "version": "1.2.17",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1321,12 +1243,12 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.13.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.17.tgz"
     },
-    "pkg:npm/%40radix-ui/rect@1.1.3": {
+    "pkg:npm/%40radix-ui/utils@0.0.6": {
       "kind": "npm",
-      "name": "@radix-ui/rect",
-      "version": "1.1.3",
+      "name": "@radix-ui/utils",
+      "version": "0.0.6",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1337,7 +1259,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@radix-ui/rect/-/rect-1.1.3.tgz"
+      "source": "https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.6.tgz"
     },
     "pkg:npm/%40std-uritemplate/std-uritemplate@2.0.12": {
       "kind": "npm",
@@ -1347,34 +1269,34 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
       "source": "https://registry.npmjs.org/@std-uritemplate/std-uritemplate/-/std-uritemplate-2.0.12.tgz",
       "supplier": "Person: Andrea Peruffo (andrea.peruffo1982@gmail.com)"
     },
-    "pkg:npm/%40swc/helpers@0.5.23": {
+    "pkg:npm/%40swc/helpers@0.5.24": {
       "kind": "npm",
       "name": "@swc/helpers",
-      "version": "0.5.23",
+      "version": "0.5.24",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
         "Copyright 2024 SWC contributors."
       ],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.23.tgz",
+      "source": "https://registry.npmjs.org/@swc/helpers/-/helpers-0.5.24.tgz",
       "supplier": "Person: 강동윤 (kdy1997.dev@gmail.com)"
     },
-    "pkg:npm/%40tanstack/react-store@0.11.2": {
+    "pkg:npm/%40tanstack/react-store@0.11.4": {
       "kind": "npm",
       "name": "@tanstack/react-store",
-      "version": "0.11.2",
+      "version": "0.11.4",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1385,13 +1307,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@tanstack/react-store/-/react-store-0.11.2.tgz",
+      "source": "https://registry.npmjs.org/@tanstack/react-store/-/react-store-0.11.4.tgz",
       "supplier": "Person: Tanner Linsley"
     },
-    "pkg:npm/%40tanstack/react-table@9.3.1": {
+    "pkg:npm/%40tanstack/react-table@9.3.4": {
       "kind": "npm",
       "name": "@tanstack/react-table",
-      "version": "9.3.1",
+      "version": "9.3.4",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1402,13 +1324,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@tanstack/react-table/-/react-table-9.3.1.tgz",
+      "source": "https://registry.npmjs.org/@tanstack/react-table/-/react-table-9.3.4.tgz",
       "supplier": "Person: Tanner Linsley"
     },
-    "pkg:npm/%40tanstack/store@0.11.2": {
+    "pkg:npm/%40tanstack/store@0.11.3": {
       "kind": "npm",
       "name": "@tanstack/store",
-      "version": "0.11.2",
+      "version": "0.11.3",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1419,13 +1341,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@tanstack/store/-/store-0.11.2.tgz",
+      "source": "https://registry.npmjs.org/@tanstack/store/-/store-0.11.3.tgz",
       "supplier": "Person: Tanner Linsley"
     },
-    "pkg:npm/%40tanstack/table-core@9.3.1": {
+    "pkg:npm/%40tanstack/table-core@9.3.4": {
       "kind": "npm",
       "name": "@tanstack/table-core",
-      "version": "9.3.1",
+      "version": "9.3.4",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1436,7 +1358,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@tanstack/table-core/-/table-core-9.3.1.tgz",
+      "source": "https://registry.npmjs.org/@tanstack/table-core/-/table-core-9.3.4.tgz",
       "supplier": "Person: Tanner Linsley"
     },
     "pkg:npm/%40vercel/otel@2.3.0": {
@@ -1456,23 +1378,6 @@
       "source": "https://registry.npmjs.org/@vercel/otel/-/otel-2.3.0.tgz",
       "supplier": "Person: Vercel Inc"
     },
-    "pkg:npm/aria-hidden@1.2.6": {
-      "kind": "npm",
-      "name": "aria-hidden",
-      "version": "1.2.6",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "Copyright (c) 2017 Anton Korzunov"
-      ],
-      "texts": [
-        1
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://registry.npmjs.org/aria-hidden/-/aria-hidden-1.2.6.tgz",
-      "supplier": "Person: Anton Korzunov (thekashey@gmail.com)"
-    },
     "pkg:npm/baseline-browser-mapping@2.11.33": {
       "kind": "npm",
       "name": "baseline-browser-mapping",
@@ -1481,7 +1386,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [],
       "inImage": [],
@@ -1497,7 +1402,7 @@
         "copyright--then that use is not regulated by the license. Our"
       ],
       "texts": [
-        4
+        3
       ],
       "notices": [],
       "inImage": [],
@@ -1531,7 +1436,7 @@
         "Copyright 2022 Joe Bell"
       ],
       "texts": [
-        5
+        4
       ],
       "notices": [],
       "inImage": [],
@@ -1546,7 +1451,7 @@
       "spdx": "MIT",
       "copyright": [],
       "texts": [
-        2
+        5
       ],
       "notices": [],
       "inImage": [],
@@ -1653,10 +1558,10 @@
       "source": "https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-3.0.2.tgz",
       "supplier": "Person: Guy Bedford"
     },
-    "pkg:npm/framer-motion@14.14.0": {
+    "pkg:npm/framer-motion@15.0.3": {
       "kind": "npm",
       "name": "framer-motion",
-      "version": "14.14.0",
+      "version": "15.0.3",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1667,15 +1572,15 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/framer-motion/-/framer-motion-14.14.0.tgz",
+      "source": "https://registry.npmjs.org/framer-motion/-/framer-motion-15.0.3.tgz",
       "supplier": "Person: Matt Perry"
     },
-    "pkg:npm/geist@1.9.2": {
+    "pkg:npm/geist@1.10.0": {
       "kind": "npm",
       "name": "geist",
-      "version": "1.9.2",
-      "licence": "SIL OPEN FONT LICENSE",
-      "spdx": "NOASSERTION",
+      "version": "1.10.0",
+      "licence": "OFL-1.1",
+      "spdx": "OFL-1.1",
       "copyright": [
         "Copyright (c) 2023 Vercel, in collaboration with basement.studio"
       ],
@@ -1684,7 +1589,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/geist/-/geist-1.9.2.tgz"
+      "source": "https://registry.npmjs.org/geist/-/geist-1.10.0.tgz"
     },
     "pkg:npm/get-nonce@1.0.1": {
       "kind": "npm",
@@ -1711,7 +1616,7 @@
       "spdx": "Apache-2.0",
       "copyright": [],
       "texts": [
-        3
+        2
       ],
       "notices": [
         7,
@@ -1721,10 +1626,10 @@
       "source": "https://registry.npmjs.org/import-in-the-middle/-/import-in-the-middle-3.5.1.tgz",
       "supplier": "Person: Bryan English (bryan.english@datadoghq.com)"
     },
-    "pkg:npm/lucide-react@1.78.0": {
+    "pkg:npm/lucide-react@1.94.0": {
       "kind": "npm",
       "name": "lucide-react",
-      "version": "1.78.0",
+      "version": "1.94.0",
       "licence": "ISC",
       "spdx": "ISC",
       "copyright": [
@@ -1736,7 +1641,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.78.0.tgz",
+      "source": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.94.0.tgz",
       "supplier": "Person: Eric Fennis"
     },
     "pkg:npm/module-details-from-path@1.0.4": {
@@ -1756,10 +1661,10 @@
       "source": "https://registry.npmjs.org/module-details-from-path/-/module-details-from-path-1.0.4.tgz",
       "supplier": "Person: Thomas Watson (w@tson.dk)"
     },
-    "pkg:npm/motion@14.14.0": {
+    "pkg:npm/motion@15.0.3": {
       "kind": "npm",
       "name": "motion",
-      "version": "14.14.0",
+      "version": "15.0.3",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1770,13 +1675,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/motion/-/motion-14.14.0.tgz",
+      "source": "https://registry.npmjs.org/motion/-/motion-15.0.3.tgz",
       "supplier": "Person: Matt Perry"
     },
-    "pkg:npm/motion-dom@14.14.0": {
+    "pkg:npm/motion-dom@15.0.3": {
       "kind": "npm",
       "name": "motion-dom",
-      "version": "14.14.0",
+      "version": "15.0.3",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1787,13 +1692,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/motion-dom/-/motion-dom-14.14.0.tgz",
+      "source": "https://registry.npmjs.org/motion-dom/-/motion-dom-15.0.3.tgz",
       "supplier": "Person: Matt Perry"
     },
-    "pkg:npm/motion-utils@14.7.0": {
+    "pkg:npm/motion-utils@15.0.0": {
       "kind": "npm",
       "name": "motion-utils",
-      "version": "14.7.0",
+      "version": "15.0.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1804,7 +1709,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/motion-utils/-/motion-utils-14.7.0.tgz",
+      "source": "https://registry.npmjs.org/motion-utils/-/motion-utils-15.0.0.tgz",
       "supplier": "Person: Matt Perry"
     },
     "pkg:npm/ms@2.1.3": {
@@ -1840,10 +1745,10 @@
       "source": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
       "supplier": "Person: Andrey Sitnik (andrey@sitnik.ru)"
     },
-    "pkg:npm/next@16.4.6": {
+    "pkg:npm/next@16.5.3": {
       "kind": "npm",
       "name": "next",
-      "version": "16.4.6",
+      "version": "16.5.3",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1857,7 +1762,7 @@
         11,
         12,
         13,
-        3,
+        2,
         14,
         15,
         16,
@@ -1947,7 +1852,7 @@
         99
       ],
       "inImage": [],
-      "source": "https://registry.npmjs.org/next/-/next-16.4.6.tgz"
+      "source": "https://registry.npmjs.org/next/-/next-16.5.3.tgz"
     },
     "pkg:npm/next-themes@0.4.6": {
       "kind": "npm",
@@ -1999,10 +1904,10 @@
       "source": "https://registry.npmjs.org/postcss/-/postcss-8.5.23.tgz",
       "supplier": "Person: Andrey Sitnik (andrey@sitnik.es)"
     },
-    "pkg:npm/radix-ui@1.8.1": {
+    "pkg:npm/radix-ui@1.9.1": {
       "kind": "npm",
       "name": "radix-ui",
-      "version": "1.8.1",
+      "version": "1.9.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -2013,7 +1918,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/radix-ui/-/radix-ui-1.8.1.tgz"
+      "source": "https://registry.npmjs.org/radix-ui/-/radix-ui-1.9.1.tgz"
     },
     "pkg:npm/react@19.3.1": {
       "kind": "npm",
@@ -2031,10 +1936,10 @@
       "inImage": [],
       "source": "https://registry.npmjs.org/react/-/react-19.3.1.tgz"
     },
-    "pkg:npm/react-day-picker@10.0.2": {
+    "pkg:npm/react-day-picker@10.0.3": {
       "kind": "npm",
       "name": "react-day-picker",
-      "version": "10.0.2",
+      "version": "10.0.3",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -2045,7 +1950,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/react-day-picker/-/react-day-picker-10.0.2.tgz",
+      "source": "https://registry.npmjs.org/react-day-picker/-/react-day-picker-10.0.3.tgz",
       "supplier": "Person: Giampaolo Bellavite (io@gpbl.dev)"
     },
     "pkg:npm/react-dom@19.3.1": {
@@ -2064,10 +1969,10 @@
       "inImage": [],
       "source": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz"
     },
-    "pkg:npm/react-hook-form@7.92.0": {
+    "pkg:npm/react-hook-form@7.94.0": {
       "kind": "npm",
       "name": "react-hook-form",
-      "version": "7.92.0",
+      "version": "7.94.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -2078,7 +1983,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/react-hook-form/-/react-hook-form-7.92.0.tgz"
+      "source": "https://registry.npmjs.org/react-hook-form/-/react-hook-form-7.94.0.tgz"
     },
     "pkg:npm/react-remove-scroll@2.7.2": {
       "kind": "npm",
@@ -2105,7 +2010,7 @@
       "spdx": "MIT",
       "copyright": [],
       "texts": [
-        2
+        5
       ],
       "notices": [],
       "inImage": [],
@@ -2172,7 +2077,7 @@
       "spdx": "MIT",
       "copyright": [],
       "texts": [
-        2
+        5
       ],
       "notices": [],
       "inImage": [],
@@ -2195,10 +2100,10 @@
       "source": "https://registry.npmjs.org/sonner/-/sonner-2.0.8.tgz",
       "supplier": "Person: Emil Kowalski (e@emilkowal.ski)"
     },
-    "pkg:npm/source-map-js@1.2.2": {
+    "pkg:npm/source-map-js@1.3.0": {
       "kind": "npm",
       "name": "source-map-js",
-      "version": "1.2.2",
+      "version": "1.3.0",
       "licence": "BSD-3-Clause",
       "spdx": "BSD-3-Clause",
       "copyright": [
@@ -2209,7 +2114,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
+      "source": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
       "supplier": "Person: Valentin 7rulnik Semirulnik (v7rulnik@gmail.com)"
     },
     "pkg:npm/styled-jsx@5.1.6": {
@@ -2262,10 +2167,10 @@
       "source": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
       "supplier": "Person: Microsoft Corp."
     },
-    "pkg:npm/tw-animate-css@1.4.0": {
+    "pkg:npm/tw-animate-css@1.5.0": {
       "kind": "npm",
       "name": "tw-animate-css",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -2276,7 +2181,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/tw-animate-css/-/tw-animate-css-1.4.0.tgz",
+      "source": "https://registry.npmjs.org/tw-animate-css/-/tw-animate-css-1.5.0.tgz",
       "supplier": "Person: Luca Bosin"
     },
     "pkg:npm/use-callback-ref@1.3.3": {
@@ -2346,10 +2251,10 @@
       "source": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
       "supplier": "Person: Colin McDonnell (zod@colinhacks.com)"
     },
-    "pkg:deb/debian/adduser@3.134?arch=all&distro=debian-12": {
+    "pkg:deb/debian/adduser@3.152?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "adduser",
-      "version": "3.134",
+      "version": "3.152",
       "licence": "GPL-2.0-or-later",
       "spdx": "GPL-2.0-or-later",
       "copyright": [],
@@ -2359,16 +2264,16 @@
         "/usr/share/doc/adduser/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/adduser/3.134/",
+      "source": "https://snapshot.debian.org/package/adduser/3.152/",
       "supplier": "Organization: Debian Adduser Developers (adduser@packages.debian.org)",
-      "detail": "source package adduser 3.134; the copyright file names GPL-2+"
+      "detail": "source package adduser 3.152; the copyright file names GPL-2+"
     },
-    "pkg:deb/debian/apt@2.6.2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/apt@3.0.4?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "apt",
-      "version": "2.6.2",
-      "licence": "BSD-3-Clause AND MIT AND GPL-2.0-only AND GPL-2.0-or-later",
-      "spdx": "BSD-3-Clause AND MIT AND GPL-2.0-only AND GPL-2.0-or-later",
+      "version": "3.0.4",
+      "licence": "NOASSERTION",
+      "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
@@ -2376,14 +2281,14 @@
         "/usr/share/doc/apt/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/apt/2.6.2/",
+      "source": "https://snapshot.debian.org/package/apt/3.0.4/",
       "supplier": "Organization: APT Development Team (deity@lists.debian.org)",
-      "detail": "source package apt 2.6.2; the copyright file names BSD-3-clause; Expat; GPL-2; GPL-2+"
+      "detail": "source package apt 3.0.4; the copyright file names BSD-3-clause; Expat; GPL-2+; GPL-2+ and curl"
     },
-    "pkg:deb/debian/base-files@12.4%2Bdeb12u15?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/base-files@13.8%2Bdeb13u8?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "base-files",
-      "version": "12.4+deb12u15",
+      "version": "13.8+deb13u8",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2391,16 +2296,16 @@
       "notices": [],
       "inImage": [
         "/usr/share/doc/base-files/copyright",
-        "/usr/share/common-licenses/GPL"
+        "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/base-files/12.4%2Bdeb12u15/",
+      "source": "https://snapshot.debian.org/package/base-files/13.8%2Bdeb13u8/",
       "supplier": "Organization: Santiago Vila (sanvila@debian.org)",
-      "detail": "source package base-files 12.4+deb12u15; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package base-files 13.8+deb13u8; the copyright file names GPL-2+; verbatim"
     },
-    "pkg:deb/debian/base-passwd@3.6.1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/base-passwd@3.6.7?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "base-passwd",
-      "version": "3.6.1",
+      "version": "3.6.7",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2410,14 +2315,14 @@
         "/usr/share/doc/base-passwd/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/base-passwd/3.6.1/",
-      "supplier": "Organization: Colin Watson (cjwatson@debian.org)",
-      "detail": "source package base-passwd 3.6.1; the copyright file names GPL-2; public-domain"
+      "source": "https://snapshot.debian.org/package/base-passwd/3.6.7/",
+      "supplier": "Organization: Shadow package maintainers (pkg-shadow-devel@lists.alioth.debian.org)",
+      "detail": "source package base-passwd 3.6.7; the copyright file names GPL-2; public-domain"
     },
-    "pkg:deb/debian/bash@5.2.15-2%2Bb13?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/bash@5.2.37-2%2Bb10?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "bash",
-      "version": "5.2.15-2+b13",
+      "version": "5.2.37-2+b10",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2429,14 +2334,14 @@
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/bash/5.2.15-2/",
+      "source": "https://snapshot.debian.org/package/bash/5.2.37-2/",
       "supplier": "Organization: Matthias Klose (doko@debian.org)",
-      "detail": "source package bash 5.2.15-2; the copyright file names BSD-4-clause-UC and MIT-like; GFDL-NIV-1.3; GPL-2+; GPL-3+; GPL-3+ with Bison exception; Latex2e; permissive"
+      "detail": "source package bash 5.2.37-2; the copyright file names BSD-4-clause-UC and MIT-like; GFDL-NIV-1.3; GPL-2+; GPL-3+; GPL-3+ with Bison exception; Latex2e; permissive"
     },
-    "pkg:deb/debian/bsdutils@1%3A2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "bsdutils",
-      "version": "1:2.38.1-5+deb12u3",
+      "version": "1:2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2451,14 +2356,14 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/coreutils@9.1-1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/coreutils@9.7-3?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "coreutils",
-      "version": "9.1-1",
+      "version": "9.7-3",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2469,14 +2374,14 @@
         "/usr/share/common-licenses/GFDL-1.3",
         "/usr/share/common-licenses/GPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/coreutils/9.1-1/",
+      "source": "https://snapshot.debian.org/package/coreutils/9.7-3/",
       "supplier": "Organization: Michael Stone (mstone@debian.org)",
-      "detail": "source package coreutils 9.1-1; the copyright file names FSFULLR; GFDL-NIV-1.3; GPL-3+; GPL-3+ and BSD-4-clause-UC; GPL-3+ and ISC"
+      "detail": "source package coreutils 9.7-3; the copyright file names FSFULLR; GFDL-NIV-1.3; GPL-3+; GPL-3+ and BSD-4-clause-UC; GPL-3+ and ISC"
     },
-    "pkg:deb/debian/dash@0.5.12-2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/dash@0.5.12-12?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "dash",
-      "version": "0.5.12-2",
+      "version": "0.5.12-12",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2486,14 +2391,14 @@
         "/usr/share/doc/dash/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/dash/0.5.12-2/",
+      "source": "https://snapshot.debian.org/package/dash/0.5.12-12/",
       "supplier": "Organization: Andrej Shadura (andrewsh@debian.org)",
-      "detail": "source package dash 0.5.12-2; the copyright file names BSD-3-Clause; BSD-3-clause; GPL-2+; public-domain"
+      "detail": "source package dash 0.5.12-12; the copyright file names BSD-3-Clause; BSD-3-clause; GPL-2+; public-domain"
     },
-    "pkg:deb/debian/debconf@1.5.82?arch=all&distro=debian-12": {
+    "pkg:deb/debian/debconf@1.5.91?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "debconf",
-      "version": "1.5.82",
+      "version": "1.5.91",
       "licence": "BSD-2-Clause",
       "spdx": "BSD-2-Clause",
       "copyright": [],
@@ -2502,14 +2407,14 @@
       "inImage": [
         "/usr/share/doc/debconf/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/debconf/1.5.82/",
+      "source": "https://snapshot.debian.org/package/debconf/1.5.91/",
       "supplier": "Organization: Debconf Developers (debconf-devel@lists.alioth.debian.org)",
-      "detail": "source package debconf 1.5.82; the copyright file names BSD-2-clause"
+      "detail": "source package debconf 1.5.91; the copyright file names BSD-2-clause"
     },
-    "pkg:deb/debian/debian-archive-keyring@2023.3%2Bdeb12u2?arch=all&distro=debian-12": {
+    "pkg:deb/debian/debian-archive-keyring@2025.1?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "debian-archive-keyring",
-      "version": "2023.3+deb12u2",
+      "version": "2025.1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2519,14 +2424,14 @@
         "/usr/share/doc/debian-archive-keyring/copyright",
         "/usr/share/common-licenses/GPL"
       ],
-      "source": "https://snapshot.debian.org/package/debian-archive-keyring/2023.3%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/debian-archive-keyring/2025.1/",
       "supplier": "Organization: Debian Release Team (packages@release.debian.org)",
-      "detail": "source package debian-archive-keyring 2023.3+deb12u2; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package debian-archive-keyring 2025.1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/debian/debianutils@5.7-0.5~deb12u1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/debianutils@5.23.2?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "debianutils",
-      "version": "5.7-0.5~deb12u1",
+      "version": "5.23.2",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2536,14 +2441,14 @@
         "/usr/share/doc/debianutils/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/debianutils/5.7-0.5~deb12u1/",
-      "supplier": "Organization: Clint Adams (clint@debian.org)",
-      "detail": "source package debianutils 5.7-0.5~deb12u1; the copyright file names GPL-2+; SMAIL-GPL; public-domain"
+      "source": "https://snapshot.debian.org/package/debianutils/5.23.2/",
+      "supplier": "Organization: Ileana Dumitrescu (ileanadumitrescu95@gmail.com)",
+      "detail": "source package debianutils 5.23.2; the copyright file names GPL-2+; SMAIL-GPL; public-domain"
     },
-    "pkg:deb/debian/diffutils@1%3A3.8-4?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/diffutils@1%3A3.10-4?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "diffutils",
-      "version": "1:3.8-4",
+      "version": "1:3.10-4",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2558,14 +2463,14 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/diffutils/1%3A3.8-4/",
+      "source": "https://snapshot.debian.org/package/diffutils/1%3A3.10-4/",
       "supplier": "Organization: Santiago Vila (sanvila@debian.org)",
-      "detail": "source package diffutils 1:3.8-4; the copyright file names FSFAP; FSFULLR; GFDL-NIV-1.3; GPL-2+; GPL-3+; GPL-3+ and FSFULLR; GPL-3+ with autoconf exception; GPL-3+ with texinfo exception; LGPL-2.0+; LGPL-2.1+; LGPL-3.0+; LGPL-3.0+ or GPL-2+; X11; public-domain"
+      "detail": "source package diffutils 1:3.10-4; the copyright file names FSFAP; FSFULLR; GFDL-NIV-1.3; GPL-2+; GPL-3+; GPL-3+ and FSFULLR; GPL-3+ with autoconf exception; GPL-3+ with texinfo exception; LGPL-2.0+; LGPL-2.1+; LGPL-3.0+; LGPL-3.0+ or GPL-2+; X11; public-domain"
     },
-    "pkg:deb/debian/dpkg@1.21.23?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/dpkg@1.22.22?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "dpkg",
-      "version": "1.21.23",
+      "version": "1.22.22",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2575,34 +2480,14 @@
         "/usr/share/doc/dpkg/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/dpkg/1.21.23/",
+      "source": "https://snapshot.debian.org/package/dpkg/1.22.22/",
       "supplier": "Organization: Dpkg Developers (debian-dpkg@lists.debian.org)",
-      "detail": "source package dpkg 1.21.23; the copyright file names BSD-2-clause; GPL-2; GPL-2+; public-domain-s-s-d"
+      "detail": "source package dpkg 1.22.22; the copyright file names GPL-2+; public-domain-s-s-d"
     },
-    "pkg:deb/debian/e2fsprogs@1.47.0-2%2Bb2?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "e2fsprogs",
-      "version": "1.47.0-2+b2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/e2fsprogs/copyright",
-        "/usr/share/common-licenses/Apache-2.0",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2"
-      ],
-      "source": "https://snapshot.debian.org/package/e2fsprogs/1.47.0-2/",
-      "supplier": "Organization: Theodore Y. Ts'o (tytso@mit.edu)",
-      "detail": "source package e2fsprogs 1.47.0-2; the copyright file names Apache-2; BSD-3-Clause; GPL or MIT-US-export; GPL-2; GPL-2+ with Texinfo exception; ISC; Kazlib; LGPL-2; Latex2e"
-    },
-    "pkg:deb/debian/findutils@4.9.0-4?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/findutils@4.10.0-3?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "findutils",
-      "version": "4.9.0-4",
+      "version": "4.10.0-3",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2617,56 +2502,35 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/findutils/4.9.0-4/",
+      "source": "https://snapshot.debian.org/package/findutils/4.10.0-3/",
       "supplier": "Organization: Andreas Metzler (ametzler@debian.org)",
-      "detail": "source package findutils 4.9.0-4; the copyright file names BSD-3-clause and/or GPL-3+; FSFAP; FSFULLR; GFDL-NIV-1.3+; GPL with automake exception; GPL-2+; GPL-2+ with Autoconf-data exception; GPL-3+; GPL-3+ with Autoconf-data exception; GPL-3+ with Bison-2.2 exception; ISC and/or LGPL-2.1+; LGPL-2+; LGPL-2.1+; LGPL-3; LGPL-3+; X11; public-domain"
+      "detail": "source package findutils 4.10.0-3; the copyright file names BSD-3-clause or GPL-3+; BSD-3-clause or LGPL-2.1+; BSD-3-clause or LGPL-3+; FSFAP; FSFULLR; FSFULLR or GPL or LGPL; GFDL-NIV-1.3+; GFDL-NIV-1.3+ or GFDL-NIV-1.3+; GPL with automake exception; GPL-2+; GPL-2+ with Autoconf-data exception; GPL-3+; GPL-3+ with Autoconf-data exception; GPL-3+ with Bison-2.2 exception; ISC or LGPL-2.1+; LGPL-2+; LGPL-2.1+; LGPL-3; LGPL-3+; X11; public-domain"
     },
-    "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13": {
       "kind": "deb",
-      "name": "gcc-12-base",
-      "version": "12.2.0-14+deb12u1",
+      "name": "gcc-14-base",
+      "version": "14.2.0-19",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/gcc-12-base/copyright",
+        "/usr/share/doc/gcc-14-base/copyright",
         "/usr/share/common-licenses/Artistic",
         "/usr/share/common-licenses/GFDL-1.2",
         "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL"
       ],
-      "source": "https://snapshot.debian.org/package/gcc-12/12.2.0-14%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/gcc-14/14.2.0-19/",
       "supplier": "Organization: Debian GCC Maintainers (debian-gcc@lists.debian.org)",
-      "detail": "source package gcc-12 12.2.0-14+deb12u1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package gcc-14 14.2.0-19; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/debian/gpgv@2.2.40-1.1%2Bdeb12u2?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "gpgv",
-      "version": "2.2.40-1.1+deb12u2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/gpgv/copyright",
-        "/usr/share/common-licenses/CC0-1.0",
-        "/usr/share/common-licenses/GPL-3",
-        "/usr/share/common-licenses/LGPL-2.1",
-        "/usr/share/common-licenses/LGPL-3"
-      ],
-      "source": "https://snapshot.debian.org/package/gnupg2/2.2.40-1.1%2Bdeb12u2/",
-      "supplier": "Organization: Debian GnuPG Maintainers (pkg-gnupg-maint@lists.alioth.debian.org)",
-      "detail": "source package gnupg2 2.2.40-1.1+deb12u2; the copyright file names CC0-1.0; Expat; GPL-3+; GPL-3+ or BSD-3-clause; LGPL-2.1+; LGPL-3+; RFC-Reference; TinySCHEME; permissive"
-    },
-    "pkg:deb/debian/grep@3.8-5?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/grep@3.11-4?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "grep",
-      "version": "3.8-5",
+      "version": "3.11-4",
       "licence": "GPL-3.0-or-later",
       "spdx": "GPL-3.0-or-later",
       "copyright": [],
@@ -2676,14 +2540,14 @@
         "/usr/share/doc/grep/copyright",
         "/usr/share/common-licenses/GPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/grep/3.8-5/",
+      "source": "https://snapshot.debian.org/package/grep/3.11-4/",
       "supplier": "Organization: Anibal Monsalve Salazar (anibal@debian.org)",
-      "detail": "source package grep 3.8-5; the copyright file names GPL-3+"
+      "detail": "source package grep 3.11-4; the copyright file names GPL-3+"
     },
-    "pkg:deb/debian/gzip@1.12-1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/gzip@1.13-1%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "gzip",
-      "version": "1.12-1",
+      "version": "1.13-1+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2694,14 +2558,14 @@
         "/usr/share/common-licenses/GFDL-3",
         "/usr/share/common-licenses/GPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/gzip/1.12-1/",
+      "source": "https://snapshot.debian.org/package/gzip/1.13-1%2Bdeb13u1/",
       "supplier": "Organization: Milan Kupcevic (milan@debian.org)",
-      "detail": "source package gzip 1.12-1; the copyright file names FSF-manpages; GFDL-1.3+-no-invariant; GPL-3+"
+      "detail": "source package gzip 1.13-1+deb13u1; the copyright file names FSF-manpages; GFDL-1.3+-no-invariant; GPL-3+"
     },
-    "pkg:deb/debian/hostname@3.23%2Bnmu1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/hostname@3.25?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "hostname",
-      "version": "3.23+nmu1",
+      "version": "3.25",
       "licence": "GPL-2.0-only",
       "spdx": "GPL-2.0-only",
       "copyright": [],
@@ -2711,14 +2575,14 @@
         "/usr/share/doc/hostname/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/hostname/3.23%2Bnmu1/",
+      "source": "https://snapshot.debian.org/package/hostname/3.25/",
       "supplier": "Organization: Michael Meskes (meskes@debian.org)",
-      "detail": "source package hostname 3.23+nmu1; the copyright file names GPL-2"
+      "detail": "source package hostname 3.25; the copyright file names GPL-2"
     },
-    "pkg:deb/debian/init-system-helpers@1.65.2%2Bdeb12u1?arch=all&distro=debian-12": {
+    "pkg:deb/debian/init-system-helpers@1.69~deb13u1?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "init-system-helpers",
-      "version": "1.65.2+deb12u1",
+      "version": "1.69~deb13u1",
       "licence": "BSD-3-Clause AND GPL-2.0-or-later",
       "spdx": "BSD-3-Clause AND GPL-2.0-or-later",
       "copyright": [],
@@ -2728,14 +2592,14 @@
         "/usr/share/doc/init-system-helpers/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/init-system-helpers/1.65.2%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/init-system-helpers/1.69~deb13u1/",
       "supplier": "Organization: Debian systemd Maintainers (pkg-systemd-maintainers@lists.alioth.debian.org)",
-      "detail": "source package init-system-helpers 1.65.2+deb12u1; the copyright file names BSD-3-clause; GPL-2+"
+      "detail": "source package init-system-helpers 1.69~deb13u1; the copyright file names BSD-3-clause; GPL-2+"
     },
-    "pkg:deb/debian/libacl1@2.3.1-3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libacl1@2.3.2-2%2Bb1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libacl1",
-      "version": "2.3.1-3",
+      "version": "2.3.2-2+b1",
       "licence": "GPL-2.0-or-later AND LGPL-2.0-or-later",
       "spdx": "GPL-2.0-or-later AND LGPL-2.0-or-later",
       "copyright": [],
@@ -2746,31 +2610,52 @@
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/acl/2.3.1-3/",
+      "source": "https://snapshot.debian.org/package/acl/2.3.2-2/",
       "supplier": "Organization: Guillem Jover (guillem@debian.org)",
-      "detail": "source package acl 2.3.1-3; the copyright file names GPL-2+; LGPL-2+"
+      "detail": "source package acl 2.3.2-2; the copyright file names GPL-2+; LGPL-2+"
     },
-    "pkg:deb/debian/libapt-pkg6.0@2.6.2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libapt-pkg7.0@3.0.4?arch=amd64&distro=debian-13": {
       "kind": "deb",
-      "name": "libapt-pkg6.0",
-      "version": "2.6.2",
-      "licence": "BSD-3-Clause AND MIT AND GPL-2.0-only AND GPL-2.0-or-later",
-      "spdx": "BSD-3-Clause AND MIT AND GPL-2.0-only AND GPL-2.0-or-later",
+      "name": "libapt-pkg7.0",
+      "version": "3.0.4",
+      "licence": "NOASSERTION",
+      "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libapt-pkg6.0/copyright",
+        "/usr/share/doc/libapt-pkg7.0/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/apt/2.6.2/",
+      "source": "https://snapshot.debian.org/package/apt/3.0.4/",
       "supplier": "Organization: APT Development Team (deity@lists.debian.org)",
-      "detail": "source package apt 2.6.2; the copyright file names BSD-3-clause; Expat; GPL-2; GPL-2+"
+      "detail": "source package apt 3.0.4; the copyright file names BSD-3-clause; Expat; GPL-2+; GPL-2+ and curl"
     },
-    "pkg:deb/debian/libattr1@1%3A2.5.1-4?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libatomic1@14.2.0-19?arch=amd64&distro=debian-13": {
+      "kind": "deb",
+      "name": "libatomic1",
+      "version": "14.2.0-19",
+      "licence": "NOASSERTION",
+      "spdx": "NOASSERTION",
+      "copyright": [],
+      "texts": [],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/gcc-14-base/copyright",
+        "/usr/share/common-licenses/Artistic",
+        "/usr/share/common-licenses/GFDL-1.2",
+        "/usr/share/common-licenses/GPL",
+        "/usr/share/common-licenses/GPL-3",
+        "/usr/share/common-licenses/LGPL"
+      ],
+      "source": "https://snapshot.debian.org/package/gcc-14/14.2.0-19/",
+      "supplier": "Organization: Debian GCC Maintainers (debian-gcc@lists.debian.org)",
+      "detail": "source package gcc-14 14.2.0-19; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+    },
+    "pkg:deb/debian/libattr1@1%3A2.5.2-3?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libattr1",
-      "version": "1:2.5.1-4",
+      "version": "1:2.5.2-3",
       "licence": "GPL-2.0-or-later AND LGPL-2.0-or-later",
       "spdx": "GPL-2.0-or-later AND LGPL-2.0-or-later",
       "copyright": [],
@@ -2781,14 +2666,14 @@
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/attr/1%3A2.5.1-4/",
+      "source": "https://snapshot.debian.org/package/attr/1%3A2.5.2-3/",
       "supplier": "Organization: Guillem Jover (guillem@debian.org)",
-      "detail": "source package attr 1:2.5.1-4; the copyright file names GPL-2+; LGPL-2+"
+      "detail": "source package attr 1:2.5.2-3; the copyright file names GPL-2+; LGPL-2+"
     },
-    "pkg:deb/debian/libaudit-common@1%3A3.0.9-1?arch=all&distro=debian-12": {
+    "pkg:deb/debian/libaudit-common@1%3A4.0.2-2%2Bdeb13u1?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "libaudit-common",
-      "version": "1:3.0.9-1",
+      "version": "1:4.0.2-2+deb13u1",
       "licence": "GPL-2.0-only AND LGPL-2.1-only",
       "spdx": "GPL-2.0-only AND LGPL-2.1-only",
       "copyright": [],
@@ -2799,14 +2684,14 @@
         "/usr/share/common-licenses/GPL-1",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/audit/1%3A3.0.9-1/",
+      "source": "https://snapshot.debian.org/package/audit/1%3A4.0.2-2%2Bdeb13u1/",
       "supplier": "Organization: Laurent Bigonville (bigon@debian.org)",
-      "detail": "source package audit 1:3.0.9-1; the copyright file names GPL-2; LGPL-2.1"
+      "detail": "source package audit 1:4.0.2-2+deb13u1; the copyright file names GPL-2; LGPL-2.1"
     },
-    "pkg:deb/debian/libaudit1@1%3A3.0.9-1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libaudit1@1%3A4.0.2-2%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libaudit1",
-      "version": "1:3.0.9-1",
+      "version": "1:4.0.2-2+deb13u1",
       "licence": "GPL-2.0-only AND LGPL-2.1-only",
       "spdx": "GPL-2.0-only AND LGPL-2.1-only",
       "copyright": [],
@@ -2817,14 +2702,14 @@
         "/usr/share/common-licenses/GPL-1",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/audit/1%3A3.0.9-1/",
+      "source": "https://snapshot.debian.org/package/audit/1%3A4.0.2-2%2Bdeb13u1/",
       "supplier": "Organization: Laurent Bigonville (bigon@debian.org)",
-      "detail": "source package audit 1:3.0.9-1; the copyright file names GPL-2; LGPL-2.1"
+      "detail": "source package audit 1:4.0.2-2+deb13u1; the copyright file names GPL-2; LGPL-2.1"
     },
-    "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libblkid1",
-      "version": "2.38.1-5+deb12u3",
+      "version": "2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2839,14 +2724,30 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/libbz2-1.0@1.0.8-5%2Bb1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libbsd0@0.12.2-2?arch=amd64&distro=debian-13": {
+      "kind": "deb",
+      "name": "libbsd0",
+      "version": "0.12.2-2",
+      "licence": "NOASSERTION",
+      "spdx": "NOASSERTION",
+      "copyright": [],
+      "texts": [],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/libbsd0/copyright"
+      ],
+      "source": "https://snapshot.debian.org/package/libbsd/0.12.2-2/",
+      "supplier": "Organization: Guillem Jover (guillem@debian.org)",
+      "detail": "source package libbsd 0.12.2-2; the copyright file names BSD-2-clause; BSD-2-clause-NetBSD; BSD-2-clause-author; BSD-2-clause-verbatim; BSD-3-clause; BSD-3-clause-John-Birrell; BSD-3-clause-Regents; BSD-3-clause-Regents and BSD-2-clause-NetBSD; BSD-3-clause-author; BSD-5-clause-Peter-Wemm; Beerware; Expat; ISC; ISC-Original; public-domain"
+    },
+    "pkg:deb/debian/libbz2-1.0@1.0.8-6?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libbz2-1.0",
-      "version": "1.0.8-5+b1",
+      "version": "1.0.8-6",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2856,14 +2757,14 @@
         "/usr/share/doc/libbz2-1.0/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/bzip2/1.0.8-5/",
+      "source": "https://snapshot.debian.org/package/bzip2/1.0.8-6/",
       "supplier": "Organization: Anibal Monsalve Salazar (anibal@debian.org)",
-      "detail": "source package bzip2 1.0.8-5; the copyright file names BSD-variant; GPL-2"
+      "detail": "source package bzip2 1.0.8-6; the copyright file names BSD-variant; GPL-2"
     },
-    "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u14?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libc-bin",
-      "version": "2.36-9+deb12u14",
+      "version": "2.41-12+deb13u6",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2872,16 +2773,19 @@
       "inImage": [
         "/usr/share/doc/libc-bin/copyright",
         "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2.1"
+        "/usr/share/common-licenses/GPL-3",
+        "/usr/share/common-licenses/LGPL-2",
+        "/usr/share/common-licenses/LGPL-2.1",
+        "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/glibc/2.36-9%2Bdeb12u14/",
+      "source": "https://snapshot.debian.org/package/glibc/2.41-12%2Bdeb13u6/",
       "supplier": "Organization: GNU Libc Maintainers (debian-glibc@lists.debian.org)",
-      "detail": "source package glibc 2.36-9+deb12u14; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package glibc 2.41-12+deb13u6; the copyright file names BSD-2-clause or GPL-2; BSD-3-clause-Berkeley; BSD-3-clause-Berkeley and BSD-3-clause-WIDE; BSD-3-clause-Berkeley and DEC; BSD-3-clause-Berkeley and DEC and IBM and ISC; BSD-3-clause-Berkeley and DEC and ISC; BSD-3-clause-Berkeley and DEC and ISC and LGPL-2.1+; BSD-3-clause-Berkeley and DEC and LGPL-2.1+; BSD-3-clause-Berkeley and ISC; BSD-3-clause-Berkeley and LGPL-2.1+; BSD-3-clause-Berkeley and LGPL-2.1+ and Univ-Coimbra; BSD-3-clause-Carnegie; BSD-3-clause-Oracle; BSD-like-Spencer; BSL-1.0; CORE-MATH; Carnegie; Carnegie and LGPL-2.1+; FSFAP; GPL-2+; GPL-2+-with-link-exception; GPL-3+; IBM and ISC; ISC; ISC and LGPL-2.1+; Inner-Net and LGPL-2.1+; LGPL-2+; LGPL-2.1+; LGPL-2.1+ and GPL-2; LGPL-2.1+ and SunPro; LGPL-2.1+-with-link-exception; LGPL-3+; MIT-like-Lord; PCRE; SunPro; Unicode-DFS-2016; public-domain"
     },
-    "pkg:deb/debian/libc6@2.36-9%2Bdeb12u14?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libc6",
-      "version": "2.36-9+deb12u14",
+      "version": "2.41-12+deb13u6",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2890,16 +2794,19 @@
       "inImage": [
         "/usr/share/doc/libc6/copyright",
         "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2.1"
+        "/usr/share/common-licenses/GPL-3",
+        "/usr/share/common-licenses/LGPL-2",
+        "/usr/share/common-licenses/LGPL-2.1",
+        "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/glibc/2.36-9%2Bdeb12u14/",
+      "source": "https://snapshot.debian.org/package/glibc/2.41-12%2Bdeb13u6/",
       "supplier": "Organization: GNU Libc Maintainers (debian-glibc@lists.debian.org)",
-      "detail": "source package glibc 2.36-9+deb12u14; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package glibc 2.41-12+deb13u6; the copyright file names BSD-2-clause or GPL-2; BSD-3-clause-Berkeley; BSD-3-clause-Berkeley and BSD-3-clause-WIDE; BSD-3-clause-Berkeley and DEC; BSD-3-clause-Berkeley and DEC and IBM and ISC; BSD-3-clause-Berkeley and DEC and ISC; BSD-3-clause-Berkeley and DEC and ISC and LGPL-2.1+; BSD-3-clause-Berkeley and DEC and LGPL-2.1+; BSD-3-clause-Berkeley and ISC; BSD-3-clause-Berkeley and LGPL-2.1+; BSD-3-clause-Berkeley and LGPL-2.1+ and Univ-Coimbra; BSD-3-clause-Carnegie; BSD-3-clause-Oracle; BSD-like-Spencer; BSL-1.0; CORE-MATH; Carnegie; Carnegie and LGPL-2.1+; FSFAP; GPL-2+; GPL-2+-with-link-exception; GPL-3+; IBM and ISC; ISC; ISC and LGPL-2.1+; Inner-Net and LGPL-2.1+; LGPL-2+; LGPL-2.1+; LGPL-2.1+ and GPL-2; LGPL-2.1+ and SunPro; LGPL-2.1+-with-link-exception; LGPL-3+; MIT-like-Lord; PCRE; SunPro; Unicode-DFS-2016; public-domain"
     },
-    "pkg:deb/debian/libcap-ng0@0.8.3-1%2Bb3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libcap-ng0@0.8.5-4%2Bb1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libcap-ng0",
-      "version": "0.8.3-1+b3",
+      "version": "0.8.5-4+b1",
       "licence": "GPL-2.0-or-later AND GPL-3.0-only AND LGPL-2.1-or-later",
       "spdx": "GPL-2.0-or-later AND GPL-3.0-only AND LGPL-2.1-or-later",
       "copyright": [],
@@ -2911,14 +2818,14 @@
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/libcap-ng/0.8.3-1/",
+      "source": "https://snapshot.debian.org/package/libcap-ng/0.8.5-4/",
       "supplier": "Organization: Håvard F. Aasen (havard.f.aasen@pfft.no)",
-      "detail": "source package libcap-ng 0.8.3-1; the copyright file names GPL-2+; GPL-3; LGPL-2.1+"
+      "detail": "source package libcap-ng 0.8.5-4; the copyright file names GPL-2+; GPL-3; LGPL-2.1+"
     },
-    "pkg:deb/debian/libcap2@1%3A2.66-4%2Bdeb12u3%2Bb1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libcap2@1%3A2.75-10%2Bdeb13u1%2Bb3?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libcap2",
-      "version": "1:2.66-4+deb12u3+b1",
+      "version": "1:2.75-10+deb13u1+b3",
       "licence": "(BSD-3-Clause OR GPL-2.0-only) AND (BSD-3-Clause OR GPL-2.0-or-later)",
       "spdx": "(BSD-3-Clause OR GPL-2.0-only) AND (BSD-3-Clause OR GPL-2.0-or-later)",
       "copyright": [],
@@ -2928,34 +2835,14 @@
         "/usr/share/doc/libcap2/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/libcap2/1%3A2.66-4%2Bdeb12u3/",
+      "source": "https://snapshot.debian.org/package/libcap2/1%3A2.75-10%2Bdeb13u1/",
       "supplier": "Organization: Christian Kastner (ckk@debian.org)",
-      "detail": "source package libcap2 1:2.66-4+deb12u3; the copyright file names BSD-3-clause or GPL-2; BSD-3-clause or GPL-2+"
+      "detail": "source package libcap2 1:2.75-10+deb13u1; the copyright file names BSD-3-clause or GPL-2; BSD-3-clause or GPL-2+"
     },
-    "pkg:deb/debian/libcom-err2@1.47.0-2%2Bb2?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libcom-err2",
-      "version": "1.47.0-2+b2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libcom-err2/copyright",
-        "/usr/share/common-licenses/Apache-2.0",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2"
-      ],
-      "source": "https://snapshot.debian.org/package/e2fsprogs/1.47.0-2/",
-      "supplier": "Organization: Theodore Y. Ts'o (tytso@mit.edu)",
-      "detail": "source package e2fsprogs 1.47.0-2; the copyright file names Apache-2; BSD-3-Clause; GPL or MIT-US-export; GPL-2; GPL-2+ with Texinfo exception; ISC; Kazlib; LGPL-2; Latex2e"
-    },
-    "pkg:deb/debian/libcrypt1@1%3A4.4.33-2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libcrypt1@1%3A4.4.38-1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libcrypt1",
-      "version": "1:4.4.33-2",
+      "version": "1:4.4.38-1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -2964,33 +2851,33 @@
       "inImage": [
         "/usr/share/doc/libcrypt1/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/libxcrypt/1%3A4.4.33-2/",
+      "source": "https://snapshot.debian.org/package/libxcrypt/1%3A4.4.38-1/",
       "supplier": "Organization: Marco d'Itri (md@linux.it)",
-      "detail": "source package libxcrypt 1:4.4.33-2; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package libxcrypt 1:4.4.38-1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/debian/libdb5.3@5.3.28%2Bdfsg2-1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libdb5.3t64@5.3.28%2Bdfsg2-9?arch=amd64&distro=debian-13": {
       "kind": "deb",
-      "name": "libdb5.3",
-      "version": "5.3.28+dfsg2-1",
+      "name": "libdb5.3t64",
+      "version": "5.3.28+dfsg2-9",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libdb5.3/copyright",
+        "/usr/share/doc/libdb5.3t64/copyright",
         "/usr/share/common-licenses/Artistic",
         "/usr/share/common-licenses/GPL",
         "/usr/share/common-licenses/GPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/db5.3/5.3.28%2Bdfsg2-1/",
-      "supplier": "Organization: Bastian Germann (bage@debian.org)",
-      "detail": "source package db5.3 5.3.28+dfsg2-1; the copyright file names Artistic or BSD-3-clause; BSD-3-clause; BSD-3-clause-fjord; GPL; GPL or Artistic; GPL-3; MIT-old; Ms-PL; Sleepycat and BSD-3-clause; TCL-like; X11; zlib"
+      "source": "https://snapshot.debian.org/package/db5.3/5.3.28%2Bdfsg2-9/",
+      "supplier": "Organization: Debian QA Group (packages@qa.debian.org)",
+      "detail": "source package db5.3 5.3.28+dfsg2-9; the copyright file names Artistic or BSD-3-clause; BSD-3-clause; BSD-3-clause-fjord; GPL; GPL or Artistic; GPL-3; MIT-old; Ms-PL; Sleepycat and BSD-3-clause; TCL-like; X11; zlib"
     },
-    "pkg:deb/debian/libdebconfclient0@0.270?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libdebconfclient0@0.280?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libdebconfclient0",
-      "version": "0.270",
+      "version": "0.280",
       "licence": "BSD-2-Clause AND GPL-2.0-or-later",
       "spdx": "BSD-2-Clause AND GPL-2.0-or-later",
       "copyright": [],
@@ -3000,91 +2887,35 @@
         "/usr/share/doc/libdebconfclient0/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/cdebconf/0.270/",
+      "source": "https://snapshot.debian.org/package/cdebconf/0.280/",
       "supplier": "Organization: Debian Install System Team (debian-boot@lists.debian.org)",
-      "detail": "source package cdebconf 0.270; the copyright file names BSD-2-Clause; GPL-2+"
+      "detail": "source package cdebconf 0.280; the copyright file names BSD-2-Clause; GPL-2+"
     },
-    "pkg:deb/debian/libext2fs2@1.47.0-2%2Bb2?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libext2fs2",
-      "version": "1.47.0-2+b2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libext2fs2/copyright",
-        "/usr/share/common-licenses/Apache-2.0",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2"
-      ],
-      "source": "https://snapshot.debian.org/package/e2fsprogs/1.47.0-2/",
-      "supplier": "Organization: Theodore Y. Ts'o (tytso@mit.edu)",
-      "detail": "source package e2fsprogs 1.47.0-2; the copyright file names Apache-2; BSD-3-Clause; GPL or MIT-US-export; GPL-2; GPL-2+ with Texinfo exception; ISC; Kazlib; LGPL-2; Latex2e"
-    },
-    "pkg:deb/debian/libffi8@3.4.4-1?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libffi8",
-      "version": "3.4.4-1",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libffi8/copyright",
-        "/usr/share/common-licenses/GPL"
-      ],
-      "source": "https://snapshot.debian.org/package/libffi/3.4.4-1/",
-      "supplier": "Organization: Debian GCC Maintainers (debian-gcc@lists.debian.org)",
-      "detail": "source package libffi 3.4.4-1; the copyright file names Expat; GPL; GPL-2+; GPL-3+; MPL-1.1 or GPL-2+ or LGPL-2.1+; X11; public-domain"
-    },
-    "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libgcc-s1",
-      "version": "12.2.0-14+deb12u1",
+      "version": "14.2.0-19",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/gcc-12-base/copyright",
+        "/usr/share/doc/gcc-14-base/copyright",
         "/usr/share/common-licenses/Artistic",
         "/usr/share/common-licenses/GFDL-1.2",
         "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL"
       ],
-      "source": "https://snapshot.debian.org/package/gcc-12/12.2.0-14%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/gcc-14/14.2.0-19/",
       "supplier": "Organization: Debian GCC Maintainers (debian-gcc@lists.debian.org)",
-      "detail": "source package gcc-12 12.2.0-14+deb12u1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package gcc-14 14.2.0-19; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/debian/libgcrypt20@1.10.1-3%2Bdeb12u1?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libgcrypt20",
-      "version": "1.10.1-3+deb12u1",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libgcrypt20/copyright",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL"
-      ],
-      "source": "https://snapshot.debian.org/package/libgcrypt20/1.10.1-3%2Bdeb12u1/",
-      "supplier": "Organization: Debian GnuTLS Maintainers (pkg-gnutls-maint@lists.alioth.debian.org)",
-      "detail": "source package libgcrypt20 1.10.1-3+deb12u1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
-    },
-    "pkg:deb/debian/libgmp10@2%3A6.2.1%2Bdfsg1-1.1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libgmp10@2%3A6.3.0%2Bdfsg-3?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libgmp10",
-      "version": "2:6.2.1+dfsg1-1.1",
+      "version": "2:6.3.0+dfsg-3",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3096,95 +2927,58 @@
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/gmp/2%3A6.2.1%2Bdfsg1-1.1/",
-      "supplier": "Organization: Debian Science Team (debian-science-maintainers@lists.alioth.debian.org)",
-      "detail": "source package gmp 2:6.2.1+dfsg1-1.1; the copyright file names GPL-2+ or LGPL-3+; GPL-3+; GPL-3+ with Bison exception"
+      "source": "https://snapshot.debian.org/package/gmp/2%3A6.3.0%2Bdfsg-3/",
+      "supplier": "Organization: Debian Science Maintainers (debian-science-maintainers@lists.alioth.debian.org)",
+      "detail": "source package gmp 2:6.3.0+dfsg-3; the copyright file names GPL-2+ or LGPL-3+; GPL-3+; GPL-3+ with Bison exception"
     },
-    "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libhogweed6t64@3.10.1-1?arch=amd64&distro=debian-13": {
       "kind": "deb",
-      "name": "libgnutls30",
-      "version": "3.7.9-2+deb12u7",
+      "name": "libhogweed6t64",
+      "version": "3.10.1-1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libgnutls30/copyright",
-        "/usr/share/common-licenses/Apache-2.0",
-        "/usr/share/common-licenses/GFDL-1.3",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-3",
-        "/usr/share/common-licenses/LGPL",
-        "/usr/share/common-licenses/LGPL-3"
-      ],
-      "source": "https://snapshot.debian.org/package/gnutls28/3.7.9-2%2Bdeb12u7/",
-      "supplier": "Organization: Debian GnuTLS Maintainers (pkg-gnutls-maint@lists.alioth.debian.org)",
-      "detail": "source package gnutls28 3.7.9-2+deb12u7; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
-    },
-    "pkg:deb/debian/libgpg-error0@1.46-1?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libgpg-error0",
-      "version": "1.46-1",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libgpg-error0/copyright",
-        "/usr/share/common-licenses/GPL-3",
-        "/usr/share/common-licenses/LGPL-2.1"
-      ],
-      "source": "https://snapshot.debian.org/package/libgpg-error/1.46-1/",
-      "supplier": "Organization: Debian GnuPG Maintainers (pkg-gnupg-maint@lists.alioth.debian.org)",
-      "detail": "source package libgpg-error 1.46-1; the copyright file names GPL-3+; LGPL-2.1+; LGPL-2.1+ or BSD-3-clause; g10-permissive"
-    },
-    "pkg:deb/debian/libhogweed6@3.8.1-2?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libhogweed6",
-      "version": "3.8.1-2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libhogweed6/copyright",
+        "/usr/share/doc/libhogweed6t64/copyright",
         "/usr/share/common-licenses/GPL",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL",
         "/usr/share/common-licenses/LGPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/nettle/3.8.1-2/",
+      "source": "https://snapshot.debian.org/package/nettle/3.10.1-1/",
       "supplier": "Organization: Magnus Holmgren (holmgren@debian.org)",
-      "detail": "source package nettle 3.8.1-2; the copyright file names Expat; GAP; GPL-2; GPL-2+; GPL-3+; GPL-3+ with Autoconf exception; LGPL-2+; LGPL-3+ or GPL-2+; public-domain"
+      "detail": "source package nettle 3.10.1-1; the copyright file names Expat; GAP; GPL-2; GPL-2+; GPL-3+ with Autoconf exception; LGPL-2+; LGPL-3+ or GPL-2+; public-domain"
     },
-    "pkg:deb/debian/libidn2-0@2.3.3-1%2Bb1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/liblastlog2-2@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
-      "name": "libidn2-0",
-      "version": "2.3.3-1+b1",
+      "name": "liblastlog2-2",
+      "version": "2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libidn2-0/copyright",
+        "/usr/share/doc/liblastlog2-2/copyright",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
+        "/usr/share/common-licenses/LGPL",
+        "/usr/share/common-licenses/LGPL-2",
+        "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/libidn2/2.3.3-1/",
-      "supplier": "Organization: Debian Libidn team (help-libidn@gnu.org)",
-      "detail": "source package libidn2 2.3.3-1; the copyright file names GPL-3+; LGPL-3+ or GPL-2+; Unicode"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/liblz4-1@1.9.4-1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/liblz4-1@1.10.0-4?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "liblz4-1",
-      "version": "1.9.4-1",
-      "licence": "BSD-2-Clause AND GPL-2.0-or-later AND (GPL-2.0-or-later OR BSD-2-Clause)",
-      "spdx": "BSD-2-Clause AND GPL-2.0-or-later AND (GPL-2.0-or-later OR BSD-2-Clause)",
+      "version": "1.10.0-4",
+      "licence": "BSD-2-Clause AND (BSD-2-Clause OR GPL-2.0-or-later) AND GPL-2.0-or-later",
+      "spdx": "BSD-2-Clause AND (BSD-2-Clause OR GPL-2.0-or-later) AND GPL-2.0-or-later",
       "copyright": [],
       "texts": [],
       "notices": [],
@@ -3192,14 +2986,14 @@
         "/usr/share/doc/liblz4-1/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/lz4/1.9.4-1/",
+      "source": "https://snapshot.debian.org/package/lz4/1.10.0-4/",
       "supplier": "Organization: Nobuhiro Iwamatsu (iwamatsu@debian.org)",
-      "detail": "source package lz4 1.9.4-1; the copyright file names BSD-2-clause; GPL-2+; GPL-2+ or BSD-2-clause"
+      "detail": "source package lz4 1.10.0-4; the copyright file names BSD-2-clause; BSD-2-clause or GPL-2+; GPL-2+"
     },
-    "pkg:deb/debian/liblzma5@5.4.1-1%2Bdeb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/liblzma5@5.8.1-1%2Bdeb13u2?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "liblzma5",
-      "version": "5.4.1-1+deb12u2",
+      "version": "5.8.1-1+deb13u2",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3209,17 +3003,16 @@
         "/usr/share/doc/liblzma5/copyright",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
-        "/usr/share/common-licenses/LGPL-2",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/xz-utils/5.4.1-1%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/xz-utils/5.8.1-1%2Bdeb13u2/",
       "supplier": "Organization: Sebastian Andrzej Siewior (sebastian@breakpoint.cc)",
-      "detail": "source package xz-utils 5.4.1-1+deb12u2; the copyright file names Autoconf; GPL-2; GPL-2+; LGPL-2.1+; PD; PD-debian; config-h; noderivs; none; permissive-fsf; permissive-nowarranty; probably-PD"
+      "detail": "source package xz-utils 5.8.1-1+deb13u2; the copyright file names 0BSD; FSFUL; FSFULLR; GPL-2+; GPL-3.0-or-later-WITH-Autoconf-exception-macro; LGPL-2.1+; PD; PD-debian; noderivs; none; permissive-nowarranty"
     },
-    "pkg:deb/debian/libmd0@1.0.4-2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libmd0@1.1.0-2%2Bb1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libmd0",
-      "version": "1.0.4-2",
+      "version": "1.1.0-2+b1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3228,14 +3021,14 @@
       "inImage": [
         "/usr/share/doc/libmd0/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/libmd/1.0.4-2/",
+      "source": "https://snapshot.debian.org/package/libmd/1.1.0-2/",
       "supplier": "Organization: Guillem Jover (guillem@debian.org)",
-      "detail": "source package libmd 1.0.4-2; the copyright file names BSD-2-clause; BSD-2-clause-NetBSD; BSD-3-clause; BSD-3-clause-Aaron-D-Gifford; Beerware; ISC; public-domain-md4; public-domain-md5; public-domain-sha1"
+      "detail": "source package libmd 1.1.0-2; the copyright file names BSD-2-clause; BSD-2-clause-NetBSD; BSD-3-clause; BSD-3-clause-Aaron-D-Gifford; Beerware; ISC; public-domain-md4; public-domain-md5; public-domain-sha1"
     },
-    "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libmount1",
-      "version": "2.38.1-5+deb12u3",
+      "version": "2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3250,52 +3043,34 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/libnettle8@3.8.1-2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libnettle8t64@3.10.1-1?arch=amd64&distro=debian-13": {
       "kind": "deb",
-      "name": "libnettle8",
-      "version": "3.8.1-2",
+      "name": "libnettle8t64",
+      "version": "3.10.1-1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libnettle8/copyright",
+        "/usr/share/doc/libnettle8t64/copyright",
         "/usr/share/common-licenses/GPL",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL",
         "/usr/share/common-licenses/LGPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/nettle/3.8.1-2/",
+      "source": "https://snapshot.debian.org/package/nettle/3.10.1-1/",
       "supplier": "Organization: Magnus Holmgren (holmgren@debian.org)",
-      "detail": "source package nettle 3.8.1-2; the copyright file names Expat; GAP; GPL-2; GPL-2+; GPL-3+; GPL-3+ with Autoconf exception; LGPL-2+; LGPL-3+ or GPL-2+; public-domain"
+      "detail": "source package nettle 3.10.1-1; the copyright file names Expat; GAP; GPL-2; GPL-2+; GPL-3+ with Autoconf exception; LGPL-2+; LGPL-3+ or GPL-2+; public-domain"
     },
-    "pkg:deb/debian/libp11-kit0@0.24.1-2?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libp11-kit0",
-      "version": "0.24.1-2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libp11-kit0/copyright",
-        "/usr/share/common-licenses/Apache-2.0",
-        "/usr/share/common-licenses/LGPL-2.1"
-      ],
-      "source": "https://snapshot.debian.org/package/p11-kit/0.24.1-2/",
-      "supplier": "Organization: Debian GnuTLS Maintainers (pkg-gnutls-maint@lists.alioth.debian.org)",
-      "detail": "source package p11-kit 0.24.1-2; the copyright file names Apache-2.0; BSD-3-Clause; ISC; ISC+IBM; LGPL-2.1+; permissive-like-automake-output; same-as-rest-of-p11kit"
-    },
-    "pkg:deb/debian/libpam-modules@1.5.2-6%2Bdeb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libpam-modules@1.7.0-5?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libpam-modules",
-      "version": "1.5.2-6+deb12u2",
+      "version": "1.7.0-5",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3303,19 +3078,19 @@
       "notices": [],
       "inImage": [
         "/usr/share/doc/libpam-modules/copyright",
-        "/usr/share/common-licenses/GPL",
+        "/usr/share/common-licenses/GPL-1",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/pam/1.5.2-6%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/pam/1.7.0-5/",
       "supplier": "Organization: Sam Hartman (hartmans@debian.org)",
-      "detail": "source package pam 1.5.2-6+deb12u2; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
+      "detail": "source package pam 1.7.0-5; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
     },
-    "pkg:deb/debian/libpam-modules-bin@1.5.2-6%2Bdeb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libpam-modules-bin@1.7.0-5?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libpam-modules-bin",
-      "version": "1.5.2-6+deb12u2",
+      "version": "1.7.0-5",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3323,19 +3098,19 @@
       "notices": [],
       "inImage": [
         "/usr/share/doc/libpam-modules-bin/copyright",
-        "/usr/share/common-licenses/GPL",
+        "/usr/share/common-licenses/GPL-1",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/pam/1.5.2-6%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/pam/1.7.0-5/",
       "supplier": "Organization: Sam Hartman (hartmans@debian.org)",
-      "detail": "source package pam 1.5.2-6+deb12u2; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
+      "detail": "source package pam 1.7.0-5; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
     },
-    "pkg:deb/debian/libpam-runtime@1.5.2-6%2Bdeb12u2?arch=all&distro=debian-12": {
+    "pkg:deb/debian/libpam-runtime@1.7.0-5?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "libpam-runtime",
-      "version": "1.5.2-6+deb12u2",
+      "version": "1.7.0-5",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3343,19 +3118,19 @@
       "notices": [],
       "inImage": [
         "/usr/share/doc/libpam-runtime/copyright",
-        "/usr/share/common-licenses/GPL",
+        "/usr/share/common-licenses/GPL-1",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/pam/1.5.2-6%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/pam/1.7.0-5/",
       "supplier": "Organization: Sam Hartman (hartmans@debian.org)",
-      "detail": "source package pam 1.5.2-6+deb12u2; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
+      "detail": "source package pam 1.7.0-5; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
     },
-    "pkg:deb/debian/libpam0g@1.5.2-6%2Bdeb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libpam0g@1.7.0-5?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libpam0g",
-      "version": "1.5.2-6+deb12u2",
+      "version": "1.7.0-5",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3363,19 +3138,19 @@
       "notices": [],
       "inImage": [
         "/usr/share/doc/libpam0g/copyright",
-        "/usr/share/common-licenses/GPL",
+        "/usr/share/common-licenses/GPL-1",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/pam/1.5.2-6%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/pam/1.7.0-5/",
       "supplier": "Organization: Sam Hartman (hartmans@debian.org)",
-      "detail": "source package pam 1.5.2-6+deb12u2; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
+      "detail": "source package pam 1.7.0-5; the copyright file names BSD-3-clause or GPL; BSD-tcp_wrappers; Beerware; GPL-2; GPL-2+; GPL-3; GPL-3+ with Bison exception; LGPL-2+; public-domain"
     },
-    "pkg:deb/debian/libpcre2-8-0@10.42-1%2Bdeb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u3?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libpcre2-8-0",
-      "version": "10.42-1+deb12u2",
+      "version": "10.46-1~deb13u3",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3384,14 +3159,14 @@
       "inImage": [
         "/usr/share/doc/libpcre2-8-0/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/pcre2/10.42-1%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/pcre2/10.46-1~deb13u3/",
       "supplier": "Organization: Matthew Vernon (matthew@debian.org)",
-      "detail": "source package pcre2 10.42-1+deb12u2; the copyright file names BSD-2-clause; BSD-3-clause; BSD-3-clause-Cambridge with BINARY LIBRARY-LIKE PACKAGES exception; X11; public-domain"
+      "detail": "source package pcre2 10.46-1~deb13u3; the copyright file names BSD-2-clause; BSD-3-clause; BSD-3-clause-Cambridge with BINARY LIBRARY-LIKE PACKAGES exception; X11; public-domain"
     },
-    "pkg:deb/debian/libseccomp2@2.5.4-1%2Bdeb12u1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libseccomp2@2.6.0-2?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libseccomp2",
-      "version": "2.5.4-1+deb12u1",
+      "version": "2.6.0-2",
       "licence": "LGPL-2.1-only",
       "spdx": "LGPL-2.1-only",
       "copyright": [],
@@ -3401,14 +3176,14 @@
         "/usr/share/doc/libseccomp2/copyright",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/libseccomp/2.5.4-1%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/libseccomp/2.6.0-2/",
       "supplier": "Organization: Kees Cook (kees@debian.org)",
-      "detail": "source package libseccomp 2.5.4-1+deb12u1; the copyright file names LGPL-2.1"
+      "detail": "source package libseccomp 2.6.0-2; the copyright file names LGPL-2.1"
     },
-    "pkg:deb/debian/libselinux1@3.4-1%2Bb6?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libselinux1@3.8.1-1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libselinux1",
-      "version": "3.4-1+b6",
+      "version": "3.8.1-1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3416,53 +3191,52 @@
       "notices": [],
       "inImage": [
         "/usr/share/doc/libselinux1/copyright",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2.1"
+        "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/libselinux/3.4-1/",
+      "source": "https://snapshot.debian.org/package/libselinux/3.8.1-1/",
       "supplier": "Organization: Debian SELinux maintainers (selinux-devel@lists.alioth.debian.org)",
-      "detail": "source package libselinux 3.4-1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package libselinux 3.8.1-1; the copyright file names GPL-2; public-domain"
     },
-    "pkg:deb/debian/libsemanage-common@3.4-1?arch=all&distro=debian-12": {
+    "pkg:deb/debian/libsemanage-common@3.8.1-1?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "libsemanage-common",
-      "version": "3.4-1",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
+      "version": "3.8.1-1",
+      "licence": "GPL-2.0-only AND LGPL-2.1-or-later",
+      "spdx": "GPL-2.0-only AND LGPL-2.1-or-later",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
         "/usr/share/doc/libsemanage-common/copyright",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/LGPL"
+        "/usr/share/common-licenses/GPL-2",
+        "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/libsemanage/3.4-1/",
+      "source": "https://snapshot.debian.org/package/libsemanage/3.8.1-1/",
       "supplier": "Organization: Debian SELinux maintainers (selinux-devel@lists.alioth.debian.org)",
-      "detail": "source package libsemanage 3.4-1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package libsemanage 3.8.1-1; the copyright file names GPL-2; LGPL-2.1+"
     },
-    "pkg:deb/debian/libsemanage2@3.4-1%2Bb5?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libsemanage2@3.8.1-1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libsemanage2",
-      "version": "3.4-1+b5",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
+      "version": "3.8.1-1",
+      "licence": "GPL-2.0-only AND LGPL-2.1-or-later",
+      "spdx": "GPL-2.0-only AND LGPL-2.1-or-later",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
         "/usr/share/doc/libsemanage2/copyright",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/LGPL"
+        "/usr/share/common-licenses/GPL-2",
+        "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/libsemanage/3.4-1/",
+      "source": "https://snapshot.debian.org/package/libsemanage/3.8.1-1/",
       "supplier": "Organization: Debian SELinux maintainers (selinux-devel@lists.alioth.debian.org)",
-      "detail": "source package libsemanage 3.4-1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package libsemanage 3.8.1-1; the copyright file names GPL-2; LGPL-2.1+"
     },
-    "pkg:deb/debian/libsepol2@3.4-2.1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libsepol2@3.8.1-1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libsepol2",
-      "version": "3.4-2.1",
+      "version": "3.8.1-1",
       "licence": "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND Zlib",
       "spdx": "GPL-2.0-only AND GPL-2.0-or-later AND LGPL-2.1-or-later AND Zlib",
       "copyright": [],
@@ -3473,14 +3247,14 @@
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/libsepol/3.4-2.1/",
+      "source": "https://snapshot.debian.org/package/libsepol/3.8.1-1/",
       "supplier": "Organization: Debian SELinux maintainers (selinux-devel@lists.alioth.debian.org)",
-      "detail": "source package libsepol 3.4-2.1; the copyright file names GPL-2; GPL-2+; LGPL-2.1+; Zlib"
+      "detail": "source package libsepol 3.8.1-1; the copyright file names GPL-2; GPL-2+; LGPL-2.1+; Zlib"
     },
-    "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libsmartcols1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libsmartcols1",
-      "version": "2.38.1-5+deb12u3",
+      "version": "2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3495,56 +3269,71 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/libss2@1.47.0-2%2Bb2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13": {
       "kind": "deb",
-      "name": "libss2",
-      "version": "1.47.0-2+b2",
+      "name": "libsqlite3-0",
+      "version": "3.46.1-7+deb13u2",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libss2/copyright",
-        "/usr/share/common-licenses/Apache-2.0",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2"
+        "/usr/share/doc/libsqlite3-0/copyright",
+        "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/e2fsprogs/1.47.0-2/",
-      "supplier": "Organization: Theodore Y. Ts'o (tytso@mit.edu)",
-      "detail": "source package e2fsprogs 1.47.0-2; the copyright file names Apache-2; BSD-3-Clause; GPL or MIT-US-export; GPL-2; GPL-2+ with Texinfo exception; ISC; Kazlib; LGPL-2; Latex2e"
+      "source": "https://snapshot.debian.org/package/sqlite3/3.46.1-7%2Bdeb13u2/",
+      "supplier": "Organization: Laszlo Boszormenyi (GCS) (gcs@debian.org)",
+      "detail": "source package sqlite3 3.46.1-7+deb13u2; the copyright file names GPL-2+; public-domain"
     },
-    "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1?arch=amd64&distro=debian-13": {
+      "kind": "deb",
+      "name": "libssl3t64",
+      "version": "3.5.10-1~deb13u1",
+      "licence": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
+      "spdx": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
+      "copyright": [],
+      "texts": [],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/libssl3t64/copyright",
+        "/usr/share/common-licenses/Apache-2.0",
+        "/usr/share/common-licenses/Artistic",
+        "/usr/share/common-licenses/GPL-1"
+      ],
+      "source": "https://snapshot.debian.org/package/openssl/3.5.10-1~deb13u1/",
+      "supplier": "Organization: Debian OpenSSL Team (pkg-openssl-devel@alioth-lists.debian.net)",
+      "detail": "source package openssl 3.5.10-1~deb13u1; the copyright file names Apache-2.0; Artistic or GPL-1+"
+    },
+    "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libstdc++6",
-      "version": "12.2.0-14+deb12u1",
+      "version": "14.2.0-19",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/gcc-12-base/copyright",
+        "/usr/share/doc/gcc-14-base/copyright",
         "/usr/share/common-licenses/Artistic",
         "/usr/share/common-licenses/GFDL-1.2",
         "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
         "/usr/share/common-licenses/LGPL"
       ],
-      "source": "https://snapshot.debian.org/package/gcc-12/12.2.0-14%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/gcc-14/14.2.0-19/",
       "supplier": "Organization: Debian GCC Maintainers (debian-gcc@lists.debian.org)",
-      "detail": "source package gcc-12 12.2.0-14+deb12u1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package gcc-14 14.2.0-19; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libsystemd0",
-      "version": "252.39-1~deb12u2",
+      "version": "257.13-1~deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3556,34 +3345,14 @@
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/systemd/252.39-1~deb12u2/",
+      "source": "https://snapshot.debian.org/package/systemd/257.13-1~deb13u1/",
       "supplier": "Organization: Debian systemd Maintainers (pkg-systemd-maintainers@lists.alioth.debian.org)",
-      "detail": "source package systemd 252.39-1~deb12u2; the copyright file names CC0-1.0; Expat; GPL-2 with Linux-syscall-note exception; GPL-2+; LGPL-2.1+; public-domain"
+      "detail": "source package systemd 257.13-1~deb13u1; the copyright file names CC0-1.0; Expat; GPL-2 with Linux-syscall-note exception; GPL-2+; LGPL-2.1+; public-domain"
     },
-    "pkg:deb/debian/libtasn1-6@4.19.0-2%2Bdeb12u1?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libtasn1-6",
-      "version": "4.19.0-2+deb12u1",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libtasn1-6/copyright",
-        "/usr/share/common-licenses/GFDL-1.3",
-        "/usr/share/common-licenses/GPL-3",
-        "/usr/share/common-licenses/LGPL",
-        "/usr/share/common-licenses/LGPL-2.1"
-      ],
-      "source": "https://snapshot.debian.org/package/libtasn1-6/4.19.0-2%2Bdeb12u1/",
-      "supplier": "Organization: Debian GnuTLS Maintainers (pkg-gnutls-maint@lists.alioth.debian.org)",
-      "detail": "source package libtasn1-6 4.19.0-2+deb12u1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
-    },
-    "pkg:deb/debian/libtinfo6@6.4-4?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libtinfo6@6.5%2B20250216-2?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libtinfo6",
-      "version": "6.4-4",
+      "version": "6.5+20250216-2",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3592,14 +3361,14 @@
       "inImage": [
         "/usr/share/doc/libtinfo6/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/ncurses/6.4-4/",
-      "supplier": "Organization: Craig Small (csmall@debian.org)",
-      "detail": "source package ncurses 6.4-4; the copyright file names BSD-3-clause; MIT/X11; X11"
+      "source": "https://snapshot.debian.org/package/ncurses/6.5%2B20250216-2/",
+      "supplier": "Organization: Ncurses Maintainers (ncurses@packages.debian.org)",
+      "detail": "source package ncurses 6.5+20250216-2; the copyright file names BSD-3-clause; MIT/X11; X11"
     },
-    "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libudev1@257.13-1~deb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libudev1",
-      "version": "252.39-1~deb12u2",
+      "version": "257.13-1~deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3611,34 +3380,14 @@
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/systemd/252.39-1~deb12u2/",
+      "source": "https://snapshot.debian.org/package/systemd/257.13-1~deb13u1/",
       "supplier": "Organization: Debian systemd Maintainers (pkg-systemd-maintainers@lists.alioth.debian.org)",
-      "detail": "source package systemd 252.39-1~deb12u2; the copyright file names CC0-1.0; Expat; GPL-2 with Linux-syscall-note exception; GPL-2+; LGPL-2.1+; public-domain"
+      "detail": "source package systemd 257.13-1~deb13u1; the copyright file names CC0-1.0; Expat; GPL-2 with Linux-syscall-note exception; GPL-2+; LGPL-2.1+; public-domain"
     },
-    "pkg:deb/debian/libunistring2@1.0-2?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "libunistring2",
-      "version": "1.0-2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/libunistring2/copyright",
-        "/usr/share/common-licenses/GFDL-1.2",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/GPL-3",
-        "/usr/share/common-licenses/LGPL-3"
-      ],
-      "source": "https://snapshot.debian.org/package/libunistring/1.0-2/",
-      "supplier": "Organization: Jörg Frings-Fürst (debian@jff.email)",
-      "detail": "source package libunistring 1.0-2; the copyright file names FreeSoftware; GPL-2+; GPL-2+ with distribution exception; GPL-3+; GPL-3+ or GFDL-1.2+; LGPL-3+ or GPL-2+; MIT"
-    },
-    "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libuuid1",
-      "version": "2.38.1-5+deb12u3",
+      "version": "2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3653,16 +3402,16 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/libxxhash0@0.8.1-1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libxxhash0@0.8.3-2?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libxxhash0",
-      "version": "0.8.1-1",
-      "licence": "BSD-2-Clause AND GPL-2.0-only",
-      "spdx": "BSD-2-Clause AND GPL-2.0-only",
+      "version": "0.8.3-2",
+      "licence": "BSD-2-Clause AND (BSD-2-Clause OR GPL-2.0-or-later) AND GPL-2.0-or-later",
+      "spdx": "BSD-2-Clause AND (BSD-2-Clause OR GPL-2.0-or-later) AND GPL-2.0-or-later",
       "copyright": [],
       "texts": [],
       "notices": [],
@@ -3670,14 +3419,14 @@
         "/usr/share/doc/libxxhash0/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/xxhash/0.8.1-1/",
+      "source": "https://snapshot.debian.org/package/xxhash/0.8.3-2/",
       "supplier": "Organization: Josue Ortega (josue@debian.org)",
-      "detail": "source package xxhash 0.8.1-1; the copyright file names BSD-2-clause; GPL-2"
+      "detail": "source package xxhash 0.8.3-2; the copyright file names BSD-2-clause; BSD-2-clause or GPL-2+; GPL-2+"
     },
-    "pkg:deb/debian/libzstd1@1.5.4%2Bdfsg2-5?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/libzstd1@1.5.7%2Bdfsg-1%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "libzstd1",
-      "version": "1.5.4+dfsg2-5",
+      "version": "1.5.7+dfsg-1+deb13u1",
       "licence": "(BSD-3-Clause OR GPL-2.0-only) AND MIT AND Zlib",
       "spdx": "(BSD-3-Clause OR GPL-2.0-only) AND MIT AND Zlib",
       "copyright": [],
@@ -3687,14 +3436,14 @@
         "/usr/share/doc/libzstd1/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/libzstd/1.5.4%2Bdfsg2-5/",
+      "source": "https://snapshot.debian.org/package/libzstd/1.5.7%2Bdfsg-1%2Bdeb13u1/",
       "supplier": "Organization: RPM packaging team (team+pkg-rpm@tracker.debian.org)",
-      "detail": "source package libzstd 1.5.4+dfsg2-5; the copyright file names BSD-3-clause or GPL-2; Expat; zlib"
+      "detail": "source package libzstd 1.5.7+dfsg-1+deb13u1; the copyright file names BSD-3-clause or GPL-2; Expat; zlib"
     },
-    "pkg:deb/debian/login@1%3A4.13%2Bdfsg1-1%2Bdeb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/login@1%3A4.16.0-2%2Breally2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "login",
-      "version": "1:4.13+dfsg1-1+deb12u2",
+      "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3702,37 +3451,39 @@
       "notices": [],
       "inImage": [
         "/usr/share/doc/login/copyright",
-        "/usr/share/common-licenses/GPL-1",
-        "/usr/share/common-licenses/GPL-2"
+        "/usr/share/common-licenses/GPL-2",
+        "/usr/share/common-licenses/GPL-3",
+        "/usr/share/common-licenses/LGPL",
+        "/usr/share/common-licenses/LGPL-2",
+        "/usr/share/common-licenses/LGPL-2.1",
+        "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/shadow/1%3A4.13%2Bdfsg1-1%2Bdeb12u2/",
-      "supplier": "Organization: Shadow package maintainers (pkg-shadow-devel@lists.alioth.debian.org)",
-      "detail": "source package shadow 1:4.13+dfsg1-1+deb12u2; the copyright file names BSD-3-clause; GPL-1; GPL-2+; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/logsave@1.47.0-2%2Bb2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/login.defs@1%3A4.17.5-0%2Bdeb13u1?arch=all&distro=debian-13": {
       "kind": "deb",
-      "name": "logsave",
-      "version": "1.47.0-2+b2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
+      "name": "login.defs",
+      "version": "1:4.17.5-0+deb13u1",
+      "licence": "BSD-3-Clause AND GPL-1.0-only AND GPL-2.0-or-later",
+      "spdx": "BSD-3-Clause AND GPL-1.0-only AND GPL-2.0-or-later",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/logsave/copyright",
-        "/usr/share/common-licenses/Apache-2.0",
-        "/usr/share/common-licenses/GPL",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/LGPL-2"
+        "/usr/share/doc/login.defs/copyright",
+        "/usr/share/common-licenses/GPL-1",
+        "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/e2fsprogs/1.47.0-2/",
-      "supplier": "Organization: Theodore Y. Ts'o (tytso@mit.edu)",
-      "detail": "source package e2fsprogs 1.47.0-2; the copyright file names Apache-2; BSD-3-Clause; GPL or MIT-US-export; GPL-2; GPL-2+ with Texinfo exception; ISC; Kazlib; LGPL-2; Latex2e"
+      "source": "https://snapshot.debian.org/package/shadow/1%3A4.17.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Shadow package maintainers (pkg-shadow-devel@lists.alioth.debian.org)",
+      "detail": "source package shadow 1:4.17.5-0+deb13u1; the copyright file names BSD-3-clause; GPL-1; GPL-2+"
     },
-    "pkg:deb/debian/mawk@1.3.4.20200120-3.1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/mawk@1.3.4.20250131-1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "mawk",
-      "version": "1.3.4.20200120-3.1",
+      "version": "1.3.4.20250131-1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3742,14 +3493,14 @@
         "/usr/share/doc/mawk/copyright",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/mawk/1.3.4.20200120-3.1/",
+      "source": "https://snapshot.debian.org/package/mawk/1.3.4.20250131-1/",
       "supplier": "Organization: Boyuan Yang (byang@debian.org)",
-      "detail": "source package mawk 1.3.4.20200120-3.1; the copyright file names CC-BY-3.0; GPL-2; X11"
+      "detail": "source package mawk 1.3.4.20250131-1; the copyright file names CC-BY-3.0; GPL-2.0-only; X11"
     },
-    "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/mount@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "mount",
-      "version": "2.38.1-5+deb12u3",
+      "version": "2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3764,14 +3515,14 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/ncurses-base@6.4-4?arch=all&distro=debian-12": {
+    "pkg:deb/debian/ncurses-base@6.5%2B20250216-2?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "ncurses-base",
-      "version": "6.4-4",
+      "version": "6.5+20250216-2",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3780,14 +3531,14 @@
       "inImage": [
         "/usr/share/doc/ncurses-base/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/ncurses/6.4-4/",
-      "supplier": "Organization: Craig Small (csmall@debian.org)",
-      "detail": "source package ncurses 6.4-4; the copyright file names BSD-3-clause; MIT/X11; X11"
+      "source": "https://snapshot.debian.org/package/ncurses/6.5%2B20250216-2/",
+      "supplier": "Organization: Ncurses Maintainers (ncurses@packages.debian.org)",
+      "detail": "source package ncurses 6.5+20250216-2; the copyright file names BSD-3-clause; MIT/X11; X11"
     },
-    "pkg:deb/debian/ncurses-bin@6.4-4?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/ncurses-bin@6.5%2B20250216-2?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "ncurses-bin",
-      "version": "6.4-4",
+      "version": "6.5+20250216-2",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3796,16 +3547,35 @@
       "inImage": [
         "/usr/share/doc/ncurses-bin/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/ncurses/6.4-4/",
-      "supplier": "Organization: Craig Small (csmall@debian.org)",
-      "detail": "source package ncurses 6.4-4; the copyright file names BSD-3-clause; MIT/X11; X11"
+      "source": "https://snapshot.debian.org/package/ncurses/6.5%2B20250216-2/",
+      "supplier": "Organization: Ncurses Maintainers (ncurses@packages.debian.org)",
+      "detail": "source package ncurses 6.5+20250216-2; the copyright file names BSD-3-clause; MIT/X11; X11"
     },
-    "pkg:deb/debian/passwd@1%3A4.13%2Bdfsg1-1%2Bdeb12u2?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1?arch=amd64&distro=debian-13": {
+      "kind": "deb",
+      "name": "openssl-provider-legacy",
+      "version": "3.5.10-1~deb13u1",
+      "licence": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
+      "spdx": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
+      "copyright": [],
+      "texts": [],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/openssl-provider-legacy/copyright",
+        "/usr/share/common-licenses/Apache-2.0",
+        "/usr/share/common-licenses/Artistic",
+        "/usr/share/common-licenses/GPL-1"
+      ],
+      "source": "https://snapshot.debian.org/package/openssl/3.5.10-1~deb13u1/",
+      "supplier": "Organization: Debian OpenSSL Team (pkg-openssl-devel@alioth-lists.debian.net)",
+      "detail": "source package openssl 3.5.10-1~deb13u1; the copyright file names Apache-2.0; Artistic or GPL-1+"
+    },
+    "pkg:deb/debian/passwd@1%3A4.17.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "passwd",
-      "version": "1:4.13+dfsg1-1+deb12u2",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
+      "version": "1:4.17.5-0+deb13u1",
+      "licence": "BSD-3-Clause AND GPL-1.0-only AND GPL-2.0-or-later",
+      "spdx": "BSD-3-Clause AND GPL-1.0-only AND GPL-2.0-or-later",
       "copyright": [],
       "texts": [],
       "notices": [],
@@ -3814,14 +3584,14 @@
         "/usr/share/common-licenses/GPL-1",
         "/usr/share/common-licenses/GPL-2"
       ],
-      "source": "https://snapshot.debian.org/package/shadow/1%3A4.13%2Bdfsg1-1%2Bdeb12u2/",
+      "source": "https://snapshot.debian.org/package/shadow/1%3A4.17.5-0%2Bdeb13u1/",
       "supplier": "Organization: Shadow package maintainers (pkg-shadow-devel@lists.alioth.debian.org)",
-      "detail": "source package shadow 1:4.13+dfsg1-1+deb12u2; the copyright file names BSD-3-clause; GPL-1; GPL-2+; public-domain"
+      "detail": "source package shadow 1:4.17.5-0+deb13u1; the copyright file names BSD-3-clause; GPL-1; GPL-2+"
     },
-    "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "perl-base",
-      "version": "5.36.0-7+deb12u4",
+      "version": "5.40.1-6+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3834,14 +3604,14 @@
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/perl/5.36.0-7%2Bdeb12u4/",
+      "source": "https://snapshot.debian.org/package/perl/5.40.1-6%2Bdeb13u1/",
       "supplier": "Organization: Niko Tyni (ntyni@debian.org)",
-      "detail": "source package perl 5.36.0-7+deb12u4; the copyright file names Artistic; Artistic or GPL-1+ or Artistic-dist; Artistic-dist; BSD-3-clause; BSD-3-clause-with-weird-numbering; BZIP; CC0-1.0; DONT-CHANGE-THE-GPL; Expat; Expat or GPL-1+ or Artistic; GPL-1+ or Artistic; GPL-1+ or Artistic or Artistic-dist; GPL-1+ or Artistic, and BSD-3-clause-GENERIC; GPL-1+ or Artistic, and BSD-4-clause-POWERDOG; GPL-1+ or Artistic, and Expat; GPL-1+ or Artistic, and Unicode; GPL-2+ or Artistic; GPL-3+-WITH-BISON-EXCEPTION; REGCOMP, and GPL-1+ or Artistic; RRA-KEEP-THIS-NOTICE; SDBM-PUBLIC-DOMAIN; TEXT-TABS; Unicode; ZLIB"
+      "detail": "source package perl 5.40.1-6+deb13u1; the copyright file names Artistic; Artistic or GPL-1+; Artistic or GPL-1+ or Artistic-dist; Artistic-dist; BSD-3-clause; BSD-3-clause-with-weird-numbering; BZIP; CC0-1.0; DONT-CHANGE-THE-GPL; Expat; Expat or GPL-1+ or Artistic; FSFAP; GPL-1+ or Artistic; GPL-1+ or Artistic or Artistic-dist; GPL-1+ or Artistic, and BSD-3-clause-GENERIC; GPL-1+ or Artistic, and BSD-4-clause-POWERDOG; GPL-1+ or Artistic, and Expat; GPL-1+ or Artistic, and Unicode; GPL-2+ or Artistic; GPL-3+-WITH-BISON-EXCEPTION; REGCOMP, and GPL-1+ or Artistic; SDBM-PUBLIC-DOMAIN; TEXT-TABS; Unicode; ZLIB"
     },
-    "pkg:deb/debian/sed@4.9-1%2Bdeb12u1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/sed@4.9-2%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "sed",
-      "version": "4.9-1+deb12u1",
+      "version": "4.9-2+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3852,14 +3622,31 @@
         "/usr/share/common-licenses/GFDL-1.3",
         "/usr/share/common-licenses/GPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/sed/4.9-1%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/sed/4.9-2%2Bdeb13u1/",
       "supplier": "Organization: Clint Adams (clint@debian.org)",
-      "detail": "source package sed 4.9-1+deb12u1; the copyright file names BSD-4-clause-UC; BSL-1; GFDL-NIV-1.3+; GPL-3+; GPL-3+ and ISC; X11; pcre"
+      "detail": "source package sed 4.9-2+deb13u1; the copyright file names BSD-4-clause-UC; BSL-1; GFDL-NIV-1.3+; GPL-3+; GPL-3+ and ISC; X11; pcre"
     },
-    "pkg:deb/debian/sysvinit-utils@3.06-4?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/sqv@1.3.0-3%2Bb2?arch=amd64&distro=debian-13": {
+      "kind": "deb",
+      "name": "sqv",
+      "version": "1.3.0-3+b2",
+      "licence": "NOASSERTION",
+      "spdx": "NOASSERTION",
+      "copyright": [],
+      "texts": [],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/sqv/copyright",
+        "/usr/share/common-licenses/LGPL-2"
+      ],
+      "source": "https://snapshot.debian.org/package/rust-sequoia-sqv/1.3.0-3/",
+      "supplier": "Organization: Debian Rust Maintainers (pkg-rust-maintainers@alioth-lists.debian.net)",
+      "detail": "source package rust-sequoia-sqv 1.3.0-3; the copyright file names LGPL-2.0-or-later"
+    },
+    "pkg:deb/debian/sysvinit-utils@3.14-4?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "sysvinit-utils",
-      "version": "3.06-4",
+      "version": "3.14-4",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3868,16 +3655,17 @@
       "inImage": [
         "/usr/share/doc/sysvinit-utils/copyright",
         "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/GPL-3"
+        "/usr/share/common-licenses/GPL-3",
+        "/usr/share/common-licenses/LGPL-2.1"
       ],
-      "source": "https://snapshot.debian.org/package/sysvinit/3.06-4/",
+      "source": "https://snapshot.debian.org/package/sysvinit/3.14-4/",
       "supplier": "Organization: Debian sysvinit maintainers (debian-init-diversity@chiark.greenend.org.uk)",
-      "detail": "source package sysvinit 3.06-4; the copyright file names GPL-2.0; GPL-2.0+; GPL-3.0"
+      "detail": "source package sysvinit 3.14-4; the copyright file names GPL-2.0; GPL-2.0+; GPL-3.0; LGPL-2.1+"
     },
-    "pkg:deb/debian/tar@1.34%2Bdfsg-1.2%2Bdeb12u1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "tar",
-      "version": "1.34+dfsg-1.2+deb12u1",
+      "version": "1.35+dfsg-3.1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3887,16 +3675,17 @@
         "/usr/share/doc/tar/copyright",
         "/usr/share/common-licenses/GPL-2",
         "/usr/share/common-licenses/GPL-3",
+        "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/tar/1.34%2Bdfsg-1.2%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/tar/1.35%2Bdfsg-3.1/",
       "supplier": "Organization: Janos Lenart (ocsi@debian.org)",
-      "detail": "source package tar 1.34+dfsg-1.2+deb12u1; the copyright file names GPL-2+; GPL-3+; GPL-3+ with Bison exception; LGPL-3+"
+      "detail": "source package tar 1.35+dfsg-3.1; the copyright file names GPL-2+; GPL-3+; GPL-3+ with Bison exception; LGPL-2.1+; LGPL-3+"
     },
-    "pkg:deb/debian/tzdata@2026f-0%2Bdeb12u1?arch=all&distro=debian-12": {
+    "pkg:deb/debian/tzdata@2026f-0%2Bdeb13u1?arch=all&distro=debian-13": {
       "kind": "deb",
       "name": "tzdata",
-      "version": "2026f-0+deb12u1",
+      "version": "2026f-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3905,31 +3694,14 @@
       "inImage": [
         "/usr/share/doc/tzdata/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/tzdata/2026f-0%2Bdeb12u1/",
+      "source": "https://snapshot.debian.org/package/tzdata/2026f-0%2Bdeb13u1/",
       "supplier": "Organization: GNU Libc Maintainers (debian-glibc@lists.debian.org)",
-      "detail": "source package tzdata 2026f-0+deb12u1; the copyright file names public-domain"
+      "detail": "source package tzdata 2026f-0+deb13u1; the copyright file names public-domain"
     },
-    "pkg:deb/debian/usr-is-merged@37~deb12u1?arch=all&distro=debian-12": {
-      "kind": "deb",
-      "name": "usr-is-merged",
-      "version": "37~deb12u1",
-      "licence": "GPL-2.0-or-later",
-      "spdx": "GPL-2.0-or-later",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/usr-is-merged/copyright",
-        "/usr/share/common-licenses/GPL-2"
-      ],
-      "source": "https://snapshot.debian.org/package/usrmerge/37~deb12u1/",
-      "supplier": "Organization: Marco d'Itri (md@linux.it)",
-      "detail": "source package usrmerge 37~deb12u1; the copyright file names GPL-2+"
-    },
-    "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "util-linux",
-      "version": "2.38.1-5+deb12u3",
+      "version": "2.41.5-0+deb13u1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -3944,36 +3716,14 @@
         "/usr/share/common-licenses/LGPL-2.1",
         "/usr/share/common-licenses/LGPL-3"
       ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
+      "source": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "supplier": "Organization: Chris Hofstaedtler (zeha@debian.org)",
+      "detail": "source package util-linux 2.41.5-0+deb13u1; the copyright file names BSD-2-clause; BSD-3-clause; BSD-4-clause; BSLA; Expat; GPL-2; GPL-2+; GPL-3+; ISC; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; public-domain"
     },
-    "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u3?arch=amd64&distro=debian-12": {
-      "kind": "deb",
-      "name": "util-linux-extra",
-      "version": "2.38.1-5+deb12u3",
-      "licence": "NOASSERTION",
-      "spdx": "NOASSERTION",
-      "copyright": [],
-      "texts": [],
-      "notices": [],
-      "inImage": [
-        "/usr/share/doc/util-linux-extra/copyright",
-        "/usr/share/common-licenses/GPL-2",
-        "/usr/share/common-licenses/GPL-3",
-        "/usr/share/common-licenses/LGPL",
-        "/usr/share/common-licenses/LGPL-2",
-        "/usr/share/common-licenses/LGPL-2.1",
-        "/usr/share/common-licenses/LGPL-3"
-      ],
-      "source": "https://snapshot.debian.org/package/util-linux/2.38.1-5%2Bdeb12u3/",
-      "supplier": "Organization: util-linux packagers (util-linux@packages.debian.org)",
-      "detail": "source package util-linux 2.38.1-5+deb12u3; the copyright file names BSD-3-clause; BSD-4-clause; BSLA; GPL-2; GPL-2+; GPL-3+; LGPL; LGPL-2+; LGPL-2.1+; LGPL-3+; MIT; public-domain"
-    },
-    "pkg:deb/debian/zlib1g@1%3A1.2.13.dfsg-1?arch=amd64&distro=debian-12": {
+    "pkg:deb/debian/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1?arch=amd64&distro=debian-13": {
       "kind": "deb",
       "name": "zlib1g",
-      "version": "1:1.2.13.dfsg-1",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
       "licence": "Zlib",
       "spdx": "Zlib",
       "copyright": [],
@@ -3982,9 +3732,9 @@
       "inImage": [
         "/usr/share/doc/zlib1g/copyright"
       ],
-      "source": "https://snapshot.debian.org/package/zlib/1%3A1.2.13.dfsg-1/",
+      "source": "https://snapshot.debian.org/package/zlib/1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1/",
       "supplier": "Organization: Mark Brown (broonie@debian.org)",
-      "detail": "source package zlib 1:1.2.13.dfsg-1; the copyright file names Zlib"
+      "detail": "source package zlib 1:1.3.dfsg+really1.3.1-1+deb13u1; the copyright file names Zlib"
     }
   },
   "texts": {
@@ -3993,23 +3743,23 @@
       "sha256": "c71c7630ad9726c4c367826f240eba85a901afefb3578861e10f889d1d9f7288"
     },
     "2": {
-      "title": "MIT",
-      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
-    },
-    "3": {
       "title": "Apache-2.0",
       "sha256": "15e051ca3d9a2c8689118eda706fb2b0e1ff9aa37a1278a83702e92cb832b8c7"
     },
-    "4": {
+    "3": {
       "title": "CC-BY-4.0",
       "sha256": "8cd101d1f319138b175e279b86ef0e60846e9ac9824fc3b9fbe25b6631ec4446"
     },
-    "5": {
+    "4": {
       "title": "Apache-2.0",
       "sha256": "58b6def1dbd7655f9a01773aa7ecad5c7632b0af497448053e4413c507f086e3"
     },
+    "5": {
+      "title": "MIT",
+      "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+    },
     "6": {
-      "title": "SIL OPEN FONT LICENSE",
+      "title": "OFL-1.1",
       "sha256": "4e492e300c5eb2e3a96344bf77f46865d545f4f178131ac8fce54ab8be0edce7"
     },
     "7": {
@@ -4194,107 +3944,107 @@
     },
     "52": {
       "title": "is-animated, bundled in next",
-      "sha256": "4cc0cad8914fb1a88b091fbe460d118f5fe83d9a7ecf10d6b53a3f19866a86a5"
+      "sha256": "1ee131a32fe2c706a02c0908e20233142f76d3fbce54149d069f0b23f19c67ca"
     },
     "53": {
-      "title": "jest-worker, bundled in next",
-      "sha256": "a80c79b8f80e824c8ea0612b7abadb9c92c48673cf0adc20b2a7f43e2b19faa0"
-    },
-    "54": {
       "title": "json5, bundled in next",
       "sha256": "5b43c9cb06b2f11a0a141c88a9f2852452240d208bfcd5d00d67c2e8e2e4f480"
     },
-    "55": {
+    "54": {
       "title": "loader-runner, bundled in next",
       "sha256": "e0c83c64e9965054867a99e8f9d88cb45e640dd74a1265a837c98d63ff336213"
     },
-    "56": {
+    "55": {
       "title": "loader-utils, bundled in next",
       "sha256": "2af12ca8b612a22e6659ae68e0e59ee7ac792718c45524a989b512c49c5f5879"
     },
-    "57": {
+    "56": {
       "title": "lodash.curry, bundled in next",
       "sha256": "95da58f9567fa87531d5516b69c1b369bc99a645c87b35c9d5ce339c91ff172a"
     },
-    "58": {
+    "57": {
       "title": "lru-cache, bundled in next",
       "sha256": "9647e3a9f36678c1344722f4d1f9804e127af21329586c477c0af12c087336d4"
     },
-    "59": {
+    "58": {
       "title": "nanoid, bundled in next",
       "sha256": "33dc6a453e22e1f848a633be48c178791c3b07c70910c646f460e0100882aebe"
     },
-    "60": {
+    "59": {
       "title": "neo-async, bundled in next",
       "sha256": "fe4e52022671eb1f5b2f2412d3f1d8f7334208cc47a3e58f7b40ffd189325943"
     },
-    "61": {
+    "60": {
       "title": "node-html-parser, bundled in next",
       "sha256": "ea75e9321945b7f0bc4644da1e404ad76ce55e9bc05cae3b2f5f2d973aede83b"
     },
-    "62": {
+    "61": {
       "title": "ora, bundled in next",
       "sha256": "1529f88b3675095087120854c6fa2cc1113ab2da2f88c4f6aa4ffe52e98ef81b"
     },
-    "63": {
+    "62": {
       "title": "os-browserify, bundled in next",
       "sha256": "2ffcb17596cad32cb1a3140abf505abedbc7f3278df6b532567c25eae160c1bc"
     },
-    "64": {
+    "63": {
       "title": "path-browserify, bundled in next",
       "sha256": "869fa90d87e49610b8b61e343ee31339383c85317ad9bfd95c88a213919da116"
     },
-    "65": {
+    "64": {
       "title": "path-to-regexp, bundled in next",
       "sha256": "e257f36bcf5eed0516fea6522eb52e185f044a035538240f9e504e9239de11c0"
     },
-    "66": {
+    "65": {
       "title": "picomatch, bundled in next",
       "sha256": "9219a3ebed1d1e1bc469cc605ca626c8433997a1a3013aba1338e03e381bbe11"
     },
-    "67": {
+    "66": {
       "title": "postcss-flexbugs-fixes, bundled in next",
       "sha256": "fd7f69f19b508caaa0994cceea72f53b256ef5f9a555f9990f2e9e8f155a41dd"
     },
-    "68": {
+    "67": {
       "title": "postcss-modules-extract-imports, bundled in next",
       "sha256": "3cb99eaa23b0103fa213a1d8443d103bba82b3b01554180b91f11458f1b3206e"
     },
-    "69": {
+    "68": {
       "title": "postcss-modules-local-by-default, bundled in next",
       "sha256": "01387efc86f06528c87f708ae3da537189d0f3443e9989ba87ea9170383e5749"
     },
-    "70": {
+    "69": {
       "title": "postcss-modules-scope, bundled in next",
       "sha256": "655287aefbf8e292057318c385d77767b1dd9819c87709fd26730b7090efe4d9"
     },
-    "71": {
+    "70": {
       "title": "postcss-preset-env, bundled in next",
       "sha256": "1fb919dfe5bbfd91e5e38642b1d593ec2a0dc918ead663a2cb72c0f4f6a8c60b"
     },
-    "72": {
+    "71": {
       "title": "postcss-safe-parser, bundled in next",
       "sha256": "b02d6103a91d0da4a4d44a92fa1a7ca74fec0a9793afd30c1dd019494fc1d52c"
     },
-    "73": {
+    "72": {
       "title": "postcss-value-parser, bundled in next",
       "sha256": "702bc24f203f1b03f95bed4e0c502ce7fd305949e1f419771e908980e457d365"
     },
-    "74": {
+    "73": {
       "title": "process, bundled in next",
       "sha256": "ec35edfcd130a68eebfc7a5c32ce1d3a7688f8771c14437916b2772640d2d0b0"
     },
-    "75": {
+    "74": {
       "title": "querystring-es3, bundled in next",
       "sha256": "e3cce126afea63a69c0e5d68dce4ff95905140038c3a6af94d7ecf0a5f8ea3a5"
     },
-    "76": {
+    "75": {
       "title": "raw-body, bundled in next",
       "sha256": "cb3a50ce5647a7cb87b3dedb59a006962ea13492a142695ca687921e4fd1638e"
     },
-    "77": {
+    "76": {
       "title": "react-builtin, bundled in next",
       "sha256": "cf9b17822d1fcd4ff32ccbe14183386fb3adf6f2ff92dc184130823f7fc28173"
+    },
+    "77": {
+      "title": "react-refresh 0.12.0, bundled in next",
+      "sha256": "a80c79b8f80e824c8ea0612b7abadb9c92c48673cf0adc20b2a7f43e2b19faa0"
     },
     "78": {
       "title": "regenerator-runtime 0.13.4, bundled in next",

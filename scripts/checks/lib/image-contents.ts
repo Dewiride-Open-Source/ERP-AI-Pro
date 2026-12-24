@@ -440,6 +440,7 @@ export const forbiddenRules: readonly ForbiddenRule[] = [
   { test: (path) => /^sharp-.*\.node$/.test(posix.basename(path)), reason: "the sharp native addon" },
   { test: (path) => holdsPackage(path, "sharp"), reason: "the sharp package" },
   { test: (path) => holdsPackage(path, "@img"), reason: "a package of sharp's @img scope" },
+  { test: (path) => /(?:^|\/)node_modules\/@next\/safe-image-optimization/.test(path), reason: "the image optimizer of Next.js, which the web image keeps out" },
 ];
 
 export const listedPathsPerRule = 10;

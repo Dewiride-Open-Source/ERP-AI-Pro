@@ -32,6 +32,13 @@ const npmPackage = (name: string, licence: string): PackageLicence => ({
   evidence: { kind: 'declared', licence },
 });
 
+const fontReview: ReviewedPackage = {
+  ecosystem: 'npm',
+  name: 'contoso-fonts',
+  evidence: { kind: 'declared', licence: 'CONTOSO FONT LICENSE' },
+  reason: 'CONTOSO-FONT.txt read',
+};
+
 const sha256 = (content: string): string => createHash('sha256').update(content).digest('hex');
 
 const nuspec = (metadata: string): string =>
@@ -120,8 +127,10 @@ test('a free-text licence is refused unless the package is reviewed', () => {
     assert.equal(satisfiesPolicy(licence), false, licence);
     assert.equal(isWithinPolicy(npmPackage('left-pad', licence)), false, licence);
   }
-  assert.equal(isWithinPolicy(npmPackage('geist', 'SIL OPEN FONT LICENSE')), true);
-  assert.equal(isWithinPolicy({ ...npmPackage('geist', 'SIL OPEN FONT LICENSE'), ecosystem: 'nuget' }), false);
+  const font = npmPackage('contoso-fonts', 'CONTOSO FONT LICENSE');
+  assert.equal(isWithinPolicy(font), false);
+  assert.equal(isWithinPolicy(font, [fontReview]), true);
+  assert.equal(isWithinPolicy({ ...font, ecosystem: 'nuget' }, [fontReview]), false);
   assert.equal(isWithinPolicy(nugetPackageLicence('Contoso.Native', '1.0.0', { kind: 'file', file: 'LICENSE.txt' }, Buffer.from('CONTOSO TERMS'))), false);
   assert.equal(isWithinPolicy(nugetPackageLicence('Contoso.Native', '1.0.0', { kind: 'url', url: 'https://contoso.example/licence' })), false);
   assert.equal(isWithinPolicy(nugetPackageLicence('Contoso.Native', '1.0.0', { kind: 'missing' })), false);
@@ -130,7 +139,7 @@ test('a free-text licence is refused unless the package is reviewed', () => {
 test('a reviewed package passes only while its licence evidence equals the pinned evidence', () => {
   const terms = 'CONTOSO NATIVE LICENSE TERMS\n';
   const reviewed: ReviewedPackage[] = [
-    { ecosystem: 'npm', name: 'contoso-fonts', evidence: { kind: 'declared', licence: 'CONTOSO FONT LICENSE' }, reason: 'CONTOSO-FONT.txt read' },
+    fontReview,
     { ecosystem: 'nuget', name: 'Contoso.Native', evidence: { kind: 'file', sha256: sha256(terms) }, reason: 'LICENSE.txt read' },
     { ecosystem: 'nuget', name: 'Contoso.Linked', evidence: { kind: 'url', url: 'https://contoso.example/licence' }, reason: 'the linked page read' },
   ];
@@ -287,30 +296,24 @@ test('the command line reports every package outside the policy', (t) => {
   const allowedNpm = [
     pnpmEntry('react', 'MIT', ['19.2.0', '18.3.1']),
     pnpmEntry('@img/sharp-linux-x64', 'Apache-2.0 AND LGPL-3.0-or-later'),
-    pnpmEntry('geist', 'SIL OPEN FONT LICENSE'),
   ];
   writeListing(allowedNpm);
   const cleanNpm = run('npm', '--from', listing);
   assert.equal(cleanNpm.status, 0, cleanNpm.stderr);
-  assert.match(cleanNpm.stdout, /licences ok: 4 npm packages/);
+  assert.match(cleanNpm.stdout, /licences ok: 3 npm packages/);
 
   writeListing([
     ...allowedNpm,
     pnpmEntry('copyleft', 'GPL-3.0-only'),
     pnpmEntry('fonts-elsewhere', 'SIL OPEN FONT LICENSE'),
     pnpmEntry('closed', 'UNLICENSED'),
-    pnpmEntry('geist', 'SIL OPEN FONT LICENSE 2.0', ['2.0.0']),
   ]);
   const failingNpm = run('npm', '--from', listing);
   assert.equal(failingNpm.status, 1);
   assert.match(failingNpm.stderr, /^ {2}closed 1\.0\.0: UNLICENSED$/m);
   assert.match(failingNpm.stderr, /^ {2}copyleft 1\.0\.0: GPL-3\.0-only$/m);
   assert.match(failingNpm.stderr, /^ {2}fonts-elsewhere 1\.0\.0: SIL OPEN FONT LICENSE$/m);
-  assert.match(
-    failingNpm.stderr,
-    /^ {2}geist 2\.0\.0: SIL OPEN FONT LICENSE 2\.0 \(licence changed since it was reviewed as declared licence "SIL OPEN FONT LICENSE"; read it again and update reviewedPackages\)$/m,
-  );
-  assert.doesNotMatch(failingNpm.stderr, /react|sharp|geist 1\.0\.0/);
+  assert.doesNotMatch(failingNpm.stderr, /react|sharp/);
 
   const packages = join(directory, 'packages');
   const writePackageFile = (name: string, version: string, file: string, content: string) => {

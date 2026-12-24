@@ -65,7 +65,6 @@ const runtimeVersions: Readonly<Record<string, string>> = {
   ".NET Runtime": "DOTNET_VERSION",
   "ASP.NET Core Runtime": "ASPNET_VERSION",
   "Node.js": "NODE_VERSION",
-  yarn: "YARN_VERSION",
   Caddy: "CADDY_VERSION",
 };
 

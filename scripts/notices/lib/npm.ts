@@ -12,7 +12,7 @@ const licenceFile = /^(?!.*(?:3rd|third)-?party)(?:licen[cs]e|copying)(?:[.-].*)
 const noticeFile = /^(?:notice(?:\..*)?|(?:licen[cs]e|notice)[.-]?(?:3rd|third)-?party.*)$/i;
 const shortestLicenceText = 100;
 
-export const excludedFromWebImage = (name: string): boolean => name === "sharp" || name.startsWith("@img/");
+export const excludedFromWebImage = (name: string): boolean => name === "sharp" || name.startsWith("@img/") || name.startsWith("@next/safe-image-optimization");
 
 export function declaredLicence(manifest: PackageManifest): string | undefined {
   if (typeof manifest.license === "string") return manifest.license;
@@ -149,29 +149,15 @@ function copyrightBefore(text: string, marker: RegExp): string[] {
 
 export function nodeRuntimeComponents(files: ImageFiles, env: Readonly<Record<string, string>>): Component[] {
   const nodeVersion = env.NODE_VERSION;
-  const yarnVersion = env.YARN_VERSION;
   if (nodeVersion === undefined) throw new Error("the Node.js base image sets no NODE_VERSION");
   const nodeLicence = files.text("usr/local/LICENSE");
   if (nodeLicence === undefined) throw new Error("the Node.js base image has no /usr/local/LICENSE");
-  const tool = (path: string, name: string, licencePath: string, repository: string): Component => {
-    const manifest = manifestIn(files, `${path}/package.json`);
-    const version = manifest.version ?? "";
-    const licence = files.text(licencePath);
-    return {
-      purl: npmPurl(name, version),
-      kind: "runtime",
-      name,
-      version,
-      licence: spdxExpression(declaredLicence(manifest) ?? "") ?? noAssertion,
-      copyright: licence === undefined ? [] : uniqueLines(splitCopyright(licence).copyright),
-      texts: [],
-      notices: [],
-      inImage: [`/${licencePath}`, ...(files.list(`${path}/node_modules`).length > 0 ? [`/${path}/node_modules`] : [])],
-      source: `https://github.com/${repository}/tree/v${version}`,
-      detail: `part of the Node.js base image; ${licence === undefined ? "its licence is named in its package.json" : `its licence is /${licencePath}`}${files.list(`${path}/node_modules`).length > 0 ? `, and the packages it bundles keep their licence files in /${path}/node_modules` : ""}`,
-    };
-  };
-  const yarnFolder = files.list("opt").find((entry) => /^opt\/yarn-v/.test(entry.path))?.path;
+  const npmFolder = "usr/local/lib/node_modules/npm";
+  const npmManifest = manifestIn(files, `${npmFolder}/package.json`);
+  const npmVersion = npmManifest.version;
+  if (npmVersion === undefined) throw new Error(`/${npmFolder}/package.json names no version`);
+  const npmLicence = files.text(`${npmFolder}/LICENSE`);
+  if (npmLicence === undefined) throw new Error(`the Node.js base image has no /${npmFolder}/LICENSE`);
   return [
     {
       purl: genericPurl("node", nodeVersion, { download_url: `https://nodejs.org/dist/v${nodeVersion}/node-v${nodeVersion}-linux-x64.tar.xz` }),
@@ -186,8 +172,18 @@ export function nodeRuntimeComponents(files: ImageFiles, env: Readonly<Record<st
       source: `https://github.com/nodejs/node/tree/v${nodeVersion}`,
       detail: "the runtime of the Node.js base image; /usr/local/LICENSE holds its licence and those of the libraries it bundles",
     },
-    tool("usr/local/lib/node_modules/npm", "npm", "usr/local/lib/node_modules/npm/LICENSE", "npm/cli"),
-    tool("usr/local/lib/node_modules/corepack", "corepack", "usr/local/lib/node_modules/corepack/LICENSE.md", "nodejs/corepack"),
-    ...(yarnFolder === undefined || yarnVersion === undefined ? [] : [tool(yarnFolder, "yarn", `${yarnFolder}/LICENSE`, "yarnpkg/yarn")]),
+    {
+      purl: npmPurl("npm", npmVersion),
+      kind: "runtime",
+      name: "npm",
+      version: npmVersion,
+      licence: spdxExpression(declaredLicence(npmManifest) ?? "") ?? noAssertion,
+      copyright: uniqueLines(splitCopyright(npmLicence).copyright),
+      texts: [],
+      notices: [],
+      inImage: [`/${npmFolder}/LICENSE`, `/${npmFolder}/node_modules`],
+      source: `https://github.com/npm/cli/tree/v${npmVersion}`,
+      detail: `part of the Node.js base image; its licence is /${npmFolder}/LICENSE, and the packages it bundles keep their licence files in /${npmFolder}/node_modules`,
+    },
   ];
 }

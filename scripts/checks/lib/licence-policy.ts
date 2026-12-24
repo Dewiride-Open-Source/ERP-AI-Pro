@@ -38,12 +38,6 @@ export interface ReviewedPackage {
 
 export const reviewedPackages: readonly ReviewedPackage[] = [
   {
-    ecosystem: "npm",
-    name: "geist",
-    evidence: { kind: "declared", licence: "SIL OPEN FONT LICENSE" },
-    reason: "SIL Open Font License 1.1 (OFL-1.1), declared in package.json as the free text \"SIL OPEN FONT LICENSE\"; LICENSE.txt read",
-  },
-  {
     ecosystem: "nuget",
     name: "Apache.Arrow",
     evidence: { kind: "file", sha256: "f49cc7be44c8d4b6efffed6ac00026f2ff2146310f040350b50be30ed3f9c570" },

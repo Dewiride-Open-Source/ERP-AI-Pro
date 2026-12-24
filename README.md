@@ -24,7 +24,7 @@ The roadmap runs from user management through clients, vendors, GST-compliant fi
 backend/     .NET solution — BuildingBlocks/, Hosts/{Api,Composition,HealthProbe,Migrator}, Modules/<Domain>/<Module>/, Tests/
 frontend/    pnpm workspace — apps/web (Next.js), packages/{api-client,config,ui}, e2e (Playwright)
 infra/       Dockerfiles and Compose files
-scripts/     roadmap CLI, verification runner, repository checks, API client generation (Node 24, zero dependencies)
+scripts/     roadmap CLI, verification runner, repository checks, API client generation (Node 26, zero dependencies)
 docs/        roadmap, architecture, guides, operations, ADRs, contributor licence agreements (cla/), configuration and routing registers, the OpenAPI document
 .github/     workflows, composite actions, Dependabot, CodeQL configuration, templates
 ```
