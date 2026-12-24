@@ -33,14 +33,16 @@ Options:
                     the Microsoft Entra admin, the users and rights
                     database.sh converges, with nothing left for it to change.
   --entra           Check the Entra app registrations (with their optional
-                    claims and front-channel logout URLs), service principals,
-                    certificates (each registration signing in with its
-                    current certificate alone, the client certificates of the
-                    runtime, the migrator and the backup only in the
-                    operations vault), the backup encryption certificate (RSA
-                    4096, key encipherment only, exportable, only in the
-                    operations vault), role assignments and identity keys
-                    written by entra.sh instead of the provisioned resources.
+                    claims, front-channel logout URLs and Microsoft Graph
+                    permissions, exactly those entra.sh grants), service
+                    principals, certificates (each registration signing in
+                    with its current certificate alone, the client
+                    certificates of the runtime, the migrator and the backup
+                    only in the operations vault), the backup encryption
+                    certificate (RSA 4096, key encipherment only, exportable,
+                    only in the operations vault), role assignments and
+                    identity keys written by entra.sh instead of the
+                    provisioned resources.
   --labels          Check the seeded settings, feature flags and Key Vault
                     references written by seed.sh: every value of
                     infra/appconfig is read back (a reference only under the
@@ -50,7 +52,9 @@ Options:
                     compared with their storage accounts, and the
                     data-protection key identifier it writes under local-dev
                     and production is compared with the key in the matching
-                    vault.
+                    vault. Where email.sh has turned the emails on, their
+                    settings are complete, and the production mailbox exists,
+                    is named as the sender and refuses sign-ins.
   --params <file>   Parameter file (default: scripts/azure/params.env).
   --help            Show this help.'
 
@@ -66,6 +70,8 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib/graph.sh"
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/sql.sh"
 # shellcheck source=lib/storage.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/storage.sh"
+# shellcheck source=lib/email.sh
+source "$(dirname -- "${BASH_SOURCE[0]}")/lib/email.sh"
 
 readonly SENTINEL_KEY='Erp:Sentinel'
 readonly LABELS=(local-dev production)
@@ -709,7 +715,7 @@ verify_required_resource_access() {
 
 verify_application_permission_grant() {
   local principal_id="$1" app_id="$2" display_name="$3"
-  local granted
+  local granted others
   if ! granted="$(application_permission_assignment_id "$principal_id" 2>&1)"; then
     fail "'$display_name' Microsoft Graph application consent granted (query failed: $(query_error_summary "$granted"))"
     return 0
@@ -718,6 +724,13 @@ verify_application_permission_grant() {
     pass "'$display_name' Microsoft Graph application consent covers ${GRAPH_ROLE_VALUES[*]}"
   else
     fail "'$display_name' Microsoft Graph application consent covers ${GRAPH_ROLE_VALUES[*]}; $ENTRA_HINT or, as Privileged Role Administrator: az ad app permission admin-consent --id $app_id"
+  fi
+  if ! others="$(other_application_permission_ids "$principal_id" 2>&1)"; then
+    fail "'$display_name' holds no other Microsoft Graph application permission (query failed: $(query_error_summary "$others"))"
+  elif [[ -z "$others" ]]; then
+    pass "'$display_name' holds no other Microsoft Graph application permission"
+  else
+    fail "'$display_name' holds no other Microsoft Graph application permission (it also holds ${others//$'\n'/, }): Mail.Send granted there would let the ERP send as every mailbox of the tenant, past its Exchange role over one ($EMAIL_RUNBOOK)"
   fi
 }
 
@@ -1118,6 +1131,46 @@ verify_provisioned_endpoints() {
   verify_data_protection_key_identifier production "$ERP_AZURE_KEYVAULT_PROD_NAME"
 }
 
+verify_email_sender_account() {
+  local address="$1" name="$2"
+  local account_id display_name enabled
+  if ! account_id="$(sender_account_field "$address" id 2>&1)"; then
+    fail "$address is an account of the tenant (query failed: $(query_error_summary "$account_id"))"
+    return 0
+  fi
+  if [[ -z "$account_id" ]]; then
+    fail "$address is an account of the tenant; create the shared mailbox ($EMAIL_RUNBOOK)"
+    return 0
+  fi
+  display_name="$(sender_account_field "$address" displayName 2>&1)" || display_name="query failed: $(query_error_summary "$display_name")"
+  assert_equals_exact "$address is called '$name', the name people see" "$name" "$display_name"
+  enabled="$(sender_account_field "$address" accountEnabled 2>&1)" || enabled="query failed: $(query_error_summary "$enabled")"
+  assert_equals "$address refuses sign-ins" 'false' "$enabled"
+}
+
+verify_email_settings() {
+  local label="$1"
+  local expected delivery address name
+  expected="$(email_delivery "$label")"
+  if ! delivery="$(appconfig_kv_get "$EMAIL_DELIVERY_KEY" "$label" 2>&1)"; then
+    fail "$EMAIL_DELIVERY_KEY [$label] is $expected (query failed: $(query_error_summary "$delivery"))"
+    return 0
+  fi
+  if [[ -z "$delivery" || "$delivery" == "$EMAIL_DELIVERY_NONE" ]]; then
+    skip "$EMAIL_DELIVERY_KEY [$label] is not set: the ERP of this label sends no email ($EMAIL_RUNBOOK)"
+    return 0
+  fi
+  assert_equals_exact "$EMAIL_DELIVERY_KEY [$label] is $expected" "$expected" "$delivery"
+  address="$(appconfig_kv_get "$EMAIL_SENDER_ADDRESS_KEY" "$label")" || address=''
+  name="$(appconfig_kv_get "$EMAIL_SENDER_NAME_KEY" "$label")" || name=''
+  if [[ -z "$address" || -z "$name" ]]; then
+    fail "$EMAIL_SENDER_ADDRESS_KEY and $EMAIL_SENDER_NAME_KEY [$label] are set, without which the API does not start; run: bash scripts/azure/email.sh --label $label"
+    return 0
+  fi
+  pass "$EMAIL_SENDER_ADDRESS_KEY and $EMAIL_SENDER_NAME_KEY [$label] are set ($name <$address>)"
+  [[ "$label" != production ]] || verify_email_sender_account "$address" "$name"
+}
+
 verify_labels() {
   log_step "Seed files"
   if node "$SEED_FILES_CLI" validate > /dev/null 2>&1; then
@@ -1142,6 +1195,12 @@ verify_labels() {
 
   verify_label_precedence
   verify_provisioned_endpoints
+
+  log_step "Emails"
+  for label in "${LABELS[@]}"; do
+    verify_email_settings "$label"
+  done
+
   verify_sentinels
 }
 

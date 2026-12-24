@@ -167,6 +167,20 @@ test('provision.sh-owned keys are never seeded, neither as a value nor as a refe
   );
 });
 
+test('email.sh-owned keys are never seeded', () => {
+  const data = wellFormed();
+  data.defaults.set('Erp:Platform:Email:Delivery', 'none');
+  data.labelled['local-dev'].set('Erp:Platform:Email:Delivery', 'folder');
+  data.defaults.set('Erp:Platform:Email:SenderAddress', 'erp@example.test');
+  data.defaults.set('Erp:Platform:Email:SenderName', 'ERP');
+  assert.deepEqual(validateSeedData(data), [
+    "defaults.json: key 'Erp:Platform:Email:Delivery' is written by scripts/azure/email.sh and must not be seeded",
+    "defaults.json: key 'Erp:Platform:Email:SenderAddress' is written by scripts/azure/email.sh and must not be seeded",
+    "defaults.json: key 'Erp:Platform:Email:SenderName' is written by scripts/azure/email.sh and must not be seeded",
+    "local-dev.json: key 'Erp:Platform:Email:Delivery' is written by scripts/azure/email.sh and must not be seeded",
+  ]);
+});
+
 test('bootstrap-only, host-local and entra.sh-owned keys are never seeded', () => {
   const data = wellFormed();
   data.defaults.set('Erp:Platform:Configuration:RefreshInterval', '00:05:00');

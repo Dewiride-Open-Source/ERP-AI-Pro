@@ -21,6 +21,7 @@ const scriptOwnedKeys: { script: string; keys: ReadonlySet<string> }[] = [
     keys: new Set(["Erp:Platform:Identity:TenantId", "Erp:Platform:Identity:ClientId", "Erp:Platform:Identity:WebOrigin"]),
   },
   { script: "scripts/azure/provision.sh", keys: new Set(["Erp:Platform:Attachments:BlobServiceUri", "Erp:Platform:DataProtection:KeyIdentifier"]) },
+  { script: "scripts/azure/email.sh", keys: new Set(["Erp:Platform:Email:Delivery", "Erp:Platform:Email:SenderAddress", "Erp:Platform:Email:SenderName"]) },
 ];
 const secretLikeSettingPattern = /(Secret|Password|Pwd|Token|ConnectionString|ApiKey|AccessKey|PrivateKey|Certificate|EncryptionKeys?)$/i;
 const controlCharacterPattern = /[\u0000-\u001f\u007f]/;
