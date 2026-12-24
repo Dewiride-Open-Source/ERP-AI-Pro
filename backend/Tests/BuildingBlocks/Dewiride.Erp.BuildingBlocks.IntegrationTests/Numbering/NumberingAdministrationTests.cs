@@ -1,5 +1,6 @@
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Numbering.Administration;
+using Dewiride.Erp.BuildingBlocks.Numbering.Definitions;
 using Dewiride.Erp.BuildingBlocks.Numbering.Domain;
 using Dewiride.Erp.BuildingBlocks.Numbering.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
@@ -29,6 +30,25 @@ public sealed class NumberingAdministrationTests
         var listed = Assert.Single(documents);
         Assert.Equal((database.Document, NumberingDatabase.CurrentYear, NumberingDatabase.Rule), (listed.Document, listed.CurrentYear, listed.Rule));
         Assert.Null(listed.Series);
+    }
+
+    [Fact]
+    public async Task List_KindsThatShareAClause_AsksForEachClauseOnceAndGivesEachKindItsOwn()
+    {
+        var notes = new NumberedDocument("test.numbering.notes", "Test notes", "Notes under the invoices' clause.", "test-rule");
+        var receipts = new NumberedDocument("test.numbering.receipts", "Test receipts", "Receipts under a clause of their own.", "receipt-rule");
+        await using var database = await NumberingDatabase.CreateAsync(receipts, notes);
+        var receiptRule = NumberingDatabase.Rule with { MaxLength = NumberingDatabase.Rule.MaxLength + 2 };
+        database.Rules.Set(receipts.SerialNumberRule, receiptRule);
+
+        var documents = await database.AdministerAsync((administration, token) => administration.ListAsync(token));
+
+        Assert.Equal(
+            [(database.Document, NumberingDatabase.Rule), (notes, NumberingDatabase.Rule), (receipts, receiptRule)],
+            documents.Select(listed => (listed.Document, listed.Rule!)));
+        Assert.Equal(
+            [(notes.SerialNumberRule, NumberingDatabase.CurrentYear), (receipts.SerialNumberRule, NumberingDatabase.CurrentYear)],
+            database.Rules.Asked);
     }
 
     [Fact]

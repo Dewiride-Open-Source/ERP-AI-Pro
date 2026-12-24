@@ -28,8 +28,8 @@ namespace Dewiride.Erp.BuildingBlocks.IntegrationTests.Numbering;
 
 // The sample context, which maps the numbering tables as a module that numbers its documents does, over the test process's
 // database, whose migrations created those tables, with the numbering services, one kind of document of the test's own, so that
-// the tests of the process share the tables, and a made-up rule in place of the parameter store's, so that no statutory value is
-// written here. Today is 8 November 2026 in India, in the financial year 2026-27.
+// the tests of the process share the tables, beside any other kinds the test declares, and a made-up rule in place of the
+// parameter store's, so that no statutory value is written here. Today is 8 November 2026 in India, in the financial year 2026-27.
 internal sealed class NumberingDatabase : IAsyncDisposable
 {
     public static readonly SerialNumberRule Rule = new(14, "-.");
@@ -55,8 +55,10 @@ internal sealed class NumberingDatabase : IAsyncDisposable
 
     public TestActorContext Actor => _provider.GetRequiredService<TestActorContext>();
 
-    public static async Task<NumberingDatabase> CreateAsync()
+    public static async Task<NumberingDatabase> CreateAsync(params NumberedDocument[] others)
     {
+        ArgumentNullException.ThrowIfNull(others);
+
         var document = new NumberedDocument(
             $"test.numbering.invoices-{Guid.CreateVersion7().ToString("N", CultureInfo.InvariantCulture)[^12..]}",
             "Test invoices",
@@ -85,7 +87,7 @@ internal sealed class NumberingDatabase : IAsyncDisposable
         services.AddModuleDbContext<NumberingDbContext>(NumberingDbContext.SchemaName);
         services.AddModuleDbContext<AuditingDbContext>(AuditingDbContext.SchemaName);
         services.AddScoped<DomainEventDispatcher>();
-        services.AddSingleton(new NumberedDocumentCatalog([new NumberedDocumentRegistration(document)]));
+        services.AddSingleton(new NumberedDocumentCatalog(others.Prepend(document).Select(declared => new NumberedDocumentRegistration(declared))));
         services.AddSingleton(rules);
         services.AddScoped<ISerialNumberRules>(provider => provider.GetRequiredService<SwitchableRules>());
         services.AddScoped<IDocumentNumbers, DocumentNumbers>();
@@ -251,15 +253,19 @@ internal sealed class NumberingDatabase : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _provider.DisposeAsync();
 
-    // Answers the made-up rule for every key and year, unless a test sets another for one year or takes them away, and keeps every
-    // clause and year it was asked for.
+    // Answers the made-up rule for every key and year, unless a test sets another for one key or one year or takes them away, and
+    // keeps every clause and year it was asked for.
     internal sealed class SwitchableRules : ISerialNumberRules
     {
+        private readonly ConcurrentDictionary<string, SerialNumberRule?> _byKey = new(StringComparer.Ordinal);
+
         private readonly ConcurrentDictionary<FinancialYear, SerialNumberRule?> _byYear = new();
 
         public SerialNumberRule? Current { get; set; } = Rule;
 
         public ConcurrentQueue<(string Rule, FinancialYear Year)> Asked { get; } = new();
+
+        public void Set(string key, SerialNumberRule? rule) => _byKey[key] = rule;
 
         public void Set(FinancialYear year, SerialNumberRule? rule) => _byYear[year] = rule;
 
@@ -267,7 +273,12 @@ internal sealed class NumberingDatabase : IAsyncDisposable
         {
             Asked.Enqueue((rule, year));
 
-            return Task.FromResult(_byYear.TryGetValue(year, out var answer) ? answer : Current);
+            if (_byKey.TryGetValue(rule, out var ofKey))
+            {
+                return Task.FromResult(ofKey);
+            }
+
+            return Task.FromResult(_byYear.TryGetValue(year, out var ofYear) ? ofYear : Current);
         }
     }
 }

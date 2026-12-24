@@ -30,12 +30,21 @@ internal sealed class NumberingAdministration(
         var series = await context.Series.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
         var years = await context.Years.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
 
+        var rulesByKey = new Dictionary<string, SerialNumberRule?>(StringComparer.Ordinal);
+        foreach (var key in catalog.Documents.Select(document => document.SerialNumberRule).Distinct(StringComparer.Ordinal))
+        {
+            rulesByKey.Add(key, await rules.RuleForAsync(key, current, cancellationToken).ConfigureAwait(false));
+        }
+
         var details = new List<NumberedDocumentDetails>(catalog.Documents.Count);
         foreach (var document in catalog.Documents)
         {
-            var rule = await rules.RuleForAsync(document.SerialNumberRule, current, cancellationToken).ConfigureAwait(false);
             var numbering = series.SingleOrDefault(s => string.Equals(s.DocumentType, document.Key, StringComparison.Ordinal));
-            details.Add(new NumberedDocumentDetails(document, current, rule, numbering is null ? null : DetailsOf(numbering, years)));
+            details.Add(new NumberedDocumentDetails(
+                document,
+                current,
+                rulesByKey[document.SerialNumberRule],
+                numbering is null ? null : DetailsOf(numbering, years)));
         }
 
         return details;
