@@ -37,6 +37,10 @@ const jobRunsMarker = "No runs match these filters.";
 
 const runActionsMarker = "job-run-rerun";
 
+const emailsMarker = "No emails match these filters.";
+
+const testEmailMarker = "email-send-test";
+
 const referenceListsTabsMarker = "reference-lists-tabs";
 
 const financialYearChooserMarker = "financial-year-chooser";
@@ -83,6 +87,7 @@ const otherModuleMarkers = [
   "No people match these filters.",
   ...organisationMarkers,
   jobRunsMarker,
+  emailsMarker,
   parameterSetVersionsMarker,
   numberingMarker,
   ...approvalsMarkers,
@@ -101,6 +106,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "motion-demo-preference",
@@ -121,6 +127,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "supplier-example-form",
@@ -140,6 +147,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "supplier-example-form",
@@ -159,6 +167,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "supplier-example-form",
@@ -178,6 +187,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "upload-progress",
@@ -196,6 +206,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "system-info-refresh",
@@ -215,6 +226,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "upload-progress",
@@ -235,6 +247,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "upload-progress",
@@ -263,6 +276,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       jobRunsMarker,
@@ -279,11 +293,20 @@ const routes: readonly WebRoute[] = [
     ],
   },
   {
+    path: "/platform/email",
+    ownMarkers: [emailsMarker, testEmailMarker],
+    foreignMarkers: [
+      ...referenceDataMarkers,
+      ...otherModuleMarkers.filter((marker) => marker !== emailsMarker),
+    ],
+  },
+  {
     path: "/identity/users",
     ownMarkers: ["No people match these filters."],
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "upload-progress",
@@ -306,6 +329,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       "audit-export",
@@ -328,6 +352,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       designationsMarker,
@@ -349,6 +374,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       departmentsMarker,
@@ -370,6 +396,7 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       parameterSetVersionsMarker,
+      emailsMarker,
       numberingMarker,
       ...approvalsMarkers,
       departmentsMarker,

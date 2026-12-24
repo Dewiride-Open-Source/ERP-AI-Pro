@@ -51,6 +51,13 @@ export const registeredNavigation: readonly RegisteredNavigation[] = [
   },
   {
     area: "Platform",
+    title: "Emails",
+    href: "/platform/email",
+    description: "See every email the ERP sends, and why one could not be sent.",
+    employees: false,
+  },
+  {
+    area: "Platform",
     title: "Reference lists",
     href: "/platform/reference-data",
     description:

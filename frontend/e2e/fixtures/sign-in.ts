@@ -29,8 +29,17 @@ export const requestTokenCookie = "__Host-erp-xsrf";
 
 export const requestTokenHeader = "x-xsrf-token";
 
-export async function signIn(request: APIRequestContext, persona: Persona): Promise<SignIn> {
-  const response = await request.post(`${signInPath}/${persona}`);
+// Every person of a persona has its work email, so a test that follows what the ERP sends a person gives them an address of its
+// own.
+export async function signIn(
+  request: APIRequestContext,
+  persona: Persona,
+  workEmail?: string,
+): Promise<SignIn> {
+  const response = await request.post(
+    `${signInPath}/${persona}`,
+    workEmail === undefined ? {} : { params: { workEmail } },
+  );
   expect(response.status(), `the test sign-in of the ${persona}`).toBe(200);
   const { entraSessionId, issuer, ...person } = (await response.json()) as PersonaSignInAnswer;
   return { person, entraSession: { id: entraSessionId, issuer } };

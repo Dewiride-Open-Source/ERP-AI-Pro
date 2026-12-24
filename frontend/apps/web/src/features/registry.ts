@@ -8,6 +8,7 @@ import {
 import { approvalsNavigation } from "@/features/platform/approvals";
 import { attachmentsNavigation } from "@/features/platform/attachments";
 import { auditNavigation } from "@/features/platform/audit";
+import { emailNavigation } from "@/features/platform/email";
 import { jobsNavigation } from "@/features/platform/jobs";
 import { numberingNavigation } from "@/features/platform/numbering";
 import { exchangeRatesNavigation, referenceListsNavigation } from "@/features/platform/reference-data";
@@ -19,6 +20,7 @@ export const navigation: readonly NavigationEntry[] = [
   attachmentsNavigation,
   auditNavigation,
   jobsNavigation,
+  emailNavigation,
   referenceListsNavigation,
   exchangeRatesNavigation,
   numberingNavigation,
