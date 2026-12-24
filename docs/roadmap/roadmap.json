@@ -1,7 +1,7 @@
 {
   "$schema": "./roadmap.schema.json",
   "version": 1,
-  "updatedOn": "2026-11-27",
+  "updatedOn": "2026-12-24",
   "milestones": [
     {
       "id": "m0-repository-ready",
@@ -1530,7 +1530,7 @@
           "id": "business-building-blocks-shared-minimal-approvals-building-block",
           "title": "Shared minimal approvals building block",
           "scope": "Add backend/BuildingBlocks/Approvals with an ApprovalRequest entity bound to any aggregate by generic reference, a state machine (submitted, approved, rejected, returned, withdrawn), approver resolution by manager or role, SLA reminder jobs, endpoints and an approvals inbox page, used by vendors, bills, payouts, reimbursements and timesheets until `approvals-workflow-consumer-migration` migrates them (tag bridge).",
-          "status": "in-progress",
+          "status": "done",
           "edition": "community",
           "editionConfirmedOn": "2026-11-01",
           "acceptance": [
@@ -1543,7 +1543,8 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-11-27",
-          "notes": "Edition split (ADR-0030): this building block is the permanent Community approval mechanism; Community modules call it and never the Enterprise workflow engine, which takes over routing in the Enterprise edition through the approval-routing contract of `business-building-blocks-edition-extension-points`. From user-management-departments-designations-and-reporting-lines (ADR-0042): approver resolution by manager reads a person's manager on a date from identity_users.Positions (their latest position starting on or before it); this item adds the contract it needs to Identity.Users.Contracts, which publishes none yet, and no reporting cycle exists on any date, so a walk up the managers ends. Owner decisions of 2026-11-27: administrators switch approval off for a kind of request (while the ERP has one user) and change its working days; any administrator decides a waiting request in place of its approver, never their own; working days run Monday to Friday in India time; lateness is shown in the ERP, the daily reminder job and its email moving to `business-building-blocks-minimal-transactional-email-sender`; delegation and a named-approver rule come with the first consumer that needs them; finished requests are kept for ever; one person may decide two steps of a request."
+          "completedOn": "2026-12-24",
+          "notes": "BuildingBlocks.Approvals takes the approval requests modules submit inside the command that changes their record (IApprovals), sends each through ordered steps decided by the asker's manager or a role, and runs the module's own outcome in the decision's transaction (ADR-0068, docs/architecture/approvals.md). Platform > Approvals shows people what waits for them, what they asked for and what they decided, and administrators every request; administrators switch a kind off or change its working days there, every change on the audit trail. Nobody decides a request of their own, any administrator decides in place of an approver, working days run Monday to Friday, and finished requests are kept for ever (owner decisions of 2026-11-27). It is the permanent Community mechanism (ADR-0030): the Enterprise engine plugs in behind the approval-routing contract of `business-building-blocks-edition-extension-points`. No product module declares a kind yet."
         },
         {
           "id": "business-building-blocks-minimal-transactional-email-sender",
