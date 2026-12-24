@@ -180,7 +180,7 @@ Two kinds of test start from an `EmptyTestDatabase` instead (same naming, server
 
 ## CI
 
-The composite action `.github/actions/start-sql-server` runs `docker run` of `mcr.microsoft.com/mssql/server:2025-CU11-ubuntu-24.04@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9` with an `sa` password generated at run time and masked in the log, and outputs `server-connection-string` and `container-connection-string` (`Server=host.docker.internal,1433;Database=ErpAiPro;...`). ADR-0013 records why a composite `docker run` action is used rather than a `services:` container.
+The composite action `.github/actions/start-sql-server` runs `docker run` of `mcr.microsoft.com/mssql/server:2025-CU11-GDR1-ubuntu-24.04@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901` with an `sa` password generated at run time and masked in the log, and outputs `server-connection-string` and `container-connection-string` (`Server=host.docker.internal,1433;Database=ErpAiPro;...`). ADR-0013 records why a composite `docker run` action is used rather than a `services:` container.
 
 | Workflow | Use of the outputs |
 |---|---|
