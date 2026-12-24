@@ -1,5 +1,6 @@
 import type { Locator, Page, Route } from "@playwright/test";
 
+import { expectMissingPage } from "../../../fixtures/navigation";
 import { expect, forEachTheme, tabOntoLink, test } from "../../../fixtures/test";
 import {
   asOfTexts,
@@ -410,11 +411,8 @@ test.describe("a statutory parameter set", () => {
       const shell = new AppShell(page);
 
       for (const key of ["gst.no-such-set", "Not-A-Key", "gst"]) {
-        const response = await page.goto(parameterSetPath(key));
-
-        expect(response?.status(), key).toBe(404);
+        await expectMissingPage(page, parameterSetPath(key));
         await expect(shell.banner, key).toBeVisible();
-        await expect(page.getByRole("heading", { name: "This page does not exist" }), key).toBeVisible();
       }
 
       const missing = parameterSetApi("gst.no-such-set");

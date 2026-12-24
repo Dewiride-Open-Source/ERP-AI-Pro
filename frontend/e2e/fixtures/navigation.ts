@@ -151,6 +151,28 @@ export async function expectDestinationPage(page: Page): Promise<void> {
   await expect(main.getByRole("heading", { name: "You do not have access to this page" })).toHaveCount(0);
 }
 
+// The browser renders a missing page itself and adds the links of its styles together with the heading. Leaving the page while
+// they load cancels them, which React raises as a page error, so a missing page has answered once its styles are applied.
+export async function expectMissingPage(page: Page, path: string): Promise<void> {
+  const response = await page.goto(path);
+
+  expect(response?.status(), path).toBe(404);
+  await expect(page.getByRole("heading", { name: "This page does not exist", level: 1 }), path).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        page
+          .locator("link[rel='stylesheet']")
+          .evaluateAll(
+            (links) =>
+              links.length > 0 &&
+              links.every((link) => link instanceof HTMLLinkElement && link.sheet !== null),
+          ),
+      { message: `${path} applies its styles` },
+    )
+    .toBe(true);
+}
+
 export function primaryNavigationSnapshot(entries: readonly RegisteredNavigation[]): string {
   return primaryNavigation(entries).join("\n");
 }

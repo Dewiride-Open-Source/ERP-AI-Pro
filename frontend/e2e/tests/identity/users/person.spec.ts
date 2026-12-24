@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { Locator, Page } from "@playwright/test";
 
 import { withholdClientBundles } from "../../../fixtures/client-bundles";
+import { expectMissingPage } from "../../../fixtures/navigation";
 import {
   createDepartmentRecord,
   createDesignationRecord,
@@ -825,9 +826,7 @@ test.describe("person page", () => {
         personPath("not-a-person"),
         editPersonPath(randomUUID()),
       ]) {
-        const response = await page.goto(path);
-        expect(response?.status(), path).toBe(404);
-        await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
+        await expectMissingPage(page, path);
       }
     });
   });

@@ -187,6 +187,8 @@ A role goes on a plain element, never on a component, and a new role is added in
 
 `base.css` sets `scroll-padding-top: calc(var(--spacing-header) + var(--spacing) * 2)` on `html`, the page's scroll container. When the keyboard moves focus to a control above the viewport, or a link targets an in-page anchor, the browser scrolls it to 0.5rem below the sticky header instead of under it, so neither the control nor the focus indicator drawn outside it (the 2px `focus-ring` outline at a 2px offset, or the 3px ring of a generated control) is hidden behind the translucent header (WCAG 2.2 SC 2.4.11), and no element needs a `scroll-mt-*` margin of its own.
 
+A frame that stacks its content in one column and nests inside others (a section, a card, a specimen) is a flex column (`flex min-w-0 flex-col gap-*`), never a one-column grid. WebKit lays the content of a grid that names its columns out several times, so each nested level multiplies the work: six levels of them cost WebKit 27.2 eighteen seconds for one layout of the kitchen sink, and flex columns a fifth of a second. The outermost stack of a page (`grid min-w-0 grid-cols-1 gap-section`) is one level.
+
 Breakpoints are Tailwind's defaults (`sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem, `2xl` 96rem); every page works from 360 px.
 
 ## Radius

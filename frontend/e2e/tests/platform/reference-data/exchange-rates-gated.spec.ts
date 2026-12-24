@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { expectMissingPage } from "../../../fixtures/navigation";
 import {
   exchangeRateApi,
   exchangeRateImportsApi,
@@ -44,10 +45,7 @@ test.describe("exchange rates with the reference data module disabled", () => {
 
     test("answer not found for the record, import and rate pages too", async ({ page }) => {
       for (const path of [newExchangeRatePath, importExchangeRatesPath, exchangeRatePath(randomUUID())]) {
-        const response = await page.goto(path);
-
-        expect(response?.status(), path).toBe(404);
-        await expect(page.getByRole("heading", { name: "This page does not exist" }), path).toBeVisible();
+        await expectMissingPage(page, path);
       }
     });
   });

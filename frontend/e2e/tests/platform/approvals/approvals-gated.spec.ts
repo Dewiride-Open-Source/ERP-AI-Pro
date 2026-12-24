@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { expectMissingPage } from "../../../fixtures/navigation";
 import {
   approvalCountsApi,
   approvalKind,
@@ -50,9 +51,7 @@ test.describe("approvals with the approvals module disabled", () => {
         approvalPagePaths.all,
         approvalRequestPath(randomUUID()),
       ]) {
-        const other = await page.goto(path);
-        expect(other?.status(), path).toBe(404);
-        await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
+        await expectMissingPage(page, path);
       }
     });
   });

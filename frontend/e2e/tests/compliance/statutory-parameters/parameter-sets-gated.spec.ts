@@ -1,3 +1,4 @@
+import { expectMissingPage } from "../../../fixtures/navigation";
 import { gatedBaseURL } from "../../../fixtures/targets";
 import { expect, forEachTheme, test } from "../../../fixtures/test";
 import { centralTaxRatesKey } from "../../../pages/compliance/statutory-parameters/parameter-set.page";
@@ -42,10 +43,7 @@ test.describe("statutory parameters with the statutory parameters module disable
         `${parameterSetPath(centralTaxRatesKey)}?version=2020-04-01&q=transport&page=2`,
         parameterSetPath("gst.no-such-set"),
       ]) {
-        const response = await page.goto(path);
-
-        expect(response?.status(), path).toBe(404);
-        await expect(page.getByRole("heading", { name: "This page does not exist" }), path).toBeVisible();
+        await expectMissingPage(page, path);
       }
     });
   });

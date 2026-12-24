@@ -2,6 +2,7 @@ import type { Page, Request } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import { withholdClientBundles } from "../../../fixtures/client-bundles";
+import { expectMissingPage } from "../../../fixtures/navigation";
 import {
   exchangeRateApi,
   exchangeRateImportsApi,
@@ -580,10 +581,7 @@ test.describe("exchange rates", () => {
 
     test("answers the not-found page, and the API its own problem", async ({ page, api }) => {
       for (const path of [exchangeRatePath(randomUUID()), exchangeRatePath("not-a-rate")]) {
-        const response = await page.goto(path);
-
-        expect(response?.status(), path).toBe(404);
-        await expect(page.getByRole("heading", { name: "This page does not exist" }), path).toBeVisible();
+        await expectMissingPage(page, path);
       }
 
       const missing = exchangeRateApi(randomUUID());

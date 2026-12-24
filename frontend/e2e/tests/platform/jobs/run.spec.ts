@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { expectMissingPage } from "../../../fixtures/navigation";
 import { accountCheckJob, retiredJob, runKeyPrefix, seedJobRun } from "../../../fixtures/records/job-runs";
 import { expect, forEachTheme, test, themes, type SignedInApi } from "../../../fixtures/test";
 import { JobRunPage } from "../../../pages/platform/jobs/run.page";
@@ -300,11 +301,8 @@ test.describe("job run", () => {
       const shell = new AppShell(page);
 
       for (const id of [randomUUID(), "not-a-run"]) {
-        const response = await page.goto(jobRunPath(id));
-
-        expect(response?.status(), id).toBe(404);
-        await expect(shell.banner).toBeVisible();
-        await expect(page.getByRole("heading", { name: "This page does not exist", level: 1 })).toBeVisible();
+        await expectMissingPage(page, jobRunPath(id));
+        await expect(shell.banner, id).toBeVisible();
       }
       await capture("job-run-not-found");
     });
