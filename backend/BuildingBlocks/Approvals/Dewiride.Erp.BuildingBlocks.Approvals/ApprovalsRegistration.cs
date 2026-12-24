@@ -17,7 +17,7 @@ using Microsoft.Extensions.Hosting;
 namespace Dewiride.Erp.BuildingBlocks.Approvals;
 
 // The people's reporting lines and work emails are a module's, so a module answers for them: IReportingManagers, which the routing
-// asks for only when a step goes to a manager, and IApproverContacts, which the jobs that email approvers ask for.
+// asks for only when a step goes to a manager, and IApproverContacts, which the job runner asks for to email approvers.
 public static class ApprovalsRegistration
 {
     public static IHostApplicationBuilder AddErpApprovals(this IHostApplicationBuilder builder)

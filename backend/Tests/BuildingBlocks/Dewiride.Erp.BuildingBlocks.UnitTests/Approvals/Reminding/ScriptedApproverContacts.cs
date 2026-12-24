@@ -20,6 +20,8 @@ internal sealed class ScriptedApproverContacts : IApproverContacts
         return contact;
     }
 
+    public Task<bool> AreWrittenToAsync(CancellationToken cancellationToken) => Task.FromResult(true);
+
     public Task<IReadOnlyList<ApproverContact>> ContactsOfAsync(IReadOnlyCollection<Guid> objectIds, CancellationToken cancellationToken)
     {
         PeopleAsked.Add(objectIds);

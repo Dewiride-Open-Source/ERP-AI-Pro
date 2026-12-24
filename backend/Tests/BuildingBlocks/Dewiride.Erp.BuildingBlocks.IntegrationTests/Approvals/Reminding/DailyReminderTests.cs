@@ -91,9 +91,9 @@ public sealed class DailyReminderTests
     {
         await using var database = await CreateAsync(EmailDelivery.Microsoft365);
         var emails = new ApprovalEmails(database);
-        var asker = database.Contacts.Add("Asha Rao", "asha@example.com", ErpRole.Hr);
-        var others = new[] { database.Contacts.Add("Vikram Shah", "vikram@example.com", ErpRole.Hr), database.Contacts.Add("Anil Verma", "anil@example.com", ErpRole.Hr) };
-        await database.SubmittedClaimAsync(database.HrKind, asker.ObjectId);
+        var asker = database.Contacts.Add("Asha Rao", "asha@example.com", ErpRole.Finance);
+        var others = new[] { database.Contacts.Add("Vikram Shah", "vikram@example.com", ErpRole.Finance), database.Contacts.Add("Anil Verma", "anil@example.com", ErpRole.Finance) };
+        await database.SubmittedClaimAsync(database.FinanceKind, asker.ObjectId);
         database.Clock.Advance(TimeSpan.FromDays(4));
 
         await emails.RunReminderAsync();
@@ -106,10 +106,29 @@ public sealed class DailyReminderTests
     }
 
     [Fact]
-    public async Task RunAsync_EmailNotSetUp_EmailsNobody()
+    public async Task RunAsync_RequestOfAKindThisReleaseDoesNotDeclare_IsLeftOut()
     {
-        await using var database = await CreateAsync(EmailDelivery.None);
+        await using var database = await CreateAsync(EmailDelivery.Microsoft365);
+        await using var earlierRelease = await CreateAsync(EmailDelivery.Microsoft365);
         var emails = new ApprovalEmails(database);
+        var (asker, manager) = await AskedOfAManagerAsync(database);
+        earlierRelease.Managers.Set(asker, new ReportingManager(manager.ObjectId, IsActive: true));
+        await earlierRelease.SubmittedClaimAsync(earlierRelease.ManagerKind, asker);
+        database.Clock.Advance(TimeSpan.FromDays(4));
+
+        await emails.RunReminderAsync();
+
+        Assert.Equal("1 request needs your decision today", Assert.Single(await emails.RemindersOfAsync(manager.ObjectId)).Subject);
+    }
+
+    [Theory]
+    [InlineData(EmailDelivery.None, true)]
+    [InlineData(EmailDelivery.Microsoft365, false)]
+    public async Task RunAsync_EmailNotSetUpOrApproversNotWrittenToNow_EmailsNobody(EmailDelivery delivery, bool approversAreWrittenTo)
+    {
+        await using var database = await CreateAsync(delivery);
+        var emails = new ApprovalEmails(database);
+        database.Contacts.AreWrittenTo = approversAreWrittenTo;
         var (_, manager) = await AskedOfAManagerAsync(database);
         database.Clock.Advance(TimeSpan.FromDays(4));
 

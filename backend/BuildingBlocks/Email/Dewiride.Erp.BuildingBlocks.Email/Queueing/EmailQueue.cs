@@ -13,6 +13,8 @@ using Microsoft.Extensions.Options;
 
 namespace Dewiride.Erp.BuildingBlocks.Email.Queueing;
 
+// An email found already queued is announced like a new one, because whoever queued it may have stopped, or lost the answer to its
+// commit, before announcing it.
 internal sealed class EmailQueue(
     EmailDbContext emails,
     EmailTemplate template,
@@ -55,6 +57,8 @@ internal sealed class EmailQueue(
             ?? await FindAsync(messages, draft, cancellationToken).ConfigureAwait(false);
         if (queued is { } earlier)
         {
+            signal.AfterCommit(relay.Announce);
+
             return earlier;
         }
 
@@ -82,6 +86,8 @@ internal sealed class EmailQueue(
 
         if (await FindAsync(emails.Messages, draft, cancellationToken).ConfigureAwait(false) is { } earlier)
         {
+            relay.Announce();
+
             return earlier;
         }
 
@@ -100,6 +106,8 @@ internal sealed class EmailQueue(
         {
             if (await FindAsync(emails.Messages, draft, cancellationToken).ConfigureAwait(false) is { } other)
             {
+                relay.Announce();
+
                 return other;
             }
 

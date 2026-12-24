@@ -1,8 +1,11 @@
 using System.Net;
+using Dewiride.Erp.BuildingBlocks.Email;
 using Dewiride.Erp.BuildingBlocks.Email.Domain;
 using Dewiride.Erp.BuildingBlocks.Email.Log;
 using Dewiride.Erp.BuildingBlocks.Jobs.Domain;
 using Dewiride.Erp.Modules.Platform.Email.Messages.Endpoints.Responses;
+using Dewiride.Erp.Testing;
+using Dewiride.Erp.Testing.Authentication;
 using Dewiride.Erp.Testing.Graph;
 
 namespace Dewiride.Erp.Modules.Platform.Email.IntegrationTests.Messages.Endpoints;
@@ -59,6 +62,21 @@ public sealed class SendAgainTests(EmailHost host) : IClassFixture<EmailHost>
 
         await EmailApi.AssertProblemAsync(again, HttpStatusCode.Conflict, EmailErrors.NotResendable.Code);
         await EmailApi.AssertProblemAsync(early, HttpStatusCode.Conflict, EmailErrors.NotResendable.Code);
+    }
+
+    [Fact]
+    public async Task SendAgain_ErpNotSetUpToSendEmails_SaysSo()
+    {
+        var recipient = EmailHost.NewRecipient();
+        host.Mailbox.Refuse(recipient.Address, HttpStatusCode.BadRequest, "ErrorInvalidRecipients");
+        var id = await host.QueueAsync(recipient);
+        await host.SendAsync(id);
+        await using var factory = new ErpApiFactory().WithConfiguration(ErpApiFactory.EmailDeliveryKey, nameof(EmailDelivery.None));
+        using var client = factory.CreateClient().AsUser(TestUsers.Administrator);
+
+        using var response = await EmailApi.SendAgainAsync(client, id.Value);
+
+        await EmailApi.AssertProblemAsync(response, HttpStatusCode.UnprocessableEntity, EmailErrors.NotSetUp.Code);
     }
 
     [Fact]

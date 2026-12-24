@@ -17,7 +17,8 @@ namespace Dewiride.Erp.BuildingBlocks.Authentication.Graph;
 // up every email until someone puts them right, and the email may be tried again as it may while Graph is unreachable or busy; an
 // answer about the email itself, its addresses or its size, is final. Graph answers 202 once it has taken an email, which says
 // nothing about its arrival, and an email whose answer was lost may have been taken, so it can arrive twice. The name people see is
-// the mailbox's own display name. The logs name the email by its id, the status and the error code only.
+// the mailbox's own display name. The mailbox is told to keep no copy in its Sent Items, because the ERP deletes the text of an
+// email once it is sent. The logs name the email by its id, the status and the error code only.
 internal sealed partial class GraphEmailTransport(
     HttpClient client,
     IAuthorizationHeaderProvider authorizationHeaders,
@@ -69,7 +70,7 @@ internal sealed partial class GraphEmailTransport(
             new GraphBody("HTML", email.Html),
             [.. email.Recipients.Select(recipient => new GraphRecipient(new GraphAddress(recipient.Address, recipient.Name)))],
             [.. email.Attachments.Select(attachment => new GraphFile(attachment.FileName, attachment.ContentType, attachment.Content))]);
-        var content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(new SendMailRequest(message), Json));
+        var content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(new SendMailRequest(message, SaveToSentItems: false), Json));
         content.Headers.ContentType = new MediaTypeHeaderValue(MediaTypeNames.Application.Json);
 
         return content;
@@ -105,7 +106,7 @@ internal sealed partial class GraphEmailTransport(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Microsoft Graph could not be reached for the email {EmailId}")]
     private static partial void LogUnreachable(ILogger logger, Exception exception, Guid emailId);
 
-    private sealed record SendMailRequest(GraphMessage Message);
+    private sealed record SendMailRequest(GraphMessage Message, bool SaveToSentItems);
 
     private sealed record GraphMessage(string Subject, GraphBody Body, IReadOnlyList<GraphRecipient> ToRecipients, IReadOnlyList<GraphFile> Attachments);
 

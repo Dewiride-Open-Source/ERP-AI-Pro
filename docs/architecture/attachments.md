@@ -209,6 +209,7 @@ A business module references `Dewiride.Erp.BuildingBlocks.Attachments` (never th
 | `DeleteAsync(id, ct)` | soft-deletes the attachment |
 | `CreateDownloadLinkAsync(id, ct)` | `DownloadLinkDetails(Token, ExpiresAt)` for the current actor; `attachment.not-found` when the attachment is unknown or deleted or its stored content cannot be opened |
 | `OpenDownloadAsync(id, token, ct)` | `Result<AttachmentDownload>`: the decrypted stream, name, type and size; dispose it |
+| `OpenAsync(id, ct)` | the same without a link, for the ERP's own use of a file, such as the attachment of an email: nobody downloads it, so nothing is recorded, and a person's download always goes through a link; `attachment.not-found` when the attachment is unknown or deleted or its stored content cannot be opened |
 
 Rules for callers:
 

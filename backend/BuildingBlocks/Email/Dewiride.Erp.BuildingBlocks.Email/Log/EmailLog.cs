@@ -91,6 +91,11 @@ internal sealed class EmailLog(EmailDbContext context, IJobRunStates runs, IJobA
             return EmailErrors.NotResendable;
         }
 
+        if (options.Value.Delivery == EmailDelivery.None)
+        {
+            return EmailErrors.NotSetUp;
+        }
+
         var rerun = await jobs.RerunAsync(runId, cancellationToken).ConfigureAwait(false);
         if (rerun.IsFailure)
         {

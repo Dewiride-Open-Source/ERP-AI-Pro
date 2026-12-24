@@ -13,7 +13,8 @@ namespace Dewiride.Erp.BuildingBlocks.Approvals.Reminding.Hosting;
 // the submission or the decision that started it has committed, and its run is enqueued at the next poll. A full pass reads every
 // waiting step, at the first poll after the start, once every FullPassInterval and at the poll after a pass that failed, so a step
 // whose process stopped between the commit and the announcement is found too. An enqueue under the step's key answers the run an
-// earlier pass made, so a step gets one run however often it is found.
+// earlier pass made, so a step gets one run however often it is found. While the ERP is not set up to send emails, or approvers are
+// not written to, no run is made, because a run uses its step's key up: the first full pass once they are finds the step.
 internal sealed class ApprovalNoticeSource(IServiceScopeFactory scopes, IJobRunnerSignal runner, TimeProvider timeProvider) : IJobRunSource
 {
     public const string KeyPrefix = "step:";
@@ -71,7 +72,7 @@ internal sealed class ApprovalNoticeSource(IServiceScopeFactory scopes, IJobRunn
             announced.Add(id);
         }
 
-        if (!services.GetRequiredService<IEmails>().IsSetUp)
+        if (!services.GetRequiredService<IEmails>().IsSetUp || !await services.GetRequiredService<IApproverContacts>().AreWrittenToAsync(cancellationToken).ConfigureAwait(false))
         {
             return [];
         }

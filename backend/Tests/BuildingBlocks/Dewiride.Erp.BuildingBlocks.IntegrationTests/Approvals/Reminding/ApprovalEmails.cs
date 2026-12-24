@@ -15,7 +15,7 @@ namespace Dewiride.Erp.BuildingBlocks.IntegrationTests.Approvals.Reminding;
 // What the job runner does with the approvals of a host whose loop does not run, one move at a time: a poll makes the notices'
 // runs, and an attempt of a run queues the emails, which stay queued. Every host of the process shares one database, so a full
 // poll also makes runs for the steps of the tests that run meanwhile, which nobody runs, and a reminder reads those steps too and
-// passes them over, because their approvers have no contact in this host.
+// passes them over, because this host declares no kind of theirs.
 internal sealed class ApprovalEmails(ApprovalsDatabase database)
 {
     public Task PollAsync() => database.Services.GetRequiredService<ApprovalNoticeSource>().EnqueueDueAsync(TestContext.Current.CancellationToken);

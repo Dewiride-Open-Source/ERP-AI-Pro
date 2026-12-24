@@ -55,7 +55,8 @@ internal static class MessageEndpoints
             .WithName(SendAgainRouteName)
             .WithSummary("Sends again, at once, an email that could not be sent or that waits for its next try.")
             .RequirePermission(EmailPermissions.Send)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
     }
 
     private static EmailResponse ToResponse(EmailDetails details) =>

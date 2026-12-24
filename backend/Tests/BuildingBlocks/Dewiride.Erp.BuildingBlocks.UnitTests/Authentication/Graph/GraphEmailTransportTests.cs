@@ -51,7 +51,7 @@ public sealed class GraphEmailTransportTests
         const string expected = """
             {"message":{"subject":"A sample needs you","body":{"contentType":"HTML","content":"Please look at it."},
             "toRecipients":[{"emailAddress":{"address":"asha@example.com","name":"Asha Rao"}},{"emailAddress":{"address":"ben@example.com","name":"Ben Thomas"}}],
-            "attachments":[{"@odata.type":"#microsoft.graph.fileAttachment","name":"notes.pdf","contentType":"application/pdf","contentBytes":"JVBERi0xLjc="}]}}
+            "attachments":[{"@odata.type":"#microsoft.graph.fileAttachment","name":"notes.pdf","contentType":"application/pdf","contentBytes":"JVBERi0xLjc="}]},"saveToSentItems":false}
             """;
         var graph = Taking();
         var headers = new StubApplicationHeaders();

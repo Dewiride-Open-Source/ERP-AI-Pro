@@ -186,6 +186,43 @@ public sealed class StepNoticeTests
     }
 
     [Fact]
+    public async Task EnqueueDueAsync_ApproversNotWrittenToNow_EnqueuesNothingUntilAFullPassFindsThatTheyAre()
+    {
+        await using var database = await CreateAsync(EmailDelivery.Microsoft365);
+        var emails = new ApprovalEmails(database);
+        database.Contacts.AreWrittenTo = false;
+        await emails.PollAsync();
+        var (_, request) = await database.SubmittedClaimAsync(database.FinanceKind, NewPerson());
+        var step = await emails.WaitingStepOfAsync(request);
+
+        await emails.PollAsync();
+        var before = await emails.NoticeRunsOfAsync(step);
+        database.Contacts.AreWrittenTo = true;
+        database.Clock.Advance(ApprovalNoticeSource.FullPassInterval);
+        await emails.PollAsync();
+
+        Assert.Empty(before);
+        Assert.Single(await emails.NoticeRunsOfAsync(step));
+    }
+
+    [Fact]
+    public async Task NotifyAsync_StepOfAKindThisReleaseDoesNotDeclare_EmailsNobody()
+    {
+        await using var database = await CreateAsync(EmailDelivery.Microsoft365);
+        await using var earlierRelease = await CreateAsync(EmailDelivery.Microsoft365);
+        var emails = new ApprovalEmails(database);
+        var asker = NewPerson();
+        var manager = ManagerOf(database, asker);
+        earlierRelease.Managers.Set(asker, new ReportingManager(manager.ObjectId, IsActive: true));
+        var (_, request) = await earlierRelease.SubmittedClaimAsync(earlierRelease.ManagerKind, asker);
+        var step = await emails.WaitingStepOfAsync(request);
+
+        await emails.NotifyAsync(step);
+
+        Assert.Empty(await emails.NoticesOfAsync(step));
+    }
+
+    [Fact]
     public async Task EnqueueDueAsync_StepAnotherProcessStarted_WaitsForTheHourlyFullPassInsteadOfBeingReadAtEveryPoll()
     {
         await using var database = await CreateAsync(EmailDelivery.Microsoft365);

@@ -81,6 +81,24 @@ public sealed class RelayTests
         Assert.NotNull((await emails.EmailAsync(id)).RunId);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task EnqueueDueAsync_EmailAnotherProcessQueuedAndThisOneAsksFor_IsHandedOverAtTheNextPoll(bool inAUnit)
+    {
+        await using var emails = await EmailsDatabase.CreateAsync();
+        await using var other = await EmailsDatabase.CreateAsync();
+        await emails.Relay.EnqueueDueAsync(TestContext.Current.CancellationToken);
+        var draft = EmailsDatabase.Draft();
+        var id = (await other.QueueAsync(draft)).Value;
+
+        var found = await (inAUnit ? emails.QueueInAUnitAsync(draft) : emails.QueueAsync(draft));
+        await emails.Relay.EnqueueDueAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(id, found.Value);
+        Assert.NotNull((await emails.EmailAsync(id)).RunId);
+    }
+
     [Fact]
     public async Task EnqueueDueAsync_PassThatFailed_IsMadeAgainAtTheNextPoll()
     {

@@ -7,6 +7,8 @@ using Dewiride.Erp.BuildingBlocks.IntegrationTests.Attachments;
 using Dewiride.Erp.BuildingBlocks.Jobs.Administration;
 using Dewiride.Erp.BuildingBlocks.Jobs.Domain;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
+using Dewiride.Erp.Testing.Jobs;
+using Microsoft.EntityFrameworkCore;
 
 namespace Dewiride.Erp.BuildingBlocks.IntegrationTests.Email.Log;
 
@@ -75,6 +77,33 @@ public sealed class EmailStateTests
         var email = await GetAsync(emails, id);
 
         Assert.Equal((EmailState.Failed, EmailErrors.Stopped), (email.State, email.Problem));
+    }
+
+    [Fact]
+    public async Task GetAsync_RunUnderWay_WaitsWithoutANextTry()
+    {
+        await using var emails = await EmailsDatabase.CreateAsync();
+        var id = (await emails.QueueAsync(EmailsDatabase.Draft())).Value;
+        var run = await JobRunSeeder.SeedAsync(emails.Services, new JobRunSeed(SendEmailJob.Definition.Name, EmailRelay.KeyOf(id), JobRunStatus.Running), TestContext.Current.CancellationToken);
+        await NameRunAsync(emails, id, run);
+
+        var email = await GetAsync(emails, id);
+
+        Assert.Equal((EmailState.Waiting, null, null), (email.State, email.NextTryAt, email.Problem));
+        Assert.Equal(EmailErrors.NotResendable, (await SendAgainAsync(emails, id)).Error);
+    }
+
+    [Fact]
+    public async Task GetAsync_RunThatIsGone_FailedWithoutAReasonAndCannotBeSentAgain()
+    {
+        await using var emails = await EmailsDatabase.CreateAsync();
+        var id = (await emails.QueueAsync(EmailsDatabase.Draft())).Value;
+        await NameRunAsync(emails, id, JobRunId.Create());
+
+        var email = await GetAsync(emails, id);
+
+        Assert.Equal((EmailState.Failed, null, null), (email.State, email.NextTryAt, email.Problem));
+        Assert.Equal(EmailErrors.NotResendable, (await SendAgainAsync(emails, id)).Error);
     }
 
     [Fact]
@@ -150,6 +179,21 @@ public sealed class EmailStateTests
     }
 
     [Fact]
+    public async Task SendAgainAsync_EmailsNotSetUp_IsRefusedAndLeavesTheEmailAsItWas()
+    {
+        await using var emails = await EmailsDatabase.CreateAsync();
+        await using var notSetUp = await EmailsDatabase.CreateAsync(EmailDelivery.None);
+        emails.MailService.AnswerNext(Result.Fail(Refused));
+        var (id, _, _) = await emails.QueueAndRunAsync();
+
+        var refused = await SendAgainAsync(notSetUp, id);
+
+        Assert.Equal(EmailErrors.NotSetUp, refused.Error);
+        var email = await GetAsync(emails, id);
+        Assert.Equal((EmailState.Failed, Refused.Code), (email.State, email.Problem?.Code));
+    }
+
+    [Fact]
     public async Task GetAndSendAgainAsync_UnknownEmail_IsNotFound()
     {
         await using var emails = await EmailsDatabase.CreateAsync();
@@ -178,6 +222,9 @@ public sealed class EmailStateTests
     private static async Task<EmailDetails> GetAsync(EmailsDatabase emails, EmailMessageId id) => (await emails.LogAsync((log, token) => log.GetAsync(id, token))).Value;
 
     private static Task<Result<EmailDetails>> SendAgainAsync(EmailsDatabase emails, EmailMessageId id) => emails.LogAsync((log, token) => log.SendAgainAsync(id, token));
+
+    private static async Task NameRunAsync(EmailsDatabase emails, EmailMessageId id, JobRunId run) =>
+        Assert.Equal(1, await emails.QueryAsync((context, token) => context.Messages.Where(m => m.Id == id).ExecuteUpdateAsync(s => s.SetProperty(m => m.RunId, (JobRunId?)run), token)));
 
     private static async Task StopAsync(EmailsDatabase emails, JobRunId run)
     {

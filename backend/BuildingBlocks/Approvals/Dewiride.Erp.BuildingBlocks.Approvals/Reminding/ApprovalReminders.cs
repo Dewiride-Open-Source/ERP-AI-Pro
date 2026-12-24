@@ -12,10 +12,11 @@ using Microsoft.Extensions.Logging;
 namespace Dewiride.Erp.BuildingBlocks.Approvals.Reminding;
 
 // Queues the emails to approvers, one for each person, so nobody reads who else was written to. Both read the steps as they stand
-// when they run: a step decided in the meantime sends nothing. A person whose work email is not an address is logged and passed
-// over, so the others still get theirs.
+// when they run: a step decided in the meantime sends nothing, nor does one of a kind no release declares, which nobody can decide
+// or withdraw. A person whose work email is not an address is logged and passed over, so the others still get theirs.
 internal sealed partial class ApprovalReminders(
     ApprovalsDbContext context,
+    IApproverContacts contacts,
     ApprovalRecipients recipients,
     ApprovalKindCatalog kinds,
     IEnumerable<IRecordNames> recordNames,
@@ -26,7 +27,7 @@ internal sealed partial class ApprovalReminders(
 {
     public async Task NotifyAsync(ApprovalStepId id, CancellationToken cancellationToken)
     {
-        if (!emails.IsSetUp || await WaitingStep.In(context).SingleOrDefaultAsync(waiting => waiting.Id == id, cancellationToken).ConfigureAwait(false) is not { } step)
+        if (!emails.IsSetUp || await WaitingStep.In(context).SingleOrDefaultAsync(waiting => waiting.Id == id, cancellationToken).ConfigureAwait(false) is not { } step || !IsDecidable(step))
         {
             return;
         }
@@ -47,13 +48,13 @@ internal sealed partial class ApprovalReminders(
 
     public async Task RemindAsync(CancellationToken cancellationToken)
     {
-        if (!emails.IsSetUp)
+        if (!emails.IsSetUp || !await contacts.AreWrittenToAsync(cancellationToken).ConfigureAwait(false))
         {
             return;
         }
 
         var today = IndianStandardTime.Today(timeProvider);
-        var waiting = await WaitingStep.In(context).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var waiting = (await WaitingStep.In(context).ToListAsync(cancellationToken).ConfigureAwait(false)).Where(IsDecidable).ToList();
         var due = waiting.Where(step => step.LastDay <= today).OrderBy(step => step.DueAt).ThenBy(step => step.RequestId.Value).ToList();
         if (due.Count == 0)
         {
@@ -74,6 +75,8 @@ internal sealed partial class ApprovalReminders(
             await QueueAsync(contact, draft, cancellationToken).ConfigureAwait(false);
         }
     }
+
+    private bool IsDecidable(WaitingStep step) => kinds.Find(step.Kind) is not null;
 
     private Task<ApprovalNames> NamesOfAsync(IReadOnlyCollection<WaitingStep> steps, CancellationToken cancellationToken) =>
         ApprovalNames.ResolveAsync(

@@ -9,8 +9,18 @@ public sealed class UsersApproverContactsTests
 {
     private static readonly PersonContact Meera = new(Guid.CreateVersion7(), "Meera Nair", "meera@example.com");
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AreWrittenToAsync_FollowsTheModulesFlag(bool isOn)
+    {
+        var contacts = new UsersApproverContacts(new ScriptedPeopleContacts(Meera), new FixedFeatures(isOn));
+
+        Assert.Equal(isOn, await contacts.AreWrittenToAsync(TestContext.Current.CancellationToken));
+    }
+
     [Fact]
-    public async Task Contacts_ModuleOn_AreThePeopleTheUsersModuleAnswers()
+    public async Task Contacts_AreThePeopleTheUsersModuleAnswers()
     {
         var people = new ScriptedPeopleContacts(Meera);
         var contacts = new UsersApproverContacts(people, new FixedFeatures(isOn: true));
@@ -21,19 +31,5 @@ public sealed class UsersApproverContactsTests
         Assert.All([named, holders], found => Assert.Equal([new ApproverContact(Meera.ObjectId, "Meera Nair", "meera@example.com")], found));
         Assert.Equal([Meera.ObjectId], Assert.Single(people.PeopleAsked));
         Assert.Equal([ErpRole.Finance], people.RolesAsked);
-    }
-
-    [Fact]
-    public async Task Contacts_ModuleOff_AreNobody()
-    {
-        var people = new ScriptedPeopleContacts(Meera);
-        var contacts = new UsersApproverContacts(people, new FixedFeatures(isOn: false));
-
-        var named = await contacts.ContactsOfAsync([Meera.ObjectId], TestContext.Current.CancellationToken);
-        var holders = await contacts.HoldersOfAsync(ErpRole.Finance, TestContext.Current.CancellationToken);
-
-        Assert.All([named, holders], Assert.Empty);
-        Assert.Empty(people.PeopleAsked);
-        Assert.Empty(people.RolesAsked);
     }
 }

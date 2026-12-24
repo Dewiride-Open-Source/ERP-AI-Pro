@@ -59,13 +59,12 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
 
     private readonly IHost _host;
 
-    private ApprovalsDatabase(IHost host, ApprovalKind manager, ApprovalKind chain, ApprovalKind finance, ApprovalKind hr, ApprovalKind unmapped)
+    private ApprovalsDatabase(IHost host, ApprovalKind manager, ApprovalKind chain, ApprovalKind finance, ApprovalKind unmapped)
     {
         _host = host;
         ManagerKind = manager;
         ChainKind = chain;
         FinanceKind = finance;
-        HrKind = hr;
         UnmappedKind = unmapped;
     }
 
@@ -74,10 +73,6 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
     public ApprovalKind ChainKind { get; }
 
     public ApprovalKind FinanceKind { get; }
-
-    // For the tests of the morning's reminder alone, which reads every step that waits in the shared database, so that HR waits for
-    // no other test's request.
-    public ApprovalKind HrKind { get; }
 
     public ApprovalKind UnmappedKind { get; }
 
@@ -109,9 +104,9 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
         var manager = Kind($"manager-{suffix}", "Claim approval", ApprovalStepDefinition.Manager("Manager"));
         var chain = Kind($"chain-{suffix}", "Claim approval by manager and Finance", ApprovalStepDefinition.Manager("Manager"), ApprovalStepDefinition.HeldBy("Finance", ErpRole.Finance));
         var finance = Kind($"finance-{suffix}", "Claim approval by Finance", ApprovalStepDefinition.HeldBy("Finance", ErpRole.Finance));
-        var hr = Kind($"hr-{suffix}", "Claim approval by HR", ApprovalStepDefinition.HeldBy("HR", ErpRole.Hr));
+
         var unmapped = Kind($"unmapped-{suffix}", "Claim approval saved nowhere", ApprovalStepDefinition.Manager("Manager"));
-        var database = new ApprovalsDatabase(Build([manager, chain, finance, hr], unmapped, delivery), manager, chain, finance, hr, unmapped);
+        var database = new ApprovalsDatabase(Build([manager, chain, finance], unmapped, delivery), manager, chain, finance, unmapped);
         await MigrateOnceAsync(database._host);
 
         return database;

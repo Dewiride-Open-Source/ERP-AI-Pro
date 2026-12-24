@@ -15,7 +15,8 @@ namespace Dewiride.Erp.ArchitectureTests.Rules;
 
 // A building block lends a module's context its tables, so what it keeps of a module's change commits with that change: a number,
 // a request for approval, an email. The context maps each table as its configuration does, so the module and the building block meet
-// in the same rows, and leaves it out of its migrations, which only the owner's create.
+// in the same rows, and leaves it out of its migrations, which only the owner's create. A module's context converts the ids of the
+// assemblies its module uses, which need not include every one a table names, so a lent table converts the ids of others itself.
 public sealed class LentTableTests(ErpApiFactory factory) : IClassFixture<ErpApiFactory>
 {
     private static readonly LentTable[] Tables =
@@ -64,6 +65,15 @@ public sealed class LentTableTests(ErpApiFactory factory) : IClassFixture<ErpApi
 
         Assert.Equal([$"{nameof(ProbeContexts.Creating)} creates {EmailTables.Schema}.{EmailTables.Messages}, which only {nameof(EmailDbContext)}'s migrations create"], TableProblems(DesignTimeModelOf(context), typeof(ProbeContexts.Creating)));
     }
+
+    [Fact]
+    public void LentTables_AContextThatConvertsTheIdsOfTheirOwnBuildingBlockAlone_MapsEachOfThem() =>
+        Assert.All(Tables, lent =>
+        {
+            using var context = (DbContext)Activator.CreateInstance(typeof(ProbeContexts.Naming<>).MakeGenericType(lent.Type))!;
+
+            Assert.NotNull(context.Model.FindEntityType(lent.Type));
+        });
 
     // Whether a table is left out of the migrations is kept in the design-time model alone.
     private static IModel DesignTimeModelOf(DbContext context) => context.GetService<IDesignTimeModel>().Model;

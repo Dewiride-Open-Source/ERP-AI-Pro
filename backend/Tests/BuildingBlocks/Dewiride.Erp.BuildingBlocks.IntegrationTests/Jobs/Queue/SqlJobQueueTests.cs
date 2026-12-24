@@ -11,7 +11,7 @@ public sealed class SqlJobQueueTests
     private static readonly Guid Person = new("0198f6a2-7c1e-7b3a-9d4e-2f6a8b1c3d5e");
 
     [Fact]
-    public async Task EnqueueAsync_SameKeyAndPayload_ReturnsTheExistingRun()
+    public async Task EnqueueAsync_SameKeyAndPayload_ReturnsTheExistingRunWithoutAFailedCommand()
     {
         var name = JobsDatabase.NewName("same-key");
         await using var jobs = JobsDatabase.Create(services => services.AddSingleton(JobScript.Succeeding()).AddJob<PayloadJob, ItemPayload>(JobsDatabase.Definition(name)));
@@ -26,6 +26,26 @@ public sealed class SqlJobQueueTests
         Assert.Equal(first, third);
         Assert.Equal(1, await jobs.QueryAsync((context, cancellationToken) => context.Runs.CountAsync(r => r.JobName == name, cancellationToken)));
         Assert.Equal([JobRunEventKind.Enqueued], (await jobs.EventsAsync(first)).Select(e => e.Kind));
+        Assert.DoesNotContain(JobsDatabase.LogsOf(jobs.First).GetSnapshot(), record => record.Level >= LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task EnqueueAsync_KeyTakenByAnotherHostAfterTheLookUp_ReturnsThatHostsRun()
+    {
+        var name = JobsDatabase.NewName("key-taken");
+        await using var jobs = JobsDatabase.Create(services => JobsTransactionHook.Register(services.AddSingleton(JobScript.Succeeding()).AddJob<ScriptedJob>(JobsDatabase.Definition(name))));
+        var key = JobsDatabase.NewKey();
+        JobRunId? elsewhere = null;
+        JobsTransactionHook.Of(jobs.First).BeforeNextStart(async () =>
+        {
+            await using var scope = jobs.Second.Services.CreateAsyncScope();
+            elsewhere = await scope.ServiceProvider.GetRequiredService<IJobQueue>().EnqueueAsync<ScriptedJob>(key, TestContext.Current.CancellationToken);
+        });
+
+        var id = await jobs.EnqueueAsync<ScriptedJob>(key);
+
+        Assert.Equal(elsewhere, id);
+        Assert.Equal(1, await jobs.QueryAsync((context, cancellationToken) => context.Runs.CountAsync(r => r.JobName == name, cancellationToken)));
     }
 
     [Fact]

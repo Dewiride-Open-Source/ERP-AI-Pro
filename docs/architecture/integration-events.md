@@ -152,9 +152,9 @@ public DbSet<ProcessedMessage> ProcessedMessages => Set<ProcessedMessage>();
 
 The first set for a module that publishes, the second for one that subscribes, both for one that does both; then a migration of its own, `node scripts/ef/ef.ts add <Name> --context <key>` ([migrations guide](../guides/migrations.md)). No product context maps either table yet.
 
-- `OutboxMessage` is neither `IAuditable` nor `IAppendOnly`, the one such type a module context maps: the relay marks a row with `ExecuteUpdate`, which the bulk guard refuses on both, and a change record for every mark would fill the books' trail with the ERP's bookkeeping, as a job run would. Its rows have no change records.
+- `OutboxMessage` is neither `IAuditable` nor `IAppendOnly`, which, of the types a module's context maps, only it and the emails' `EmailMessage` may be: the relay marks a row with `ExecuteUpdate`, which the bulk guard refuses on both, and a change record for every mark would fill the books' trail with the ERP's bookkeeping, as a job run would. Its rows have no change records.
 - `ProcessedMessage` is inserted once, in the delivery's transaction, and deleted only by retention.
-- A catalogue context maps, besides its own types, only `ChangeRecord`, `OutboxMessage` and `ProcessedMessage` (`PersistenceTests`; `ChangeRecordTests` lets `OutboxMessage` alone be neither auditable nor append-only, both exceptions proven on probe contexts), and a context that maps either table maps it as the configuration does (`IntegrationEventTests`): in its own schema under the configured table name, the outbox's `Payload` a `json` column with its two filtered indexes, the processed records keyed by `(EventId, Subscriber)`. A change to that configuration needs a migration in every module that maps the table.
+- `OutboxMessage` and `ProcessedMessage` are among the few types of another assembly a catalogue context may map (`PersistenceTests`; the whole list is in [dependency rules](dependency-rules.md)), and a context that maps either table maps it as the configuration does (`IntegrationEventTests`): in its own schema under the configured table name, the outbox's `Payload` a `json` column with its two filtered indexes, the processed records keyed by `(EventId, Subscriber)`. A change to that configuration needs a migration in every module that maps the table.
 
 ## The relay
 

@@ -7,11 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Dewiride.Erp.BuildingBlocks.Email.Sending;
 
-// Hands committed emails to the job that sends them, at the job runner's poll. It reads the table only when an email committed in
-// this process since its last pass (Announce, after the commit), at its first poll after the start, at the poll after a pass that
-// failed, and once every FullPassInterval, which finds an email whose process stopped between its commit and the announcement.
-// An enqueue under the email's key answers the run an earlier pass made, so a pass that stopped between the enqueue and the mark
-// makes no second run.
+// Hands committed emails to the job that sends them, at the job runner's poll. It reads the table only when an email was queued,
+// or asked for again, in this process since its last pass (Announce), at its first poll after the start, at the poll after a pass
+// that failed, and once every FullPassInterval, which finds an email whose process stopped between its commit and the
+// announcement. An enqueue under the email's key answers the run an earlier pass made, so a pass that stopped between the enqueue
+// and the mark makes no second run.
 internal sealed class EmailRelay(IServiceScopeFactory scopes, IJobRunnerSignal runner, TimeProvider timeProvider) : IJobRunSource
 {
     public const int BatchSize = 100;

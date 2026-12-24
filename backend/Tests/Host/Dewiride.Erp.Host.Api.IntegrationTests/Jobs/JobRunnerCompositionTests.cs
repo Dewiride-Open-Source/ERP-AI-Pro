@@ -16,6 +16,7 @@ namespace Dewiride.Erp.Host.Api.IntegrationTests.Jobs;
 
 // The two hosts share the test database and the looping one claims every due run of a job it defines, so each defines its job
 // under a name of its own.
+[Collection(JobLoopHosts.Name)]
 public sealed class JobRunnerCompositionTests(JobRunnerCompositionTests.Fixture fixture) : IClassFixture<JobRunnerCompositionTests.Fixture>
 {
     private static readonly TimeSpan LoopTimeout = TimeSpan.FromMinutes(2);

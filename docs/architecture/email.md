@@ -53,7 +53,7 @@ A module never writes HTML. `EmailContent` is a heading and blocks: `EmailParagr
 
 ## From the queue to the mail service
 
-1. The commit announces the email, and `EmailRelay`, a run source of the job runner ([background jobs](background-jobs.md)), hands it to the job `platform.email.send` under the key `email:<id>` and notes the run's id on the row. A full pass at the first poll after a start and once an hour finds an email whose process stopped before the announcement.
+1. The commit announces the email, and `EmailRelay`, a run source of the job runner ([background jobs](background-jobs.md)), hands it to the job `platform.email.send` under the key `email:<id>` and notes the run's id on the row. A full pass at the first poll after a start and once an hour finds an email whose process stopped before the announcement, and asking again for the same occasion announces its email too.
 2. The job reads the email, opens its files and gives them to the transport that `Erp:Platform:Email:Delivery` names. The transport's answer decides: taken; `Unavailable`, tried again, 12 times in all, after one minute doubling to one hour; or any other failure, which is final.
 3. Once taken, the row keeps the time and loses its text. A process that stops between the service's answer and that record sends the email again, so an email is sent at least once.
 
@@ -61,7 +61,7 @@ A module never writes HTML. `EmailContent` is a heading and blocks: `EmailParagr
 |---|---|---|
 | `none` | none; `QueueAsync` refuses | everywhere; the default, and what the local containers and `dotnet ef` run with |
 | `folder` | `FolderEmailTransport`: an `.eml` file a mail program opens, in `<LocalApplicationData>/ERP-AI-Pro/Emails` | refused in Production; what `scripts/azure/email.sh` writes for `local-dev` |
-| `microsoft365` | `GraphEmailTransport`: `POST /users/{SenderAddress}/sendMail` with the application's token, the text as HTML, the files inline, a copy kept in the mailbox's Sent Items | everywhere; the API alone holds the sign-in it needs |
+| `microsoft365` | `GraphEmailTransport`: `POST /users/{SenderAddress}/sendMail` with the application's token, the text as HTML, the files inline, `saveToSentItems` false, so the mailbox keeps no copy of a text the ERP deletes | everywhere; the API alone holds the sign-in it needs |
 
 How Graph's answers are read:
 
@@ -78,13 +78,13 @@ The Graph client of the emails has a pipeline of its own with a limit of 90 seco
 
 ## Where an email stands
 
-Nothing about it is stored. An email with a time of sending is sent; any other is read from its job run: waiting while the run is not finished, with the time of the next try and the reason of the last one, or not sent once the run gave up, was cancelled on the jobs page or is gone. Sending again (`IEmailLog.SendAgainAsync`) puts that same run back as due at once.
+Nothing about it is stored. An email with a time of sending is sent; any other is read from its job run: waiting while the run is not finished, with the time of the next try and the reason of the last one, or not sent once the run gave up, was cancelled on the jobs page or is gone. Sending again (`IEmailLog.SendAgainAsync`) puts that same run back as due at once, and answers 422 `email.not-set-up` while `Delivery` is `none`, because the run could only be given up again.
 
 The row lives as long as a finished job run (`Erp:Platform:Jobs:FinishedRunRetention`, 400 days, counted from when it was queued): `EmailRetentionSweep` deletes it in the migrator's `migrate` and `retain` alone. `EmailMessage` is neither audited nor append-only, because the relay and the job mark it; what caused an email is recorded with the change that asked for it.
 
 ## The page and who sees what
 
-`/platform/email` is the administrators' alone (`platform.email.messages.read` and `.send`). It says how and from which address the ERP sends, lists every email with its recipients, subject, times and state, newest first, searchable by subject, name and address, and never shows what an email says. It cannot hear an email go, so after a test email or another try it reads itself again 2, 5 and 12 seconds later. The test email goes to the work email of the caller's own record and takes the way every email takes. With the module's flag off the ERP still sends its emails.
+`/platform/email` is the administrators' alone (`platform.email.messages.read` and `.send`). It says how and from which address the ERP sends, lists every email with its recipients, subject, times and state, newest first, searchable by subject, name and address, and never shows what an email says. It cannot hear an email go, so after a test email or another try it reads itself again 2, 5 and 12 seconds later, whether or not the reading before succeeded, and skips a reading while the browser has no network. When a try of an email has ended, a status message says how to a person who does not see the list, and when a reading takes away the button or the row that held the focus, the focus moves to the email's subject, or to the heading "All emails" once the email has left the list. The test email goes to the work email of the caller's own record and takes the way every email takes. With the module's flag off the ERP still sends its emails.
 
 ## Tests
 
@@ -94,7 +94,7 @@ The row lives as long as a finished job run (`Erp:Platform:Jobs:FinishedRunReten
 | `Tests/BuildingBlocks/…UnitTests/Authentication/Graph` | the request Graph receives and how each of its answers is read |
 | `Tests/BuildingBlocks/…IntegrationTests/Email` | an email that commits or rolls back with its change, one kind and key asked for at once, the relay's passes, attempts through the real job, the list and the states, the retention |
 | `Modules/Platform/Email/Tests` | the handlers (unit); every route's permission, the feature gate, the list, the test email and sending again (integration) |
-| `Tests/Host/…/Email` | an email from the queue to the test mailbox through the API's own registrations |
+| `Tests/Host/…/Email` and `…/Configuration` | an email from the queue to the test mailbox through the API's own registrations; a start with a missing or malformed setting, which fails naming it |
 | `Tests/Architecture` | `LentTableTests`: every context maps the table as its owner keeps it |
 | `frontend/e2e/tests/platform/email` | the page on every project in light and dark |
 

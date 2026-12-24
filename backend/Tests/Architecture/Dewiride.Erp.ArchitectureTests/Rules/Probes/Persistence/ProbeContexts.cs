@@ -6,6 +6,7 @@ using Dewiride.Erp.BuildingBlocks.IntegrationEvents.Persistence;
 using Dewiride.Erp.BuildingBlocks.Numbering.Domain;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
+using Dewiride.Erp.BuildingBlocks.Persistence.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
@@ -109,6 +110,20 @@ public static class ProbeContexts
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<EmailMessage>().ToTable(EmailTables.Messages, EmailTables.Schema, table => table.ExcludeFromMigrations(false));
+        }
+    }
+
+    public sealed class Naming<TLent>() : DbContext(Options<Naming<TLent>>())
+        where TLent : class
+    {
+        public DbSet<TLent> Lent => Set<TLent>();
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            foreach (var idType in typeof(TLent).Assembly.GetTypes().Where(StronglyTypedIdTypes.IsStronglyTypedId))
+            {
+                configurationBuilder.Properties(idType).HaveConversion(typeof(StronglyTypedIdConverter<>).MakeGenericType(idType));
+            }
         }
     }
 
