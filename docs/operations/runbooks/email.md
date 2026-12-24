@@ -8,7 +8,7 @@ The address below is `erp@example.com` and the name `ERP`; use the company's own
 
 | Part | What it is |
 |---|---|
-| The mailbox | a shared mailbox of Exchange Online: free up to 50 GB in a tenant that has Exchange Online, and closed to sign-ins. The name people see as the sender is the mailbox's display name. Sent Items keeps a copy of every email, and the Inbox receives the reports of emails that could not be delivered and the replies people write although the email says nobody reads them |
+| The mailbox | a shared mailbox of Exchange Online: free up to 50 GB in a tenant that has Exchange Online, and closed to sign-ins. The name people see as the sender is the mailbox's display name. It keeps no copy of what the ERP sends; its Inbox receives the reports of emails that could not be delivered, which can quote the email, and the replies people write although the email says nobody reads them |
 | The right to send | the Exchange role `Application Mail.Send`, given to the enterprise application of the production sign-in registration (`ERP-AI-Pro Web (production)`) over a scope that holds this one mailbox. Never the permission `Mail.Send` in Microsoft Entra ID: the two add up, and that one covers every mailbox of the company |
 | The settings | `Erp:Platform:Email:Delivery`, `SenderAddress` and `SenderName` under the label `production`, written together by `scripts/azure/email.sh` |
 | The domain's records | SPF, DKIM and DMARC in the domain's DNS, by which other mail services recognise the company's emails |
@@ -39,10 +39,10 @@ Add-MailboxPermission erp@example.com -User <their address> -AccessRights FullAc
 
 ### 2. Give the ERP the right to send from it
 
-Both ids are the enterprise application's; the object id shown on the app registration's page is another one and does not work here.
+Both ids are the enterprise application's; the object id shown on the app registration's page is another one and does not work here. `<client id>` is `Erp:Platform:Identity:ClientId` under the label `production`, which `entra.sh` prints as `PRODUCTION_CLIENT_ID`: look the application up by it and never by its name, which a second one can carry.
 
 ```powershell
-$app = az ad sp list --filter "displayName eq 'ERP-AI-Pro Web (production)'" --query "[0].{appId: appId, id: id}" --output json | ConvertFrom-Json
+$app = az ad sp show --id <client id> --query "{appId: appId, id: id}" --output json | ConvertFrom-Json
 Get-Recipient -Filter "EmailAddresses -eq 'erp@example.com'"
 New-ServicePrincipal -AppId $app.appId -ObjectId $app.id -DisplayName "ERP-AI-Pro Web (production)"
 New-ManagementScope -Name "ERP-AI-Pro sender" -RecipientRestrictionFilter "EmailAddresses -eq 'erp@example.com'"
@@ -56,7 +56,7 @@ Test-ServicePrincipalAuthorization -Identity $app.appId -Resource erp@example.co
 Test-ServicePrincipalAuthorization -Identity $app.appId -Resource <any other mailbox> | Format-Table RoleName, GrantedPermissions, AllowedResourceScope, InScope
 ```
 
-`InScope` is `True` for the first and `False` for the second. The test reads the right at once; Exchange itself takes 30 minutes to 2 hours to honour it for an application already in use, and the ERP keeps trying an email that long. `bash scripts/azure/verify.sh --entra` fails when the registration holds any application permission of Microsoft Graph in Entra besides `User.Read.All`.
+`InScope` is `True` for the first and `False` for the second. The test reads the right at once; Exchange itself takes 30 minutes to 2 hours to honour it for an application already in use, and the ERP keeps trying an email that long. `bash scripts/azure/verify.sh --entra` fails while a sign-in registration holds an application permission of any API in Entra besides `User.Read.All` of Microsoft Graph, or the runtime, migrator or backup registration holds one at all, because one over mailboxes reaches every mailbox whatever this scope says.
 
 ### 3. The domain's records
 
@@ -101,7 +101,7 @@ Open **Emails** in the ERP and find it by its recipient or subject.
 | Microsoft 365 does not let the ERP send from its email address | the role is missing, holds another mailbox, or is less than two hours old: `Test-ServicePrincipalAuthorization` of section 2. Then **Send again** |
 | Microsoft 365 has no mailbox with the ERP's email address | the address in the settings is wrong, or the mailbox was deleted (it can be restored for 30 days) |
 | Microsoft 365 did not accept this email. One of its addresses may be wrong | correct the person's or the customer's address, then have the ERP make the email again; sending the same one again meets the same refusal |
-| Sent | Microsoft 365 took it. Look for a report of failed delivery in the mailbox's Inbox, ask the person to look in their junk mail, then follow the message with **Message trace** in the Exchange admin center |
+| Sent | Microsoft 365 took it. Look for a report of failed delivery in the mailbox's Inbox, and delete it once it is dealt with, because it can quote the email; ask the person to look in their junk mail, then follow the message with **Message trace** in the Exchange admin center |
 
 The reason also stands on the page **Background jobs**, at the job "Send an email", and the api's log names the status and code Microsoft Graph answered, never an address or a subject.
 
@@ -115,11 +115,11 @@ An Exchange Online mailbox sends at most 30 messages a minute and to 10,000 reci
 
 - **Another name**: `Set-Mailbox erp@example.com -DisplayName "<name>"`, then `email.sh` with the same name, then the restart.
 - **Another address**: a new mailbox through sections 1 and 2, `email.sh`, the restart, and the old scope and assignment removed with `Remove-ManagementRoleAssignment` and `Remove-ManagementScope`.
-- **No emails for a while**: `bash scripts/azure/email.sh --label production --off` and the restart. An email still on its way then is given up as "not set up to send emails", and **Send again** sends it once they are on again. Nothing is queued meanwhile: afterwards only the approvers of a request that started to wait in between and still waits get their email after all.
+- **No emails for a while**: `bash scripts/azure/email.sh --label production --off` and the restart. An email still on its way then is given up as "not set up to send emails". **Send again** answers the same while they are off, and sends it once they are on again. Nothing is queued meanwhile: afterwards only the approvers of a request that started to wait in between and still waits get their email after all.
 - **A new sign-in certificate** changes nothing here. A sign-in registration made anew does: its enterprise application has other ids, so section 2 is done again.
 
 ## Never
 
 - Never grant `Mail.Send`, or any other permission over mailboxes, to the ERP's registrations in Microsoft Entra ID.
 - Never open the mailbox's account for sign-ins or give it a password.
-- Never use the mailbox for people's own correspondence: whoever can read it reads every email the ERP ever sent, with the names, figures and files in it.
+- Never use the mailbox for people's own correspondence: whoever can read it reads the reports of undelivered emails and the replies, with the names, figures and files they quote.

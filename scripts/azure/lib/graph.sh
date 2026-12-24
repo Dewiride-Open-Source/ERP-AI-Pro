@@ -580,10 +580,10 @@ application_permission_assignment_id() {
     "value[?resourceId=='$GRAPH_SP_OBJECT_ID' && appRoleId=='$GRAPH_ROLE_USER_READ_ALL'].id | [0]"
 }
 
-other_application_permission_ids() {
-  local sp_id="$1"
+application_permissions_besides() {
+  local sp_id="$1" graph_role_id="$2"
   graph_get "servicePrincipals/$sp_id/appRoleAssignments?\$top=999" \
-    "value[?resourceId=='$GRAPH_SP_OBJECT_ID' && appRoleId!='$GRAPH_ROLE_USER_READ_ALL'].appRoleId"
+    "value[?resourceId!='$GRAPH_SP_OBJECT_ID' || appRoleId!='$graph_role_id'].[resourceDisplayName, appRoleId]"
 }
 
 ensure_application_permission_grant_once() {

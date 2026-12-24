@@ -33,16 +33,19 @@ Options:
                     the Microsoft Entra admin, the users and rights
                     database.sh converges, with nothing left for it to change.
   --entra           Check the Entra app registrations (with their optional
-                    claims, front-channel logout URLs and Microsoft Graph
-                    permissions, exactly those entra.sh grants), service
-                    principals, certificates (each registration signing in
-                    with its current certificate alone, the client
-                    certificates of the runtime, the migrator and the backup
-                    only in the operations vault), the backup encryption
-                    certificate (RSA 4096, key encipherment only, exportable,
-                    only in the operations vault), role assignments and
-                    identity keys written by entra.sh instead of the
-                    provisioned resources.
+                    claims, front-channel logout URLs, the delegated scopes
+                    of Microsoft Graph granted to the sign-in registrations
+                    and the application permissions over any API, exactly
+                    those entra.sh grants, so none for the runtime, the
+                    migrator and the backup), service principals,
+                    certificates (each registration signing in with its
+                    current certificate alone, the client certificates of
+                    the runtime, the migrator and the backup only in the
+                    operations vault), the backup encryption certificate
+                    (RSA 4096, key encipherment only, exportable, only in
+                    the operations vault), role assignments and identity
+                    keys written by entra.sh instead of the provisioned
+                    resources.
   --labels          Check the seeded settings, feature flags and Key Vault
                     references written by seed.sh: every value of
                     infra/appconfig is read back (a reference only under the
@@ -715,7 +718,7 @@ verify_required_resource_access() {
 
 verify_application_permission_grant() {
   local principal_id="$1" app_id="$2" display_name="$3"
-  local granted others
+  local granted
   if ! granted="$(application_permission_assignment_id "$principal_id" 2>&1)"; then
     fail "'$display_name' Microsoft Graph application consent granted (query failed: $(query_error_summary "$granted"))"
     return 0
@@ -725,12 +728,19 @@ verify_application_permission_grant() {
   else
     fail "'$display_name' Microsoft Graph application consent covers ${GRAPH_ROLE_VALUES[*]}; $ENTRA_HINT or, as Privileged Role Administrator: az ad app permission admin-consent --id $app_id"
   fi
-  if ! others="$(other_application_permission_ids "$principal_id" 2>&1)"; then
-    fail "'$display_name' holds no other Microsoft Graph application permission (query failed: $(query_error_summary "$others"))"
-  elif [[ -z "$others" ]]; then
-    pass "'$display_name' holds no other Microsoft Graph application permission"
+  verify_no_application_permission "'$display_name' holds no other application permission of any API" "$principal_id" "$GRAPH_ROLE_USER_READ_ALL"
+}
+
+verify_no_application_permission() {
+  local description="$1" principal_id="$2" besides_graph_role_id="${3:-}"
+  local held
+  if ! held="$(application_permissions_besides "$principal_id" "$besides_graph_role_id" 2>&1)"; then
+    fail "$description (query failed: $(query_error_summary "$held"))"
+  elif [[ -z "$held" ]]; then
+    pass "$description"
   else
-    fail "'$display_name' holds no other Microsoft Graph application permission (it also holds ${others//$'\n'/, }): Mail.Send granted there would let the ERP send as every mailbox of the tenant, past its Exchange role over one ($EMAIL_RUNBOOK)"
+    held="${held//$'\t'/ }"
+    fail "$description (it holds ${held//$'\n'/, }): one over mailboxes, such as Mail.Send of Microsoft Graph, reaches every mailbox of the tenant, past the Exchange role over the one the ERP sends from ($EMAIL_RUNBOOK)"
   fi
 }
 
@@ -918,6 +928,7 @@ verify_server_registration() {
   load_service_principal "$app_id" "$display_name" principal_json || return 0
   principal_id="$(json_eval "$principal_json" 'value.id')"
   verify_service_principal_shape "$principal_json" "$display_name"
+  verify_no_application_permission "'$display_name' holds no application permission of any API" "$principal_id"
   verify_server_roles "$target" "$principal_id"
 }
 
