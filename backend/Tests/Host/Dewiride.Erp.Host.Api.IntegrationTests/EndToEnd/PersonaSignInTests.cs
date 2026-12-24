@@ -57,6 +57,31 @@ public sealed class PersonaSignInTests(PersonaSignInTests.Fixture fixture) : ICl
     }
 
     [Fact]
+    public async Task Post_WithAWorkEmailOfTheirOwn_SignsThePersonInWithItAndAdmitsThemWithIt()
+    {
+        using var client = TestSignIn.CreateClient(fixture.Factory);
+        var workEmail = $"vikram.{Guid.CreateVersion7():N}@example.com";
+
+        using var response = await SignInAsync(client, $"administrator?workEmail={workEmail}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var person = await response.Content.ReadFromJsonAsync<PersonaSignInResponse>(TestContext.Current.CancellationToken);
+        Assert.Equal((TestUsers.Administrator.Name, workEmail), (person!.Name, person.UserName));
+        using var profile = JsonDocument.Parse(await client.GetStringAsync(new Uri("/api/identity/users/me", UriKind.Relative), TestContext.Current.CancellationToken));
+        Assert.Equal(workEmail, profile.RootElement.GetProperty("workEmail").GetString());
+    }
+
+    [Fact]
+    public async Task Post_WithAWorkEmailThatIsNone_Answers400()
+    {
+        using var client = TestSignIn.CreateClient(fixture.Factory);
+
+        using var response = await SignInAsync(client, "administrator?workEmail=vikram");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Post_KnownPersona_AnswersThePersonTheirEntraSessionAndItsIssuerInThisShape()
     {
         using var client = TestSignIn.CreateClient(fixture.Factory);

@@ -22,4 +22,27 @@ public static class HttpClientResilience
 
         return builder;
     }
+
+    // The standard pipeline allows an attempt 10 seconds and a request 30, too little for one that sends megabytes. The client gets
+    // the same pipeline with this limit instead, on its own, so its failures open no circuit of the other clients.
+    public static IHttpClientBuilder AllowRequestsUpTo(this IHttpClientBuilder builder, TimeSpan limit)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(limit, TimeSpan.Zero);
+
+#pragma warning disable EXTEXP0001 // Microsoft Learn's way to give one client a pipeline of its own instead of the defaults of every client, both of which would otherwise run.
+        builder.RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
+        builder
+            .AddStandardResilienceHandler(options =>
+            {
+                options.Retry.DisableForUnsafeHttpMethods();
+                options.TotalRequestTimeout.Timeout = limit;
+                options.AttemptTimeout.Timeout = limit;
+                options.CircuitBreaker.SamplingDuration = 2 * limit;
+            })
+            .SelectPipelineByAuthority();
+
+        return builder;
+    }
 }

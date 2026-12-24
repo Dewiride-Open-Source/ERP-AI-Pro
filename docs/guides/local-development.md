@@ -115,6 +115,10 @@ setx ERP_TEST_BLOB_EMULATOR_HOST 127.0.0.1
 
 The image reference is the one in `infra/compose/compose.override.yaml`, which Dependabot keeps current; `scripts/checks/tests/image-pins.test.ts` fails while this guide or `.github/actions/start-azurite` names another. After a bump, `docker rm --force erp-azurite` and run the command again. Only the tests use this container; the compose stack runs its own (section "Containers").
 
+## Emails
+
+`dotnet run` with the store sends no email: it writes each one as a file into `%LOCALAPPDATA%\ERP-AI-Pro\Emails` (`~/.local/share/ERP-AI-Pro/Emails` on Linux), which Outlook or another mail program opens, once `scripts/azure/email.sh` has set the `local-dev` label so ([email runbook](../operations/runbooks/email.md), section "Local development"). The page `/platform/email` names the folder, lists the emails and sends a test email. Nothing deletes the files. A store-less run and the local containers have no email settings, so they queue no email, and the page says so ([configuration](../configuration.md), section "Email settings by process").
+
 ## Sign-in
 
 The API signs people in with Microsoft Entra ID and the browser keeps only its session cookie ([ADR-0031](../adr/0031-sign-in-through-entra-in-the-api.md)). The store supplies every sign-in setting, and nothing is copied into user secrets, `appsettings.Development.json`, `launchSettings.json` or any other local file:

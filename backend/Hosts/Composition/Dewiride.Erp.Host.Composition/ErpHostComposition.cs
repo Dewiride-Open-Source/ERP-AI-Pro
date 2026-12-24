@@ -4,6 +4,7 @@ using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Auditing;
 using Dewiride.Erp.BuildingBlocks.Caching;
 using Dewiride.Erp.BuildingBlocks.Configuration;
+using Dewiride.Erp.BuildingBlocks.Email;
 using Dewiride.Erp.BuildingBlocks.Idempotency;
 using Dewiride.Erp.BuildingBlocks.IntegrationEvents;
 using Dewiride.Erp.BuildingBlocks.Jobs;
@@ -36,6 +37,7 @@ public static class ErpHostComposition
         builder.AddErpAttachments();
         builder.AddErpJobs();
         builder.AddErpIntegrationEvents();
+        builder.AddErpEmail();
         builder.AddErpNumbering();
         builder.AddErpApprovals();
         builder.AddModules(Modules.All);

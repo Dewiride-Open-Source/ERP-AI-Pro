@@ -1,9 +1,9 @@
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Approvals;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
-using Dewiride.Erp.BuildingBlocks.Approvals.Persistence;
+using Dewiride.Erp.BuildingBlocks.Email.Domain;
+using Dewiride.Erp.BuildingBlocks.Email.Persistence;
 using Dewiride.Erp.BuildingBlocks.IntegrationEvents.Persistence;
 using Dewiride.Erp.BuildingBlocks.Numbering.Domain;
-using Dewiride.Erp.BuildingBlocks.Numbering.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
 
 // Contexts built as a module's is, each mapping what one rule on a module's model accepts or refuses, for the rules that would
-// otherwise only meet the product's contexts, none of which maps the integration-event, the numbering or the approval tables yet.
+// otherwise only meet the product's contexts, none of which maps the integration-event tables or a building block's lent ones yet.
 public static class ProbeContexts
 {
     public sealed class Recording() : ModuleDbContext(Options<Recording>(), SchemaName)
@@ -75,14 +75,20 @@ public static class ProbeContexts
         }
     }
 
-    public sealed class Numbered() : ModuleDbContext(Options<Numbered>(), "probe_numbered")
+    public sealed class Borrowing() : ModuleDbContext(Options<Borrowing>(), "probe_borrowing")
     {
         public DbSet<NumberSeries> NumberSeries => Set<NumberSeries>();
 
         public DbSet<NumberSeriesYear> NumberSeriesYears => Set<NumberSeriesYear>();
+
+        public DbSet<ApprovalRequest> ApprovalRequests => Set<ApprovalRequest>();
+
+        public DbSet<ApprovalStep> ApprovalSteps => Set<ApprovalStep>();
+
+        public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
     }
 
-    public sealed class Renumbered() : ModuleDbContext(Options<Renumbered>(), "probe_renumbered")
+    public sealed class Renaming() : ModuleDbContext(Options<Renaming>(), "probe_renaming")
     {
         public DbSet<NumberSeries> NumberSeries => Set<NumberSeries>();
 
@@ -91,20 +97,18 @@ public static class ProbeContexts
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<NumberSeriesYear>().ToTable("Years", "probe_renumbered", table => table.ExcludeFromMigrations());
+            modelBuilder.Entity<NumberSeriesYear>().ToTable("Years", "probe_renaming", table => table.ExcludeFromMigrations());
         }
     }
 
-    public sealed class Migrating() : ModuleDbContext(Options<Migrating>(), "probe_migrating")
+    public sealed class Creating() : ModuleDbContext(Options<Creating>(), "probe_creating")
     {
-        public DbSet<NumberSeries> NumberSeries => Set<NumberSeries>();
-
-        public DbSet<NumberSeriesYear> NumberSeriesYears => Set<NumberSeriesYear>();
+        public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<NumberSeries>().ToTable(NumberingTables.Series, NumberingTables.Schema, table => table.ExcludeFromMigrations(false));
+            modelBuilder.Entity<EmailMessage>().ToTable(EmailTables.Messages, EmailTables.Schema, table => table.ExcludeFromMigrations(false));
         }
     }
 
@@ -118,32 +122,6 @@ public static class ProbeContexts
         {
             modelBuilder.Entity<ProbeClaim>().RecordChangesAs(ProbeApprovals.ClaimsKey).Property(c => c.Id).ValueGeneratedNever();
             base.OnModelCreating(modelBuilder);
-        }
-    }
-
-    public sealed class Reapproving() : ModuleDbContext(Options<Reapproving>(), "probe_reapproving")
-    {
-        public DbSet<ApprovalRequest> ApprovalRequests => Set<ApprovalRequest>();
-
-        public DbSet<ApprovalStep> ApprovalSteps => Set<ApprovalStep>();
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<ApprovalStep>().ToTable("Steps", "probe_reapproving", table => table.ExcludeFromMigrations());
-        }
-    }
-
-    public sealed class ApprovalsMigrating() : ModuleDbContext(Options<ApprovalsMigrating>(), "probe_approvals_migrating")
-    {
-        public DbSet<ApprovalRequest> ApprovalRequests => Set<ApprovalRequest>();
-
-        public DbSet<ApprovalStep> ApprovalSteps => Set<ApprovalStep>();
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<ApprovalRequest>().ToTable(ApprovalTables.Requests, ApprovalTables.Schema, table => table.ExcludeFromMigrations(false));
         }
     }
 

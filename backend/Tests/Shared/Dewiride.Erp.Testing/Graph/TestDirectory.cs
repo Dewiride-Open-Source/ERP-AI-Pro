@@ -3,16 +3,16 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
-using System.Text.Json;
 using Dewiride.Erp.BuildingBlocks.Application.Actors.PeopleDirectory;
 using Dewiride.Erp.BuildingBlocks.Authentication.Graph;
 using Dewiride.Erp.Testing.Authentication;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
+using static Dewiride.Erp.Testing.Graph.TestGraphAnswers;
 
 namespace Dewiride.Erp.Testing.Graph;
 
-// Every test host sends its Microsoft Graph requests here instead of to Graph. The endpoint answers the user search and the
+// Every test host sends its Microsoft Graph requests but its emails here instead of to Graph. The endpoint answers the user search and the
 // user lookup of the company directory, for the people a test adds, the way Graph does, and only to a bearer token the test
 // token endpoint issued for the directory permission; a search also needs ConsistencyLevel eventual. A display name matches
 // when every word of the search text starts one of its words, an email address or a sign-in name when it starts with the
@@ -283,15 +283,6 @@ public sealed class TestDirectory(TestTokenEndpoint tokenEndpoint)
         ["mail"] = person.Mail,
         ["userPrincipalName"] = person.UserPrincipalName,
     };
-
-    private static HttpResponseMessage Error(HttpStatusCode status, string code) =>
-        Json(status, new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["error"] = new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code, ["message"] = $"The test directory answered {code}." },
-        });
-
-    private static HttpResponseMessage Json(HttpStatusCode status, Dictionary<string, object?> body) =>
-        new(status) { Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json") };
 
     private sealed class Handler(TestDirectory directory) : HttpMessageHandler
     {

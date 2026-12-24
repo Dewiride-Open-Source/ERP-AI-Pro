@@ -5,68 +5,23 @@ using Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
 using Dewiride.Erp.BuildingBlocks.Approvals.Definitions;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
 using Dewiride.Erp.BuildingBlocks.Approvals.Outcomes;
-using Dewiride.Erp.BuildingBlocks.Approvals.Persistence;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.BuildingBlocks.Persistence.Catalog;
 using Dewiride.Erp.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using HostModules = Dewiride.Erp.Host.Composition.Modules;
 
 namespace Dewiride.Erp.ArchitectureTests.Rules;
 
-// A context that asks for approval maps the two approval tables as their configurations do, so its requests and the decisions on
-// them meet in the same rows, and leaves them out of its migrations, which only ApprovalsDbContext's create; whether a table is left
-// out of the migrations is kept in the design-time model alone, so the tables are read from it. A kind is its module's:
-// its key and the record it approves are the module's, its requests are saved in the one context the module owns, which maps the
-// tables, and its outcome handler is a sealed class of the module's Integration folder that a scope of the API host builds, as a
-// decision builds it. No product module declares a kind yet, so every rule of a kind runs over the product's kinds, where it must
-// find nothing, and over the probes of Rules/Probes/Approvals, where it must accept the probe that keeps it and refuse each that
-// breaks it.
+// A kind of approval is its module's: its key and the record it approves are the module's, its requests are saved in the one context
+// the module owns, which maps the approval tables, and its outcome handler is a sealed class of the module's Integration folder that
+// a scope of the API host builds, as a decision builds it. No product module declares a kind yet, so every rule of a kind runs over
+// the product's kinds, where it must find nothing, and over the probes of Rules/Probes/Approvals, where it must accept the probe
+// that keeps it and refuse each that breaks it.
 public sealed partial class ApprovalTests(ErpApiFactory factory) : IClassFixture<ErpApiFactory>
 {
-    private static readonly (Type Type, string Table)[] Tables = [(typeof(ApprovalRequest), ApprovalTables.Requests), (typeof(ApprovalStep), ApprovalTables.Steps)];
-
-    [Fact]
-    public void CatalogueContexts_MapTheApprovalTablesAsTheirOwnerKeepsThem()
-    {
-        using var scope = factory.Services.CreateScope();
-        var registrations = factory.Services.GetRequiredService<DbContextCatalog>().Registrations;
-
-        var problems = registrations
-            .SelectMany(registration => TableProblems(DesignTimeModelOf((DbContext)scope.ServiceProvider.GetRequiredService(registration.ContextType)), registration.ContextType))
-            .ToList();
-
-        Assert.Empty(problems);
-        Assert.Contains(registrations, registration => registration.ContextType == typeof(ApprovalsDbContext));
-    }
-
-    [Fact]
-    public void TableProblems_AContextMappingTheTablesAsConfigured_HasNone()
-    {
-        using var context = new ProbeContexts.Approving();
-
-        Assert.Empty(TableProblems(DesignTimeModelOf(context), typeof(ProbeContexts.Approving)));
-    }
-
-    [Fact]
-    public void TableProblems_AContextThatRenamesATable_IsReported()
-    {
-        using var context = new ProbeContexts.Reapproving();
-
-        Assert.Equal([$"{nameof(ProbeContexts.Reapproving)} maps {nameof(ApprovalStep)} to probe_reapproving.Steps, not {ApprovalTables.Schema}.{ApprovalTables.Steps}"], TableProblems(DesignTimeModelOf(context), typeof(ProbeContexts.Reapproving)));
-    }
-
-    [Fact]
-    public void TableProblems_AContextThatWouldCreateATable_IsReported()
-    {
-        using var context = new ProbeContexts.ApprovalsMigrating();
-
-        Assert.Equal([$"{nameof(ProbeContexts.ApprovalsMigrating)} creates {ApprovalTables.Schema}.{ApprovalTables.Requests}, which only {nameof(ApprovalsDbContext)}'s migrations create"], TableProblems(DesignTimeModelOf(context), typeof(ProbeContexts.ApprovalsMigrating)));
-    }
-
     [Fact]
     public void Kinds_OfTheApiHost_AreEachTheirModulesAndSavedInTheirModulesContext()
     {
@@ -114,33 +69,6 @@ public sealed partial class ApprovalTests(ErpApiFactory factory) : IClassFixture
     {
         Assert.Empty(await ActivationProblemsAsync([typeof(ProbeOutcomes.ClaimOutcomes)]));
         Assert.Contains(typeof(ProbeOutcomes.LedgerClaimOutcomes).FullName!, Assert.Single(await ActivationProblemsAsync([typeof(ProbeOutcomes.LedgerClaimOutcomes)])), StringComparison.Ordinal);
-    }
-
-    private static IModel DesignTimeModelOf(DbContext context) => context.GetService<IDesignTimeModel>().Model;
-
-    private static List<string> TableProblems(IModel model, Type contextType)
-    {
-        var problems = new List<string>();
-        foreach (var (type, table) in Tables)
-        {
-            if (model.FindEntityType(type) is not { } entity)
-            {
-                continue;
-            }
-
-            if ((entity.GetSchema(), entity.GetTableName()) != (ApprovalTables.Schema, table))
-            {
-                problems.Add($"{contextType.Name} maps {type.Name} to {entity.GetSchema()}.{entity.GetTableName()}, not {ApprovalTables.Schema}.{table}");
-            }
-            else if (entity.IsTableExcludedFromMigrations() == (contextType == typeof(ApprovalsDbContext)))
-            {
-                problems.Add(contextType == typeof(ApprovalsDbContext)
-                    ? $"{contextType.Name} leaves {ApprovalTables.Schema}.{table} out of its migrations, which create it"
-                    : $"{contextType.Name} creates {ApprovalTables.Schema}.{table}, which only {nameof(ApprovalsDbContext)}'s migrations create");
-            }
-        }
-
-        return problems;
     }
 
     private static List<string> KindProblems(IEnumerable<ApprovalKindRegistration> kinds, Func<Type, string?> prefixOf, Func<Type, Type?> contextOf, Func<Type, IModel?> modelOf)

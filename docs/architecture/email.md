@@ -1,0 +1,101 @@
+# Emails
+
+In one paragraph: a module describes an email (whom it goes to, its subject and its content in blocks) and queues it last in the command that makes the change it tells about, so the email is saved with the change or not at all; after the commit the job `platform.email.send` sends it, tries again for about six hours while the mail service cannot take it, and gives up with a reason otherwise; production sends through Microsoft Graph from one shared mailbox, local development writes each email as a file; administrators see every email, without its text, on `/platform/email`, where they send themselves a test and send again an email that could not be sent ([ADR-0070](../adr/0070-emails-queued-in-the-senders-transaction-sent-by-one-job-through-microsoft-graph-from-one-shared-mailbox.md)). The mailbox, the right to send from it, the domain's records and what to do when an email does not arrive are in the [email runbook](../operations/runbooks/email.md).
+
+| Part | Where | What it does |
+|---|---|---|
+| Building block | `backend/BuildingBlocks/Email` (`AddErpEmail()`, called by `AddErpPlatform` after `AddErpIntegrationEvents()` for every host) | `IEmails` (queue an email), `IEmailLog` (the list, how emails are delivered, sending again), the content blocks and the template, the relay, the job, the retention, the port `IEmailTransport` with the folder transport, `EmailDbContext` (schema `platform_email`, one table, `EmailMessages`) |
+| Graph transport | `backend/BuildingBlocks/Authentication`, `Graph/GraphEmailTransport`, registered in the API alone | sends one email through Microsoft Graph with the application's token |
+| Module | `backend/Modules/Platform/Email` (schema `null`, flag `Erp.Modules.Platform.Email`) | the four routes under `/api/platform/email` and their handlers |
+| First consumer | `backend/BuildingBlocks/Approvals`, `Reminding/` | the notice of a step that starts to wait and the morning's reminder ([approvals](approvals.md), section "Emails to approvers") |
+| Web | `frontend/apps/web/src/features/platform/email`, route `/platform/email` | how emails are sent, the list, the test email, sending again |
+
+A consumer references `BuildingBlocks.Email` alone, never `Platform/Email`.
+
+## Sending an email
+
+The module's context maps the lent table, left out of its migrations by its configuration:
+
+```csharp
+public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
+```
+
+and the command that makes the change queues the email last, after its own checks:
+
+```csharp
+var queued = await emails.QueueAsync(
+    context,
+    new EmailDraft(
+        "finance.sales.invoice-issued",                 // three lower-case kebab segments, the module's permission prefix first
+        $"{invoice.Id.Value:D}",                        // the occasion, built from ids and dates
+        [new EmailRecipient(client.Name, client.Email)],
+        $"Invoice {invoice.Number}",
+        new EmailContent("Your invoice", [new EmailFacts(facts), new EmailButton("Open the invoice", $"/finance/sales/invoices/{invoice.Id.Value:D}")]))
+    {
+        Attachments = [invoice.PdfId],
+    },
+    cancellationToken);
+```
+
+- **With a context** the call must run inside the unit of work's transaction and on a context that maps the table; it throws otherwise. The email is then saved with the change. **Without one** it is saved at once, for a caller that saves no change of its own, such as a job.
+- **One kind and key is one email.** Asking again for the same occasion answers the id of the email already queued, so a job that runs twice writes to nobody twice. Two callers at the same moment leave one email.
+- **What a draft may hold**: 1 to 50 recipients, each with an address that parses as exactly one address of at most 254 characters (422 `email.recipient-invalid`); files by their `AttachmentId`, at most 3,000,000 bytes together (`email.attachments-too-large`, `email.attachment-missing`); a subject, whose line breaks become spaces and which is cut at 255 characters. A malformed kind, key or an empty content is a mistake of the caller and throws.
+- **While the ERP is not set up to send emails** the call answers 422 `email.not-set-up`. A command whose change matters without the email asks `IEmails.IsSetUp` first, or passes over that answer.
+- Everyone an email goes to sees the others' addresses. Where they should not, queue one email per person, as the approvals do.
+
+## Content and look
+
+A module never writes HTML. `EmailContent` is a heading and blocks: `EmailParagraph`, `EmailFacts` (labels with their values), `EmailList` (items with a detail and a link), `EmailButton` and `EmailNote`. `EmailTemplate` renders them in one look:
+
+- Every value is encoded, and a link is built only from a path of the ERP (`/platform/approvals`) on `Erp:Platform:Identity:WebOrigin`; a path that could lead to another site throws.
+- The layout is tables with inline styles, 600 pixels wide, because mail programs differ in what they keep of a message. The style block, which some drop, only adds the dark palette, through `prefers-color-scheme` and the attributes Outlook on the web uses. Neither palette holds pure black or white, which mail programs recolour, and `EmailPaletteTests` hold every pair of text and background at a contrast of at least 4.5 to 1.
+- The foot says who sent it, by `Erp:Platform:Email:SenderName`, and that replies are not read.
+
+## From the queue to the mail service
+
+1. The commit announces the email, and `EmailRelay`, a run source of the job runner ([background jobs](background-jobs.md)), hands it to the job `platform.email.send` under the key `email:<id>` and notes the run's id on the row. A full pass at the first poll after a start and once an hour finds an email whose process stopped before the announcement.
+2. The job reads the email, opens its files and gives them to the transport that `Erp:Platform:Email:Delivery` names. The transport's answer decides: taken; `Unavailable`, tried again, 12 times in all, after one minute doubling to one hour; or any other failure, which is final.
+3. Once taken, the row keeps the time and loses its text. A process that stops between the service's answer and that record sends the email again, so an email is sent at least once.
+
+| Delivery | Transport | Where it is allowed |
+|---|---|---|
+| `none` | none; `QueueAsync` refuses | everywhere; the default, and what the local containers and `dotnet ef` run with |
+| `folder` | `FolderEmailTransport`: an `.eml` file a mail program opens, in `<LocalApplicationData>/ERP-AI-Pro/Emails` | refused in Production; what `scripts/azure/email.sh` writes for `local-dev` |
+| `microsoft365` | `GraphEmailTransport`: `POST /users/{SenderAddress}/sendMail` with the application's token, the text as HTML, the files inline, a copy kept in the mailbox's Sent Items | everywhere; the API alone holds the sign-in it needs |
+
+How Graph's answers are read:
+
+| Answer | Reason the page shows | Tried again |
+|---|---|---|
+| 2xx | sent | |
+| unreachable, 408, 429, 5xx | `email.service-unavailable` | yes |
+| no token, 401, 403 | `email.sender-refused`: Microsoft 365 does not let the ERP send from its address | yes, because a new right to send takes up to two hours to arrive |
+| 404 | `email.sender-unknown`: no mailbox has the ERP's address | yes |
+| 413 | `email.too-large` | no |
+| anything else | `email.rejected`: one of the addresses may be wrong | no |
+
+The Graph client of the emails has a pipeline of its own with a limit of 90 seconds a request, because up to 4 MB travel in one (`HttpClientResilience.AllowRequestsUpTo`), and never repeats a request by itself.
+
+## Where an email stands
+
+Nothing about it is stored. An email with a time of sending is sent; any other is read from its job run: waiting while the run is not finished, with the time of the next try and the reason of the last one, or not sent once the run gave up, was cancelled on the jobs page or is gone. Sending again (`IEmailLog.SendAgainAsync`) puts that same run back as due at once.
+
+The row lives as long as a finished job run (`Erp:Platform:Jobs:FinishedRunRetention`, 400 days, counted from when it was queued): `EmailRetentionSweep` deletes it in the migrator's `migrate` and `retain` alone. `EmailMessage` is neither audited nor append-only, because the relay and the job mark it; what caused an email is recorded with the change that asked for it.
+
+## The page and who sees what
+
+`/platform/email` is the administrators' alone (`platform.email.messages.read` and `.send`). It says how and from which address the ERP sends, lists every email with its recipients, subject, times and state, newest first, searchable by subject, name and address, and never shows what an email says. It cannot hear an email go, so after a test email or another try it reads itself again 2, 5 and 12 seconds later. The test email goes to the work email of the caller's own record and takes the way every email takes. With the module's flag off the ERP still sends its emails.
+
+## Tests
+
+| Where | What |
+|---|---|
+| `Tests/BuildingBlocks/…UnitTests/Email` | addresses, keys, kinds, subjects and drafts; the settings and their check; the palettes' contrast and the template (encoding, links, both palettes); the folder transport's files; the job's outcomes |
+| `Tests/BuildingBlocks/…UnitTests/Authentication/Graph` | the request Graph receives and how each of its answers is read |
+| `Tests/BuildingBlocks/…IntegrationTests/Email` | an email that commits or rolls back with its change, one kind and key asked for at once, the relay's passes, attempts through the real job, the list and the states, the retention |
+| `Modules/Platform/Email/Tests` | the handlers (unit); every route's permission, the feature gate, the list, the test email and sending again (integration) |
+| `Tests/Host/…/Email` | an email from the queue to the test mailbox through the API's own registrations |
+| `Tests/Architecture` | `LentTableTests`: every context maps the table as its owner keeps it |
+| `frontend/e2e/tests/platform/email` | the page on every project in light and dark |
+
+No test reaches Microsoft: `TestMailbox` of the testing library answers the Graph transport, keeps what was sent and refuses an address when a test says so, and `EmailDriver` sends one email in a host whose job loop does not run. The end-to-end host queues an email at `POST /api/__test/email/messages` and delivers what is due to an address at `POST /api/__test/email/deliveries` ([testing](../guides/testing.md)).

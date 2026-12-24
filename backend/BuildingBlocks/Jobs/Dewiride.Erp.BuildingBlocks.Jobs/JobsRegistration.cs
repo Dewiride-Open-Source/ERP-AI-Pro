@@ -35,6 +35,7 @@ public static class JobsRegistration
         builder.Services.TryAddSingleton<IJobRunnerSignal>(provider => provider.GetRequiredService<JobSignal>());
         builder.Services.TryAddSingleton<JobsMetrics>();
         builder.Services.TryAddScoped<IJobQueue, SqlJobQueue>();
+        builder.Services.TryAddScoped<IJobRunStates, JobRunStates>();
         builder.Services.TryAddScoped<IJobAdministration, JobAdministration>();
         builder.Services.AddRetentionSweep<JobRunRetentionSweep>();
 

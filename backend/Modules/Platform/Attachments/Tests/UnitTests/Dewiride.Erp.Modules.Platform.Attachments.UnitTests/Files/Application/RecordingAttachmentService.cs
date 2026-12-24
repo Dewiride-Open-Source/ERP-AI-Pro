@@ -82,6 +82,14 @@ internal sealed class RecordingAttachmentService : IAttachmentService
         return Task.FromResult(Link);
     }
 
+    public Task<Result<AttachmentDownload>> OpenAsync(AttachmentId id, CancellationToken cancellationToken)
+    {
+        ReceivedId = id;
+        ReceivedCancellation = cancellationToken;
+
+        return Task.FromResult(Download);
+    }
+
     public Task<Result<AttachmentDownload>> OpenDownloadAsync(AttachmentId id, string? token, CancellationToken cancellationToken)
     {
         ReceivedId = id;

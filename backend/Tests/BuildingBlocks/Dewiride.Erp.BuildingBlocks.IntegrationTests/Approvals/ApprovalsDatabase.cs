@@ -10,14 +10,17 @@ using Dewiride.Erp.BuildingBlocks.Approvals.Deciding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Definitions;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
 using Dewiride.Erp.BuildingBlocks.Approvals.Inbox;
+using Dewiride.Erp.BuildingBlocks.Approvals.Reminding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Approvals.Submitting;
 using Dewiride.Erp.BuildingBlocks.Auditing.Persistence;
 using Dewiride.Erp.BuildingBlocks.Configuration.Sources;
+using Dewiride.Erp.BuildingBlocks.Email;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Approvals.Fakes;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Approvals.Sample;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Approvals.Sample.Commands;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Approvals.Sample.Integration;
+using Dewiride.Erp.BuildingBlocks.IntegrationTests.Email;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Fakes;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Sample;
 using Dewiride.Erp.BuildingBlocks.Kernel.Access;
@@ -37,12 +40,13 @@ namespace Dewiride.Erp.BuildingBlocks.IntegrationTests.Approvals;
 
 // The persistence sample's context, which maps the approval tables as a module that asks for approval does, over the test process's
 // database, with the approval services AddErpApprovals composes and kinds of the fixture's own, so the tests that run beside one
-// another never meet in a list, a count or a setting; the people are new to each test, and their reporting lines and names are the
-// test's. The sample's commands run through the application pipeline, so a decision moves the claim through a real command whose unit
-// of work joins the decision's transaction. Each call runs in a scope of its own, as the person who makes it and with a correlation
-// id of its own. The provider checks scopes but not every registration as it is built, because the pipeline registers every handler
-// of this assembly, the other samples' among them, whose services this host does not compose. Today is Friday 27 November 2026,
-// 10:00 in India.
+// another never meet in a list, a count or a setting; the people are new to each test, and their reporting lines, names and work
+// emails are the test's. The sample's commands run through the application pipeline, so a decision moves the claim through a real
+// command whose unit of work joins the decision's transaction. Each call runs in a scope of its own, as the person who makes it and
+// with a correlation id of its own. No job runs by itself, and email is set up only for a test that asks for it, one of the emails'
+// collection. The provider checks scopes but not every registration as it is built, because the pipeline registers every handler of
+// this assembly, the other samples' among them, whose services this host does not compose. Today is Friday 27 November 2026, 10:00
+// in India.
 internal sealed class ApprovalsDatabase : IAsyncDisposable
 {
     public const int KindWorkingDays = 2;
@@ -55,12 +59,13 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
 
     private readonly IHost _host;
 
-    private ApprovalsDatabase(IHost host, ApprovalKind manager, ApprovalKind chain, ApprovalKind finance, ApprovalKind unmapped)
+    private ApprovalsDatabase(IHost host, ApprovalKind manager, ApprovalKind chain, ApprovalKind finance, ApprovalKind hr, ApprovalKind unmapped)
     {
         _host = host;
         ManagerKind = manager;
         ChainKind = chain;
         FinanceKind = finance;
+        HrKind = hr;
         UnmappedKind = unmapped;
     }
 
@@ -70,11 +75,19 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
 
     public ApprovalKind FinanceKind { get; }
 
+    // For the tests of the morning's reminder alone, which reads every step that waits in the shared database, so that HR waits for
+    // no other test's request.
+    public ApprovalKind HrKind { get; }
+
     public ApprovalKind UnmappedKind { get; }
+
+    public IServiceProvider Services => _host.Services;
 
     public FakeTimeProvider Clock => _host.Services.GetRequiredService<FakeTimeProvider>();
 
     public ScriptedReportingManagers Managers => _host.Services.GetRequiredService<ScriptedReportingManagers>();
+
+    public ScriptedApproverContacts Contacts => _host.Services.GetRequiredService<ScriptedApproverContacts>();
 
     public NamedPeople People => _host.Services.GetRequiredService<NamedPeople>();
 
@@ -90,14 +103,15 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
 
     public static ApprovalCaller Administrator(Guid person) => new(person, new HashSet<ErpRole>([ErpRole.Employee, ErpRole.Administrator]), SeesAll: true, DecidesAny: true);
 
-    public static async Task<ApprovalsDatabase> CreateAsync()
+    public static async Task<ApprovalsDatabase> CreateAsync(EmailDelivery delivery = EmailDelivery.None)
     {
         var suffix = Guid.CreateVersion7().ToString("N", CultureInfo.InvariantCulture)[^12..];
         var manager = Kind($"manager-{suffix}", "Claim approval", ApprovalStepDefinition.Manager("Manager"));
         var chain = Kind($"chain-{suffix}", "Claim approval by manager and Finance", ApprovalStepDefinition.Manager("Manager"), ApprovalStepDefinition.HeldBy("Finance", ErpRole.Finance));
         var finance = Kind($"finance-{suffix}", "Claim approval by Finance", ApprovalStepDefinition.HeldBy("Finance", ErpRole.Finance));
+        var hr = Kind($"hr-{suffix}", "Claim approval by HR", ApprovalStepDefinition.HeldBy("HR", ErpRole.Hr));
         var unmapped = Kind($"unmapped-{suffix}", "Claim approval saved nowhere", ApprovalStepDefinition.Manager("Manager"));
-        var database = new ApprovalsDatabase(Build([manager, chain, finance], unmapped), manager, chain, finance, unmapped);
+        var database = new ApprovalsDatabase(Build([manager, chain, finance, hr], unmapped, delivery), manager, chain, finance, hr, unmapped);
         await MigrateOnceAsync(database._host);
 
         return database;
@@ -259,7 +273,7 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
     private static ApprovalKind Kind(string name, string title, params ApprovalStepDefinition[] steps) =>
         new($"test.approvals.{name}", title, "A sample claim waits for its approval before it is paid.", SampleClaimConfiguration.ChangeKey, steps, KindWorkingDays);
 
-    private static IHost Build(IReadOnlyList<ApprovalKind> sampleKinds, ApprovalKind unmapped)
+    private static IHost Build(IReadOnlyList<ApprovalKind> sampleKinds, ApprovalKind unmapped, EmailDelivery delivery)
     {
         var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = Environments.Development });
         builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions { ValidateScopes = true }));
@@ -280,6 +294,8 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
         builder.Services.AddScoped<IRequestOrigin>(provider => provider.GetRequiredService<TestRequestOrigin>());
         builder.Services.AddSingleton<ScriptedReportingManagers>();
         builder.Services.AddSingleton<IReportingManagers>(provider => provider.GetRequiredService<ScriptedReportingManagers>());
+        builder.Services.AddSingleton<ScriptedApproverContacts>();
+        builder.Services.AddSingleton<IApproverContacts>(provider => provider.GetRequiredService<ScriptedApproverContacts>());
         builder.Services.AddSingleton<NamedPeople>();
         builder.Services.AddSingleton<IPersonNames>(provider => provider.GetRequiredService<NamedPeople>());
         builder.Services.AddSingleton<SampleClaimScript>();
@@ -290,6 +306,7 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
         builder.Services.AddModuleDbContext<AuditingDbContext>(AuditingDbContext.SchemaName);
         builder.Services.AddHandlersFromAssembly(typeof(ApprovalsDatabase).Assembly);
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordNames, SampleClaimNames>());
+        EmailsDatabase.AddTo(builder, delivery);
         builder.AddErpApprovals();
         foreach (var kind in sampleKinds)
         {

@@ -1,3 +1,4 @@
+using Dewiride.Erp.BuildingBlocks.Email.Domain;
 using Dewiride.Erp.Testing.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -11,8 +12,9 @@ namespace Dewiride.Erp.Testing.EndToEnd;
 // Playwright signs a test in through the web origin, where a browser completes a real sign-in, so the session cookie and
 // the antiforgery pair land on the origin the pages come from; the route is under /api, a prefix the web app hands to the
 // API. Every sign-in is a new person of the persona, admitted to the test token endpoint first: a test that signs out ends
-// the sessions of its own account only, and tests running side by side never share a rate limit. The answer names the
-// person's Entra session and its issuer, which a spec sends to the front-channel sign-out the way Entra would.
+// the sessions of its own account only, and tests running side by side never share a rate limit. Every person of a persona has
+// its work email unless the call gives them one of their own, for a spec that follows what the ERP sends them. The answer names
+// the person's Entra session and its issuer, which a spec sends to the front-channel sign-out the way Entra would.
 public static class PersonaSignIn
 {
     public const string PathPrefix = "/api/__test/sign-in";
@@ -37,14 +39,19 @@ public static class PersonaSignIn
         routes.MapPost($"{PathPrefix}/{{persona}}", SignInAsync).AllowAnonymous().DisableAntiforgery();
     }
 
-    private static async Task<Results<Ok<PersonaSignInResponse>, NotFound>> SignInAsync(string persona, HttpContext context, TestTokenEndpoint tokenEndpoint)
+    private static async Task<Results<Ok<PersonaSignInResponse>, NotFound, ValidationProblem>> SignInAsync(string persona, string? workEmail, HttpContext context, TestTokenEndpoint tokenEndpoint)
     {
         if (!Personas.TryGetValue(persona, out var template))
         {
             return TypedResults.NotFound();
         }
 
-        var person = template with { ObjectId = Guid.CreateVersion7() };
+        if (workEmail is not null && !EmailAddresses.IsWellFormed(workEmail))
+        {
+            return TypedResults.ValidationProblem(new Dictionary<string, string[]>(StringComparer.Ordinal) { ["workEmail"] = ["Give an email address, or leave it out for the persona's own."] });
+        }
+
+        var person = template with { ObjectId = Guid.CreateVersion7(), UserName = workEmail ?? template.UserName };
         tokenEndpoint.Admit(person);
         await TestSignIn.IssueSessionAsync(context, person).ConfigureAwait(false);
 

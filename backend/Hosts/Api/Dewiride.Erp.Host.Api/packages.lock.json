@@ -526,6 +526,8 @@
         "type": "Project",
         "dependencies": {
           "Dewiride.Erp.BuildingBlocks.Application": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Email": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Jobs": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )"
         }
@@ -553,6 +555,7 @@
           "Dewiride.Erp.BuildingBlocks.Auditing": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Caching": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Configuration": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Email": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Endpoints": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Modules": "[1.0.0, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.1, )",
@@ -573,6 +576,16 @@
         "dependencies": {
           "Azure.Identity": "[1.21.0, )",
           "Microsoft.Extensions.Configuration.AzureAppConfiguration": "[8.6.1, )"
+        }
+      },
+      "dewiride.erp.buildingblocks.email": {
+        "type": "Project",
+        "dependencies": {
+          "Dewiride.Erp.BuildingBlocks.Application": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Attachments": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Jobs": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )"
         }
       },
       "dewiride.erp.buildingblocks.endpoints": {
@@ -661,6 +674,7 @@
           "Dewiride.Erp.BuildingBlocks.Auditing": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Caching": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Configuration": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Email": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Idempotency": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.IntegrationEvents": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Jobs": "[1.0.0, )",
@@ -672,6 +686,7 @@
           "Dewiride.Erp.Modules.Platform.Approvals": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.Attachments": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.Audit": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Platform.Email": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.Jobs": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.Numbering": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.ReferenceData": "[1.0.0, )",
@@ -760,6 +775,24 @@
         }
       },
       "dewiride.erp.modules.platform.audit.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )"
+        }
+      },
+      "dewiride.erp.modules.platform.email": {
+        "type": "Project",
+        "dependencies": {
+          "Dewiride.Erp.BuildingBlocks.Application": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Email": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Endpoints": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Idempotency": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Modules": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Identity.Users.Contracts": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Platform.Email.Contracts": "[1.0.0, )"
+        }
+      },
+      "dewiride.erp.modules.platform.email.contracts": {
         "type": "Project",
         "dependencies": {
           "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )"

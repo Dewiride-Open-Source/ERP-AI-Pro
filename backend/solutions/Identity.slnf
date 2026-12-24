@@ -9,6 +9,7 @@
       "BuildingBlocks\\Authentication\\Dewiride.Erp.BuildingBlocks.Authentication\\Dewiride.Erp.BuildingBlocks.Authentication.csproj",
       "BuildingBlocks\\Caching\\Dewiride.Erp.BuildingBlocks.Caching\\Dewiride.Erp.BuildingBlocks.Caching.csproj",
       "BuildingBlocks\\Configuration\\Dewiride.Erp.BuildingBlocks.Configuration\\Dewiride.Erp.BuildingBlocks.Configuration.csproj",
+      "BuildingBlocks\\Email\\Dewiride.Erp.BuildingBlocks.Email\\Dewiride.Erp.BuildingBlocks.Email.csproj",
       "BuildingBlocks\\Endpoints\\Dewiride.Erp.BuildingBlocks.Endpoints\\Dewiride.Erp.BuildingBlocks.Endpoints.csproj",
       "BuildingBlocks\\Idempotency\\Dewiride.Erp.BuildingBlocks.Idempotency\\Dewiride.Erp.BuildingBlocks.Idempotency.csproj",
       "BuildingBlocks\\IntegrationEvents\\Dewiride.Erp.BuildingBlocks.IntegrationEvents\\Dewiride.Erp.BuildingBlocks.IntegrationEvents.csproj",

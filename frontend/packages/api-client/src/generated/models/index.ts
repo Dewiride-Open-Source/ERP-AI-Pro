@@ -905,6 +905,33 @@ export function createEarlierApprovalRequestResponseFromDiscriminatorValue(parse
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EmailDeliveryResponse}
+ */
+// @ts-ignore
+export function createEmailDeliveryResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEmailDeliveryResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EmailRecipientResponse}
+ */
+// @ts-ignore
+export function createEmailRecipientResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEmailRecipientResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EmailResponse}
+ */
+// @ts-ignore
+export function createEmailResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEmailResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ExchangeRateResponse}
  */
 // @ts-ignore
@@ -1189,6 +1216,15 @@ export function createPagedResponseOfDepartmentResponseFromDiscriminatorValue(pa
 // @ts-ignore
 export function createPagedResponseOfDesignationResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoPagedResponseOfDesignationResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {PagedResponseOfEmailResponse}
+ */
+// @ts-ignore
+export function createPagedResponseOfEmailResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPagedResponseOfEmailResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -2110,6 +2146,53 @@ export function deserializeIntoEarlierApprovalRequestResponse(earlierApprovalReq
 }
 /**
  * The deserialization information for the current model
+ * @param EmailDeliveryResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEmailDeliveryResponse(emailDeliveryResponse: Partial<EmailDeliveryResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "delivery": n => { emailDeliveryResponse.delivery = n.getEnumValue<EmailDelivery>(EmailDeliveryObject); },
+        "folder": n => { emailDeliveryResponse.folder = n.getStringValue(); },
+        "senderAddress": n => { emailDeliveryResponse.senderAddress = n.getStringValue(); },
+        "senderName": n => { emailDeliveryResponse.senderName = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EmailRecipientResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEmailRecipientResponse(emailRecipientResponse: Partial<EmailRecipientResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "address": n => { emailRecipientResponse.address = n.getStringValue(); },
+        "name": n => { emailRecipientResponse.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EmailResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEmailResponse(emailResponse: Partial<EmailResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "attachmentCount": n => { emailResponse.attachmentCount = n.getNumberValue(); },
+        "id": n => { emailResponse.id = n.getGuidValue(); },
+        "kind": n => { emailResponse.kind = n.getStringValue(); },
+        "nextTryAt": n => { emailResponse.nextTryAt = n.getDateValue(); },
+        "problemCode": n => { emailResponse.problemCode = n.getStringValue(); },
+        "problemMessage": n => { emailResponse.problemMessage = n.getStringValue(); },
+        "queuedAt": n => { emailResponse.queuedAt = n.getDateValue(); },
+        "recipients": n => { emailResponse.recipients = n.getCollectionOfObjectValues<EmailRecipientResponse>(createEmailRecipientResponseFromDiscriminatorValue); },
+        "sentAt": n => { emailResponse.sentAt = n.getDateValue(); },
+        "state": n => { emailResponse.state = n.getEnumValue<EmailState>(EmailStateObject); },
+        "subject": n => { emailResponse.subject = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ExchangeRateResponse The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -2582,6 +2665,21 @@ export function deserializeIntoPagedResponseOfDesignationResponse(pagedResponseO
         "pageSize": n => { pagedResponseOfDesignationResponse.pageSize = n.getNumberValue(); },
         "totalCount": n => { pagedResponseOfDesignationResponse.totalCount = n.getNumberValue(); },
         "totalPages": n => { pagedResponseOfDesignationResponse.totalPages = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param PagedResponseOfEmailResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPagedResponseOfEmailResponse(pagedResponseOfEmailResponse: Partial<PagedResponseOfEmailResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "items": n => { pagedResponseOfEmailResponse.items = n.getCollectionOfObjectValues<EmailResponse>(createEmailResponseFromDiscriminatorValue); },
+        "page": n => { pagedResponseOfEmailResponse.page = n.getNumberValue(); },
+        "pageSize": n => { pagedResponseOfEmailResponse.pageSize = n.getNumberValue(); },
+        "totalCount": n => { pagedResponseOfEmailResponse.totalCount = n.getNumberValue(); },
+        "totalPages": n => { pagedResponseOfEmailResponse.totalPages = n.getNumberValue(); },
     }
 }
 /**
@@ -3235,6 +3333,82 @@ export interface EarlierApprovalRequestResponse extends AdditionalDataHolder, Pa
      */
     submittedAt?: Date | null;
 }
+export type EmailDelivery = (typeof EmailDeliveryObject)[keyof typeof EmailDeliveryObject];
+export interface EmailDeliveryResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The delivery property
+     */
+    delivery?: EmailDelivery | null;
+    /**
+     * The folder property
+     */
+    folder?: string | null;
+    /**
+     * The senderAddress property
+     */
+    senderAddress?: string | null;
+    /**
+     * The senderName property
+     */
+    senderName?: string | null;
+}
+export interface EmailRecipientResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The address property
+     */
+    address?: string | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+}
+export interface EmailResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The attachmentCount property
+     */
+    attachmentCount?: number | null;
+    /**
+     * The id property
+     */
+    id?: Guid | null;
+    /**
+     * The kind property
+     */
+    kind?: string | null;
+    /**
+     * The nextTryAt property
+     */
+    nextTryAt?: Date | null;
+    /**
+     * The problemCode property
+     */
+    problemCode?: string | null;
+    /**
+     * The problemMessage property
+     */
+    problemMessage?: string | null;
+    /**
+     * The queuedAt property
+     */
+    queuedAt?: Date | null;
+    /**
+     * The recipients property
+     */
+    recipients?: EmailRecipientResponse[] | null;
+    /**
+     * The sentAt property
+     */
+    sentAt?: Date | null;
+    /**
+     * The state property
+     */
+    state?: EmailState | null;
+    /**
+     * The subject property
+     */
+    subject?: string | null;
+}
+export type EmailState = (typeof EmailStateObject)[keyof typeof EmailStateObject];
 export type ErpRole = (typeof ErpRoleObject)[keyof typeof ErpRoleObject];
 export interface ExchangeRateResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -3912,6 +4086,28 @@ export interface PagedResponseOfDesignationResponse extends AdditionalDataHolder
      * The items property
      */
     items?: DesignationResponse[] | null;
+    /**
+     * The page property
+     */
+    page?: number | null;
+    /**
+     * The pageSize property
+     */
+    pageSize?: number | null;
+    /**
+     * The totalCount property
+     */
+    totalCount?: number | null;
+    /**
+     * The totalPages property
+     */
+    totalPages?: number | null;
+}
+export interface PagedResponseOfEmailResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The items property
+     */
+    items?: EmailResponse[] | null;
     /**
      * The page property
      */
@@ -5105,6 +5301,56 @@ export function serializeEarlierApprovalRequestResponse(writer: SerializationWri
 }
 /**
  * Serializes information the current object
+ * @param EmailDeliveryResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEmailDeliveryResponse(writer: SerializationWriter, emailDeliveryResponse: Partial<EmailDeliveryResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!emailDeliveryResponse || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<EmailDelivery>("delivery", emailDeliveryResponse.delivery);
+    writer.writeStringValue("folder", emailDeliveryResponse.folder);
+    writer.writeStringValue("senderAddress", emailDeliveryResponse.senderAddress);
+    writer.writeStringValue("senderName", emailDeliveryResponse.senderName);
+    writer.writeAdditionalData(emailDeliveryResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EmailRecipientResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEmailRecipientResponse(writer: SerializationWriter, emailRecipientResponse: Partial<EmailRecipientResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!emailRecipientResponse || isSerializingDerivedType) { return; }
+    writer.writeStringValue("address", emailRecipientResponse.address);
+    writer.writeStringValue("name", emailRecipientResponse.name);
+    writer.writeAdditionalData(emailRecipientResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EmailResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEmailResponse(writer: SerializationWriter, emailResponse: Partial<EmailResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!emailResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("attachmentCount", emailResponse.attachmentCount);
+    writer.writeGuidValue("id", emailResponse.id);
+    writer.writeStringValue("kind", emailResponse.kind);
+    writer.writeDateValue("nextTryAt", emailResponse.nextTryAt);
+    writer.writeStringValue("problemCode", emailResponse.problemCode);
+    writer.writeStringValue("problemMessage", emailResponse.problemMessage);
+    writer.writeDateValue("queuedAt", emailResponse.queuedAt);
+    writer.writeCollectionOfObjectValues<EmailRecipientResponse>("recipients", emailResponse.recipients, serializeEmailRecipientResponse);
+    writer.writeDateValue("sentAt", emailResponse.sentAt);
+    writer.writeEnumValue<EmailState>("state", emailResponse.state);
+    writer.writeStringValue("subject", emailResponse.subject);
+    writer.writeAdditionalData(emailResponse.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ExchangeRateResponse The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -5611,6 +5857,22 @@ export function serializePagedResponseOfDesignationResponse(writer: Serializatio
     writer.writeNumberValue("totalCount", pagedResponseOfDesignationResponse.totalCount);
     writer.writeNumberValue("totalPages", pagedResponseOfDesignationResponse.totalPages);
     writer.writeAdditionalData(pagedResponseOfDesignationResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param PagedResponseOfEmailResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePagedResponseOfEmailResponse(writer: SerializationWriter, pagedResponseOfEmailResponse: Partial<PagedResponseOfEmailResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!pagedResponseOfEmailResponse || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<EmailResponse>("items", pagedResponseOfEmailResponse.items, serializeEmailResponse);
+    writer.writeNumberValue("page", pagedResponseOfEmailResponse.page);
+    writer.writeNumberValue("pageSize", pagedResponseOfEmailResponse.pageSize);
+    writer.writeNumberValue("totalCount", pagedResponseOfEmailResponse.totalCount);
+    writer.writeNumberValue("totalPages", pagedResponseOfEmailResponse.totalPages);
+    writer.writeAdditionalData(pagedResponseOfEmailResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -6451,6 +6713,16 @@ export const ChangeValueKindObject = {
     Id: "id",
     Binary: "binary",
 } as const;
+export const EmailDeliveryObject = {
+    None: "none",
+    Folder: "folder",
+    Microsoft365: "microsoft365",
+} as const;
+export const EmailStateObject = {
+    Waiting: "waiting",
+    Sent: "sent",
+    Failed: "failed",
+} as const;
 export const ErpRoleObject = {
     Employee: "employee",
     Finance: "finance",
@@ -6550,6 +6822,8 @@ export const PermissionObject = {
     PlatformAttachmentsFilesUpload: "platform.attachments.files.upload",
     PlatformAuditChangesExport: "platform.audit.changes.export",
     PlatformAuditChangesRead: "platform.audit.changes.read",
+    PlatformEmailMessagesRead: "platform.email.messages.read",
+    PlatformEmailMessagesSend: "platform.email.messages.send",
     PlatformJobsRunsCancel: "platform.jobs.runs.cancel",
     PlatformJobsRunsRead: "platform.jobs.runs.read",
     PlatformJobsRunsRerun: "platform.jobs.runs.rerun",

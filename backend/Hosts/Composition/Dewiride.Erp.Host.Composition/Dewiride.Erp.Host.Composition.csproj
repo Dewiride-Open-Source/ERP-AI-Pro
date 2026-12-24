@@ -10,6 +10,7 @@
     <ProjectReference Include="../../../BuildingBlocks/Auditing/Dewiride.Erp.BuildingBlocks.Auditing/Dewiride.Erp.BuildingBlocks.Auditing.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Caching/Dewiride.Erp.BuildingBlocks.Caching/Dewiride.Erp.BuildingBlocks.Caching.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Configuration/Dewiride.Erp.BuildingBlocks.Configuration/Dewiride.Erp.BuildingBlocks.Configuration.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Email/Dewiride.Erp.BuildingBlocks.Email/Dewiride.Erp.BuildingBlocks.Email.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Idempotency/Dewiride.Erp.BuildingBlocks.Idempotency/Dewiride.Erp.BuildingBlocks.Idempotency.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/IntegrationEvents/Dewiride.Erp.BuildingBlocks.IntegrationEvents/Dewiride.Erp.BuildingBlocks.IntegrationEvents.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Jobs/Dewiride.Erp.BuildingBlocks.Jobs/Dewiride.Erp.BuildingBlocks.Jobs.csproj" />
@@ -21,6 +22,7 @@
     <ProjectReference Include="../../../Modules/Platform/Approvals/Module/Dewiride.Erp.Modules.Platform.Approvals/Dewiride.Erp.Modules.Platform.Approvals.csproj" />
     <ProjectReference Include="../../../Modules/Platform/Attachments/Module/Dewiride.Erp.Modules.Platform.Attachments/Dewiride.Erp.Modules.Platform.Attachments.csproj" />
     <ProjectReference Include="../../../Modules/Platform/Audit/Module/Dewiride.Erp.Modules.Platform.Audit/Dewiride.Erp.Modules.Platform.Audit.csproj" />
+    <ProjectReference Include="../../../Modules/Platform/Email/Module/Dewiride.Erp.Modules.Platform.Email/Dewiride.Erp.Modules.Platform.Email.csproj" />
     <ProjectReference Include="../../../Modules/Platform/Jobs/Module/Dewiride.Erp.Modules.Platform.Jobs/Dewiride.Erp.Modules.Platform.Jobs.csproj" />
     <ProjectReference Include="../../../Modules/Platform/Numbering/Module/Dewiride.Erp.Modules.Platform.Numbering/Dewiride.Erp.Modules.Platform.Numbering.csproj" />
     <ProjectReference Include="../../../Modules/Platform/ReferenceData/Module/Dewiride.Erp.Modules.Platform.ReferenceData/Dewiride.Erp.Modules.Platform.ReferenceData.csproj" />

@@ -129,6 +129,21 @@ internal sealed partial class AttachmentService(
         return new DownloadLinkDetails(Base64Url.EncodeToString(token), expiresAt);
     }
 
+    public async Task<Result<AttachmentDownload>> OpenAsync(AttachmentId id, CancellationToken cancellationToken)
+    {
+        var attachment = await context.Attachments
+            .Where(a => a.Id == id)
+            .Select(a => new { a.FileName, a.ContentType, a.ContentId, a.Content.Length })
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (attachment is null || await TryOpenContentAsync(id, attachment.ContentId, attachment.Length, cancellationToken).ConfigureAwait(false) is not { } content)
+        {
+            return AttachmentErrors.NotFound;
+        }
+
+        return new AttachmentDownload(content, attachment.FileName, attachment.ContentType, attachment.Length);
+    }
+
     // Every refusal answers the same not-found error, so a caller cannot tell a wrong token from an expired link, another
     // person's link or a deleted attachment.
     public async Task<Result<AttachmentDownload>> OpenDownloadAsync(AttachmentId id, string? token, CancellationToken cancellationToken)
@@ -152,19 +167,8 @@ internal sealed partial class AttachmentService(
             return Refuse();
         }
 
-        Stream content;
-        try
+        if (await TryOpenContentAsync(id, match.ContentId, match.Length, cancellationToken).ConfigureAwait(false) is not { } content)
         {
-            content = await OpenContentAsync(match.ContentId, match.Length, cancellationToken).ConfigureAwait(false);
-        }
-        catch (StoredContentMissingException exception)
-        {
-            LogContentMissing(logger, exception, match.ContentId.Value, id.Value);
-            return Refuse();
-        }
-        catch (EnvelopeFormatException exception)
-        {
-            LogEnvelopeRejected(logger, exception, match.ContentId.Value, id.Value);
             return Refuse();
         }
 
@@ -213,6 +217,24 @@ internal sealed partial class AttachmentService(
 
         tokenHash = SHA256.HashData(bytes);
         return true;
+    }
+
+    private async Task<Stream?> TryOpenContentAsync(AttachmentId id, StoredContentId contentId, long length, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await OpenContentAsync(contentId, length, cancellationToken).ConfigureAwait(false);
+        }
+        catch (StoredContentMissingException exception)
+        {
+            LogContentMissing(logger, exception, contentId.Value, id.Value);
+        }
+        catch (EnvelopeFormatException exception)
+        {
+            LogEnvelopeRejected(logger, exception, contentId.Value, id.Value);
+        }
+
+        return null;
     }
 
     private async Task<Stream> OpenContentAsync(StoredContentId contentId, long length, CancellationToken cancellationToken)

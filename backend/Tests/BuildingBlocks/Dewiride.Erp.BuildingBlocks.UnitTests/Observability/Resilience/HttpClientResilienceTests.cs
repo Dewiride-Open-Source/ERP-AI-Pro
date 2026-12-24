@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http.Resilience;
 using Polly.CircuitBreaker;
+using Polly.Timeout;
 
 namespace Dewiride.Erp.BuildingBlocks.UnitTests.Observability.Resilience;
 
@@ -61,11 +62,60 @@ public sealed class HttpClientResilienceTests
         Assert.Equal(HttpStatusCode.OK, healthy.StatusCode);
     }
 
-    private static ServiceProvider Build(HttpMessageHandler handler, Action<HttpStandardResilienceOptions>? configure = null)
+    [Fact]
+    public async Task AllowRequestsUpTo_RequestLongerThanTheLimit_IsGivenUpAfterThatLimit()
+    {
+        var limit = TimeSpan.FromMilliseconds(250);
+        using var provider = Build(new SilentHandler(), limit: limit);
+
+        var exception = await Assert.ThrowsAsync<TimeoutRejectedException>(() => provider.GetRequiredService<IHttpClientFactory>().CreateClient(ClientName).GetAsync(Target, TestContext.Current.CancellationToken));
+
+        Assert.Equal(limit, exception.Timeout);
+    }
+
+    [Fact]
+    public async Task AllowRequestsUpTo_PostAfterATransientFailure_IsNotRetried()
+    {
+        var handler = new FailOnceHandler();
+        using var provider = Build(handler, limit: TimeSpan.FromSeconds(90));
+        using var content = new StringContent("{}");
+
+        using var response = await provider.GetRequiredService<IHttpClientFactory>().CreateClient(ClientName).PostAsync(Target, content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CreateHandler_ClientWithOrWithoutALimitOfItsOwn_RunsOneResiliencePipeline(bool ownLimit)
+    {
+        using var provider = Build(new FailOnceHandler(), limit: ownLimit ? TimeSpan.FromSeconds(90) : null);
+
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>().CreateHandler(ClientName);
+
+        Assert.Single(ChainOf(handler).OfType<ResilienceHandler>());
+    }
+
+    private static IEnumerable<HttpMessageHandler> ChainOf(HttpMessageHandler handler)
+    {
+        for (var current = handler; current is not null; current = (current as DelegatingHandler)?.InnerHandler)
+        {
+            yield return current;
+        }
+    }
+
+    private static ServiceProvider Build(HttpMessageHandler handler, Action<HttpStandardResilienceOptions>? configure = null, TimeSpan? limit = null)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.AddErpHttpClientDefaults();
-        builder.Services.AddHttpClient(ClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        var client = builder.Services.AddHttpClient(ClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        if (limit is { } own)
+        {
+            client.AllowRequestsUpTo(own);
+        }
+
         builder.Services.PostConfigureAll<HttpStandardResilienceOptions>(options =>
         {
             options.Retry.Delay = TimeSpan.Zero;
@@ -79,6 +129,16 @@ public sealed class HttpClientResilienceTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(request.RequestUri?.Host == failingHost ? HttpStatusCode.InternalServerError : HttpStatusCode.OK));
+    }
+
+    private sealed class SilentHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+
+            throw new InvalidOperationException("The request is given up before it is answered.");
+        }
     }
 
     private sealed class FailOnceHandler : HttpMessageHandler

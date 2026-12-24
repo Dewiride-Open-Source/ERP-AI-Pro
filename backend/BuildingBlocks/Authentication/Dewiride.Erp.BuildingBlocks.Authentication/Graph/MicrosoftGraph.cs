@@ -4,6 +4,8 @@ public static class MicrosoftGraph
 {
     public const string HttpClientName = "Erp.MicrosoftGraph";
 
+    public const string MailHttpClientName = "Erp.MicrosoftGraph.Mail";
+
     // Graph answers $search on users only as an advanced query, which this header asks for.
     public const string ConsistencyLevelHeader = "ConsistencyLevel";
 

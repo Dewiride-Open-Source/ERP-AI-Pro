@@ -1,8 +1,9 @@
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Events;
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Integration.Consumers;
+using Dewiride.Erp.BuildingBlocks.Email.Sending;
+using Dewiride.Erp.BuildingBlocks.IntegrationEvents.Persistence;
 using Dewiride.Erp.BuildingBlocks.IntegrationEvents.Subscribing;
 using Dewiride.Erp.BuildingBlocks.Jobs.Definitions;
-using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.Testing;
 using HostModules = Dewiride.Erp.Host.Composition.Modules;
 
@@ -38,23 +39,31 @@ public sealed class JobTests(ErpApiFactory factory) : IClassFixture<ErpApiFactor
     }
 
     [Fact]
-    public void JobNames_AreUniqueAndModuleJobsUseTheirModulesPrefix()
+    public void JobNames_AreUniqueAndUseTheirOwnersPrefix()
     {
         var jobs = Registrations();
 
         Assert.NotEmpty(jobs);
         Assert.All(jobs, registration => Assert.True(JobNames.IsWellFormed(registration.Name), $"{registration.Name} is not three lower-case kebab segments."));
         Assert.Equal(jobs.Count, jobs.Select(registration => registration.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Empty(OutsideTheirModule(jobs.Select(registration => (registration.Name, registration.JobType)), owner => ModuleOf(owner)?.Descriptor.PermissionPrefix));
+        Assert.Empty(OutsideTheirOwner(jobs.Select(registration => (registration.Name, registration.JobType)), PrefixOf));
     }
 
     [Fact]
-    public void OutsideTheirModule_ProbeDeliveryJob_IsNamedUnderItsSubscribersPrefix()
+    public void OutsideTheirOwner_ProbeDeliveryJob_IsNamedUnderItsSubscribersPrefix()
     {
-        static string? PrefixOf(Type owner) => owner == typeof(ProbeConsumers.LedgerPostedRecorder) ? "probe.ledgers." : null;
+        static string? PrefixOfTheProbe(Type owner) => owner == typeof(ProbeConsumers.LedgerPostedRecorder) ? "probe.ledgers." : null;
 
-        Assert.Empty(OutsideTheirModule([("probe.ledgers.ledger-posted-recorder", ProbeDelivery)], PrefixOf));
-        Assert.Single(OutsideTheirModule([("probe.other.ledger-posted-recorder", ProbeDelivery)], PrefixOf));
+        Assert.Empty(OutsideTheirOwner([("probe.ledgers.ledger-posted-recorder", ProbeDelivery)], PrefixOfTheProbe));
+        Assert.Single(OutsideTheirOwner([("probe.other.ledger-posted-recorder", ProbeDelivery)], PrefixOfTheProbe));
+    }
+
+    [Fact]
+    public void OutsideTheirOwner_ABuildingBlocksJob_IsNamedUnderThePlatformAndItsConcern()
+    {
+        Assert.Empty(OutsideTheirOwner([("platform.email.send", typeof(SendEmailJob)), ("platform.integration-events.relay", typeof(OutboxMessage))], PrefixOf));
+        Assert.Single(OutsideTheirOwner([("platform.jobs.send", typeof(SendEmailJob))], PrefixOf));
+        Assert.Single(OutsideTheirOwner([("platform.email.send", typeof(JobTests))], PrefixOf));
     }
 
     [Fact]
@@ -70,12 +79,23 @@ public sealed class JobTests(ErpApiFactory factory) : IClassFixture<ErpApiFactor
     internal static Type OwnerOf(Type jobType) =>
         jobType.IsGenericType && jobType.GetGenericTypeDefinition() == typeof(IntegrationEventDeliveryJob<,>) ? jobType.GetGenericArguments()[1] : jobType;
 
-    private static List<string> OutsideTheirModule(IEnumerable<(string Name, Type JobType)> jobs, Func<Type, string?> prefixOf) =>
+    private static List<string> OutsideTheirOwner(IEnumerable<(string Name, Type JobType)> jobs, Func<Type, string?> prefixOf) =>
         [.. jobs
             .Where(job => prefixOf(OwnerOf(job.JobType)) is not { } prefix || !job.Name.StartsWith(prefix, StringComparison.Ordinal))
             .Select(job => $"{job.Name} ({job.JobType.FullName})")];
 
-    private static IModule? ModuleOf(Type ownerType) => HostModules.All.SingleOrDefault(module => module.GetType().Assembly == ownerType.Assembly);
+    private static string? PrefixOf(Type owner)
+    {
+        if (HostModules.All.SingleOrDefault(module => module.GetType().Assembly == owner.Assembly) is { } module)
+        {
+            return module.Descriptor.PermissionPrefix;
+        }
+
+        var assembly = owner.Assembly.GetName().Name!;
+        return assembly.StartsWith(ErpAssemblies.BuildingBlocksPrefix, StringComparison.Ordinal)
+            ? $"platform.{ModuleCatalogTests.Kebab(assembly[ErpAssemblies.BuildingBlocksPrefix.Length..])}."
+            : null;
+    }
 
     private static async Task DisposeAsync(object instance)
     {

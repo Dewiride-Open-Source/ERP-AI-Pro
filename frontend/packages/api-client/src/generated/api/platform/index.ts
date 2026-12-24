@@ -8,6 +8,8 @@ import { AttachmentsRequestBuilderNavigationMetadata, AttachmentsRequestBuilderR
 // @ts-ignore
 import { AuditRequestBuilderNavigationMetadata, type AuditRequestBuilder } from './audit/index.js';
 // @ts-ignore
+import { EmailRequestBuilderNavigationMetadata, type EmailRequestBuilder } from './email/index.js';
+// @ts-ignore
 import { FeaturesRequestBuilderRequestsMetadata, type FeaturesRequestBuilder } from './features/index.js';
 // @ts-ignore
 import { JobsRequestBuilderNavigationMetadata, JobsRequestBuilderRequestsMetadata, type JobsRequestBuilder } from './jobs/index.js';
@@ -36,6 +38,10 @@ export interface PlatformRequestBuilder extends BaseRequestBuilder<PlatformReque
      * The audit property
      */
     get audit(): AuditRequestBuilder;
+    /**
+     * The email property
+     */
+    get email(): EmailRequestBuilder;
     /**
      * The features property
      */
@@ -74,6 +80,9 @@ export const PlatformRequestBuilderNavigationMetadata: Record<Exclude<keyof Plat
     },
     audit: {
         navigationMetadata: AuditRequestBuilderNavigationMetadata,
+    },
+    email: {
+        navigationMetadata: EmailRequestBuilderNavigationMetadata,
     },
     features: {
         requestsMetadata: FeaturesRequestBuilderRequestsMetadata,

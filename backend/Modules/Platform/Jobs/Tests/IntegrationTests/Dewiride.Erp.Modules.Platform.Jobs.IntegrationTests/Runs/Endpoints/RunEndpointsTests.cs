@@ -14,8 +14,6 @@ namespace Dewiride.Erp.Modules.Platform.Jobs.IntegrationTests.Runs.Endpoints;
 
 public sealed class RunEndpointsTests(JobsHost host) : IClassFixture<JobsHost>
 {
-    private const string AccountCheckJobName = "identity.users.directory-account-check";
-
     [Fact]
     public async Task Get_Jobs_ListsEveryJobTheHostDefinesByNameWithItsAttempts()
     {
@@ -54,8 +52,10 @@ public sealed class RunEndpointsTests(JobsHost host) : IClassFixture<JobsHost>
         Assert.Null(schedule.LastRunStatus);
     }
 
-    [Fact]
-    public async Task Get_JobsOfAHostGivenTheSeededSchedule_ListsTheAccountCheckAtHalfPastMidnightIndiaTimeWithoutAProblem()
+    [Theory]
+    [InlineData("identity.users.directory-account-check", SeededSchedules.AccountCheck, 0, 30, true)]
+    [InlineData("platform.approvals.daily-reminder", SeededSchedules.ApprovalReminder, 9, 0, false)]
+    public async Task Get_JobsOfAHostGivenTheSeededSchedules_ListsEachRecurringJobAtItsTimeInIndiaWithoutAProblem(string jobName, string expression, int hour, int minute, bool atWeekends)
     {
         using var client = host.Administrator();
         var before = host.Clock.GetUtcNow();
@@ -63,14 +63,15 @@ public sealed class RunEndpointsTests(JobsHost host) : IClassFixture<JobsHost>
         var jobs = await JobsApi.ListJobsAsync(client);
 
         var after = host.Clock.GetUtcNow();
-        var schedule = Assert.Single(jobs, job => job.Name == AccountCheckJobName).Schedule;
+        var schedule = Assert.Single(jobs, job => job.Name == jobName).Schedule;
         Assert.NotNull(schedule);
-        Assert.Equal(JobsHost.AccountCheckSchedule, schedule.Expression);
+        Assert.Equal(expression, schedule.Expression);
         Assert.Null(schedule.Problem);
         var next = Assert.NotNull(schedule.NextOccurrenceAt);
-        Assert.InRange(next, before, after.AddDays(1));
+        Assert.InRange(next, before, after.AddDays(atWeekends ? 1 : 3));
         var inIndia = IndianStandardTime.ToIst(next);
-        Assert.Equal((0, 30, 0), (inIndia.Hour, inIndia.Minute, inIndia.Second));
+        Assert.Equal((hour, minute, 0), (inIndia.Hour, inIndia.Minute, inIndia.Second));
+        Assert.True(atWeekends || inIndia.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday));
     }
 
     [Fact]

@@ -3,8 +3,11 @@ using Dewiride.Erp.BuildingBlocks.Approvals.Deciding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Definitions;
 using Dewiride.Erp.BuildingBlocks.Approvals.Inbox;
 using Dewiride.Erp.BuildingBlocks.Approvals.Persistence;
+using Dewiride.Erp.BuildingBlocks.Approvals.Reminding;
+using Dewiride.Erp.BuildingBlocks.Approvals.Reminding.Hosting;
 using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Approvals.Submitting;
+using Dewiride.Erp.BuildingBlocks.Jobs.Definitions;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,8 +16,8 @@ using Microsoft.Extensions.Hosting;
 
 namespace Dewiride.Erp.BuildingBlocks.Approvals;
 
-// The reporting lines a manager step needs are a module's, so the module that holds them registers IReportingManagers, and the
-// routing asks for it only when a step goes to a manager.
+// The people's reporting lines and work emails are a module's, so a module answers for them: IReportingManagers, which the routing
+// asks for only when a step goes to a manager, and IApproverContacts, which the jobs that email approvers ask for.
 public static class ApprovalsRegistration
 {
     public static IHostApplicationBuilder AddErpApprovals(this IHostApplicationBuilder builder)
@@ -29,6 +32,12 @@ public static class ApprovalsRegistration
         builder.Services.TryAddScoped<IApprovalDecisions, ApprovalDecisions>();
         builder.Services.TryAddScoped<IApprovalAdministration, ApprovalAdministration>();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordNames, ApprovalRecordNames>());
+        builder.Services.AddOptions<ApprovalRemindingOptions>().BindConfiguration(ApprovalRemindingOptions.SectionName);
+        builder.Services.TryAddScoped<ApprovalRecipients>();
+        builder.Services.TryAddScoped<ApprovalReminders>();
+        builder.Services.AddJob<StepNoticeJob, StepNotice>(StepNoticeJob.Definition);
+        builder.Services.AddRecurringJob<DailyReminderJob, ApprovalRemindingOptions>(DailyReminderJob.Definition, options => options.ReminderSchedule);
+        builder.Services.AddJobRunSource<ApprovalNoticeSource>();
 
         return builder;
     }

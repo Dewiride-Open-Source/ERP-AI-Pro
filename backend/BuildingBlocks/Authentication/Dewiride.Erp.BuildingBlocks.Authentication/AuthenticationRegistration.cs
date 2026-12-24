@@ -11,8 +11,10 @@ using Dewiride.Erp.BuildingBlocks.Authentication.Permissions;
 using Dewiride.Erp.BuildingBlocks.Authentication.SecurityEvents;
 using Dewiride.Erp.BuildingBlocks.Authentication.Sessions;
 using Dewiride.Erp.BuildingBlocks.Authentication.TokenCache;
+using Dewiride.Erp.BuildingBlocks.Email.Delivery;
 using Dewiride.Erp.BuildingBlocks.Endpoints.Authorization;
 using Dewiride.Erp.BuildingBlocks.Modules.Features;
+using Dewiride.Erp.BuildingBlocks.Observability.Resilience;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -69,6 +71,8 @@ public static class AuthenticationRegistration
         builder.Services.AddErpTokenCache();
         builder.Services.AddHttpClient<IPeopleDirectory, GraphPeopleDirectory>(MicrosoftGraph.HttpClientName, static client => client.BaseAddress = MicrosoftGraph.BaseAddress);
         builder.Services.AddHttpClient<IDirectoryAccounts, GraphDirectoryAccounts>(MicrosoftGraph.HttpClientName, static client => client.BaseAddress = MicrosoftGraph.BaseAddress);
+        builder.Services.AddHttpClient<IEmailTransport, GraphEmailTransport>(MicrosoftGraph.MailHttpClientName, static client => client.BaseAddress = MicrosoftGraph.BaseAddress)
+            .AllowRequestsUpTo(GraphEmailTransport.RequestLimit);
         builder.AddErpDataProtection();
 
         // With Cookie.SecurePolicy Always, DefaultAntiforgery refuses every call, validation included, on a request it does not

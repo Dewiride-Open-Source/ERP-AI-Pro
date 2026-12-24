@@ -24,7 +24,7 @@ public sealed class AdministrationTests
         var kinds = await database.AdministerAsync(administrator, (administration, token) => administration.ListAsync(token));
 
         Assert.Equal(
-            [database.ManagerKind.Key, database.FinanceKind.Key, database.ChainKind.Key, database.UnmappedKind.Key],
+            [database.ManagerKind.Key, database.FinanceKind.Key, database.HrKind.Key, database.ChainKind.Key, database.UnmappedKind.Key],
             kinds.Select(details => details.Kind.Key));
         var finance = kinds.Single(details => details.Kind == database.FinanceKind);
         Assert.Equal((false, 4), (finance.Setting!.Required, finance.Setting.WorkingDaysToDecide));

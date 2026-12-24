@@ -3,6 +3,7 @@ using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Authentication.DataProtection;
 using Dewiride.Erp.BuildingBlocks.Authentication.Graph;
 using Dewiride.Erp.BuildingBlocks.Authentication.Options;
+using Dewiride.Erp.BuildingBlocks.Email;
 using Dewiride.Erp.BuildingBlocks.Endpoints.RateLimiting;
 using Dewiride.Erp.BuildingBlocks.Jobs.Queue;
 using Dewiride.Erp.BuildingBlocks.Jobs.Running;
@@ -59,6 +60,12 @@ public sealed class ErpApiFactory : WebApplicationFactory<Program>
     public const string IdentitySessionLifetimeKey = $"{EntraSignInOptions.SectionName}:SessionLifetime";
 
     public const string DataProtectionKeyIdentifierKey = KeyRingOptions.KeyIdentifierKey;
+
+    public const string EmailDeliveryKey = $"{EmailOptions.SectionName}:{nameof(EmailOptions.Delivery)}";
+
+    public const string EmailSenderAddressKey = $"{EmailOptions.SectionName}:{nameof(EmailOptions.SenderAddress)}";
+
+    public const string EmailSenderNameKey = $"{EmailOptions.SectionName}:{nameof(EmailOptions.SenderName)}";
 
     public const string SignInPermitLimitKey = $"{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.SignInPermitLimit)}";
 
@@ -283,6 +290,9 @@ public sealed class ErpApiFactory : WebApplicationFactory<Program>
         UseSettingUnlessSupplied(builder, IdentityWebOriginKey, TestIdentityProvider.WebOrigin);
         UseSettingUnlessSupplied(builder, IdentityClientCertificateKey, TestSignInCertificate.Base64);
         UseSettingUnlessSupplied(builder, SignInPermitLimitKey, TestSignInPermitLimit);
+        UseSettingUnlessSupplied(builder, EmailDeliveryKey, nameof(EmailDelivery.Microsoft365));
+        UseSettingUnlessSupplied(builder, EmailSenderAddressKey, TestMailbox.Address);
+        UseSettingUnlessSupplied(builder, EmailSenderNameKey, TestMailbox.Name);
 
         var deployment = Deployment;
         if (deployment.KeyIdentifier is { } keyIdentifier)
@@ -304,6 +314,8 @@ public sealed class ErpApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IMsalHttpClientFactory>(provider => provider.GetRequiredService<TestTokenEndpoint>());
             services.AddSingleton<TestDirectory>();
             services.AddHttpClient(MicrosoftGraph.HttpClientName).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<TestDirectory>().CreateHandler());
+            services.AddSingleton<TestMailbox>();
+            services.AddHttpClient(MicrosoftGraph.MailHttpClientName).ConfigurePrimaryHttpMessageHandler(provider => provider.GetRequiredService<TestMailbox>().CreateHandler());
             services.AddTransient<IStartupFilter, ThrowingRouteStartupFilter>();
             services.AddTransient<IStartupFilter>(_ => new TestEndpointsStartupFilter(_testEndpoints));
             deployment.Register(services);

@@ -13,7 +13,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Identity.Abstractions;
 using Microsoft.Identity.Client;
 using Microsoft.Identity.Web;
-using Polly;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace Dewiride.Erp.BuildingBlocks.Authentication.Graph;
@@ -176,20 +175,6 @@ internal sealed partial class GraphPeopleDirectory(
     private static string CachedContentTypeOf(byte[] photo) =>
         ProfilePhotos.ContentTypeOf(photo) ?? throw new InvalidOperationException("The cache holds a profile photo that is no JPEG, PNG, GIF or WebP image.");
 
-    private static async Task<string?> GraphErrorCodeAsync(HttpResponseMessage response, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var body = await response.Content.ReadFromJsonAsync<GraphErrorBody>(Json, cancellationToken).ConfigureAwait(false);
-
-            return body?.Error?.Code;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
     private ClaimsPrincipal SignedInPerson() =>
         httpContextAccessor.HttpContext?.User is { Identity.IsAuthenticated: true } user
             ? user
@@ -276,17 +261,7 @@ internal sealed partial class GraphPeopleDirectory(
         {
             return await client.SendAsync(request, completion, cancellationToken).ConfigureAwait(false);
         }
-        catch (HttpRequestException exception)
-        {
-            LogUnreachable(logger, exception, operation);
-            return DirectoryErrors.Unavailable;
-        }
-        catch (ExecutionRejectedException exception)
-        {
-            LogUnreachable(logger, exception, operation);
-            return DirectoryErrors.Unavailable;
-        }
-        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (GraphFaults.IsUnreachable(exception, cancellationToken))
         {
             LogUnreachable(logger, exception, operation);
             return DirectoryErrors.Unavailable;
@@ -296,18 +271,20 @@ internal sealed partial class GraphPeopleDirectory(
     private async Task<Error> RefusalAsync(HttpResponseMessage response, string operation, CancellationToken cancellationToken)
     {
         var status = (int)response.StatusCode;
-        var code = await GraphErrorCodeAsync(response, cancellationToken).ConfigureAwait(false);
-        switch (response.StatusCode)
+        var code = await GraphFaults.CodeOfAsync(response, cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
         {
-            case HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden:
-                LogRefused(logger, operation, status, code);
-                return DirectoryErrors.AccessDenied;
-            case HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests or >= HttpStatusCode.InternalServerError:
-                LogUnavailable(logger, operation, status, code);
-                return DirectoryErrors.Unavailable;
-            default:
-                throw new InvalidOperationException($"Microsoft Graph answered the directory {operation} with {status} {code}.");
+            LogRefused(logger, operation, status, code);
+            return DirectoryErrors.AccessDenied;
         }
+
+        if (GraphFaults.IsUnavailable(response.StatusCode))
+        {
+            LogUnavailable(logger, operation, status, code);
+            return DirectoryErrors.Unavailable;
+        }
+
+        throw new InvalidOperationException($"Microsoft Graph answered the directory {operation} with {status} {code}.");
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Microsoft Entra refused the token of the directory {Operation}: {ErrorCode} ({Classification})")]
@@ -328,8 +305,4 @@ internal sealed partial class GraphPeopleDirectory(
     private sealed record UsersPage(IReadOnlyList<GraphUser>? Value, [property: JsonPropertyName("@odata.nextLink")] string? NextLink);
 
     private sealed record GraphUser(string? Id, string? DisplayName, string? Mail, string? UserPrincipalName);
-
-    private sealed record GraphErrorBody(GraphError? Error);
-
-    private sealed record GraphError(string? Code);
 }

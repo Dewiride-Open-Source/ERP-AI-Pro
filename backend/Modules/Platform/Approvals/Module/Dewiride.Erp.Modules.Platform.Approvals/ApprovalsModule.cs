@@ -1,4 +1,5 @@
 using Dewiride.Erp.BuildingBlocks.Application.DependencyInjection;
+using Dewiride.Erp.BuildingBlocks.Approvals.Reminding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Kernel.Access;
 using Dewiride.Erp.BuildingBlocks.Modules;
@@ -39,6 +40,7 @@ public sealed class ApprovalsModule : IModule
 
         builder.Services.AddHandlersFromAssembly(typeof(ApprovalsModule).Assembly);
         builder.Services.AddScoped<IReportingManagers, UsersReportingManagers>();
+        builder.Services.AddScoped<IApproverContacts, UsersApproverContacts>();
         builder.Services.AddValidation();
     }
 

@@ -23,8 +23,8 @@ internal sealed class StubApplicationHeaders(Exception? refusal = null) : IAutho
     }
 
     public Task<string> CreateAuthorizationHeaderForUserAsync(IEnumerable<string> scopes, AuthorizationHeaderProviderOptions? authorizationHeaderProviderOptions = null, ClaimsPrincipal? claimsPrincipal = null, CancellationToken cancellationToken = default) =>
-        throw new InvalidOperationException("The account check never asks for a token on a person's behalf.");
+        throw new InvalidOperationException("Nothing the ERP does on its own asks for a token on a person's behalf.");
 
     public Task<string> CreateAuthorizationHeaderAsync(IEnumerable<string> scopes, AuthorizationHeaderProviderOptions? options = null, ClaimsPrincipal? claimsPrincipal = null, CancellationToken cancellationToken = default) =>
-        throw new InvalidOperationException("The account check asks for an application token.");
+        throw new InvalidOperationException("What the ERP does on its own asks for an application token.");
 }

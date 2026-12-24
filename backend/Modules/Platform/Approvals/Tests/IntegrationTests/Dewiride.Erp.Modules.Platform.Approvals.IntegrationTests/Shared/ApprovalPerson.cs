@@ -9,6 +9,8 @@ public sealed class ApprovalPerson(TestUser user, Guid recordId, HttpClient clie
 
     public string Name => user.Name;
 
+    public string WorkEmail => user.UserName;
+
     public Guid RecordId => recordId;
 
     public HttpClient Client => client;

@@ -9,11 +9,10 @@ namespace Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 // Every step is settled when the request is submitted, so the person who asks sees the whole route at once and each list is one
 // query. A manager step goes to the first of the asker's managers on the day of submission, nearest first, who is active, has an
 // account and neither asked for nor submitted the request, and to the administrators when nobody is left; a role step goes to every
-// holder of its role, read from the roles a person holds when they decide, because the administrators' role comes from Microsoft
-// Entra and the ERP cannot list its holders. Nobody decides a request they asked for or submitted, administrators included, and a
-// person who may decide any request decides one that waits for somebody else in that person's place. The reporting lines are
-// another module's, asked for only when a step goes to a manager, so a kind decided by roles alone is submitted whichever modules
-// the host composes.
+// holder of its role, read from the roles a person holds when they decide, because a role can change while the step waits. Nobody
+// decides a request they asked for or submitted, administrators included, and a person who may decide any request decides one that
+// waits for somebody else in that person's place. The reporting lines are another module's, asked for only when a step goes to a
+// manager, so a kind decided by roles alone is submitted whichever modules the host composes.
 internal sealed class ApprovalRouting(IServiceProvider services)
 {
     public async Task<IReadOnlyList<ApprovalStepPlan>> PlanAsync(ApprovalKind kind, int workingDays, Guid requestedFor, Guid submittedBy, DateOnly on, CancellationToken cancellationToken)

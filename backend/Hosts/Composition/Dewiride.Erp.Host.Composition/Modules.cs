@@ -16,5 +16,6 @@ public static class Modules
         new ErpModules.Compliance.StatutoryParameters.StatutoryParametersModule(),
         new ErpModules.Platform.Numbering.NumberingModule(),
         new ErpModules.Platform.Approvals.ApprovalsModule(),
+        new ErpModules.Platform.Email.EmailModule(),
     ];
 }

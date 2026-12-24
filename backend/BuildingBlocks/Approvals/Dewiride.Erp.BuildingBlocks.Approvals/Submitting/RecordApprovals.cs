@@ -3,10 +3,12 @@ using Dewiride.Erp.BuildingBlocks.Approvals.Deciding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Definitions;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
 using Dewiride.Erp.BuildingBlocks.Approvals.Persistence;
+using Dewiride.Erp.BuildingBlocks.Approvals.Reminding.Hosting;
 using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Kernel.Time;
 using Dewiride.Erp.BuildingBlocks.Persistence;
+using Dewiride.Erp.BuildingBlocks.Persistence.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dewiride.Erp.BuildingBlocks.Approvals.Submitting;
@@ -19,7 +21,14 @@ namespace Dewiride.Erp.BuildingBlocks.Approvals.Submitting;
 // the record be asked for again at once, so the withdrawal looks again, three times at most, before it answers that the record is
 // busy. The person who submits is the request's actor, the system when a job submits. A call that breaks these rules is a mistake
 // in the module's code rather than anything a person did, so it throws.
-internal sealed class RecordApprovals(ApprovalKindCatalog catalog, ApprovalsDbContext approvals, ApprovalRouting routing, IActorContext actor, TimeProvider timeProvider) : IApprovals
+internal sealed class RecordApprovals(
+    ApprovalKindCatalog catalog,
+    ApprovalsDbContext approvals,
+    ApprovalRouting routing,
+    ApprovalNoticeSource notices,
+    UnitOfWorkSignal signal,
+    IActorContext actor,
+    TimeProvider timeProvider) : IApprovals
 {
     private const int WithdrawalAttempts = 3;
 
@@ -61,6 +70,8 @@ internal sealed class RecordApprovals(ApprovalKindCatalog catalog, ApprovalsDbCo
         var steps = await routing.PlanAsync(registration.Kind, workingDays, requestedFor, actor.ActorId, IndianStandardTime.IstDate(now), cancellationToken).ConfigureAwait(false);
         var submitted = ApprovalRequest.Submit(kind, registration.Kind.SubjectType, subjectId, requestedFor, steps, now);
         requests.Add(submitted);
+        var first = submitted.Steps[0].Id;
+        signal.AfterCommit(() => notices.Announce(first));
 
         return new ApprovalSubmitted(submitted.Id, ApprovalState.Submitted);
     }

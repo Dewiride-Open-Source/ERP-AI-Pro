@@ -7,6 +7,7 @@
     <Project Path="BuildingBlocks/Authentication/Dewiride.Erp.BuildingBlocks.Authentication/Dewiride.Erp.BuildingBlocks.Authentication.csproj" />
     <Project Path="BuildingBlocks/Caching/Dewiride.Erp.BuildingBlocks.Caching/Dewiride.Erp.BuildingBlocks.Caching.csproj" />
     <Project Path="BuildingBlocks/Configuration/Dewiride.Erp.BuildingBlocks.Configuration/Dewiride.Erp.BuildingBlocks.Configuration.csproj" />
+    <Project Path="BuildingBlocks/Email/Dewiride.Erp.BuildingBlocks.Email/Dewiride.Erp.BuildingBlocks.Email.csproj" />
     <Project Path="BuildingBlocks/Endpoints/Dewiride.Erp.BuildingBlocks.Endpoints/Dewiride.Erp.BuildingBlocks.Endpoints.csproj" />
     <Project Path="BuildingBlocks/Idempotency/Dewiride.Erp.BuildingBlocks.Idempotency/Dewiride.Erp.BuildingBlocks.Idempotency.csproj" />
     <Project Path="BuildingBlocks/IntegrationEvents/Dewiride.Erp.BuildingBlocks.IntegrationEvents/Dewiride.Erp.BuildingBlocks.IntegrationEvents.csproj" />
@@ -62,6 +63,14 @@
   <Folder Name="/Modules/Platform/Audit/Tests/">
     <Project Path="Modules/Platform/Audit/Tests/UnitTests/Dewiride.Erp.Modules.Platform.Audit.UnitTests/Dewiride.Erp.Modules.Platform.Audit.UnitTests.csproj" />
     <Project Path="Modules/Platform/Audit/Tests/IntegrationTests/Dewiride.Erp.Modules.Platform.Audit.IntegrationTests/Dewiride.Erp.Modules.Platform.Audit.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Platform/Email/">
+    <Project Path="Modules/Platform/Email/Contracts/Dewiride.Erp.Modules.Platform.Email.Contracts/Dewiride.Erp.Modules.Platform.Email.Contracts.csproj" />
+    <Project Path="Modules/Platform/Email/Module/Dewiride.Erp.Modules.Platform.Email/Dewiride.Erp.Modules.Platform.Email.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Platform/Email/Tests/">
+    <Project Path="Modules/Platform/Email/Tests/UnitTests/Dewiride.Erp.Modules.Platform.Email.UnitTests/Dewiride.Erp.Modules.Platform.Email.UnitTests.csproj" />
+    <Project Path="Modules/Platform/Email/Tests/IntegrationTests/Dewiride.Erp.Modules.Platform.Email.IntegrationTests/Dewiride.Erp.Modules.Platform.Email.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/Modules/Platform/Jobs/">
     <Project Path="Modules/Platform/Jobs/Contracts/Dewiride.Erp.Modules.Platform.Jobs.Contracts/Dewiride.Erp.Modules.Platform.Jobs.Contracts.csproj" />

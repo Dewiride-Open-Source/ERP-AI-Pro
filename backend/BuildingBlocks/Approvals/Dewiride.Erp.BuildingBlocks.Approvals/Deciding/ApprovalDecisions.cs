@@ -4,6 +4,7 @@ using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
 using Dewiride.Erp.BuildingBlocks.Approvals.Inbox;
 using Dewiride.Erp.BuildingBlocks.Approvals.Outcomes;
 using Dewiride.Erp.BuildingBlocks.Approvals.Persistence;
+using Dewiride.Erp.BuildingBlocks.Approvals.Reminding.Hosting;
 using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Persistence.UnitOfWork;
@@ -25,6 +26,7 @@ internal sealed partial class ApprovalDecisions(
     IApprovalInbox inbox,
     DomainEventDispatcher dispatcher,
     UnitOfWorkSignal signal,
+    ApprovalNoticeSource notices,
     TimeProvider timeProvider,
     ILogger<ApprovalDecisions> logger) : IApprovalDecisions
 {
@@ -133,6 +135,10 @@ internal sealed partial class ApprovalDecisions(
                     {
                         return handled.Error!;
                     }
+                }
+                else if (request.WaitingStep is { } next)
+                {
+                    signal.AfterCommit(() => notices.Announce(next.Id));
                 }
 
                 return (step.Order, request.State);

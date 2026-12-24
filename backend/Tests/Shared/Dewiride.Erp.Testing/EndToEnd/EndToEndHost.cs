@@ -2,8 +2,10 @@ using Dewiride.Erp.BuildingBlocks.Endpoints.RateLimiting;
 using Dewiride.Erp.Testing.Approvals;
 using Dewiride.Erp.Testing.Blob;
 using Dewiride.Erp.Testing.EndToEnd.Approvals;
+using Dewiride.Erp.Testing.EndToEnd.Email;
 using Dewiride.Erp.Testing.EndToEnd.Jobs;
 using Dewiride.Erp.Testing.EndToEnd.Numbering;
+using Dewiride.Erp.Testing.Jobs;
 using Dewiride.Erp.Testing.Numbering;
 using Dewiride.Erp.Testing.Sql;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,14 +17,13 @@ namespace Dewiride.Erp.Testing.EndToEnd;
 // sign-in, the routes that add people to the test directory and switch its refusal of the application's token, two recurring test
 // jobs of its own and the routes that seed job runs and the schedule rows of those jobs, kinds of document of its own to
 // number and the routes that take their numbers and remove their numbering, kinds of approval of its own and the route that
-// submits their requests, listening on a port, on a database and a blob container of its own, so a run
-// reaches neither Azure nor Microsoft Entra ID and leaves the developer's data alone. Playwright stops its servers on Windows by
-// killing them, which leaves their database and container behind, so every start removes those whose host has gone, the session
-// lock on the database and the lease on the container having ended with its process, once they are older than LeftoverAge. Every
-// browser project's requests and every call of the web servers reach the API from loopback, one anonymous rate limit partition,
-// so the host allows anonymous callers ten times the default. The host reads no App Configuration, so it is given the schedule of
-// the account check that the store seeds, for the jobs page to show; like every test host it runs no job loop, so no job ever
-// runs on its own.
+// submits their requests, and the routes that queue emails and have them delivered, listening on a port, on a database and a blob
+// container of its own, so a run reaches neither Azure nor Microsoft Entra ID and leaves the developer's data alone. Playwright
+// stops its servers on Windows by killing them, which leaves their database and container behind, so every start removes those
+// whose host has gone, the session lock on the database and the lease on the container having ended with its process, once they
+// are older than LeftoverAge. Every browser project's requests and every call of the web servers reach the API from loopback, one
+// anonymous rate limit partition, so the host allows anonymous callers ten times the default. It is given the schedules the store
+// seeds, for the jobs page to show; like every test host it runs no job loop, so no job ever runs on its own.
 public static class EndToEndHost
 {
     public const string EnvironmentName = "Testing";
@@ -32,10 +33,6 @@ public static class EndToEndHost
     public const string ContainerNamePrefix = "erpe2e-";
 
     public const string AnonymousPermitLimit = "6000";
-
-    public const string AccountCheckScheduleKey = "Erp:Identity:Users:AccountCheckSchedule";
-
-    public const string AccountCheckSchedule = "30 0 * * *";
 
     public static TimeSpan LeftoverAge { get; } = TimeSpan.FromMinutes(10);
 
@@ -54,7 +51,7 @@ public static class EndToEndHost
         await using var factory = ErpApiFactory.ForEnvironment(EnvironmentName)
             .WithConfiguration(ErpApiFactory.IdentityWebOriginKey, settings.WebOrigin)
             .WithConfiguration($"{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.AnonymousPermitLimit)}", AnonymousPermitLimit)
-            .WithConfiguration(AccountCheckScheduleKey, AccountCheckSchedule)
+            .WithSeededSchedules()
             .WithTestServices(EndToEndJobs.Register)
             .WithTestServices(TestNumberedDocuments.Register)
             .WithTestServices(TestApprovalKinds.Register)
@@ -64,7 +61,8 @@ public static class EndToEndHost
             .WithTestEndpoints(JobRuns.Map)
             .WithTestEndpoints(JobSchedules.Map)
             .WithTestEndpoints(NumberingRoutes.Map)
-            .WithTestEndpoints(ApprovalRoutes.Map);
+            .WithTestEndpoints(ApprovalRoutes.Map)
+            .WithTestEndpoints(EmailRoutes.Map);
         factory.UseKestrel(settings.Port);
         factory.StartServer();
 

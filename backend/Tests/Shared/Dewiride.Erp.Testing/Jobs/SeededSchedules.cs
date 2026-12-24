@@ -1,0 +1,19 @@
+namespace Dewiride.Erp.Testing.Jobs;
+
+// The schedules App Configuration is seeded with for the product's recurring jobs. A test host reads no App Configuration, so a
+// host whose jobs page shows them is given them here.
+public static class SeededSchedules
+{
+    public const string AccountCheck = "30 0 * * *";
+
+    public const string ApprovalReminder = "0 9 * * 1-5";
+
+    public static ErpApiFactory WithSeededSchedules(this ErpApiFactory factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+
+        return factory
+            .WithConfiguration("Erp:Identity:Users:AccountCheckSchedule", AccountCheck)
+            .WithConfiguration("Erp:Platform:Approvals:ReminderSchedule", ApprovalReminder);
+    }
+}

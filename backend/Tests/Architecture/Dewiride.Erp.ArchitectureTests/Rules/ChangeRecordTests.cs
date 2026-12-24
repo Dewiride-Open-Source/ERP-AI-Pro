@@ -1,6 +1,7 @@
 using System.Reflection;
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
+using Dewiride.Erp.BuildingBlocks.Email.Domain;
 using Dewiride.Erp.BuildingBlocks.IntegrationEvents.Persistence;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Dewiride.Erp.BuildingBlocks.Numbering.Domain;
@@ -17,6 +18,9 @@ namespace Dewiride.Erp.ArchitectureTests.Rules;
 
 public sealed class ChangeRecordTests(ErpApiFactory factory) : IClassFixture<ErpApiFactory>
 {
+    // Messages on their way out, whose rows only move from waiting to passed on or sent.
+    private static readonly HashSet<Type> UnrecordedByDesign = [typeof(OutboxMessage), typeof(EmailMessage)];
+
     [Fact]
     public void CatalogueContexts_MapTheChangeRecordsExcludedFromTheirMigrationsUnlessTheyOwnTheAuditSchema()
     {
@@ -39,7 +43,7 @@ public sealed class ChangeRecordTests(ErpApiFactory factory) : IClassFixture<Erp
     }
 
     [Fact]
-    public void ModuleContexts_MapOnlyAuditableOrAppendOnlyEntityTypesBesidesTheOutbox()
+    public void ModuleContexts_MapOnlyAuditableOrAppendOnlyEntityTypesBesidesTheOutboxAndTheEmails()
     {
         var modules = CatalogueModels()
             .Where(pair => pair.Registration.ContextType.Assembly.GetName().Name!.StartsWith(ErpAssemblies.ModulesPrefix, StringComparison.Ordinal))
@@ -51,12 +55,14 @@ public sealed class ChangeRecordTests(ErpApiFactory factory) : IClassFixture<Erp
     }
 
     [Fact]
-    public void UnrecordedEntityTypes_ProbeContexts_AcceptTheIntegrationEventTablesAndRefuseAnyOtherType()
+    public void UnrecordedEntityTypes_ProbeContexts_AcceptTheSharedTablesAndRefuseAnyOtherType()
     {
         using var recording = new ProbeContexts.Recording();
+        using var borrowing = new ProbeContexts.Borrowing();
         using var foreign = new ProbeContexts.Foreign();
 
         Assert.Empty(UnrecordedEntityTypes(recording.Model, typeof(ProbeContexts.Recording)));
+        Assert.Empty(UnrecordedEntityTypes(borrowing.Model, typeof(ProbeContexts.Borrowing)));
         Assert.Contains(ProbeContexts.Foreign.BagName, Assert.Single(UnrecordedEntityTypes(foreign.Model, typeof(ProbeContexts.Foreign))), StringComparison.Ordinal);
     }
 
@@ -124,12 +130,12 @@ public sealed class ChangeRecordTests(ErpApiFactory factory) : IClassFixture<Erp
     [Fact]
     public void KeysOutside_AModuleContextMappingTheNumbering_LeavesTheNumberingsKeysToItsBuildingBlock()
     {
-        using var probe = new ProbeContexts.Numbered();
+        using var probe = new ProbeContexts.Borrowing();
         var recorded = RecordedTypesOf(probe).ToList();
 
         Assert.Contains(recorded, entityType => entityType.ClrType == typeof(NumberSeries));
         Assert.Contains(recorded, entityType => entityType.ClrType == typeof(NumberSeriesYear));
-        Assert.Empty(KeysOutside(OwnedBy(recorded, typeof(ProbeContexts.Numbered).Assembly), ProbeContext.PermissionPrefix));
+        Assert.Empty(KeysOutside(OwnedBy(recorded, typeof(ProbeContexts.Borrowing).Assembly), ProbeContext.PermissionPrefix));
         Assert.Empty(recorded.SelectMany(RecordedEntityTypes.ProblemsOf));
     }
 
@@ -197,7 +203,7 @@ public sealed class ChangeRecordTests(ErpApiFactory factory) : IClassFixture<Erp
 
     private static List<string> UnrecordedEntityTypes(IModel model, Type contextType) =>
         [.. model.GetEntityTypes()
-            .Where(entityType => !typeof(IAuditable).IsAssignableFrom(entityType.ClrType) && !typeof(IAppendOnly).IsAssignableFrom(entityType.ClrType) && entityType.ClrType != typeof(OutboxMessage))
+            .Where(entityType => !typeof(IAuditable).IsAssignableFrom(entityType.ClrType) && !typeof(IAppendOnly).IsAssignableFrom(entityType.ClrType) && !UnrecordedByDesign.Contains(entityType.ClrType))
             .Select(entityType => $"{contextType.Name} maps {entityType.DisplayName()}, which is neither auditable nor append-only")];
 
     // A module's change keys are those of its own types: a type a building block lends every context, such as the numbering's or the
