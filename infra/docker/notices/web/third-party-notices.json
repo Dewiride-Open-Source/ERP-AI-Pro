@@ -214,10 +214,10 @@
       "source": "https://registry.npmjs.org/@opentelemetry/api/-/api-1.9.1.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/api-logs@0.223.2": {
+    "pkg:npm/%40opentelemetry/api-logs@0.223.3": {
       "kind": "npm",
       "name": "@opentelemetry/api-logs",
-      "version": "0.223.2",
+      "version": "0.223.3",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -226,13 +226,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/api-logs/-/api-logs-0.223.2.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/api-logs/-/api-logs-0.223.3.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/core@2.12.1": {
+    "pkg:npm/%40opentelemetry/core@2.12.2": {
       "kind": "npm",
       "name": "@opentelemetry/core",
-      "version": "2.12.1",
+      "version": "2.12.2",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -241,13 +241,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/core/-/core-2.12.1.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/core/-/core-2.12.2.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/instrumentation@0.223.2": {
+    "pkg:npm/%40opentelemetry/instrumentation@0.223.3": {
       "kind": "npm",
       "name": "@opentelemetry/instrumentation",
-      "version": "0.223.2",
+      "version": "0.223.3",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -256,13 +256,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/instrumentation/-/instrumentation-0.223.2.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/instrumentation/-/instrumentation-0.223.3.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/resources@2.12.1": {
+    "pkg:npm/%40opentelemetry/resources@2.12.2": {
       "kind": "npm",
       "name": "@opentelemetry/resources",
-      "version": "2.12.1",
+      "version": "2.12.2",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -271,13 +271,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/resources/-/resources-2.12.1.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/resources/-/resources-2.12.2.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/sdk-logs@0.223.2": {
+    "pkg:npm/%40opentelemetry/sdk-logs@0.223.3": {
       "kind": "npm",
       "name": "@opentelemetry/sdk-logs",
-      "version": "0.223.2",
+      "version": "0.223.3",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -286,13 +286,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/sdk-logs/-/sdk-logs-0.223.2.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/sdk-logs/-/sdk-logs-0.223.3.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/sdk-metrics@2.12.1": {
+    "pkg:npm/%40opentelemetry/sdk-metrics@2.12.2": {
       "kind": "npm",
       "name": "@opentelemetry/sdk-metrics",
-      "version": "2.12.1",
+      "version": "2.12.2",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -301,13 +301,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/sdk-metrics/-/sdk-metrics-2.12.1.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/sdk-metrics/-/sdk-metrics-2.12.2.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/sdk-trace@2.12.1": {
+    "pkg:npm/%40opentelemetry/sdk-trace@2.12.2": {
       "kind": "npm",
       "name": "@opentelemetry/sdk-trace",
-      "version": "2.12.1",
+      "version": "2.12.2",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -316,13 +316,13 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/sdk-trace/-/sdk-trace-2.12.1.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/sdk-trace/-/sdk-trace-2.12.2.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
-    "pkg:npm/%40opentelemetry/sdk-trace-base@2.12.1": {
+    "pkg:npm/%40opentelemetry/sdk-trace-base@2.12.2": {
       "kind": "npm",
       "name": "@opentelemetry/sdk-trace-base",
-      "version": "2.12.1",
+      "version": "2.12.2",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [],
@@ -331,7 +331,7 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://registry.npmjs.org/@opentelemetry/sdk-trace-base/-/sdk-trace-base-2.12.1.tgz",
+      "source": "https://registry.npmjs.org/@opentelemetry/sdk-trace-base/-/sdk-trace-base-2.12.2.tgz",
       "supplier": "Person: OpenTelemetry Authors"
     },
     "pkg:npm/%40opentelemetry/semantic-conventions@1.43.0": {
