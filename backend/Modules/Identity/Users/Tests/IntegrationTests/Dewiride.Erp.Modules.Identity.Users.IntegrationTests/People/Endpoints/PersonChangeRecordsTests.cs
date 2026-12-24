@@ -48,6 +48,7 @@ public sealed class PersonChangeRecordsTests(PersonChangeRecordsTests.Fixture fi
                 new RecordedValue("displayName", ChangeValueKind.Text, null, "Meera Nair", null, null, null),
                 new RecordedValue("employeeCode", ChangeValueKind.Text, null, employeeCode, null, null, null),
                 new RecordedValue("entraObjectId", ChangeValueKind.Id, null, null, null, null, null),
+                new RecordedValue("isAdministrator", ChangeValueKind.Boolean, null, "false", null, null, null),
                 new RecordedValue("phoneNumber", ChangeValueKind.Text, null, "+919876543210", null, null, null),
                 new RecordedValue("roles", ChangeValueKind.List, null, "[]", null, null, null),
                 new RecordedValue("status", ChangeValueKind.Enum, null, "active", null, null, null),
@@ -192,6 +193,24 @@ public sealed class PersonChangeRecordsTests(PersonChangeRecordsTests.Fixture fi
 
         Assert.True(await LastSignedInAtOfAsync(person) > signedInFirst);
         Assert.Equal(ChangeOperation.Created, Assert.Single(await ChangeRecordsApi.OfAsync(Administrator(), await RecordIdOfAsync(person))).Operation);
+    }
+
+    [Fact]
+    public async Task SignIn_AgainHoldingTheAdministratorRole_RecordsOnlyThatThePersonIsAnAdministrator()
+    {
+        var person = NewPerson();
+        using var first = TestSignIn.CreateClient(fixture.Factory);
+        using var firstSignIn = await TestSignIn.SignInAsync(first, person);
+        var promoted = person with { Roles = [AppRoles.User, AppRoles.Administrator] };
+        fixture.Factory.Services.GetRequiredService<TestTokenEndpoint>().Admit(promoted);
+        using var second = TestSignIn.CreateClient(fixture.Factory);
+
+        using var secondSignIn = await TestSignIn.SignInAsync(second, promoted);
+
+        var changes = await ChangeRecordsApi.OfAsync(Administrator(), await RecordIdOfAsync(person));
+        Assert.Equal([ChangeOperation.Created, ChangeOperation.Updated], changes.Select(change => change.Operation));
+        Assert.Equal(person.ObjectId, changes[1].ActorId);
+        Assert.Equal(new RecordedValue("isAdministrator", ChangeValueKind.Boolean, "false", "true", null, null, null), Assert.Single(changes[1].Changes));
     }
 
     [Fact]

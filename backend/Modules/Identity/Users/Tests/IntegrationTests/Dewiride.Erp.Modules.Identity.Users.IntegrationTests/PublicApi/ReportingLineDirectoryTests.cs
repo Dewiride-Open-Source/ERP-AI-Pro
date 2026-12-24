@@ -153,7 +153,7 @@ public sealed class ReportingLineDirectoryTests(ErpApiFactory factory) : IClassF
     private static User SignedIn(string displayName) => SignedIn(displayName, Guid.CreateVersion7());
 
     private static User SignedIn(string displayName, Guid objectId) =>
-        User.FirstSignIn(objectId, displayName, PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value;
+        User.FirstSignIn(objectId, displayName, PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value;
 
     private static User Registered(string displayName) => User.Register(displayName, PeopleApi.UniqueWorkEmail(), null, null, null, []).Value;
 

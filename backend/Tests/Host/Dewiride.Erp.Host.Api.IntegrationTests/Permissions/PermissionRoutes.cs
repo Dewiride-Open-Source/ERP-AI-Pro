@@ -37,7 +37,7 @@ internal static class PermissionRoutes
         var objectId = Guid.CreateVersion7();
         var person = new TestUser(objectId, "Ravi Kumar", $"ravi.kumar.{objectId:N}@example.com", appRoles);
         await using var scope = factory.Services.CreateAsyncScope();
-        Assert.True(await scope.ServiceProvider.GetRequiredService<IPersonAdmission>().AdmitAsync(new SignedInPerson(person.ObjectId, person.Name, person.UserName), TestContext.Current.CancellationToken));
+        Assert.True(await scope.ServiceProvider.GetRequiredService<IPersonAdmission>().AdmitAsync(new SignedInPerson(person.ObjectId, person.Name, person.UserName, IsAdministrator: false), TestContext.Current.CancellationToken));
 
         return person;
     }

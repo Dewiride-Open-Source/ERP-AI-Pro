@@ -8,8 +8,11 @@ namespace Dewiride.Erp.Modules.Identity.Users.People.Domain;
 // Entra keeps a person's name and work email, so every sign-in brings them up to date; the employee code, phone number,
 // date of joining and the roles assigned in the ERP are kept here by administrators, and the person's department,
 // designation and manager by their dated positions. A person holds Administrator and Employee through the app roles of
-// their Entra account, so only Finance, HR and Manager are assigned here. A record an administrator registers by work email is linked to the person's Entra account at their first sign-in;
-// one invited from the company directory is linked from the start.
+// their Entra account, so only Finance, HR and Manager are assigned here. IsAdministrator says whether the person's last
+// sign-in held the administrator app role: it answers whom to write to when something waits for an administrator and
+// grants nothing, because every request reads the app roles of its own session or token. A record an administrator
+// registers by work email is linked to the person's Entra account at their first sign-in; one invited from the company
+// directory is linked from the start.
 internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, IVersioned
 {
     public const int DisplayNameMaxLength = 256;
@@ -47,6 +50,8 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
     public DeactivationReason? DeactivatedBecause { get; private set; }
 
     public IReadOnlyList<ErpRole> Roles => _roles;
+
+    public bool IsAdministrator { get; private set; }
 
     public DateTimeOffset? LastSignedInAt { get; private set; }
 
@@ -87,10 +92,10 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
         IReadOnlyCollection<ErpRole> roles) =>
         Create(entraObjectId, displayName, workEmail, employeeCode, phoneNumber, dateOfJoining, roles);
 
-    public static Result<User> FirstSignIn(Guid entraObjectId, string displayName, string workEmail, DateTimeOffset signedInAt)
+    public static Result<User> FirstSignIn(Guid entraObjectId, string displayName, string workEmail, bool isAdministrator, DateTimeOffset signedInAt)
     {
         var user = new User(UserId.Create()) { Status = UserStatus.Active };
-        var signedIn = user.SignIn(entraObjectId, displayName, workEmail, signedInAt);
+        var signedIn = user.SignIn(entraObjectId, displayName, workEmail, isAdministrator, signedInAt);
 
         return signedIn.IsFailure ? signedIn.Error! : user;
     }
@@ -104,7 +109,7 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
         return workEmail.Trim().ToLowerInvariant();
     }
 
-    public Result SignIn(Guid entraObjectId, string displayName, string workEmail, DateTimeOffset signedInAt)
+    public Result SignIn(Guid entraObjectId, string displayName, string workEmail, bool isAdministrator, DateTimeOffset signedInAt)
     {
         if (EntraObjectId is { } linked && linked != entraObjectId)
         {
@@ -118,6 +123,7 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
         }
 
         EntraObjectId = entraObjectId;
+        IsAdministrator = isAdministrator;
         LastSignedInAt = signedInAt;
 
         return Result.Success();

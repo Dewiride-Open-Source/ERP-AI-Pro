@@ -168,7 +168,11 @@ internal sealed class SessionCookieEvents(
         var objectId = SignInAudit.ObjectIdOf(principal) ?? throw new InvalidOperationException("A session starts only for a principal with an Entra object id.");
         var userName = principal.FindFirstValue(ClaimConstants.PreferredUserName) ?? string.Empty;
 
-        return new SignedInPerson(objectId, principal.FindFirstValue(ClaimConstants.Name) ?? userName, userName);
+        return new SignedInPerson(
+            objectId,
+            principal.FindFirstValue(ClaimConstants.Name) ?? userName,
+            userName,
+            principal.HasClaim(ClaimConstants.Roles, AppRoles.Administrator));
     }
 
     private Task<PersonAdmission?> AdmissionOfAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) =>

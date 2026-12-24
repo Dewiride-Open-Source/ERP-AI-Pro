@@ -1,4 +1,5 @@
 using System.Net;
+using Dewiride.Erp.BuildingBlocks.Application.Actors;
 using Dewiride.Erp.BuildingBlocks.Authentication;
 using Dewiride.Erp.Testing;
 using Dewiride.Erp.Testing.Authentication;
@@ -44,6 +45,27 @@ public sealed class SessionAdmissionTests(SessionAdmissionTests.Fixture fixture)
         Assert.Equal(registered, record.Id.Value);
         Assert.Equal(person.ObjectId, record.EntraObjectId);
         Assert.NotNull(record.LastSignedInAt);
+    }
+
+    [Fact]
+    public async Task SignIn_WithTheAdministratorAppRoleAndLaterWithoutIt_KeepsOnTheRecordWhatTheLastSignInHeld()
+    {
+        var person = PersonRecords.NewPerson(fixture.Factory);
+        var administrator = person with { Roles = [AppRoles.User, AppRoles.Administrator] };
+        var tokens = fixture.Factory.Services.GetRequiredService<TestTokenEndpoint>();
+        tokens.Admit(administrator);
+        using var first = TestSignIn.CreateClient(fixture.Factory);
+        using (await TestSignIn.SignInAsync(first, administrator))
+        {
+            Assert.True((await PersonRecords.OfAsync(fixture.Factory, person))!.IsAdministrator);
+        }
+
+        tokens.Admit(person);
+        using var second = TestSignIn.CreateClient(fixture.Factory);
+        using (await TestSignIn.SignInAsync(second, person))
+        {
+            Assert.False((await PersonRecords.OfAsync(fixture.Factory, person))!.IsAdministrator);
+        }
     }
 
     [Fact]

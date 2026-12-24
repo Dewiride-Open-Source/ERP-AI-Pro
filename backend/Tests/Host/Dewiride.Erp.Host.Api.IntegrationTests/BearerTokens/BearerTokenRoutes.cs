@@ -38,7 +38,7 @@ internal static class BearerTokenRoutes
 
         await using var scope = factory.Services.CreateAsyncScope();
         var person = TestUsers.Accountant;
-        Assert.True(await scope.ServiceProvider.GetRequiredService<IPersonAdmission>().AdmitAsync(new SignedInPerson(person.ObjectId, person.Name, person.UserName), TestContext.Current.CancellationToken));
+        Assert.True(await scope.ServiceProvider.GetRequiredService<IPersonAdmission>().AdmitAsync(new SignedInPerson(person.ObjectId, person.Name, person.UserName, IsAdministrator: false), TestContext.Current.CancellationToken));
     }
 
     public static string PersonToken(params string[] scopes) => TestTokenIssuer.ForPerson(TestUsers.Accountant, TestApplications.NativeClient, scopes);

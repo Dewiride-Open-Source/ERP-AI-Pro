@@ -74,9 +74,9 @@ public sealed class UserRecordNamesTests(ErpApiFactory factory) : IClassFixture<
     public async Task DisplayNamesAsync_ObjectIdOfAnOlderRecordAndANewerDeletedOne_NamesThePersonByTheRecordNotDeleted()
     {
         var objectId = Guid.CreateVersion7();
-        var older = await AddAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value);
+        var older = await AddAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value);
         await RemoveAsync(context => context.Users.SingleAsync(u => u.Id == older.Id, TestContext.Current.CancellationToken));
-        var newer = await AddAsync(User.FirstSignIn(objectId, "Meera Iyer", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value);
+        var newer = await AddAsync(User.FirstSignIn(objectId, "Meera Iyer", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value);
         await RemoveAsync(context => context.Users.SingleAsync(u => u.Id == newer.Id, TestContext.Current.CancellationToken));
         await RestoreAsync(older.Id);
 
@@ -89,9 +89,9 @@ public sealed class UserRecordNamesTests(ErpApiFactory factory) : IClassFixture<
     public async Task DisplayNamesAsync_ObjectIdOfTwoDeletedRecords_NamesThePersonByTheNewerRecord()
     {
         var objectId = Guid.CreateVersion7();
-        var older = await AddAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value);
+        var older = await AddAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value);
         await RemoveAsync(context => context.Users.SingleAsync(u => u.Id == older.Id, TestContext.Current.CancellationToken));
-        var newer = await AddAsync(User.FirstSignIn(objectId, "Meera Iyer", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value);
+        var newer = await AddAsync(User.FirstSignIn(objectId, "Meera Iyer", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value);
         await RemoveAsync(context => context.Users.SingleAsync(u => u.Id == newer.Id, TestContext.Current.CancellationToken));
 
         var names = await DisplayNamesAsync(objectId, Guid.CreateVersion7());

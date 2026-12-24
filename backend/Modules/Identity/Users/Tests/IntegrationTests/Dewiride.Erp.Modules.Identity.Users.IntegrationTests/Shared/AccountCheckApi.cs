@@ -25,7 +25,7 @@ internal static class AccountCheckApi
         await using var scope = factory.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
         var user = await context.Users.SingleAsync(u => u.Id == UserId.From(personId), TestContext.Current.CancellationToken);
-        Assert.True(user.SignIn(objectId, user.DisplayName, user.WorkEmail, TimeProvider.System.GetUtcNow()).IsSuccess);
+        Assert.True(user.SignIn(objectId, user.DisplayName, user.WorkEmail, isAdministrator: false, TimeProvider.System.GetUtcNow()).IsSuccess);
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         return objectId;

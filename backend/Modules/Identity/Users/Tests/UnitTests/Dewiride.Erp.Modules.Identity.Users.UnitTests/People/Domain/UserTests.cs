@@ -169,7 +169,7 @@ public sealed class UserTests
     [Fact]
     public void FirstSignIn_ValidClaims_CreatesAnActiveRecordLinkedToTheAccount()
     {
-        var result = User.FirstSignIn(ObjectId, "Meera Nair", "Meera.Nair@Dewiride.com", SignedInAt);
+        var result = User.FirstSignIn(ObjectId, "Meera Nair", "Meera.Nair@Dewiride.com", isAdministrator: false, SignedInAt);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(ObjectId, result.Value.EntraObjectId);
@@ -182,7 +182,7 @@ public sealed class UserTests
     [Fact]
     public void FirstSignIn_ClaimsWithoutAName_FailsWithDisplayNameRequired()
     {
-        var result = User.FirstSignIn(ObjectId, "", "meera.nair@dewiride.com", SignedInAt);
+        var result = User.FirstSignIn(ObjectId, "", "meera.nair@dewiride.com", isAdministrator: false, SignedInAt);
 
         Assert.True(result.IsFailure);
         Assert.Equal("user.display-name-required", result.Error!.Code);
@@ -193,7 +193,7 @@ public sealed class UserTests
     {
         var user = User.Register("Meera", "meera@dewiride.com", "DW-0042", null, null, []).Value;
 
-        var result = user.SignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", SignedInAt);
+        var result = user.SignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", isAdministrator: false, SignedInAt);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(ObjectId, user.EntraObjectId);
@@ -206,23 +206,39 @@ public sealed class UserTests
     [Fact]
     public void SignIn_RecordOfAnotherAccount_FailsWithLinkedToAnotherAccountAndKeepsTheRecord()
     {
-        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", SignedInAt).Value;
+        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", isAdministrator: false, SignedInAt).Value;
 
-        var result = user.SignIn(Guid.CreateVersion7(), "Someone Else", "someone@dewiride.com", SignedInAt.AddHours(1));
+        var result = user.SignIn(Guid.CreateVersion7(), "Someone Else", "someone@dewiride.com", isAdministrator: true, SignedInAt.AddHours(1));
 
         Assert.True(result.IsFailure);
         Assert.Equal("user.linked-to-another-account", result.Error!.Code);
         Assert.Equal(ObjectId, user.EntraObjectId);
         Assert.Equal("Meera Nair", user.DisplayName);
+        Assert.False(user.IsAdministrator);
         Assert.Equal(SignedInAt, user.LastSignedInAt);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SignIn_WithOrWithoutTheAdministratorRole_KeepsWhatTheLastSignInHeld(bool isAdministrator)
+    {
+        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", !isAdministrator, SignedInAt).Value;
+        Assert.Equal(!isAdministrator, user.IsAdministrator);
+
+        var result = user.SignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", isAdministrator, SignedInAt.AddHours(1));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(isAdministrator, user.IsAdministrator);
+        Assert.Empty(user.Roles);
     }
 
     [Fact]
     public void SignIn_ClaimsWithAnInvalidEmail_FailsAndKeepsTheSignInTime()
     {
-        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", SignedInAt).Value;
+        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", isAdministrator: false, SignedInAt).Value;
 
-        var result = user.SignIn(ObjectId, "Meera Nair", "not an email", SignedInAt.AddHours(1));
+        var result = user.SignIn(ObjectId, "Meera Nair", "not an email", isAdministrator: false, SignedInAt.AddHours(1));
 
         Assert.True(result.IsFailure);
         Assert.Equal("user.work-email-invalid", result.Error!.Code);
@@ -236,7 +252,7 @@ public sealed class UserTests
     public void Deactivate_ThenReactivate_ChangesWhetherThePersonIsActiveAndWhyTheyAreNot(string reasonName)
     {
         var reason = Enum.Parse<DeactivationReason>(reasonName);
-        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", SignedInAt).Value;
+        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", isAdministrator: false, SignedInAt).Value;
         Assert.Null(user.DeactivatedBecause);
 
         user.Deactivate(reason);
@@ -253,7 +269,7 @@ public sealed class UserTests
     [Fact]
     public void Deactivate_RecordDeactivatedAlready_KeepsTheReasonItWasDeactivatedForFirst()
     {
-        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", SignedInAt).Value;
+        var user = User.FirstSignIn(ObjectId, "Meera Nair", "meera.nair@dewiride.com", isAdministrator: false, SignedInAt).Value;
         user.Deactivate(DeactivationReason.AccountDeleted);
 
         user.Deactivate(DeactivationReason.Administrator);

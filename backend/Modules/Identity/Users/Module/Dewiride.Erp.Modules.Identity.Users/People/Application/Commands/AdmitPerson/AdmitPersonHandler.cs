@@ -21,7 +21,7 @@ internal sealed class AdmitPersonHandler(UsersDbContext context, TimeProvider ti
             ?? await context.Users.SingleOrDefaultAsync(u => u.EntraObjectId == null && u.WorkEmail == workEmail, cancellationToken).ConfigureAwait(false);
         if (user is null)
         {
-            var created = User.FirstSignIn(command.EntraObjectId, command.DisplayName, workEmail, signedInAt);
+            var created = User.FirstSignIn(command.EntraObjectId, command.DisplayName, workEmail, command.IsAdministrator, signedInAt);
             if (created.IsFailure)
             {
                 return created.Error!;
@@ -37,7 +37,7 @@ internal sealed class AdmitPersonHandler(UsersDbContext context, TimeProvider ti
             return false;
         }
 
-        var signedIn = user.SignIn(command.EntraObjectId, command.DisplayName, workEmail, signedInAt);
+        var signedIn = user.SignIn(command.EntraObjectId, command.DisplayName, workEmail, command.IsAdministrator, signedInAt);
         if (signedIn.IsFailure)
         {
             return signedIn.Error!;

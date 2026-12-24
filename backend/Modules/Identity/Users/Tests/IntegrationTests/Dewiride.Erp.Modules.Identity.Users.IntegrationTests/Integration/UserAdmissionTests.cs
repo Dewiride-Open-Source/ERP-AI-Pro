@@ -13,7 +13,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     [Fact]
     public async Task AdmitAsync_FirstSignIn_CreatesAnActiveRecordLinkedToTheAccount()
     {
-        var person = new SignedInPerson(Guid.CreateVersion7(), "Meera Nair", PeopleApi.UniqueWorkEmail().ToUpperInvariant());
+        var person = new SignedInPerson(Guid.CreateVersion7(), "Meera Nair", PeopleApi.UniqueWorkEmail().ToUpperInvariant(), IsAdministrator: false);
 
         Assert.True(await AdmitAsync(person));
 
@@ -29,11 +29,11 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     public async Task AdmitAsync_LaterSignIn_BringsTheNameAndEmailUpToDateOnTheSameRecord()
     {
         var objectId = Guid.CreateVersion7();
-        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera", PeopleApi.UniqueWorkEmail())));
+        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera", PeopleApi.UniqueWorkEmail(), IsAdministrator: false)));
         var first = await RecordOfAsync(objectId);
         var workEmail = PeopleApi.UniqueWorkEmail();
 
-        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", workEmail)));
+        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", workEmail, IsAdministrator: false)));
 
         var later = await RecordOfAsync(objectId);
         Assert.NotNull(first);
@@ -50,7 +50,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
         var registered = await RegisterAsync(User.Register("Meera", workEmail, "DW-0042", null, null, []).Value);
         var objectId = Guid.CreateVersion7();
 
-        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", workEmail.ToUpperInvariant())));
+        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", workEmail.ToUpperInvariant(), IsAdministrator: false)));
 
         var linked = await RecordOfAsync(objectId);
         Assert.NotNull(linked);
@@ -66,7 +66,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
         var registered = await RegisterAsync(User.Invite(objectId, "Meera", PeopleApi.UniqueWorkEmail(), null, null, null, []).Value);
         var workEmail = PeopleApi.UniqueWorkEmail();
 
-        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", workEmail)));
+        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", workEmail, IsAdministrator: false)));
 
         var linked = await RecordOfAsync(objectId);
         Assert.NotNull(linked);
@@ -80,9 +80,9 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
         var workEmail = PeopleApi.UniqueWorkEmail();
         var leaver = Guid.CreateVersion7();
         var joiner = Guid.CreateVersion7();
-        Assert.True(await AdmitAsync(new SignedInPerson(leaver, "Meera Nair", workEmail)));
+        Assert.True(await AdmitAsync(new SignedInPerson(leaver, "Meera Nair", workEmail, IsAdministrator: false)));
 
-        Assert.True(await AdmitAsync(new SignedInPerson(joiner, "Meera Iyer", workEmail)));
+        Assert.True(await AdmitAsync(new SignedInPerson(joiner, "Meera Iyer", workEmail, IsAdministrator: false)));
 
         var first = await RecordOfAsync(leaver);
         var second = await RecordOfAsync(joiner);
@@ -96,11 +96,11 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     public async Task AdmitAsync_DeactivatedRecord_RefusesAndLeavesTheRecordAsItWas()
     {
         var objectId = Guid.CreateVersion7();
-        var user = User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value;
+        var user = User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value;
         user.Deactivate(DeactivationReason.Administrator);
         await RegisterAsync(user);
 
-        Assert.False(await AdmitAsync(new SignedInPerson(objectId, "Someone Else", PeopleApi.UniqueWorkEmail())));
+        Assert.False(await AdmitAsync(new SignedInPerson(objectId, "Someone Else", PeopleApi.UniqueWorkEmail(), IsAdministrator: false)));
 
         var record = await RecordOfAsync(objectId);
         Assert.NotNull(record);
@@ -112,7 +112,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     public async Task AdmitAsync_DeletedRecord_StartsANewRecord()
     {
         var objectId = Guid.CreateVersion7();
-        var deleted = await RegisterAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value);
+        var deleted = await RegisterAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value);
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
@@ -120,7 +120,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
             await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
-        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail())));
+        Assert.True(await AdmitAsync(new SignedInPerson(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), IsAdministrator: false)));
 
         var record = await RecordOfAsync(objectId);
         Assert.NotNull(record);
@@ -130,7 +130,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     [Fact]
     public async Task AdmitAsync_MoreFirstSignInsOfOnePersonAtOnceThanAttempts_AdmitsEveryOneOnOneRecord()
     {
-        var person = new SignedInPerson(Guid.CreateVersion7(), "Meera Nair", PeopleApi.UniqueWorkEmail());
+        var person = new SignedInPerson(Guid.CreateVersion7(), "Meera Nair", PeopleApi.UniqueWorkEmail(), IsAdministrator: false);
 
         var admitted = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => AdmitAsync(person), TestContext.Current.CancellationToken)));
 
@@ -142,7 +142,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     [Fact]
     public async Task AdmitAsync_ClaimsWithoutAnEmail_Throws()
     {
-        var person = new SignedInPerson(Guid.CreateVersion7(), "Meera Nair", string.Empty);
+        var person = new SignedInPerson(Guid.CreateVersion7(), "Meera Nair", string.Empty, IsAdministrator: false);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => AdmitAsync(person));
         Assert.Null(await RecordOfAsync(person.ObjectId));
@@ -164,7 +164,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     public async Task AdmissionOfAsync_ActiveRecordWithoutAssignedRoles_ReturnsNoRoles()
     {
         var objectId = Guid.CreateVersion7();
-        await RegisterAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value);
+        await RegisterAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value);
 
         var admission = await AdmissionOfAsync(objectId);
 
@@ -176,7 +176,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     public async Task AdmissionOfAsync_RecordWhoseStoredRolesNameRolesTheErpDoesNotAssign_ReturnsOnlyTheAssignableOnes()
     {
         var objectId = Guid.CreateVersion7();
-        var id = await RegisterAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value);
+        var id = await RegisterAsync(User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value);
         await PeopleApi.StoreRolesAsync(factory, id.Value, "[\"Administrator\",\"Employee\",\"Hr\"]");
 
         var admission = await AdmissionOfAsync(objectId);
@@ -189,7 +189,7 @@ public sealed class UserAdmissionTests(ErpApiFactory factory) : IClassFixture<Er
     public async Task AdmissionOfAsync_DeactivatedRecord_ReturnsNull()
     {
         var objectId = Guid.CreateVersion7();
-        var user = User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), DateTimeOffset.UnixEpoch).Value;
+        var user = User.FirstSignIn(objectId, "Meera Nair", PeopleApi.UniqueWorkEmail(), isAdministrator: false, DateTimeOffset.UnixEpoch).Value;
         user.Deactivate(DeactivationReason.Administrator);
         await RegisterAsync(user);
 

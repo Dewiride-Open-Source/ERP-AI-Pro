@@ -6,6 +6,7 @@ using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.Modules.Identity.Users.Contracts;
+using Dewiride.Erp.Modules.Identity.Users.Contracts.People;
 using Dewiride.Erp.Modules.Identity.Users.Contracts.Positions;
 using Dewiride.Erp.Modules.Identity.Users.Departments.Endpoints;
 using Dewiride.Erp.Modules.Identity.Users.Designations.Endpoints;
@@ -69,6 +70,7 @@ public sealed class UsersModule : IModule
         builder.Services.AddRecurringJob<DirectoryAccountCheckJob, AccountCheckOptions>(DirectoryAccountCheckJob.Definition, options => options.AccountCheckSchedule);
         builder.Services.AddScoped<IPersonAdmission, UserAdmission>();
         builder.Services.AddScoped<IReportingLines, ReportingLineDirectory>();
+        builder.Services.AddScoped<IPeopleContacts, PeopleContactDirectory>();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordNames, UserRecordNames>());
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IPersonNames, UserRecordNames>());
         builder.Services.AddValidation();

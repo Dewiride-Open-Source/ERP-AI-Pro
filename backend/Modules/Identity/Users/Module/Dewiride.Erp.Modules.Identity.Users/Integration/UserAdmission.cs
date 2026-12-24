@@ -21,7 +21,7 @@ internal sealed class UserAdmission(IServiceScopeFactory scopes, IQueryHandler<G
     {
         ArgumentNullException.ThrowIfNull(person);
 
-        var command = new AdmitPersonCommand(person.ObjectId, person.Name, person.UserName);
+        var command = new AdmitPersonCommand(person.ObjectId, person.Name, person.UserName, person.IsAdministrator);
         for (var attempt = 1; ; attempt++)
         {
             await using var scope = scopes.CreateAsyncScope();
