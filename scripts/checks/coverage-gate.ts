@@ -7,7 +7,7 @@ import { repoRoot, walk } from "./lib/walk.ts";
 const { values } = parseArgs({ options: { module: { type: "string" } } });
 const onlyModule = values.module;
 const MINIMUM_LINE_COVERAGE = 80;
-const resultsRoot = join(repoRoot, "backend", "artifacts", "TestResults");
+const resultsRoot = join(repoRoot, "backend", "artifacts", "test");
 const measuredLayers = /[\\/]backend[\\/]Modules[\\/][^\\/]+[\\/][^\\/]+[\\/]Module[\\/].*[\\/](Domain|Application)[\\/]/;
 const classPattern = /<class [^>]*filename="([^"]+)"[^>]*>([\s\S]*?)<\/class>/g;
 const linePattern = /<line number="(\d+)" hits="(\d+)"/g;

@@ -4,8 +4,8 @@
 
 | Tool | Version | Check |
 |---|---|---|
-| .NET SDK | 10.0.x (band pinned in `backend/global.json`) | `dotnet --version` |
-| Node.js | 24 LTS | `node --version` |
+| .NET SDK | 11.0.x (band pinned in `backend/global.json`) | `dotnet --version` |
+| Node.js | 26 LTS | `node --version` |
 | pnpm | 12 | `npm i -g pnpm@12` then `pnpm --version` |
 | Docker Desktop | current, with Compose v2; also runs the Azurite storage emulator the backend tests need (section "Attachments storage") | `docker compose version` |
 | Azure CLI | current, with Bicep (`az bicep install`), signed in to the Dewiride tenant | `az account show`, `az bicep version` |
@@ -226,7 +226,7 @@ Add the same public key to GitHub under **Settings → SSH and GPG keys** with t
 
 ## Troubleshooting
 
-- `dotnet test` reports "Testing with VSTest target is no longer supported": the solution runs on Microsoft.Testing.Platform; use the .NET 10 SDK from `global.json`.
+- `dotnet test` reports "Testing with VSTest target is no longer supported": the solution runs on Microsoft.Testing.Platform; use the .NET 11 SDK from `global.json`.
 - Tests fail with a message naming `ERP_TEST_SQL_CONNECTION`: set the variable as in "Configuration and secrets" and open a new terminal, because `setx` does not change the shell it runs in.
 - Tests fail with a message naming `ERP_TEST_BLOB_EMULATOR_HOST`, or cannot reach `127.0.0.1:10000`: start Azurite and set the variable as in "Attachments storage" (`docker start erp-azurite` when the container already exists), then open a new terminal.
 - The API stops at startup asking for exactly one of `Erp:Platform:Attachments:BlobServiceUri` and `Erp:Platform:Attachments:EmulatorHost`: without the store, set the endpoint in user secrets as in "First run"; when an emulator host is in user secrets, remove it with `cd backend && dotnet user-secrets remove "Erp:Platform:Attachments:EmulatorHost" --project Hosts/Api/Dewiride.Erp.Host.Api`.

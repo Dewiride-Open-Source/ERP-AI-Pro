@@ -30,7 +30,7 @@ cd frontend && pnpm e2e                          # all projects
 cd frontend && pnpm e2e --project=chromium       # one project
 ```
 
-Results land in `backend/artifacts/TestResults/` (TRX + Cobertura) and `frontend/e2e/playwright-report/` (locally); in CI every shard writes a blob report and the `Playwright` job publishes the merged HTML report as the artifact `playwright-report`.
+Results land in `backend/artifacts/test/<project>/debug/` (TRX + Cobertura; the SDK's default for the artifacts output layout) and `frontend/e2e/playwright-report/` (locally); in CI every shard writes a blob report and the `Playwright` job publishes the merged HTML report as the artifact `playwright-report`.
 
 A pull request runs only chromium and mobile-android, so a change to the Playwright harness (`frontend/e2e/fixtures`, `frontend/e2e/servers`, `playwright.config.ts`, `global-setup.ts`, `e2e.yml`, `backend/Tests/EndToEnd` and `backend/Tests/Shared/Dewiride.Erp.Testing/EndToEnd`) also runs the full matrix on its branch before it merges (`gh workflow run e2e.yml --ref <branch>`), and the run of `e2e.yml` on `main` after a merge is watched ([ADR-0029](../adr/0029-captures-of-a-page-at-rest-and-the-hydration-marker.md)).
 

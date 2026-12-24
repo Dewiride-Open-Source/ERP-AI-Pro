@@ -23,7 +23,7 @@ updates:
       testing:
         patterns: ["xunit*", "TngTech.*", "Microsoft.Testing.*"]
     ignore:
-      # The solution tracks the .NET LTS line (10); framework-versioned packages move majors only with an ADR
+      # The solution tracks .NET 11 (ADR-0069); framework-versioned packages move majors only with an ADR
       - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.EntityFrameworkCore*"
@@ -46,7 +46,7 @@ updates:
       time: "06:00"
       timezone: Asia/Kolkata
     ignore:
-      # global.json stays on the .NET 10 LTS feature band; a new major is an ADR decision
+      # global.json stays on the .NET 11 feature band; a new major is an ADR decision
       - dependency-name: dotnet-sdk
         update-types: ["version-update:semver-major"]
     labels: [dependencies, backend]
@@ -148,7 +148,7 @@ updates:
       time: "06:00"
       timezone: Asia/Kolkata
     ignore:
-      # Runtime images stay on the LTS lines: Node 24 and .NET 10; digests within them still update
+      # Runtime images stay on one major each, Node 26 and .NET 11; digests within them still update
       - dependency-name: library/node
         update-types: ["version-update:semver-major"]
       - dependency-name: dotnet/sdk

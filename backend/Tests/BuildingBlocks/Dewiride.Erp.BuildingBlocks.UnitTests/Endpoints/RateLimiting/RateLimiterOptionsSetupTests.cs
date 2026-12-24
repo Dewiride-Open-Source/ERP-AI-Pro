@@ -1,4 +1,5 @@
 using System.Net;
+using System.Threading.RateLimiting;
 using Dewiride.Erp.BuildingBlocks.Application.Actors;
 using Dewiride.Erp.BuildingBlocks.Endpoints.RateLimiting;
 using Microsoft.AspNetCore.Http;
@@ -28,14 +29,14 @@ public sealed class RateLimiterOptionsSetupTests
     }
 
     [Fact]
-    public async Task OnRejected_SignedInCallerOverTheLimit_AnswersRetryAfterOfOneActorSegment()
+    public async Task OnRejected_SignedInCallerOverTheLimit_AnswersTheWaitTheLeaseReports()
     {
         var limiter = Configure(new RateLimitingOptions { ActorPermitLimit = 1, ActorWindow = TimeSpan.FromMinutes(1), ActorSegmentsPerWindow = 6 });
         var context = Context(new FixedActorContext(Alice, IsAuthenticated: true));
 
         var retryAfter = await RejectAsync(limiter, context);
 
-        Assert.Equal("10", retryAfter);
+        Assert.Equal("60", retryAfter);
         Assert.Equal(StatusCodes.Status429TooManyRequests, Assert.IsType<RecordingProblemDetailsService>(context.RequestServices.GetRequiredService<IProblemDetailsService>()).Status);
     }
 
@@ -47,6 +48,22 @@ public sealed class RateLimiterOptionsSetupTests
         var retryAfter = await RejectAsync(limiter, Context(new FixedActorContext(ActorIds.Anonymous, IsAuthenticated: false)));
 
         Assert.Equal("120", retryAfter);
+    }
+
+    [Fact]
+    public async Task OnRejected_ConcurrencyLeaseWithoutAWait_AnswersOneActorSegment()
+    {
+        var limiter = Configure(new RateLimitingOptions { ActorWindow = TimeSpan.FromMinutes(1), ActorSegmentsPerWindow = 6 });
+        var context = Context(new FixedActorContext(Alice, IsAuthenticated: true));
+        using var concurrency = new ConcurrencyLimiter(new ConcurrencyLimiterOptions { PermitLimit = 1, QueueLimit = 0 });
+        using var held = concurrency.AttemptAcquire();
+        using var rejected = concurrency.AttemptAcquire();
+        Assert.True(held.IsAcquired);
+        Assert.False(rejected.TryGetMetadata(MetadataName.RetryAfter, out _));
+
+        await limiter.OnRejected!(new OnRejectedContext { HttpContext = context, Lease = rejected }, TestContext.Current.CancellationToken);
+
+        Assert.Equal("10", context.Response.Headers.RetryAfter);
     }
 
     private static RateLimiterOptions Configure(RateLimitingOptions options)

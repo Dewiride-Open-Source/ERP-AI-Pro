@@ -100,7 +100,7 @@ public sealed class JobRunRetentionSweepTests
         }
 
         Assert.Equal(0, await jobs.QueryAsync((context, cancellationToken) => context.Runs.CountAsync(r => r.JobName == name, cancellationToken)));
-        var deletions = commands.Commands.Where(command => command.Contains("[platform_jobs].[JobRuns]", StringComparison.Ordinal) && command.StartsWith("DELETE", StringComparison.Ordinal)).ToList();
+        var deletions = commands.Commands.Where(command => command.Contains("[platform_jobs].[JobRuns]", StringComparison.Ordinal) && command.Contains("DELETE FROM", StringComparison.Ordinal)).ToList();
         Assert.Equal((due / JobRunRetentionSweep.BatchSize) + 1, deletions.Count);
         Assert.All(deletions, command =>
         {

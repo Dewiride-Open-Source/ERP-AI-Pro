@@ -24,7 +24,7 @@ internal static class FileNames
         {
             if (rune != Rune.ReplacementChar && Rune.GetUnicodeCategory(rune) is not (UnicodeCategory.Control or UnicodeCategory.Format))
             {
-                builder.Append(rune.ToString());
+                builder.Append(rune);
             }
         }
 

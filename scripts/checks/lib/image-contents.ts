@@ -431,10 +431,10 @@ const holdsPackage = (path: string, name: string): boolean => {
 };
 
 export const forbiddenRules: readonly ForbiddenRule[] = [
-  { test: (path) => /msalruntime/i.test(posix.basename(path)), reason: "the MSAL native runtime, whose licence forbids distributing it" },
+  { test: (path) => /msalruntime/i.test(posix.basename(path)), reason: "the MSAL native runtime, which SqlClient asks for on Windows alone" },
   {
     test: (path) => posix.basename(path).toLowerCase() === "microsoft.identity.client.nativeinterop.dll",
-    reason: "the MSAL native interop library, whose licence forbids distributing it",
+    reason: "the MSAL native interop library, which SqlClient asks for on Windows alone",
   },
   { test: (path) => /libvips/i.test(posix.basename(path)), reason: "libvips, an LGPL library of sharp that the web image keeps out" },
   { test: (path) => /^sharp-.*\.node$/.test(posix.basename(path)), reason: "the sharp native addon" },

@@ -1,6 +1,6 @@
 # Persistence
 
-EF Core 10 on SQL Server: the owner's SQL Server 2025 Developer instance for development, Azure SQL in production, one database, one schema per module, migrations owned by the module and applied outside the running process (ADR-0008, ADR-0013). `Dewiride.Erp.BuildingBlocks.Persistence` holds the base context, the registration extension, the conventions, the capture of change records, the context catalogue, the migrator and the retention runner; a module never wires the provider itself.
+EF Core 11 on SQL Server: the owner's SQL Server 2025 Developer instance for development, Azure SQL in production, one database, one schema per module, migrations owned by the module and applied outside the running process (ADR-0008, ADR-0013). `Dewiride.Erp.BuildingBlocks.Persistence` holds the base context, the registration extension, the conventions, the capture of change records, the context catalogue, the migrator and the retention runner; a module never wires the provider itself.
 
 ## Provider and options
 
@@ -31,6 +31,7 @@ Every module DbContext derives from `ModuleDbContext`, lives in `<Module>.Persis
 
 - `HasDefaultSchema(schema)` and the migrations history table `__EFMigrationsHistory` inside that schema;
 - the provider from `Erp:Platform:Database:Provider`: `UseSqlServer(connectionString, o => o.UseCompatibilityLevel(170).EnableRetryOnFailure(MaxRetryCount, MaxRetryDelay, null).CommandTimeout(CommandTimeout))` for `SqlServer`, `UseAzureSql(...)` with the same history table, timeout and retry settings for `AzureSql`;
+- `OldMigrationVersionWarning` raised as an exception, so that a model change no migration captures stops `MigrateAsync` whichever version of EF Core wrote the context's model snapshot (`UncapturedModelChangeTests`): EF Core raises `PendingModelChangesWarning` only for a snapshot of its own major version;
 - a readiness health check named `database:<schema>` (`AddDbContextCheck<TContext>`) tagged `ready`, reported by `/healthz/ready`;
 - an entry in the `DbContextCatalog`, which `DatabaseMigrator.MigrateAllAsync` walks in registration order.
 

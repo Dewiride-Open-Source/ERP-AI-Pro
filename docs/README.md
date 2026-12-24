@@ -84,5 +84,6 @@
 | [0066](adr/0066-document-numbering-series-per-kind-of-document-fixed-for-a-year-at-its-first-number-and-taken-in-the-issuing-transaction.md) | Document numbering: a series per kind of document, fixed for a year at its first number and taken in the issuing transaction |
 | [0067](adr/0067-opentelemetry-1-21-brings-system-diagnostics-diagnosticsource-11-to-the-net-10-hosts.md) | OpenTelemetry .NET 1.21 brings System.Diagnostics.DiagnosticSource 11 to the .NET 10 hosts |
 | [0068](adr/0068-approvals-requests-in-the-asking-modules-transaction-ordered-steps-by-manager-or-role-decided-with-the-modules-outcome-and-one-inbox.md) | Approvals: requests in the asking module's transaction, ordered steps by manager or role, decided with the module's outcome, and one inbox |
+| [0069](adr/0069-net-11-for-the-backend-and-node-26-for-the-web.md) | .NET 11 for the backend and Node 26 for the web |
 
 New decisions use [0000-template.md](adr/0000-template.md).

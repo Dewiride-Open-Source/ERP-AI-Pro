@@ -13,7 +13,8 @@ namespace Dewiride.Erp.BuildingBlocks.Authentication.Antiforgery;
 // unchecked. The token is read from the header, which another site's form cannot set and its scripts cannot send here
 // without CORS, and from the body only on an endpoint that reads a form (IAntiforgeryMetadata requiring validation, as on
 // the sign-out form a page posts), so an upload is refused before a byte of it is read. This runs ahead of the framework
-// middleware, whose refusal would make any later read of the form throw.
+// middleware, whose refusal would make any later read of the form throw; for the same reason it clears the verdict on the
+// request's origin that the framework records on such an endpoint directly after routing, because the token decides here.
 internal sealed partial class AntiforgeryValidationMiddleware(RequestDelegate next, IAntiforgery antiforgery, ILogger<AntiforgeryValidationMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context, IProblemDetailsService problemDetails)
@@ -53,6 +54,7 @@ internal sealed partial class AntiforgeryValidationMiddleware(RequestDelegate ne
 
     private async Task<string?> RefusalAsync(HttpContext context, bool readsAForm)
     {
+        context.Features.Set<IAntiforgeryValidationFeature>(null);
         var request = context.Request;
         var fromForm = StringValues.IsNullOrEmpty(request.Headers[AntiforgeryTokens.HeaderName]);
         if (string.IsNullOrEmpty(request.Cookies[AntiforgeryTokens.CookieName]) || (fromForm && !(readsAForm && request.HasFormContentType)))

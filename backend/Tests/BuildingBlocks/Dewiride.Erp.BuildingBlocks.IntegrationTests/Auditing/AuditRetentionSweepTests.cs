@@ -108,7 +108,7 @@ public sealed class AuditRetentionSweepTests(SampleDatabase database) : IClassFi
         Assert.Equal((due / AuditRetentionSweep.BatchSize) + 1, deletions.Count);
         Assert.All(deletions, command =>
         {
-            Assert.StartsWith("DELETE FROM [c]", command, StringComparison.Ordinal);
+            Assert.Contains("DELETE FROM [c]", command, StringComparison.Ordinal);
             Assert.Contains("SELECT TOP(@p) [c0].[Id]", command, StringComparison.Ordinal);
             Assert.Contains("ORDER BY [c0].[OccurredAt], [c0].[Id]", command, StringComparison.Ordinal);
         });

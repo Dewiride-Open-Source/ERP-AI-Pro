@@ -8,6 +8,7 @@ using Dewiride.Erp.BuildingBlocks.Persistence.Retention;
 using Dewiride.Erp.BuildingBlocks.Persistence.Seeding;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Retention;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Seeding;
+using Dewiride.Erp.Host.Migrator.IntegrationTests.Validation;
 using Dewiride.Erp.Testing.Sql;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
@@ -404,6 +405,28 @@ public sealed class MigratorApplicationTests
 
         Assert.Equal(MigratorExitCodes.Failed, exitCode);
         Assert.Equal(0, await CountHistoryTablesAsync(database.ConnectionString));
+    }
+
+    [Fact]
+    public async Task RunAsync_CancelledWhileTheOptionsAreValidated_ExitsWithFailedAndDisposesTheHost()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var recorder = new RunRecorder();
+
+        var exitCode = await RunAsync(
+            [MigratorApplication.MigrateCommand],
+            UnreachableServer,
+            configureServices: services =>
+            {
+                services.AddSingleton(cancellation);
+                services.AddSingleton(recorder);
+                services.AddSingleton<CancellingValidator>();
+                services.AddOptions<StartOptions>().Validate<CancellingValidator>().ValidateOnStart();
+            },
+            cancellationToken: cancellation.Token);
+
+        Assert.Equal(MigratorExitCodes.Failed, exitCode);
+        Assert.Equal([nameof(CancellingValidator.ValidateAsync), nameof(CancellingValidator.Dispose)], recorder.Runs);
     }
 
     [Theory]

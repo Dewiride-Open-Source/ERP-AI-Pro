@@ -9,7 +9,7 @@ Two accounts work on the host:
 
 ## Before the bootstrap
 
-1. **Ubuntu.** Ubuntu Server 22.04, 24.04 or 26.04 LTS (64-bit), with "Install OpenSSH server" ticked, on a wired connection. Keep the clock in UTC, the installer's default: the nightly restart time assumes it, and the bootstrap refuses another time zone. Keep SSH on port 22, and keep `Match` blocks out of the SSH configuration; the bootstrap refuses both.
+1. **Ubuntu.** Ubuntu Server 22.04, 24.04 or 26.04 LTS (64-bit), with "Install OpenSSH server" ticked, on a wired connection. The processor supports x86-64-v2, without which .NET 11 does not start ([ADR-0069](../../adr/0069-net-11-for-the-backend-and-node-26-for-the-web.md)): `/lib64/ld-linux-x86-64.so.2 --help` lists `x86-64-v2 (supported, searched)`. Every processor Intel and AMD still support does. Keep the clock in UTC, the installer's default: the nightly restart time assumes it, and the bootstrap refuses another time zone. Keep SSH on port 22, and keep `Match` blocks out of the SSH configuration; the bootstrap refuses both.
 2. **A fixed address.** In the router, reserve an address for the server's network adapter (a DHCP reservation, also called a static lease). `ip -brief link` on the server shows the adapter's MAC address, and `ip -4 -brief address` the address it holds. Forward no port to the server and put it in no DMZ: the ERP is reached from the home network only (owner decision of 2026-10-18).
 3. **The administrator's key.** From the administrator's computer, copy its public key to the server and sign in with it once:
 

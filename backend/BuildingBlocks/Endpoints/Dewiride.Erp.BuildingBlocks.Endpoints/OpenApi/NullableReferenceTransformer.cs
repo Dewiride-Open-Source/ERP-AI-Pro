@@ -44,12 +44,12 @@ internal sealed class NullableReferenceTransformer : IOpenApiDocumentTransformer
 
     private static IEnumerable<OpenApiMediaType> ContentOf(OpenApiOperation operation)
     {
-        IEnumerable<OpenApiMediaType> requests = operation.RequestBody?.Content is { } request ? request.Values : [];
+        IEnumerable<IOpenApiMediaType> requests = operation.RequestBody?.Content is { } request ? request.Values : [];
         var responses = operation.Responses is { } answers
-            ? answers.Values.SelectMany(response => response.Content is { } content ? content.Values : Enumerable.Empty<OpenApiMediaType>())
+            ? answers.Values.SelectMany(response => response.Content is { } content ? content.Values : Enumerable.Empty<IOpenApiMediaType>())
             : [];
 
-        return requests.Concat(responses);
+        return requests.Concat(responses).OfType<OpenApiMediaType>();
     }
 
     private static void Visit(IOpenApiSchema schema)

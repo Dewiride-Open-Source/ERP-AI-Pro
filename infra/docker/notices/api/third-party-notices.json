@@ -1,15 +1,15 @@
 {
   "image": "api",
   "repository": "ghcr.io/dewiride-open-source/erp-ai-pro/api",
-  "base": "mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:c8dd08a50d8ffd19bd8da72edee05a7ac15b486a5b1869cf46fdb370bf1fbc76",
-  "system": "Ubuntu 24.04.5 LTS",
+  "base": "mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra@sha256:62902a8f21a98ade71a906ba685357939da9c385528ca7b36a3708f04e676e7f",
+  "system": "Ubuntu 26.04.1 LTS",
   "source": "https://github.com/Dewiride-Open-Source/ERP-AI-Pro",
   "copyright": "Copyright (c) 2026 Dewiride Technologies Private Limited.",
   "components": {
-    "pkg:generic/dotnet-runtime@10.0.15": {
+    "pkg:generic/dotnet-runtime@11.0.1": {
       "kind": "runtime",
       "name": ".NET Runtime",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -21,13 +21,13 @@
         "/usr/share/dotnet/LICENSE.txt",
         "/usr/share/dotnet/ThirdPartyNotices.txt"
       ],
-      "source": "https://github.com/dotnet/runtime/tree/v10.0.15",
+      "source": "https://github.com/dotnet/runtime/tree/v11.0.1",
       "detail": "the shared framework Microsoft.NETCore.App of the .NET base image; /usr/share/dotnet/ThirdPartyNotices.txt holds the notices of the components it includes"
     },
-    "pkg:generic/aspnetcore-runtime@10.0.15": {
+    "pkg:generic/aspnetcore-runtime@11.0.1": {
       "kind": "runtime",
       "name": "ASP.NET Core Runtime",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -39,7 +39,7 @@
         "/usr/share/dotnet/LICENSE.txt",
         "/usr/share/dotnet/ThirdPartyNotices.txt"
       ],
-      "source": "https://github.com/dotnet/aspnetcore/tree/v10.0.15",
+      "source": "https://github.com/dotnet/aspnetcore/tree/v11.0.1",
       "detail": "the shared framework Microsoft.AspNetCore.App of the .NET base image; /usr/share/dotnet/ThirdPartyNotices.txt holds the notices of the components it includes"
     },
     "pkg:nuget/Apache.Arrow@22.1.0": {
@@ -61,10 +61,10 @@
       "supplier": "Organization: The Apache Software Foundation",
       "detail": "built from https://github.com/apache/arrow/tree/fcc16d879fe3618b2a6806851922c51beb1a3fd2"
     },
-    "pkg:nuget/Azure.Core@1.61.0": {
+    "pkg:nuget/Azure.Core@1.65.0": {
       "kind": "nuget",
       "name": "Azure.Core",
-      "version": "1.61.0",
+      "version": "1.65.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -75,27 +75,9 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/azure.core/1.61.0/azure.core.1.61.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/azure.core/1.65.0/azure.core.1.65.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/3830815f87881cce7af68dd9dd4126cbd90e197b"
-    },
-    "pkg:nuget/Azure.Core@1.63.0": {
-      "kind": "nuget",
-      "name": "Azure.Core",
-      "version": "1.63.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "© Microsoft Corporation. All rights reserved."
-      ],
-      "texts": [
-        2
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/azure.core/1.63.0/azure.core.1.63.0.nupkg",
-      "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/117f784c4102d93b65978d3b3d72de36c8824105"
+      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/8523f10892616eea21961bae699420ddd2366b6a"
     },
     "pkg:nuget/Azure.Data.AppConfiguration@1.11.0": {
       "kind": "nuget",
@@ -205,10 +187,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/2ba5db394f2d52a490f3e8fb58991dd27f94f3c8"
     },
-    "pkg:nuget/Azure.Security.KeyVault.Keys@4.10.2": {
+    "pkg:nuget/Azure.Security.KeyVault.Keys@4.11.0": {
       "kind": "nuget",
       "name": "Azure.Security.KeyVault.Keys",
-      "version": "4.10.2",
+      "version": "4.11.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -219,9 +201,9 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/azure.security.keyvault.keys/4.10.2/azure.security.keyvault.keys.4.10.2.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/azure.security.keyvault.keys/4.11.0/azure.security.keyvault.keys.4.11.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/94d96d1ca05657c51326df85d11ec829a89b85fd"
+      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/dc4e478610ecbcf10a7235664a3000d770f9d7d9"
     },
     "pkg:nuget/Azure.Security.KeyVault.Secrets@4.8.0": {
       "kind": "nuget",
@@ -295,10 +277,10 @@
       "supplier": "Organization: MichaCo",
       "detail": "built from https://github.com/MichaCo/DnsClient.NET"
     },
-    "pkg:nuget/Microsoft.AspNetCore.Authentication.JwtBearer@10.0.15": {
+    "pkg:nuget/Microsoft.AspNetCore.Authentication.JwtBearer@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.AspNetCore.Authentication.JwtBearer",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -311,14 +293,14 @@
         4
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.authentication.jwtbearer/10.0.15/microsoft.aspnetcore.authentication.jwtbearer.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.authentication.jwtbearer/11.0.1/microsoft.aspnetcore.authentication.jwtbearer.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.AspNetCore.Authentication.OpenIdConnect@10.0.15": {
+    "pkg:nuget/Microsoft.AspNetCore.Authentication.OpenIdConnect@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -331,14 +313,14 @@
         4
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.authentication.openidconnect/10.0.15/microsoft.aspnetcore.authentication.openidconnect.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.authentication.openidconnect/11.0.1/microsoft.aspnetcore.authentication.openidconnect.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.AspNetCore.OpenApi@10.0.15": {
+    "pkg:nuget/Microsoft.AspNetCore.OpenApi@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.AspNetCore.OpenApi",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -351,9 +333,9 @@
         4
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.openapi/10.0.15/microsoft.aspnetcore.openapi.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.aspnetcore.openapi/11.0.1/microsoft.aspnetcore.openapi.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
     "pkg:nuget/Microsoft.Bcl.AsyncInterfaces@10.0.10": {
       "kind": "nuget",
@@ -375,30 +357,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/dotnet/dotnet/tree/f7d90799ce4ef09a0bb257852a57248d2a8fb8dd"
     },
-    "pkg:nuget/Microsoft.Bcl.AsyncInterfaces@10.0.9": {
-      "kind": "nuget",
-      "name": "Microsoft.Bcl.AsyncInterfaces",
-      "version": "10.0.9",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "© Microsoft Corporation. All rights reserved."
-      ],
-      "texts": [
-        2
-      ],
-      "notices": [
-        5
-      ],
-      "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.bcl.asyncinterfaces/10.0.9/microsoft.bcl.asyncinterfaces.10.0.9.nupkg",
-      "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/901ca941248413c79832d2fdbd709da0c4386353"
-    },
-    "pkg:nuget/Microsoft.Bcl.Cryptography@10.0.2": {
+    "pkg:nuget/Microsoft.Bcl.Cryptography@10.0.16": {
       "kind": "nuget",
       "name": "Microsoft.Bcl.Cryptography",
-      "version": "10.0.2",
+      "version": "10.0.16",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -408,12 +370,12 @@
         2
       ],
       "notices": [
-        5
+        6
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.bcl.cryptography/10.0.2/microsoft.bcl.cryptography.10.0.2.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.bcl.cryptography/10.0.16/microsoft.bcl.cryptography.10.0.16.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/44525024595742ebe09023abe709df51de65009b"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/70751fcf866e05a69b085a8d9e233b5da81aef80"
     },
     "pkg:nuget/Microsoft.Bcl.HashCode@6.0.0": {
       "kind": "nuget",
@@ -433,10 +395,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/dotnet/maintenance-packages/tree/d0c2a5a83211e271826172a6b0510c25a52dbd53"
     },
-    "pkg:nuget/Microsoft.Data.SqlClient@7.1.2": {
+    "pkg:nuget/Microsoft.Data.SqlClient@8.0.0": {
       "kind": "nuget",
       "name": "Microsoft.Data.SqlClient",
-      "version": "7.1.2",
+      "version": "8.0.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -447,14 +409,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient/7.1.2/microsoft.data.sqlclient.7.1.2.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient/8.0.0/microsoft.data.sqlclient.8.0.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/sqlclient/tree/b1dd9db72cd9e6eb9fc83ca308558e73b57dd449"
+      "detail": "built from https://github.com/dotnet/sqlclient/tree/4523605a9eaebd1f21ba222df5fd2a172e86ee89"
     },
-    "pkg:nuget/Microsoft.Data.SqlClient.Extensions.Abstractions@7.1.2": {
+    "pkg:nuget/Microsoft.Data.SqlClient.Extensions.Abstractions@8.0.0": {
       "kind": "nuget",
       "name": "Microsoft.Data.SqlClient.Extensions.Abstractions",
-      "version": "7.1.2",
+      "version": "8.0.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -465,14 +427,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.extensions.abstractions/7.1.2/microsoft.data.sqlclient.extensions.abstractions.7.1.2.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.extensions.abstractions/8.0.0/microsoft.data.sqlclient.extensions.abstractions.8.0.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/SqlClient/tree/b1dd9db72cd9e6eb9fc83ca308558e73b57dd449"
+      "detail": "built from https://github.com/dotnet/SqlClient/tree/4523605a9eaebd1f21ba222df5fd2a172e86ee89"
     },
-    "pkg:nuget/Microsoft.Data.SqlClient.Extensions.Azure@7.1.2": {
+    "pkg:nuget/Microsoft.Data.SqlClient.Extensions.Azure@8.0.0": {
       "kind": "nuget",
       "name": "Microsoft.Data.SqlClient.Extensions.Azure",
-      "version": "7.1.2",
+      "version": "8.0.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -483,14 +445,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.extensions.azure/7.1.2/microsoft.data.sqlclient.extensions.azure.7.1.2.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.extensions.azure/8.0.0/microsoft.data.sqlclient.extensions.azure.8.0.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/SqlClient/tree/b1dd9db72cd9e6eb9fc83ca308558e73b57dd449"
+      "detail": "built from https://github.com/dotnet/SqlClient/tree/4523605a9eaebd1f21ba222df5fd2a172e86ee89"
     },
-    "pkg:nuget/Microsoft.Data.SqlClient.Internal.Logging@7.1.2": {
+    "pkg:nuget/Microsoft.Data.SqlClient.Internal.Logging@8.0.0": {
       "kind": "nuget",
       "name": "Microsoft.Data.SqlClient.Internal.Logging",
-      "version": "7.1.2",
+      "version": "8.0.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -501,31 +463,31 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.internal.logging/7.1.2/microsoft.data.sqlclient.internal.logging.7.1.2.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.internal.logging/8.0.0/microsoft.data.sqlclient.internal.logging.8.0.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/SqlClient/tree/b1dd9db72cd9e6eb9fc83ca308558e73b57dd449"
+      "detail": "built from https://github.com/dotnet/SqlClient/tree/4523605a9eaebd1f21ba222df5fd2a172e86ee89"
     },
-    "pkg:nuget/Microsoft.Data.SqlClient.SNI.runtime@7.1.2": {
+    "pkg:nuget/Microsoft.Data.SqlClient.SNI.runtime@8.0.0": {
       "kind": "nuget",
       "name": "Microsoft.Data.SqlClient.SNI.runtime",
-      "version": "7.1.2",
+      "version": "8.0.0",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [
         "© Microsoft Corporation. All rights reserved."
       ],
       "texts": [
-        6
+        7
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.sni.runtime/7.1.2/microsoft.data.sqlclient.sni.runtime.7.1.2.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.data.sqlclient.sni.runtime/8.0.0/microsoft.data.sqlclient.sni.runtime.8.0.0.nupkg",
       "supplier": "Organization: Microsoft"
     },
-    "pkg:nuget/Microsoft.EntityFrameworkCore@10.0.15": {
+    "pkg:nuget/Microsoft.EntityFrameworkCore@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.EntityFrameworkCore",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -536,14 +498,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/10.0.15/microsoft.entityframeworkcore.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/11.0.1/microsoft.entityframeworkcore.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@10.0.15": {
+    "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.EntityFrameworkCore.Abstractions",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -554,14 +516,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.abstractions/10.0.15/microsoft.entityframeworkcore.abstractions.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.abstractions/11.0.1/microsoft.entityframeworkcore.abstractions.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@10.0.15": {
+    "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.EntityFrameworkCore.Relational",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -572,14 +534,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.relational/10.0.15/microsoft.entityframeworkcore.relational.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.relational/11.0.1/microsoft.entityframeworkcore.relational.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.EntityFrameworkCore.SqlServer@10.0.15": {
+    "pkg:nuget/Microsoft.EntityFrameworkCore.SqlServer@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.EntityFrameworkCore.SqlServer",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -590,14 +552,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.sqlserver/10.0.15/microsoft.entityframeworkcore.sqlserver.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.sqlserver/11.0.1/microsoft.entityframeworkcore.sqlserver.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.Extensions.AmbientMetadata.Application@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.AmbientMetadata.Application@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.AmbientMetadata.Application",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -608,9 +570,9 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.ambientmetadata.application/10.11.1/microsoft.extensions.ambientmetadata.application.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.ambientmetadata.application/11.1.0/microsoft.extensions.ambientmetadata.application.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
     "pkg:nuget/Microsoft.Extensions.Azure@1.14.1": {
       "kind": "nuget",
@@ -630,10 +592,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/90a5dba841af56346254e54ba5491b8836274c12"
     },
-    "pkg:nuget/Microsoft.Extensions.Caching.Hybrid@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Caching.Hybrid@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Caching.Hybrid",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -644,14 +606,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.hybrid/10.11.1/microsoft.extensions.caching.hybrid.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.hybrid/11.1.0/microsoft.extensions.caching.hybrid.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
-    "pkg:nuget/Microsoft.Extensions.Caching.SqlServer@10.0.15": {
+    "pkg:nuget/Microsoft.Extensions.Caching.SqlServer@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Caching.SqlServer",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -664,14 +626,14 @@
         4
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.sqlserver/10.0.15/microsoft.extensions.caching.sqlserver.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.sqlserver/11.0.1/microsoft.extensions.caching.sqlserver.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.Extensions.Compliance.Abstractions@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Compliance.Abstractions@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Compliance.Abstractions",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -682,9 +644,27 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.compliance.abstractions/10.11.1/microsoft.extensions.compliance.abstractions.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.compliance.abstractions/11.1.0/microsoft.extensions.compliance.abstractions.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
+    },
+    "pkg:nuget/Microsoft.Extensions.Compliance.Redaction@11.1.0": {
+      "kind": "nuget",
+      "name": "Microsoft.Extensions.Compliance.Redaction",
+      "version": "11.1.0",
+      "licence": "MIT",
+      "spdx": "MIT",
+      "copyright": [
+        "© Microsoft Corporation. All rights reserved."
+      ],
+      "texts": [
+        2
+      ],
+      "notices": [],
+      "inImage": [],
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.compliance.redaction/11.1.0/microsoft.extensions.compliance.redaction.11.1.0.nupkg",
+      "supplier": "Organization: Microsoft",
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
     "pkg:nuget/Microsoft.Extensions.Configuration.AzureAppConfiguration@8.6.1": {
       "kind": "nuget",
@@ -704,10 +684,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/Azure/AppConfiguration-DotnetProvider/tree/bb41f71820b574daddd1cabb90630f061b6a8c23"
     },
-    "pkg:nuget/Microsoft.Extensions.DependencyInjection.AutoActivation@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.DependencyInjection.AutoActivation@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.DependencyInjection.AutoActivation",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -718,14 +698,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.autoactivation/10.11.1/microsoft.extensions.dependencyinjection.autoactivation.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.autoactivation/11.1.0/microsoft.extensions.dependencyinjection.autoactivation.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
-    "pkg:nuget/Microsoft.Extensions.Diagnostics.ExceptionSummarization@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Diagnostics.ExceptionSummarization@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Diagnostics.ExceptionSummarization",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -736,14 +716,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.diagnostics.exceptionsummarization/10.11.1/microsoft.extensions.diagnostics.exceptionsummarization.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.diagnostics.exceptionsummarization/11.1.0/microsoft.extensions.diagnostics.exceptionsummarization.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
-    "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore@10.0.15": {
+    "pkg:nuget/Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore@11.0.1": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -756,14 +736,14 @@
         4
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.diagnostics.healthchecks.entityframeworkcore/10.0.15/microsoft.extensions.diagnostics.healthchecks.entityframeworkcore.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.diagnostics.healthchecks.entityframeworkcore/11.0.1/microsoft.extensions.diagnostics.healthchecks.entityframeworkcore.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:nuget/Microsoft.Extensions.Http.Diagnostics@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Http.Diagnostics@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Http.Diagnostics",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -774,14 +754,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.http.diagnostics/10.11.1/microsoft.extensions.http.diagnostics.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.http.diagnostics/11.1.0/microsoft.extensions.http.diagnostics.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
-    "pkg:nuget/Microsoft.Extensions.Http.Resilience@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Http.Resilience@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Http.Resilience",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -792,14 +772,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.http.resilience/10.11.1/microsoft.extensions.http.resilience.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.http.resilience/11.1.0/microsoft.extensions.http.resilience.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
-    "pkg:nuget/Microsoft.Extensions.Resilience@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Resilience@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Resilience",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -810,14 +790,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.resilience/10.11.1/microsoft.extensions.resilience.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.resilience/11.1.0/microsoft.extensions.resilience.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
-    "pkg:nuget/Microsoft.Extensions.Telemetry@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Telemetry@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Telemetry",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -828,14 +808,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.telemetry/10.11.1/microsoft.extensions.telemetry.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.telemetry/11.1.0/microsoft.extensions.telemetry.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
-    "pkg:nuget/Microsoft.Extensions.Telemetry.Abstractions@10.11.1": {
+    "pkg:nuget/Microsoft.Extensions.Telemetry.Abstractions@11.1.0": {
       "kind": "nuget",
       "name": "Microsoft.Extensions.Telemetry.Abstractions",
-      "version": "10.11.1",
+      "version": "11.1.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -846,9 +826,9 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.telemetry.abstractions/10.11.1/microsoft.extensions.telemetry.abstractions.10.11.1.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.telemetry.abstractions/11.1.0/microsoft.extensions.telemetry.abstractions.11.1.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/extensions/tree/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53"
+      "detail": "built from https://github.com/dotnet/extensions/tree/ec513f282588f3913b27da41b51bca01c333b3a7"
     },
     "pkg:nuget/Microsoft.FeatureManagement@4.8.0": {
       "kind": "nuget",
@@ -879,7 +859,7 @@
         "Copyright (c) Microsoft Corporation."
       ],
       "texts": [
-        7
+        8
       ],
       "notices": [],
       "inImage": [],
@@ -887,10 +867,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/AzureAD/microsoft-identity-abstractions-for-dotnet/tree/76944ea3aa506494c16f7b1a67ec83538f631ba6"
     },
-    "pkg:nuget/Microsoft.Identity.Client@4.92.0": {
+    "pkg:nuget/Microsoft.Identity.Client@4.94.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Client",
-      "version": "4.92.0",
+      "version": "4.94.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -901,14 +881,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.client/4.92.0/microsoft.identity.client.4.92.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.client/4.94.0/microsoft.identity.client.4.94.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-authentication-library-for-dotnet/tree/2465fc31fa2b481b68660670e2becfd3fba7c631"
+      "detail": "built from https://github.com/AzureAD/microsoft-authentication-library-for-dotnet/tree/aa95fe1ff49f4c186926c7633e731dc8806f80fa"
     },
-    "pkg:nuget/Microsoft.Identity.Client.Broker@4.92.0": {
+    "pkg:nuget/Microsoft.Identity.Client.Broker@4.94.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Client.Broker",
-      "version": "4.92.0",
+      "version": "4.94.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -919,14 +899,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.broker/4.92.0/microsoft.identity.client.broker.4.92.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.broker/4.94.0/microsoft.identity.client.broker.4.94.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-authentication-library-for-dotnet/tree/2465fc31fa2b481b68660670e2becfd3fba7c631"
+      "detail": "built from https://github.com/AzureAD/microsoft-authentication-library-for-dotnet/tree/aa95fe1ff49f4c186926c7633e731dc8806f80fa"
     },
-    "pkg:nuget/Microsoft.Identity.Client.Extensions.Msal@4.92.0": {
+    "pkg:nuget/Microsoft.Identity.Client.Extensions.Msal@4.94.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Client.Extensions.Msal",
-      "version": "4.92.0",
+      "version": "4.94.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -937,14 +917,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.extensions.msal/4.92.0/microsoft.identity.client.extensions.msal.4.92.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.client.extensions.msal/4.94.0/microsoft.identity.client.extensions.msal.4.94.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-authentication-library-for-dotnet/tree/2465fc31fa2b481b68660670e2becfd3fba7c631"
+      "detail": "built from https://github.com/AzureAD/microsoft-authentication-library-for-dotnet/tree/aa95fe1ff49f4c186926c7633e731dc8806f80fa"
     },
-    "pkg:nuget/Microsoft.Identity.Web@4.18.0": {
+    "pkg:nuget/Microsoft.Identity.Web@4.19.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Web",
-      "version": "4.18.0",
+      "version": "4.19.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -952,18 +932,18 @@
         "Copyright (c) Microsoft Corporation."
       ],
       "texts": [
-        7
+        8
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web/4.18.0/microsoft.identity.web.4.18.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web/4.19.0/microsoft.identity.web.4.19.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/df82ea2c21e2fde81c3deb56578654b05fd59676"
+      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/b96819dda602d4b167d109103e4a094544c86ce6"
     },
-    "pkg:nuget/Microsoft.Identity.Web.Certificate@4.18.0": {
+    "pkg:nuget/Microsoft.Identity.Web.Certificate@4.19.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Web.Certificate",
-      "version": "4.18.0",
+      "version": "4.19.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -971,18 +951,18 @@
         "Copyright (c) Microsoft Corporation."
       ],
       "texts": [
-        7
+        8
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.certificate/4.18.0/microsoft.identity.web.certificate.4.18.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.certificate/4.19.0/microsoft.identity.web.certificate.4.19.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/df82ea2c21e2fde81c3deb56578654b05fd59676"
+      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/b96819dda602d4b167d109103e4a094544c86ce6"
     },
-    "pkg:nuget/Microsoft.Identity.Web.Certificateless@4.18.0": {
+    "pkg:nuget/Microsoft.Identity.Web.Certificateless@4.19.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Web.Certificateless",
-      "version": "4.18.0",
+      "version": "4.19.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -990,18 +970,18 @@
         "Copyright (c) Microsoft Corporation."
       ],
       "texts": [
-        7
+        8
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.certificateless/4.18.0/microsoft.identity.web.certificateless.4.18.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.certificateless/4.19.0/microsoft.identity.web.certificateless.4.19.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/df82ea2c21e2fde81c3deb56578654b05fd59676"
+      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/b96819dda602d4b167d109103e4a094544c86ce6"
     },
-    "pkg:nuget/Microsoft.Identity.Web.Diagnostics@4.18.0": {
+    "pkg:nuget/Microsoft.Identity.Web.Diagnostics@4.19.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Web.Diagnostics",
-      "version": "4.18.0",
+      "version": "4.19.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1009,18 +989,18 @@
         "Copyright (c) Microsoft Corporation."
       ],
       "texts": [
-        7
+        8
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.diagnostics/4.18.0/microsoft.identity.web.diagnostics.4.18.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.diagnostics/4.19.0/microsoft.identity.web.diagnostics.4.19.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/df82ea2c21e2fde81c3deb56578654b05fd59676"
+      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/b96819dda602d4b167d109103e4a094544c86ce6"
     },
-    "pkg:nuget/Microsoft.Identity.Web.TokenAcquisition@4.18.0": {
+    "pkg:nuget/Microsoft.Identity.Web.TokenAcquisition@4.19.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Web.TokenAcquisition",
-      "version": "4.18.0",
+      "version": "4.19.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1028,18 +1008,18 @@
         "Copyright (c) Microsoft Corporation."
       ],
       "texts": [
-        7
+        8
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.tokenacquisition/4.18.0/microsoft.identity.web.tokenacquisition.4.18.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.tokenacquisition/4.19.0/microsoft.identity.web.tokenacquisition.4.19.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/df82ea2c21e2fde81c3deb56578654b05fd59676"
+      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/b96819dda602d4b167d109103e4a094544c86ce6"
     },
-    "pkg:nuget/Microsoft.Identity.Web.TokenCache@4.18.0": {
+    "pkg:nuget/Microsoft.Identity.Web.TokenCache@4.19.0": {
       "kind": "nuget",
       "name": "Microsoft.Identity.Web.TokenCache",
-      "version": "4.18.0",
+      "version": "4.19.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1047,18 +1027,18 @@
         "Copyright (c) Microsoft Corporation."
       ],
       "texts": [
-        7
+        8
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.tokencache/4.18.0/microsoft.identity.web.tokencache.4.18.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identity.web.tokencache/4.19.0/microsoft.identity.web.tokencache.4.19.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/df82ea2c21e2fde81c3deb56578654b05fd59676"
+      "detail": "built from https://github.com/AzureAD/microsoft-identity-web/tree/b96819dda602d4b167d109103e4a094544c86ce6"
     },
-    "pkg:nuget/Microsoft.IdentityModel.Abstractions@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.Abstractions@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.Abstractions",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1069,14 +1049,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.abstractions/8.23.0/microsoft.identitymodel.abstractions.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.abstractions/8.25.0/microsoft.identitymodel.abstractions.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.IdentityModel.JsonWebTokens@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.JsonWebTokens@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.JsonWebTokens",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1087,14 +1067,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.jsonwebtokens/8.23.0/microsoft.identitymodel.jsonwebtokens.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.jsonwebtokens/8.25.0/microsoft.identitymodel.jsonwebtokens.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.IdentityModel.Logging@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.Logging@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.Logging",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1105,14 +1085,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.logging/8.23.0/microsoft.identitymodel.logging.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.logging/8.25.0/microsoft.identitymodel.logging.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.IdentityModel.LoggingExtensions@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.LoggingExtensions@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.LoggingExtensions",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1123,14 +1103,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.loggingextensions/8.23.0/microsoft.identitymodel.loggingextensions.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.loggingextensions/8.25.0/microsoft.identitymodel.loggingextensions.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.IdentityModel.Protocols@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.Protocols@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.Protocols",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1141,14 +1121,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.protocols/8.23.0/microsoft.identitymodel.protocols.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.protocols/8.25.0/microsoft.identitymodel.protocols.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.IdentityModel.Protocols.OpenIdConnect@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.Protocols.OpenIdConnect@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.Protocols.OpenIdConnect",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1159,14 +1139,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.protocols.openidconnect/8.23.0/microsoft.identitymodel.protocols.openidconnect.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.protocols.openidconnect/8.25.0/microsoft.identitymodel.protocols.openidconnect.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.IdentityModel.Tokens@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.Tokens@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.Tokens",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1177,14 +1157,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.tokens/8.23.0/microsoft.identitymodel.tokens.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.tokens/8.25.0/microsoft.identitymodel.tokens.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.IdentityModel.Validators@8.23.0": {
+    "pkg:nuget/Microsoft.IdentityModel.Validators@8.25.0": {
       "kind": "nuget",
       "name": "Microsoft.IdentityModel.Validators",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1195,14 +1175,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.validators/8.23.0/microsoft.identitymodel.validators.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.identitymodel.validators/8.25.0/microsoft.identitymodel.validators.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
-    "pkg:nuget/Microsoft.OpenApi@2.13.0": {
+    "pkg:nuget/Microsoft.OpenApi@3.11.0": {
       "kind": "nuget",
       "name": "Microsoft.OpenApi",
-      "version": "2.13.0",
+      "version": "3.11.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1213,9 +1193,9 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.openapi/2.13.0/microsoft.openapi.2.13.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/microsoft.openapi/3.11.0/microsoft.openapi.3.11.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/Microsoft/OpenAPI.NET/tree/0b8c9d697dcf0fca2d107cb79517c56d3f9ae940"
+      "detail": "built from https://github.com/Microsoft/OpenAPI.NET/tree/2fea8ae4ee7ce6b9c313fa0822f5c617da18c351"
     },
     "pkg:nuget/Microsoft.SqlServer.Server@1.0.0": {
       "kind": "nuget",
@@ -1235,10 +1215,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/dotnet/sqlclient"
     },
-    "pkg:nuget/OpenTelemetry@1.21.0": {
+    "pkg:nuget/OpenTelemetry@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1248,17 +1228,17 @@
         3
       ],
       "notices": [
-        8
+        9
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry/1.21.0/opentelemetry.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry/1.22.0/opentelemetry.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/51c6db11dadde6ed5019af4f42332860f1a5d8da"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/2563321301c8ddaed308a00add77ecfaaa341bf5"
     },
-    "pkg:nuget/OpenTelemetry.Api@1.21.0": {
+    "pkg:nuget/OpenTelemetry.Api@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry.Api",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1268,17 +1248,17 @@
         3
       ],
       "notices": [
-        8
+        9
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.api/1.21.0/opentelemetry.api.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.api/1.22.0/opentelemetry.api.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/51c6db11dadde6ed5019af4f42332860f1a5d8da"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/2563321301c8ddaed308a00add77ecfaaa341bf5"
     },
-    "pkg:nuget/OpenTelemetry.Api.ProviderBuilderExtensions@1.21.0": {
+    "pkg:nuget/OpenTelemetry.Api.ProviderBuilderExtensions@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry.Api.ProviderBuilderExtensions",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1288,17 +1268,17 @@
         3
       ],
       "notices": [
-        8
+        9
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.api.providerbuilderextensions/1.21.0/opentelemetry.api.providerbuilderextensions.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.api.providerbuilderextensions/1.22.0/opentelemetry.api.providerbuilderextensions.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/51c6db11dadde6ed5019af4f42332860f1a5d8da"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/2563321301c8ddaed308a00add77ecfaaa341bf5"
     },
-    "pkg:nuget/OpenTelemetry.Exporter.OpenTelemetryProtocol@1.21.0": {
+    "pkg:nuget/OpenTelemetry.Exporter.OpenTelemetryProtocol@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1308,17 +1288,17 @@
         3
       ],
       "notices": [
-        8
+        9
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.exporter.opentelemetryprotocol/1.21.0/opentelemetry.exporter.opentelemetryprotocol.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.exporter.opentelemetryprotocol/1.22.0/opentelemetry.exporter.opentelemetryprotocol.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/51c6db11dadde6ed5019af4f42332860f1a5d8da"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/2563321301c8ddaed308a00add77ecfaaa341bf5"
     },
-    "pkg:nuget/OpenTelemetry.Extensions.Hosting@1.21.0": {
+    "pkg:nuget/OpenTelemetry.Extensions.Hosting@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry.Extensions.Hosting",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1328,17 +1308,17 @@
         3
       ],
       "notices": [
-        8
+        9
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.extensions.hosting/1.21.0/opentelemetry.extensions.hosting.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.extensions.hosting/1.22.0/opentelemetry.extensions.hosting.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/51c6db11dadde6ed5019af4f42332860f1a5d8da"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet/tree/2563321301c8ddaed308a00add77ecfaaa341bf5"
     },
-    "pkg:nuget/OpenTelemetry.Instrumentation.AspNetCore@1.21.0": {
+    "pkg:nuget/OpenTelemetry.Instrumentation.AspNetCore@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry.Instrumentation.AspNetCore",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1349,14 +1329,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.instrumentation.aspnetcore/1.21.0/opentelemetry.instrumentation.aspnetcore.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.instrumentation.aspnetcore/1.22.0/opentelemetry.instrumentation.aspnetcore.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/2b12c9bf9d97572dc8e351ded2d4fe2ded5d2bd3"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/fb795f8b9d72fd96570dcd0e643ebfa61b90669a"
     },
-    "pkg:nuget/OpenTelemetry.Instrumentation.Http@1.21.0": {
+    "pkg:nuget/OpenTelemetry.Instrumentation.Http@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry.Instrumentation.Http",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1367,14 +1347,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.instrumentation.http/1.21.0/opentelemetry.instrumentation.http.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.instrumentation.http/1.22.0/opentelemetry.instrumentation.http.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/f89e2f845da1ebaedc26a28f74e7ca573247c6e7"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/d75615ec2a6319ddb78acefe364aa0e959a39e40"
     },
-    "pkg:nuget/OpenTelemetry.Instrumentation.SqlClient@1.21.0": {
+    "pkg:nuget/OpenTelemetry.Instrumentation.SqlClient@1.22.0": {
       "kind": "nuget",
       "name": "OpenTelemetry.Instrumentation.SqlClient",
-      "version": "1.21.0",
+      "version": "1.22.0",
       "licence": "Apache-2.0",
       "spdx": "Apache-2.0",
       "copyright": [
@@ -1385,9 +1365,9 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.instrumentation.sqlclient/1.21.0/opentelemetry.instrumentation.sqlclient.1.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/opentelemetry.instrumentation.sqlclient/1.22.0/opentelemetry.instrumentation.sqlclient.1.22.0.nupkg",
       "supplier": "Organization: OpenTelemetry Authors",
-      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/f7d699b367246b8f351c667517d82037311f8d14"
+      "detail": "built from https://github.com/open-telemetry/opentelemetry-dotnet-contrib/tree/08e871748b128bd9c53e6b2b8e3c1cbf85e38cb2"
     },
     "pkg:nuget/Polly.Core@8.9.1": {
       "kind": "nuget",
@@ -1400,7 +1380,7 @@
         "Copyright (c) 2015-2025, App vNext"
       ],
       "texts": [
-        9
+        10
       ],
       "notices": [],
       "inImage": [],
@@ -1419,7 +1399,7 @@
         "Copyright (c) 2015-2025, App vNext"
       ],
       "texts": [
-        9
+        10
       ],
       "notices": [],
       "inImage": [],
@@ -1438,7 +1418,7 @@
         "Copyright (c) 2015-2025, App vNext"
       ],
       "texts": [
-        9
+        10
       ],
       "notices": [],
       "inImage": [],
@@ -1446,10 +1426,10 @@
       "supplier": "Organization: Michael Wolfenden, App vNext",
       "detail": "built from https://github.com/App-vNext/Polly/tree/8c62032728ca06347daea183d1b45792cbf47216"
     },
-    "pkg:nuget/Scalar.AspNetCore@2.21.0": {
+    "pkg:nuget/Scalar.AspNetCore@3.6.0": {
       "kind": "nuget",
       "name": "Scalar.AspNetCore",
-      "version": "2.21.0",
+      "version": "3.6.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [],
@@ -1458,14 +1438,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/scalar.aspnetcore/2.21.0/scalar.aspnetcore.2.21.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/scalar.aspnetcore/3.6.0/scalar.aspnetcore.3.6.0.nupkg",
       "supplier": "Organization: Scalar",
-      "detail": "built from https://github.com/scalar/scalar/tree/7e9d6bde710334b8b1c18cb0f4726ff502796a9d"
+      "detail": "built from https://github.com/scalar/scalar/tree/78887abff85d1544a8291813007373c78ac5ff5d"
     },
-    "pkg:nuget/System.ClientModel@1.15.0": {
+    "pkg:nuget/System.ClientModel@1.17.0": {
       "kind": "nuget",
       "name": "System.ClientModel",
-      "version": "1.15.0",
+      "version": "1.17.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1476,53 +1456,14 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/system.clientmodel/1.15.0/system.clientmodel.1.15.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/system.clientmodel/1.17.0/system.clientmodel.1.17.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/6366473d5584b140bda80ddd1120c2f67e5d2658"
+      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/589eb9e6a05aec55b5fed98d9465e28b1e85739d"
     },
-    "pkg:nuget/System.ClientModel@1.16.0": {
-      "kind": "nuget",
-      "name": "System.ClientModel",
-      "version": "1.16.0",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "© Microsoft Corporation. All rights reserved."
-      ],
-      "texts": [
-        2
-      ],
-      "notices": [],
-      "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/system.clientmodel/1.16.0/system.clientmodel.1.16.0.nupkg",
-      "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/Azure/azure-sdk-for-net/tree/dcd5b3aadd7fe3ebc73a22408cb514bd18ec3e6f"
-    },
-    "pkg:nuget/System.Configuration.ConfigurationManager@9.0.21": {
+    "pkg:nuget/System.Configuration.ConfigurationManager@10.0.15": {
       "kind": "nuget",
       "name": "System.Configuration.ConfigurationManager",
-      "version": "9.0.21",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "© Microsoft Corporation. All rights reserved.",
-        "Copyright (c) .NET Foundation and Contributors"
-      ],
-      "texts": [
-        10
-      ],
-      "notices": [
-        11
-      ],
-      "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/9.0.21/system.configuration.configurationmanager.9.0.21.nupkg",
-      "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/runtime/tree/d280e4fb388c6deed22d480daada060b6b456008"
-    },
-    "pkg:nuget/System.Diagnostics.DiagnosticSource@11.0.0": {
-      "kind": "nuget",
-      "name": "System.Diagnostics.DiagnosticSource",
-      "version": "11.0.0",
+      "version": "10.0.15",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1532,12 +1473,12 @@
         2
       ],
       "notices": [
-        12
+        5
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/system.diagnostics.diagnosticsource/11.0.0/system.diagnostics.diagnosticsource.11.0.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/10.0.15/system.configuration.configurationmanager.10.0.15.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
     },
     "pkg:nuget/System.IO.Hashing@10.0.9": {
       "kind": "nuget",
@@ -1559,10 +1500,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/dotnet/dotnet/tree/901ca941248413c79832d2fdbd709da0c4386353"
     },
-    "pkg:nuget/System.IdentityModel.Tokens.Jwt@8.23.0": {
+    "pkg:nuget/System.IdentityModel.Tokens.Jwt@8.25.0": {
       "kind": "nuget",
       "name": "System.IdentityModel.Tokens.Jwt",
-      "version": "8.23.0",
+      "version": "8.25.0",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1573,9 +1514,9 @@
       ],
       "notices": [],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/system.identitymodel.tokens.jwt/8.23.0/system.identitymodel.tokens.jwt.8.23.0.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/system.identitymodel.tokens.jwt/8.25.0/system.identitymodel.tokens.jwt.8.25.0.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/8b16f418b3d587416d293e9ba34c5d310781cdb3"
+      "detail": "built from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/tree/44b2b1630e33e02a9f180015fcb0e8eef386babe"
     },
     "pkg:nuget/System.Memory.Data@10.0.10": {
       "kind": "nuget",
@@ -1597,30 +1538,10 @@
       "supplier": "Organization: Microsoft",
       "detail": "built from https://github.com/dotnet/dotnet/tree/f7d90799ce4ef09a0bb257852a57248d2a8fb8dd"
     },
-    "pkg:nuget/System.Memory.Data@10.0.9": {
-      "kind": "nuget",
-      "name": "System.Memory.Data",
-      "version": "10.0.9",
-      "licence": "MIT",
-      "spdx": "MIT",
-      "copyright": [
-        "© Microsoft Corporation. All rights reserved."
-      ],
-      "texts": [
-        2
-      ],
-      "notices": [
-        5
-      ],
-      "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/system.memory.data/10.0.9/system.memory.data.10.0.9.nupkg",
-      "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/901ca941248413c79832d2fdbd709da0c4386353"
-    },
-    "pkg:nuget/System.Security.Cryptography.ProtectedData@10.0.15": {
+    "pkg:nuget/System.Security.Cryptography.ProtectedData@11.0.1": {
       "kind": "nuget",
       "name": "System.Security.Cryptography.ProtectedData",
-      "version": "10.0.15",
+      "version": "11.0.1",
       "licence": "MIT",
       "spdx": "MIT",
       "copyright": [
@@ -1630,17 +1551,17 @@
         2
       ],
       "notices": [
-        5
+        11
       ],
       "inImage": [],
-      "source": "https://api.nuget.org/v3-flatcontainer/system.security.cryptography.protecteddata/10.0.15/system.security.cryptography.protecteddata.10.0.15.nupkg",
+      "source": "https://api.nuget.org/v3-flatcontainer/system.security.cryptography.protecteddata/11.0.1/system.security.cryptography.protecteddata.11.0.1.nupkg",
       "supplier": "Organization: Microsoft",
-      "detail": "built from https://github.com/dotnet/dotnet/tree/8e0f8ed2312954727f8919d7d1c2f78b483b4ee7"
+      "detail": "built from https://github.com/dotnet/dotnet/tree/d203efbcc95e6e682202de9bfe890a1bfd20a3f9"
     },
-    "pkg:deb/ubuntu/base-files@13ubuntu10.5?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/base-files@14ubuntu6.3?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "base-files",
-      "version": "13ubuntu10.5",
+      "version": "14ubuntu6.3",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -1650,172 +1571,216 @@
         "/usr/share/doc/base-files/copyright",
         "/usr/share/doc/erp-ai-pro/COPYING"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/base-files/13ubuntu10.5",
+      "source": "https://launchpad.net/ubuntu/+source/base-files/14ubuntu6.3",
       "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package base-files 13ubuntu10.5; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package base-files 14ubuntu6.3; the copyright file names GPL-2+; verbatim"
     },
-    "pkg:deb/ubuntu/ca-certificates@20260816ubuntu0.24.04.2?arch=all&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/ca-certificates@20261130ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "ca-certificates",
-      "version": "20260816ubuntu0.24.04.2",
+      "version": "20261130ubuntu0.26.04.1",
       "licence": "GPL-2.0-or-later AND MPL-2.0",
       "spdx": "GPL-2.0-or-later AND MPL-2.0",
       "copyright": [],
       "texts": [
-        13
+        12
       ],
       "notices": [],
       "inImage": [
         "/usr/share/doc/ca-certificates/copyright"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/ca-certificates/20260816ubuntu0.24.04.2",
+      "source": "https://launchpad.net/ubuntu/+source/ca-certificates/20261130ubuntu0.26.04.1",
       "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package ca-certificates 20260816ubuntu0.24.04.2; the copyright file names GPL-2+; MPL-2.0"
+      "detail": "source package ca-certificates 20261130ubuntu0.26.04.1; the copyright file names GPL-2+; MPL-2.0"
     },
-    "pkg:deb/ubuntu/gcc-14-base@14.2.0-4ubuntu2~24.04.1?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/gcc-16-base@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
-      "name": "gcc-14-base",
-      "version": "14.2.0-4ubuntu2~24.04.1",
+      "name": "gcc-16-base",
+      "version": "16-20260322-1ubuntu1.1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [
-        14,
-        15
+        3,
+        13,
+        14
       ],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/gcc-14-base/copyright",
+        "/usr/share/doc/gcc-16-base/copyright",
         "/usr/share/doc/erp-ai-pro/COPYING",
         "/usr/share/doc/erp-ai-pro/COPYING.LESSER"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/gcc-14/14.2.0-4ubuntu2~24.04.1",
+      "source": "https://launchpad.net/ubuntu/+source/gcc-16/16-20260322-1ubuntu1.1",
       "supplier": "Organization: Ubuntu Core developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package gcc-14 14.2.0-4ubuntu2~24.04.1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package gcc-16 16-20260322-1ubuntu1.1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/ubuntu/libc6@2.39-0ubuntu8.12?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/libc6@2.43-2ubuntu2.8?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "libc6",
-      "version": "2.39-0ubuntu8.12",
+      "version": "2.43-2ubuntu2.8",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [
+        15,
+        12,
         16,
-        13,
         17
       ],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libc6/copyright"
+        "/usr/share/doc/libc6/copyright",
+        "/usr/share/doc/erp-ai-pro/COPYING",
+        "/usr/share/doc/erp-ai-pro/COPYING.LESSER"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/glibc/2.39-0ubuntu8.12",
+      "source": "https://launchpad.net/ubuntu/+source/glibc/2.43-2ubuntu2.8",
       "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package glibc 2.39-0ubuntu8.12; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package glibc 2.43-2ubuntu2.8; the copyright file names BSD-2-clause or GPL-2; BSD-3-clause-Berkeley; BSD-3-clause-Berkeley and BSD-3-clause-WIDE; BSD-3-clause-Berkeley and DEC; BSD-3-clause-Berkeley and DEC and IBM and ISC; BSD-3-clause-Berkeley and DEC and ISC; BSD-3-clause-Berkeley and DEC and ISC and LGPL-2.1+; BSD-3-clause-Berkeley and DEC and LGPL-2.1+; BSD-3-clause-Berkeley and ISC; BSD-3-clause-Berkeley and LGPL-2.1+; BSD-3-clause-Berkeley and LGPL-2.1+ and Univ-Coimbra; BSD-3-clause-Carnegie; BSD-3-clause-Oracle; BSD-like-Spencer; BSL-1.0; CORE-MATH; Carnegie; Carnegie and LGPL-2.1+; FSFAP; GFDL-1.3; GPL-2+; GPL-2+-with-link-exception; GPL-3+; IBM and ISC; ISC; ISC and LGPL-2.1+; Inner-Net and LGPL-2.1+; LGPL-2+; LGPL-2.1+; LGPL-2.1+ and GPL-2; LGPL-2.1+ and SunPro; LGPL-2.1+-with-link-exception; LGPL-3+; MIT-like-Lord; PCRE; SunPro; Unicode-DFS-2016; public-domain"
     },
-    "pkg:deb/ubuntu/libgcc-s1@14.2.0-4ubuntu2~24.04.1?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/libgcc-s1@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "libgcc-s1",
-      "version": "14.2.0-4ubuntu2~24.04.1",
+      "version": "16-20260322-1ubuntu1.1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [
-        14,
-        15
+        3,
+        13,
+        14
       ],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/gcc-14-base/copyright",
+        "/usr/share/doc/gcc-16-base/copyright",
         "/usr/share/doc/erp-ai-pro/COPYING",
         "/usr/share/doc/erp-ai-pro/COPYING.LESSER"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/gcc-14/14.2.0-4ubuntu2~24.04.1",
+      "source": "https://launchpad.net/ubuntu/+source/gcc-16/16-20260322-1ubuntu1.1",
       "supplier": "Organization: Ubuntu Core developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package gcc-14 14.2.0-4ubuntu2~24.04.1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package gcc-16 16-20260322-1ubuntu1.1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/ubuntu/libicu74@74.2-1ubuntu3.1?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/libicu78@78.2-2ubuntu1.1?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
-      "name": "libicu74",
-      "version": "74.2-1ubuntu3.1",
+      "name": "libicu78",
+      "version": "78.2-2ubuntu1.1",
       "licence": "GPL-3.0-only AND MIT",
       "spdx": "GPL-3.0-only AND MIT",
       "copyright": [],
       "texts": [],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/libicu74/copyright",
+        "/usr/share/doc/libicu78/copyright",
         "/usr/share/doc/erp-ai-pro/COPYING"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/icu/74.2-1ubuntu3.1",
+      "source": "https://launchpad.net/ubuntu/+source/icu/78.2-2ubuntu1.1",
       "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package icu 74.2-1ubuntu3.1; the copyright file names GPL-3; MIT"
+      "detail": "source package icu 78.2-2ubuntu1.1; the copyright file names GPL-3; MIT"
     },
-    "pkg:deb/ubuntu/libssl3t64@3.0.13-0ubuntu3.16?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/libssl3t64@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "libssl3t64",
-      "version": "3.0.13-0ubuntu3.16",
+      "version": "3.5.5-1ubuntu3.8",
       "licence": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
       "spdx": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
       "copyright": [],
       "texts": [
         3,
-        14,
+        13,
         18
       ],
       "notices": [],
       "inImage": [
         "/usr/share/doc/libssl3t64/copyright"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/openssl/3.0.13-0ubuntu3.16",
+      "source": "https://launchpad.net/ubuntu/+source/openssl/3.5.5-1ubuntu3.8",
       "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package openssl 3.0.13-0ubuntu3.16; the copyright file names Apache-2.0; Artistic or GPL-1+"
+      "detail": "source package openssl 3.5.5-1ubuntu3.8; the copyright file names Apache-2.0; Artistic or GPL-1+"
     },
-    "pkg:deb/ubuntu/libstdc%2B%2B6@14.2.0-4ubuntu2~24.04.1?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/libstdc%2B%2B6@16-20260322-1ubuntu1.1?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "libstdc++6",
-      "version": "14.2.0-4ubuntu2~24.04.1",
+      "version": "16-20260322-1ubuntu1.1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
       "texts": [
-        14,
-        15
+        3,
+        13,
+        14
       ],
       "notices": [],
       "inImage": [
-        "/usr/share/doc/gcc-14-base/copyright",
+        "/usr/share/doc/gcc-16-base/copyright",
         "/usr/share/doc/erp-ai-pro/COPYING",
         "/usr/share/doc/erp-ai-pro/COPYING.LESSER"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/gcc-14/14.2.0-4ubuntu2~24.04.1",
+      "source": "https://launchpad.net/ubuntu/+source/gcc-16/16-20260322-1ubuntu1.1",
       "supplier": "Organization: Ubuntu Core developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package gcc-14 14.2.0-4ubuntu2~24.04.1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
+      "detail": "source package gcc-16 16-20260322-1ubuntu1.1; its copyright file is not machine-readable; it holds the copyright notices and the licence terms"
     },
-    "pkg:deb/ubuntu/openssl@3.0.13-0ubuntu3.16?arch=amd64&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/libzstd1@1.5.7%2Bdfsg-3ubuntu0.1?arch=amd64&distro=ubuntu-26.04": {
+      "kind": "deb",
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-3ubuntu0.1",
+      "licence": "(BSD-3-Clause OR GPL-2.0-only) AND MIT AND Zlib",
+      "spdx": "(BSD-3-Clause OR GPL-2.0-only) AND MIT AND Zlib",
+      "copyright": [],
+      "texts": [
+        12
+      ],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/libzstd1/copyright"
+      ],
+      "source": "https://launchpad.net/ubuntu/+source/libzstd/1.5.7%2Bdfsg-3ubuntu0.1",
+      "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
+      "detail": "source package libzstd 1.5.7+dfsg-3ubuntu0.1; the copyright file names BSD-3-clause or GPL-2; Expat; zlib"
+    },
+    "pkg:deb/ubuntu/openssl@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "openssl",
-      "version": "3.0.13-0ubuntu3.16",
+      "version": "3.5.5-1ubuntu3.8",
       "licence": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
       "spdx": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
       "copyright": [],
       "texts": [
         3,
-        14,
+        13,
         18
       ],
       "notices": [],
       "inImage": [
         "/usr/share/doc/libssl3t64/copyright"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/openssl/3.0.13-0ubuntu3.16",
+      "source": "https://launchpad.net/ubuntu/+source/openssl/3.5.5-1ubuntu3.8",
       "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package openssl 3.0.13-0ubuntu3.16; the copyright file names Apache-2.0; Artistic or GPL-1+"
+      "detail": "source package openssl 3.5.5-1ubuntu3.8; the copyright file names Apache-2.0; Artistic or GPL-1+"
     },
-    "pkg:deb/ubuntu/tzdata@2026f-0ubuntu0.24.04.1?arch=all&distro=ubuntu-24.04": {
+    "pkg:deb/ubuntu/openssl-provider-legacy@3.5.5-1ubuntu3.8?arch=amd64&distro=ubuntu-26.04": {
+      "kind": "deb",
+      "name": "openssl-provider-legacy",
+      "version": "3.5.5-1ubuntu3.8",
+      "licence": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
+      "spdx": "Apache-2.0 AND (Artistic-1.0-Perl OR GPL-1.0-or-later)",
+      "copyright": [],
+      "texts": [
+        3,
+        13,
+        18
+      ],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/openssl-provider-legacy/copyright"
+      ],
+      "source": "https://launchpad.net/ubuntu/+source/openssl/3.5.5-1ubuntu3.8",
+      "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
+      "detail": "source package openssl 3.5.5-1ubuntu3.8; the copyright file names Apache-2.0; Artistic or GPL-1+"
+    },
+    "pkg:deb/ubuntu/tzdata@2026f-0ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04": {
       "kind": "deb",
       "name": "tzdata",
-      "version": "2026f-0ubuntu0.24.04.1",
+      "version": "2026f-0ubuntu0.26.04.1",
       "licence": "NOASSERTION",
       "spdx": "NOASSERTION",
       "copyright": [],
@@ -1824,9 +1789,41 @@
       "inImage": [
         "/usr/share/doc/tzdata/copyright"
       ],
-      "source": "https://launchpad.net/ubuntu/+source/tzdata/2026f-0ubuntu0.24.04.1",
+      "source": "https://launchpad.net/ubuntu/+source/tzdata/2026f-0ubuntu0.26.04.1",
       "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
-      "detail": "source package tzdata 2026f-0ubuntu0.24.04.1; the copyright file names ICU; public-domain"
+      "detail": "source package tzdata 2026f-0ubuntu0.26.04.1; the copyright file names ICU; public-domain"
+    },
+    "pkg:deb/ubuntu/tzdata-legacy@2026f-0ubuntu0.26.04.1?arch=all&distro=ubuntu-26.04": {
+      "kind": "deb",
+      "name": "tzdata-legacy",
+      "version": "2026f-0ubuntu0.26.04.1",
+      "licence": "NOASSERTION",
+      "spdx": "NOASSERTION",
+      "copyright": [],
+      "texts": [],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/tzdata-legacy/copyright"
+      ],
+      "source": "https://launchpad.net/ubuntu/+source/tzdata/2026f-0ubuntu0.26.04.1",
+      "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
+      "detail": "source package tzdata 2026f-0ubuntu0.26.04.1; the copyright file names ICU; public-domain"
+    },
+    "pkg:deb/ubuntu/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2?arch=amd64&distro=ubuntu-26.04": {
+      "kind": "deb",
+      "name": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2",
+      "licence": "Zlib",
+      "spdx": "Zlib",
+      "copyright": [],
+      "texts": [],
+      "notices": [],
+      "inImage": [
+        "/usr/share/doc/zlib1g/copyright"
+      ],
+      "source": "https://launchpad.net/ubuntu/+source/zlib/1%3A1.3.dfsg%2Breally1.3.1-1ubuntu3.2",
+      "supplier": "Organization: Ubuntu Developers (ubuntu-devel-discuss@lists.ubuntu.com)",
+      "detail": "source package zlib 1:1.3.dfsg+really1.3.1-1ubuntu3.2; the copyright file names Zlib"
     }
   },
   "texts": {
@@ -1843,56 +1840,56 @@
       "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff"
     },
     "4": {
-      "title": "THIRD-PARTY-NOTICES.TXT of Microsoft.AspNetCore.Authentication.JwtBearer 10.0.15",
-      "sha256": "9c0268c3085d693279c6e75e2509e4c67d976170dbd4f886aaccbb163e345b9e"
+      "title": "THIRD-PARTY-NOTICES.TXT of Microsoft.AspNetCore.Authentication.JwtBearer 11.0.1",
+      "sha256": "fbf3e414f381044d7d9b9150b6c6b0bfeb73924fa14221e528a1fb2155623281"
     },
     "5": {
       "title": "THIRD-PARTY-NOTICES.TXT of Microsoft.Bcl.AsyncInterfaces 10.0.10",
       "sha256": "b7d4569659507a00efeea90f15a0a95bb2f8b6ce33737d86090b8e22c74a8c98"
     },
     "6": {
+      "title": "THIRD-PARTY-NOTICES.TXT of Microsoft.Bcl.Cryptography 10.0.16",
+      "sha256": "04095cf5cc6a471bda71171804489acaa7b1aff88c689b2fd58f573d6c011c3e"
+    },
+    "7": {
       "title": "MICROSOFT SOFTWARE LICENSE TERMS (LICENSE.txt of Microsoft.Data.SqlClient.SNI.runtime)",
       "sha256": "581a363f21a2f1befe12f91ab0c72cd38d3da2509b1081a2e99c17428f84e642"
     },
-    "7": {
+    "8": {
       "title": "MIT",
       "sha256": "a3ca9032410067b7af6d65cd34332a7a8ed729cc0a6f37e55e5af71d3c5d652b"
     },
-    "8": {
-      "title": "THIRD-PARTY-NOTICES.TXT of OpenTelemetry 1.21.0",
+    "9": {
+      "title": "THIRD-PARTY-NOTICES.TXT of OpenTelemetry 1.22.0",
       "sha256": "ce7e0afeb0d2b5c75b583ce259b9f7cfb8078ed43da6257bd01d5cde107d2722"
     },
-    "9": {
+    "10": {
       "title": "BSD-3-Clause",
       "sha256": "f174d0fcac9b8a8497cd861b340451d933e4b7171755ce8951bd53a522d0fa8a"
     },
-    "10": {
-      "title": "MIT",
-      "sha256": "b93d19b98f5de24ba32fb62af5b7c98b8ea615867c1c936ba8d2f067ba07d94a"
-    },
     "11": {
-      "title": "THIRD-PARTY-NOTICES.TXT of System.Configuration.ConfigurationManager 9.0.21",
-      "sha256": "5fa2ce57cf06a45321d685c309336865f5818479449633b9316a51346d4ec3b0"
+      "title": "THIRD-PARTY-NOTICES.TXT of System.Security.Cryptography.ProtectedData 11.0.1",
+      "sha256": "a24a85b4030816b0159a2d2708f603e93fc11f4a742644caa8e7cf064c887f2c"
     },
     "12": {
-      "title": "THIRD-PARTY-NOTICES.TXT of System.Diagnostics.DiagnosticSource 11.0.0",
-      "sha256": "a9a59db1b6a6f783b128460aeafc6e5e83ce782da40a05c3f67742496a255f05"
-    },
-    "13": {
       "title": "GPL-2.0",
       "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
     },
-    "14": {
+    "13": {
       "title": "Artistic-1.0-Perl",
       "sha256": "9e18ef4d50faba562e3efa37d8961d6e9956d1c103bfc4fc1caeb07e8effe885"
     },
-    "15": {
+    "14": {
       "title": "GFDL-1.2",
       "sha256": "2652c22ba086f92e55ae4a9f9c890ad4766ffd7814a73d318e22a597edf857a4"
     },
-    "16": {
+    "15": {
       "title": "GFDL-1.3",
       "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4"
+    },
+    "16": {
+      "title": "LGPL-2.0",
+      "sha256": "86dc99d7e5060915ab1dfc1378b7dd351c62088bfa74067e8aa1868c6fdba7d8"
     },
     "17": {
       "title": "LGPL-2.1",

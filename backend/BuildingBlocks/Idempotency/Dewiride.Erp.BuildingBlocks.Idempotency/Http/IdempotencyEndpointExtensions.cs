@@ -12,7 +12,7 @@ public static class IdempotencyEndpointExtensions
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.WithMetadata(RequireIdempotencyKeyMetadata.Instance);
-        builder.ProducesProblem(StatusCodes.Status400BadRequest);
+        builder.ProducesValidationProblem();
         builder.ProducesProblem(StatusCodes.Status409Conflict);
         builder.ProducesProblem(StatusCodes.Status422UnprocessableEntity);
         builder.AddOpenApiOperationTransformer((operation, _, _) =>

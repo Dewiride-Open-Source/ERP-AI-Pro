@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /source
 
@@ -23,11 +23,11 @@ RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
       --configuration "$BUILD_CONFIGURATION" --no-restore --output /app/migrator -p:ContinuousIntegrationBuild=true
 
 RUN forbidden="$(find /app -iname '*msalruntime*' -o -iname 'Microsoft.Identity.Client.NativeInterop.dll')" \
- && if [ -n "$forbidden" ]; then printf 'The published hosts hold the MSAL native runtime, whose licence forbids distributing it:\n%s\n' "$forbidden" >&2; exit 1; fi
+ && if [ -n "$forbidden" ]; then printf 'The published hosts hold the MSAL native runtime, which SqlClient asks for on Windows alone:\n%s\n' "$forbidden" >&2; exit 1; fi
 
 RUN mkdir /data-protection-keys
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:c8dd08a50d8ffd19bd8da72edee05a7ac15b486a5b1869cf46fdb370bf1fbc76 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra@sha256:62902a8f21a98ade71a906ba685357939da9c385528ca7b36a3708f04e676e7f AS runtime
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_EnableDiagnostics=0 \

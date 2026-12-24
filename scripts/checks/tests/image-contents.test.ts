@@ -206,8 +206,8 @@ test("every forbidden path is reported in whichever layer holds it, even when an
     layerOf(["app/runtimes/linux-x64/native/.wh.libmsalruntime.so"]),
   ]);
   assert.deepEqual(problems, [
-    "layer 1 holds /app/runtimes/linux-x64/native/libmsalruntime.so: the MSAL native runtime, whose licence forbids distributing it",
-    "layer 1 holds /app/Microsoft.Identity.Client.NativeInterop.dll: the MSAL native interop library, whose licence forbids distributing it",
+    "layer 1 holds /app/runtimes/linux-x64/native/libmsalruntime.so: the MSAL native runtime, which SqlClient asks for on Windows alone",
+    "layer 1 holds /app/Microsoft.Identity.Client.NativeInterop.dll: the MSAL native interop library, which SqlClient asks for on Windows alone",
     "layer 1 holds /app/node_modules/.pnpm/@img+sharp-libvips-linux-x64@1.3.4/node_modules/@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.7: libvips, an LGPL library of sharp that the web image keeps out",
     "layer 1 holds /app/node_modules/.pnpm/@img+sharp-linux-x64@0.35.5/lib/sharp-linux-x64-0.35.5.node: the sharp native addon",
     "layer 1 holds /app/node_modules/.pnpm/node_modules/sharp: the sharp package",
@@ -221,7 +221,7 @@ test("forbidden paths of one rule are listed up to the limit and then counted", 
   const paths = Array.from({ length: listedPathsPerRule + 3 }, (_, index) => `app/runtimes/r${index}/native/msalruntime.dll`);
   const problems = forbiddenProblems([layerOf(paths)]);
   assert.equal(problems.length, listedPathsPerRule + 1);
-  assert.equal(problems.at(-1), "and 3 more paths of the MSAL native runtime, whose licence forbids distributing it");
+  assert.equal(problems.at(-1), "and 3 more paths of the MSAL native runtime, which SqlClient asks for on Windows alone");
 });
 
 test("paths that only resemble forbidden ones pass", () => {

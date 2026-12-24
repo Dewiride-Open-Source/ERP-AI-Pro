@@ -27,7 +27,7 @@ internal sealed class ErpHostOptionsValidator : IValidateOptions<ErpHostOptions>
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }
 
-    // .NET 10 clears host bits instead of rejecting them, so 172.28.0.5/16 would silently trust the whole /16.
+    // IPNetwork clears host bits instead of rejecting them, so 172.28.0.5/16 would silently trust the whole /16.
     private static bool IsExactNetwork(string value)
     {
         var slash = value.IndexOf('/', StringComparison.Ordinal);

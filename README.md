@@ -1,6 +1,6 @@
 # ERP-AI-Pro
 
-The open-source Community edition of ERP-AI-Pro, the ERP of a small Indian private-limited software company, built by [Dewiride Technologies Private Limited](https://github.com/Dewiride-Open-Source) and licensed under the GNU Lesser General Public License version 3 only (LGPL-3.0-only). A modular monolith on .NET 10 with a Next.js 16 web application, signed in through Microsoft Entra ID, configured from Azure App Configuration and Key Vault, keeping attachments encrypted in Azure Blob Storage, and deployed with Docker Compose on the company's own server.
+The open-source Community edition of ERP-AI-Pro, the ERP of a small Indian private-limited software company, built by [Dewiride Technologies Private Limited](https://github.com/Dewiride-Open-Source) and licensed under the GNU Lesser General Public License version 3 only (LGPL-3.0-only). A modular monolith on .NET 11 with a Next.js 16 web application, signed in through Microsoft Entra ID, configured from Azure App Configuration and Key Vault, keeping attachments encrypted in Azure Blob Storage, and deployed with Docker Compose on the company's own server.
 
 The roadmap runs from user management through clients, vendors, GST-compliant finance, Indian statutory payroll, timesheets, HR and integrations. The Community edition carries the AI foundation (the connection to the AI service, the prompt library and tool registry, evaluation and safety); the AI features themselves are Enterprise modules. See [docs/roadmap/ROADMAP.md](docs/roadmap/ROADMAP.md) for what is done, in progress and planned.
 
@@ -8,7 +8,7 @@ The roadmap runs from user management through clients, vendors, GST-compliant fi
 
 | Layer | Technology |
 |---|---|
-| Backend | .NET 10 LTS, ASP.NET Core minimal APIs, EF Core, modular monolith (one schema per module) |
+| Backend | .NET 11, ASP.NET Core minimal APIs, EF Core, modular monolith (one schema per module) |
 | Frontend | Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, light + dark theme |
 | Identity | Microsoft Entra ID (workforce tenant), backend-for-frontend cookie session |
 | Data | SQL Server (owner's instance for development), Azure SQL in production |
@@ -31,7 +31,7 @@ docs/        roadmap, architecture, guides, operations, ADRs, contributor licenc
 
 ## Quick start
 
-Prerequisites: .NET SDK 10, Node.js 24, pnpm 12 (`npm i -g pnpm@12`), Docker Desktop, SQL Server 2025 Developer, and the Azure CLI signed in to the Dewiride tenant (the API keeps attachments in the development storage account as your own identity). The API refuses to start without its database connection string and the attachments storage endpoint and encryption key, which come from App Configuration or `dotnet user-secrets`, and without its sign-in settings, which come only from the App Configuration store: `dotnet run` needs `APPCONFIG_ENDPOINT` in the API's user secrets and an `az login` session that can read the store and the local-dev vault. [docs/guides/local-development.md](docs/guides/local-development.md) sets them up, including the Azurite container and the two variables the backend tests need (`ERP_TEST_SQL_CONNECTION`, `ERP_TEST_BLOB_EMULATOR_HOST`); a run without the store starts only with the throwaway sign-in values of its section [Sign-in](docs/guides/local-development.md#sign-in), and such a run can never sign anyone in.
+Prerequisites: .NET SDK 11, Node.js 26, pnpm 12 (`npm i -g pnpm@12`), Docker Desktop, SQL Server 2025 Developer, and the Azure CLI signed in to the Dewiride tenant (the API keeps attachments in the development storage account as your own identity). The API refuses to start without its database connection string and the attachments storage endpoint and encryption key, which come from App Configuration or `dotnet user-secrets`, and without its sign-in settings, which come only from the App Configuration store: `dotnet run` needs `APPCONFIG_ENDPOINT` in the API's user secrets and an `az login` session that can read the store and the local-dev vault. [docs/guides/local-development.md](docs/guides/local-development.md) sets them up, including the Azurite container and the two variables the backend tests need (`ERP_TEST_SQL_CONNECTION`, `ERP_TEST_BLOB_EMULATOR_HOST`); a run without the store starts only with the throwaway sign-in values of its section [Sign-in](docs/guides/local-development.md#sign-in), and such a run can never sign anyone in.
 
 ```bash
 # API on http://localhost:5080 (health, /scalar; every other API route needs a session, so use it through the web app)

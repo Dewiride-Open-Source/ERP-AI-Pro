@@ -132,13 +132,13 @@ public sealed class ProblemDetailsTests : IClassFixture<ProblemDetailsTests.Fixt
     [InlineData("""{"nestedItems":[{},{"rule":"object"}]}""", "nestedItems[1]", ObjectRuleMessage)]
     [InlineData("""{"nested":{"nestedItems":[{"rule":"object"}]}}""", "nested.nestedItems[0]", ObjectRuleMessage)]
     [InlineData("""{"nested":{"rule":"object-member"}}""", "nested.rule", ObjectMemberRuleMessage)]
-    [InlineData("""{"nested":{"rule":"boolean-object"}}""", "nested.nestedItems", BooleanObjectRuleMessage)]
+    [InlineData("""{"nested":{"rule":"boolean-object"}}""", "nested", BooleanObjectRuleMessage)]
     [InlineData("""{"rule":"validatable"}""", "", ValidatableRuleMessage)]
-    [InlineData("""{"nested":{"rule":"validatable"}}""", "", ValidatableRuleMessage)]
-    [InlineData("""{"nestedItems":[{},{"rule":"validatable"}]}""", "", ValidatableRuleMessage)]
+    [InlineData("""{"nested":{"rule":"validatable"}}""", "nested", ValidatableRuleMessage)]
+    [InlineData("""{"nestedItems":[{},{"rule":"validatable"}]}""", "nestedItems[1]", ValidatableRuleMessage)]
     [InlineData("""{"nested":{"rule":"validatable-member"}}""", "nested.rule", ValidatableMemberRuleMessage)]
     [InlineData("""{"nestedItems":[{"rule":"longer-than-twenty-characters"}]}""", "nestedItems[0].rule", RuleTooLongMessage)]
-    [InlineData("""{"rule":"object","nested":{"rule":"validatable"}}""", "", ValidatableRuleMessage)]
+    [InlineData("""{"rule":"object","nested":{"rule":"validatable"}}""", "nested", ValidatableRuleMessage)]
     public async Task Post_BodyBreakingOneValidationRule_AnswersItsMessageUnderTheKeyOfThatRule(string body, string key, string message)
     {
         using var content = new StringContent(body, Encoding.UTF8, MediaTypeNames.Application.Json);

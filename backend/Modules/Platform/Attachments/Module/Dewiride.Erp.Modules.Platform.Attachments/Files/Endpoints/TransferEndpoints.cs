@@ -49,9 +49,9 @@ internal static class TransferEndpoints
                 {
                     Required = true,
                     Description = "The file, as the single part of a multipart/form-data body that carries a file name.",
-                    Content = new Dictionary<string, OpenApiMediaType>(StringComparer.Ordinal)
+                    Content = new Dictionary<string, IOpenApiMediaType>(StringComparer.Ordinal)
                     {
-                        [FormData] = new()
+                        [FormData] = new OpenApiMediaType
                         {
                             Schema = new OpenApiSchema
                             {

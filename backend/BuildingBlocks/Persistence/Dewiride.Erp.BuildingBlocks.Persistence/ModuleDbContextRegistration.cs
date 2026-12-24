@@ -58,6 +58,10 @@ public static class ModuleDbContextRegistration
         ArgumentNullException.ThrowIfNull(database);
         ArgumentException.ThrowIfNullOrWhiteSpace(schema);
 
+        // EF Core raises PendingModelChangesWarning for a model change no migration captures, but only logs this event for it
+        // while an older major version of EF Core wrote the context's model snapshot.
+        options.ConfigureWarnings(warnings => warnings.Throw(RelationalEventId.OldMigrationVersionWarning));
+
         var commandTimeout = (int)database.CommandTimeout.TotalSeconds;
         if (database.Provider == DatabaseProvider.AzureSql)
         {

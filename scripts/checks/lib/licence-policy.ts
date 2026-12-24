@@ -53,9 +53,9 @@ export const reviewedPackages: readonly ReviewedPackage[] = [
   {
     ecosystem: "nuget",
     name: "Microsoft.Identity.Client.NativeInterop",
-    evidence: { kind: "file", sha256: "0fe665c2ada5962fd01190ab5b2947b9a9d2c625a9f8225577441eb3256e14e3" },
+    evidence: { kind: "file", sha256: "7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322" },
     reason:
-      "Microsoft Software License Terms for the MSAL native runtime that Microsoft.Data.SqlClient.Extensions.Azure brings in through Microsoft.Identity.Client.Broker; LICENSE read: section 3(e) forbids distributing it, so the published Api and Migrator hosts exclude it (ExcludeAssets all), no image holds it, which scripts/checks/image-contents.ts proves, and only local and CI test builds restore it",
+      "MIT licence of Microsoft Corporation for the MSAL native runtime that Microsoft.Data.SqlClient.Extensions.Azure brings in through Microsoft.Identity.Client.Broker; LICENSE read. SqlClient asks for it on Windows alone, so the published Api and Migrator hosts exclude it (ExcludeAssets all) and no image holds it, which scripts/checks/image-contents.ts proves",
   },
   {
     ecosystem: "nuget",

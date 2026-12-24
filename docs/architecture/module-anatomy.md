@@ -52,7 +52,7 @@ Rules that keep the shape honest:
   - `Integration/Consumers/` holds the sealed subscribers, `IIntegrationEventHandler<TEvent>`, registered from `AddServices` with `AddIntegrationEventHandler<TEvent, THandler>(definition)`, each a background job named `<domain>.<module>.<subscriber>` under the module's prefix, which translate the event into the module's own command; the module's context then maps `ProcessedMessage`.
   - Mapping either table needs a migration of the module's own. A delivery runs at least once, in no order and as the system, so a subscriber is idempotent, reads the current state when it runs and checks no permission of a person: the publisher does that before it publishes.
 - Request and response records carry unique names (`CreateDraftInvoiceRequest`, `InvoiceResponse`) so OpenAPI schema ids never collide.
-- Request records are `public sealed record` types in `Endpoints/Requests/` with every attribute on the `property:` target (`FromQuery(Name = …)` for the wire name, `Description` for the document, DataAnnotations for the rules), and `AddServices` calls `builder.Services.AddValidation()`, because the validation generator skips non-public types and assemblies that never call it, without a warning (`http-conventions.md`). Response records stay `internal`.
+- Request records are `public sealed record` types in `Endpoints/Requests/` with every attribute on the `property:` target (`FromQuery(Name = …)` for the wire name, `Description` for the document, DataAnnotations for the rules), and `AddServices` calls `builder.Services.AddValidation()`, because the records of an assembly that never calls it are not validated, without a warning (`http-conventions.md`). Response records stay `internal`.
 
 ### Enterprise modules
 

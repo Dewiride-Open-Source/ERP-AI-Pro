@@ -51,7 +51,7 @@ public sealed class NullableReferenceTransformerTests
                     {
                         Responses = new OpenApiResponses
                         {
-                            ["200"] = new OpenApiResponse { Content = new Dictionary<string, OpenApiMediaType>(StringComparer.Ordinal) { ["application/json"] = response } },
+                            ["200"] = new OpenApiResponse { Content = new Dictionary<string, IOpenApiMediaType>(StringComparer.Ordinal) { ["application/json"] = response } },
                         },
                     },
                 },

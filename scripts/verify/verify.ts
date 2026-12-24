@@ -39,7 +39,7 @@ if (!values["skip-backend"]) {
     process.exit(1);
   }
 
-  rmSync(join(backend, "artifacts", "TestResults"), { recursive: true, force: true });
+  rmSync(join(backend, "artifacts", "test"), { recursive: true, force: true });
   steps.push(
     { name: "backend tools restore", cwd: backend, command: "dotnet", args: ["tool", "restore"] },
     { name: "backend restore (locked)", cwd: backend, command: "dotnet", args: ["restore", "--locked-mode"] },

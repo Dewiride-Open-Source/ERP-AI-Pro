@@ -54,9 +54,7 @@ public sealed class RequestRecordTests(ErpApiFactory factory) : IClassFixture<Er
 
         var unknown = RequestRecords
             .Where(HasValidationRules)
-#pragma warning disable ASP0029 // TryGetValidatableTypeInfo is marked experimental in .NET 10; it is the only way to ask which types the generated resolvers cover.
             .Where(type => !options.TryGetValidatableTypeInfo(type, out _))
-#pragma warning restore ASP0029
             .Select(type => type.FullName)
             .ToList();
 

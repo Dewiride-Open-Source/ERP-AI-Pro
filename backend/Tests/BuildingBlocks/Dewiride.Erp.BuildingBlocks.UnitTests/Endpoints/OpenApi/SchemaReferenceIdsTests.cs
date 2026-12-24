@@ -46,7 +46,7 @@ public sealed class SchemaReferenceIdsTests
         Assert.Null(ids.Create(Info<int>()));
     }
 
-    private static JsonTypeInfo Info<T>() => JsonSerializerOptions.Default.GetTypeInfo(typeof(T));
+    private static JsonTypeInfo<T> Info<T>() => JsonSerializerOptions.Default.GetTypeInfo<T>();
 
     private sealed record InvoiceResponse(string Number);
 

@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Dewiride.Erp.BuildingBlocks.Endpoints.RateLimiting;
 
-// A rejected sliding-window lease in .NET 10 carries no RetryAfter, so the caller supplies an estimate used when the lease reports none.
+// A rejected concurrency lease carries no RetryAfter, because nothing tells when a permit returns, so the caller supplies an estimate used when the lease reports none.
 internal static class RateLimitRejection
 {
     public static async ValueTask WriteAsync(OnRejectedContext context, TimeSpan estimatedRetryAfter)

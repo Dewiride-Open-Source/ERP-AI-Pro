@@ -54,7 +54,7 @@ internal static partial class MigratorApplication
         var command = args.Count > 0 ? args[0] : null;
         if (command is not (MigrateCommand or RetainCommand or StatusCommand))
         {
-            await Console.Error.WriteLineAsync(Usage).ConfigureAwait(false);
+            await Console.Error.WriteLineAsync(Usage, CancellationToken.None).ConfigureAwait(false);
             return MigratorExitCodes.Usage;
         }
 
@@ -62,19 +62,25 @@ internal static partial class MigratorApplication
         try
         {
             built = BuildHost(args, configure);
-            built.Services.GetRequiredService<IStartupValidator>().Validate();
+            await built.Services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (built is not null && cancellationToken.IsCancellationRequested)
+        {
+            LogCancelled(LoggerOf(built));
+            built.Dispose();
+            return MigratorExitCodes.Failed;
         }
         catch (Exception exception)
         {
             // Nothing has touched the database yet, so whatever failed while composing, loading the configuration store and its
             // Key Vault references or validating options is a configuration problem; no logger exists before the host does.
             built?.Dispose();
-            await Console.Error.WriteLineAsync($"The migrator configuration is invalid: {exception}").ConfigureAwait(false);
+            await Console.Error.WriteLineAsync($"The migrator configuration is invalid: {exception}", CancellationToken.None).ConfigureAwait(false);
             return MigratorExitCodes.InvalidConfiguration;
         }
 
         using var host = built;
-        var logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(MigratorApplication).FullName!);
+        var logger = LoggerOf(host);
 
         try
         {
@@ -116,6 +122,8 @@ internal static partial class MigratorApplication
 
         return builder.Build();
     }
+
+    private static ILogger LoggerOf(IHost host) => host.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(MigratorApplication).FullName!);
 
     private static async Task<int> MigrateAsync(IServiceProvider services, ILogger logger, CancellationToken cancellationToken)
     {

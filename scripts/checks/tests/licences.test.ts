@@ -326,7 +326,7 @@ test('the command line reports every package outside the policy', (t) => {
   const writeAssets = (project: string, libraries: Record<string, { type: string }>) => {
     const folder = join(directory, 'backend', 'artifacts', 'obj', project);
     mkdirSync(folder, { recursive: true });
-    writeFileSync(join(folder, 'project.assets.json'), JSON.stringify({ version: 3, targets: { 'net10.0': {} }, libraries }));
+    writeFileSync(join(folder, 'project.assets.json'), JSON.stringify({ version: 3, targets: { 'net11.0': {} }, libraries }));
   };
   const writeTools = (tools: Record<string, string>) => {
     const folder = join(directory, 'backend', '.config');

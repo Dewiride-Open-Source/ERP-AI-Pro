@@ -239,6 +239,48 @@ public sealed class AntiforgeryCookieTests(AntiforgeryCookieTests.Fixture fixtur
         Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
     }
 
+    [Theory]
+    [InlineData("same-site", null, AntiforgeryProblems.TokenMissing)]
+    [InlineData("cross-site", null, AntiforgeryProblems.TokenMissing)]
+    [InlineData("same-site", "not-a-token-the-api-issued", AntiforgeryProblems.TokenInvalid)]
+    public async Task Post_LogoutFormOfAnotherOriginWithoutAValidToken_AnswersTheRefusalAndKeepsTheSession(string fetchSite, string? token, string code)
+    {
+        using var client = TestSignIn.CreateClientWithoutRequestToken(fixture.Factory);
+        using var signIn = await TestSignIn.SignInAsync(client, TestUsers.Administrator);
+        using var request = new HttpRequestMessage(HttpMethod.Post, AuthPaths.Logout)
+        {
+            Content = new FormUrlEncodedContent(token is null ? [] : [KeyValuePair.Create(AntiforgeryTokens.FormFieldName, token)]),
+        };
+        request.Headers.Add("Sec-Fetch-Site", fetchSite);
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        using var change = await PostChangeAsync(client, TokenCookies.RequestTokenOf(signIn));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(code, await CodeOfAsync(response));
+        Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("same-site")]
+    [InlineData("cross-site")]
+    public async Task Post_LogoutFormOfAnotherOriginWithAValidToken_SignsThePersonOut(string fetchSite)
+    {
+        using var client = TestSignIn.CreateClientWithoutRequestToken(fixture.Factory);
+        using var signIn = await TestSignIn.SignInAsync(client, TestUsers.Administrator);
+        using var request = new HttpRequestMessage(HttpMethod.Post, AuthPaths.Logout)
+        {
+            Content = new FormUrlEncodedContent([KeyValuePair.Create(AntiforgeryTokens.FormFieldName, TokenCookies.RequestTokenOf(signIn))]),
+        };
+        request.Headers.Add("Sec-Fetch-Site", fetchSite);
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Found, response.StatusCode);
+        Assert.Equal(TestIdentityProvider.EndSessionEndpoint.AbsoluteUri, response.Headers.Location?.GetLeftPart(UriPartial.Path));
+        Assert.False(await TestSignIn.IsAccountCachedAsync(fixture.Factory.Services, TestUsers.Administrator));
+    }
+
     private static ErpApiFactory Host(TestDeployment deployment) =>
         new ErpApiFactory().WithDeployment(deployment).WithTestEndpoints(TokenCookies.MapSignInAndChanges);
 

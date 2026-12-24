@@ -71,8 +71,8 @@ jobs:
         with:
           name: backend-test-results
           path: |
-            backend/artifacts/TestResults/**/*.trx
-            backend/artifacts/TestResults/**/*.cobertura.xml
+            backend/artifacts/test/**/*.trx
+            backend/artifacts/test/**/*.cobertura.xml
           retention-days: 14
           if-no-files-found: warn
       - name: Set up frontend for the scaffolder proof
@@ -95,8 +95,8 @@ jobs:
         with:
           name: scaffolder-proof-results
           path: |
-            backend/artifacts/TestResults/scaffold-proof-*.trx
-            backend/artifacts/TestResults/scaffold-proof-*.cobertura.xml
+            backend/artifacts/test/**/scaffold-proof-*.trx
+            backend/artifacts/test/**/scaffold-proof-*.cobertura.xml
             backend/Modules/ScaffoldProof/
             frontend/apps/web/src/features/scaffold-proof/
             frontend/apps/web/src/app/(app)/scaffold-proof/

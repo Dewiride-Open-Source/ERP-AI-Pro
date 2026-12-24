@@ -6,8 +6,9 @@ using Microsoft.Extensions.Options;
 
 namespace Dewiride.Erp.BuildingBlocks.Attachments.Hosting;
 
-// The attachment settings are validated here, when the API starts, instead of through IStartupValidator: the migrator composes
-// the same services but never starts its host, so it needs neither the storage endpoint nor the encryption key.
+// The attachment settings are validated here, when the API starts, instead of with ValidateOnStart: the migrator composes the
+// same services and runs those validators but never starts its host, so it needs neither the storage endpoint nor the
+// encryption key.
 internal sealed partial class AttachmentStorageInitializer(
     IOptions<AttachmentsOptions> options,
     KeyRing keys,
