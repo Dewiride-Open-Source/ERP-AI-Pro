@@ -16,6 +16,7 @@ import { listApiParameters } from "@/shared/lists/list-api";
 import { listHref, readListQuery, withPage, type SearchParameters } from "@/shared/lists/list-query";
 
 import { emailNavigation } from "../../nav";
+import { LaterRefreshesProvider } from "../hooks/use-later-refreshes";
 import { emailsList } from "../lists/emails.list";
 import { getEmailDelivery, getEmails } from "../server/queries";
 
@@ -54,47 +55,49 @@ export async function EmailsOverview({ searchParameters }: { searchParameters: S
         <h1 className="text-title">{title}</h1>
       </header>
 
-      <DeliveryCard read={deliveryRead(delivery)} maySend={maySend} />
+      <LaterRefreshesProvider>
+        <DeliveryCard read={deliveryRead(delivery)} maySend={maySend} />
 
-      <Card data-testid="emails-card">
-        <CardHeader>
-          <CardTitle>
-            <h2 id={emailsHeadingId} tabIndex={-1} className="flex items-center gap-2 outline-none">
-              <MailsIcon className="size-4 text-muted-foreground" aria-hidden />
-              All emails
-            </h2>
-          </CardTitle>
-          <CardDescription>
-            Newest first. The page shows who an email goes to and its subject, never what it says. Times are
-            in India Standard Time.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {emails.status === "fulfilled" ? (
-            <EmailsList
-              query={query}
-              page={{
-                page: emails.value.page ?? query.page,
-                pageSize: emails.value.pageSize ?? query.pageSize,
-                totalCount: emails.value.totalCount ?? 0,
-                pageCount: emails.value.totalPages ?? 0,
-              }}
-              emails={emailRows(emails.value.items ?? [])}
-              maySend={maySend}
-              labelledBy={emailsHeadingId}
-            />
-          ) : (
-            <div
-              role="status"
-              data-testid="emails-unavailable"
-              className="rounded-lg border border-destructive/40 bg-destructive/5 p-4"
-            >
-              <p className="font-medium">The emails are not available.</p>
-              <p className="mt-1 text-sm text-muted-foreground">{describeFailure(emails.reason)}</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+        <Card data-testid="emails-card">
+          <CardHeader>
+            <CardTitle>
+              <h2 id={emailsHeadingId} tabIndex={-1} className="flex items-center gap-2 outline-none">
+                <MailsIcon className="size-4 text-muted-foreground" aria-hidden />
+                All emails
+              </h2>
+            </CardTitle>
+            <CardDescription>
+              The newest first, unless you sort them otherwise. The page shows who an email goes to and its
+              subject, never what it says. Times are in India Standard Time.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {emails.status === "fulfilled" ? (
+              <EmailsList
+                query={query}
+                page={{
+                  page: emails.value.page ?? query.page,
+                  pageSize: emails.value.pageSize ?? query.pageSize,
+                  totalCount: emails.value.totalCount ?? 0,
+                  pageCount: emails.value.totalPages ?? 0,
+                }}
+                emails={emailRows(emails.value.items ?? [])}
+                maySend={maySend}
+                labelledBy={emailsHeadingId}
+              />
+            ) : (
+              <div
+                role="status"
+                data-testid="emails-unavailable"
+                className="rounded-lg border border-destructive/40 bg-destructive/5 p-4"
+              >
+                <p className="font-medium">The emails are not available.</p>
+                <p className="mt-1 text-sm text-muted-foreground">{describeFailure(emails.reason)}</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </LaterRefreshesProvider>
     </div>
   );
 }

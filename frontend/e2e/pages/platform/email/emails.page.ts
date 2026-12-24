@@ -10,6 +10,10 @@ const indiaDateTime = new Intl.DateTimeFormat("en-IN", {
   timeStyle: "short",
 });
 
+export function testEmailToast(address: string): string {
+  return `A test email to ${address} is waiting to leave. The list below shows what becomes of it.`;
+}
+
 export function istDateTime(instant: string | null): string {
   expect(instant, "a time the API answers").not.toBeNull();
   return indiaDateTime.format(new Date(instant ?? ""));
@@ -24,6 +28,7 @@ export class EmailsPage {
   readonly emailsCard: Locator;
   readonly emailsHeading: Locator;
   readonly emailsUnavailable: Locator;
+  readonly news: Locator;
   readonly list: DataTableRegion;
 
   constructor(private readonly page: Page) {
@@ -35,6 +40,7 @@ export class EmailsPage {
     this.emailsCard = page.getByTestId("emails-card");
     this.emailsHeading = this.emailsCard.getByRole("heading", { name: "All emails", level: 2 });
     this.emailsUnavailable = page.getByTestId("emails-unavailable");
+    this.news = this.emailsCard.getByTestId("emails-news");
     this.list = new DataTableRegion(page, this.emailsCard);
   }
 
@@ -64,10 +70,6 @@ export class EmailsPage {
 
   subject(email: Locator): Locator {
     return email.getByTestId("email-subject");
-  }
-
-  recipients(email: Locator): Locator {
-    return email.getByTestId("email-recipients").getByRole("listitem");
   }
 
   state(email: Locator): Locator {

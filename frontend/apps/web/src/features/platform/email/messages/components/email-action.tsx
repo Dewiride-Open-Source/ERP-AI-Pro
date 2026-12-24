@@ -6,18 +6,20 @@ import { useHydrated } from "@dewiride/erp-ui/lib/use-hydrated";
 import { cn } from "@dewiride/erp-ui/lib/utils";
 import type { LucideIcon } from "lucide-react";
 import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { rejectedActionState } from "@/shared/forms/client/rejected-action";
+
+import { useLeaveWithFocus } from "../hooks/use-leave-with-focus";
 
 import type { EmailActionOutcome, EmailActionRefusal } from "./email-text";
 
 // The button acts at once, so it stays disabled until the page is interactive, and while its email is on its way it keeps
 // focus and refuses a second press. A refusal shows beside it and is cleared by the next press, so a repeated refusal is
 // announced again; it can widen a table's actions column and move out of view inside a table that scrolls sideways, so each
-// new refusal is scrolled into view. A refreshed page can take the button away, and with it the focus it holds, so onLeave
-// hears of a button that leaves with focus; a press focuses the button, because WebKit focuses no button that is clicked.
+// new refusal is scrolled into view. A press focuses the button, because WebKit focuses no button that is clicked, and so
+// onLeave hears when the refreshed page takes the pressed button away.
 export function EmailAction({
   label,
   accessibleName,
@@ -40,15 +42,8 @@ export function EmailAction({
   const hydrated = useHydrated();
   const [pending, startAction] = useTransition();
   const [refusal, setRefusal] = useState<EmailActionRefusal>();
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useLeaveWithFocus<HTMLButtonElement>(onLeave);
   const refusalRef = useRef<HTMLParagraphElement>(null);
-
-  useLayoutEffect(() => {
-    const button = buttonRef.current;
-    return () => {
-      if (button !== null && button === document.activeElement) onLeave?.();
-    };
-  }, [onLeave]);
 
   useEffect(() => {
     if (refusal !== undefined) refusalRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });

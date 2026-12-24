@@ -5,7 +5,7 @@ import type {
   EmailState,
 } from "@dewiride/erp-api-client";
 
-import { problemText, type EmailStage } from "./email-text.ts";
+import { aboutEmail, problemText, stageDetail, stageLabel, type EmailStage } from "./email-text.ts";
 
 export interface Mailbox {
   readonly name: string;
@@ -65,6 +65,35 @@ export function emailRow(email: EmailResponse): EmailRow | undefined {
 
 export function emailRows(emails: readonly EmailResponse[]): EmailRow[] {
   return emails.flatMap((email) => emailRow(email) ?? []);
+}
+
+// What became of the emails since an earlier reading, a few sentences to be read out: how each try that ended meanwhile
+// ended. It is empty when a try began and none ended, as when an email is new or being sent again, and undefined when neither
+// happened.
+export function emailNews(earlier: readonly EmailRow[], now: readonly EmailRow[]): string | undefined {
+  const before = new Map(earlier.map((email) => [email.id, email]));
+  const changed = now.filter((email) => hasChanged(before.get(email.id), email));
+  if (changed.length === 0) return undefined;
+  return changed
+    .filter(({ stage }) => stage !== "leaving")
+    .map(newsOf)
+    .join(" ");
+}
+
+// A row the list did not show before is news only while its email is about to leave, because paging and filtering bring rows
+// whose tries ended long ago. An email put off again keeps its stage, and only the time of its next try tells.
+function hasChanged(before: EmailRow | undefined, { stage, nextTryAt }: EmailRow): boolean {
+  if (before === undefined) return stage === "leaving";
+  return before.stage !== stage || before.nextTryAt?.getTime() !== nextTryAt?.getTime();
+}
+
+function newsOf(email: EmailRow): string {
+  const detail = stageDetail(email);
+  return [
+    `${aboutEmail(stageLabel(email.stage), email)}.`,
+    ...(detail === undefined ? [] : [`${detail}.`]),
+    ...(email.problem === undefined ? [] : [email.problem]),
+  ].join(" ");
 }
 
 // An email that waits without a next try leaves in a moment, for its first try or for one a person asked for; the API still

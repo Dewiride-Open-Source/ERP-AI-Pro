@@ -4,13 +4,13 @@ import { test } from "node:test";
 import { formFailed, formInvalid } from "@/shared/forms/state/form-state";
 
 import {
+  aboutEmail,
   attachmentsText,
   deliveryDescription,
   emailOutOfDate,
   problemText,
   refusedOutcome,
   sendAgainLabel,
-  sendAgainName,
   sendAgainProblemMessages,
   sentText,
   stageDetail,
@@ -92,15 +92,15 @@ test("sendAgainLabel_OnlyAnEmailWhoseTryFailed_CanBeSentAgain", () => {
   assert.equal(sendAgainLabel("sent"), undefined);
 });
 
-test("sendAgainName_AnEmailToSeveralPeople_NamesItsSubjectAndTheFirst", () => {
+test("aboutEmail_AnEmailToSeveralPeople_NamesItsSubjectAndTheFirst", () => {
   const recipients = [{ name: "Asha Rao" }, { name: "Vikram Iyer" }];
 
   assert.equal(
-    sendAgainName("Try now", { subject: "Your approvals today", recipients }),
+    aboutEmail("Try now", { subject: "Your approvals today", recipients }),
     "Try now: Your approvals today, to Asha Rao",
   );
   assert.equal(
-    sendAgainName("Send again", { subject: "Your approvals today", recipients: [] }),
+    aboutEmail("Send again", { subject: "Your approvals today", recipients: [] }),
     "Send again: Your approvals today",
   );
 });
@@ -108,7 +108,7 @@ test("sendAgainName_AnEmailToSeveralPeople_NamesItsSubjectAndTheFirst", () => {
 test("testEmailSent_AnAddress_IsNamed", () => {
   assert.equal(
     testEmailSent("vikram.iyer@example.com"),
-    "A test email to vikram.iyer@example.com is on its way.",
+    "A test email to vikram.iyer@example.com is waiting to leave. The list below shows what becomes of it.",
   );
 });
 

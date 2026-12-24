@@ -14,14 +14,16 @@ import { ListTable } from "@/shared/lists/list-table";
 
 import { emailNavigation } from "../../nav";
 import { useEmailFocus } from "../hooks/use-email-focus";
+import { useEmailNews } from "../hooks/use-email-news";
 import { useLaterRefreshes } from "../hooks/use-later-refreshes";
+import { useLeaveWithFocus } from "../hooks/use-leave-with-focus";
 import { emailsList, emailSubjectMaxLength } from "../lists/emails.list";
 import { sendEmailAgain } from "../server/actions";
 
 import { EmailAction } from "./email-action";
 import type { EmailRow } from "./email-rows";
 import { EmailStanding } from "./email-standing";
-import { attachmentsText, notSent, sendAgainLabel, sendAgainName, sentText } from "./email-text";
+import { aboutEmail, attachmentsText, notSent, sendAgainLabel, sentText } from "./email-text";
 import { MailboxText } from "./mailbox-text";
 
 const sentOptions = [
@@ -33,20 +35,20 @@ const missing = "—";
 
 const noChoices: readonly string[] = [];
 
-type SendAgainHandlers = {
+type EmailHandlers = {
   readonly onSent: () => void;
   readonly onLeave: (emailId: string) => void;
 };
 
 function emailColumns(
   maySend: boolean,
-  { onSent, onLeave }: SendAgainHandlers,
+  { onSent, onLeave }: EmailHandlers,
 ): readonly DataTableColumn<EmailRow>[] {
   return [
     {
       id: "subject",
       header: "Subject",
-      cell: (email) => <Subject email={email} />,
+      cell: (email) => <Subject email={email} onLeave={onLeave} />,
       hideable: false,
       role: "title",
       className: "min-w-32 max-w-80 whitespace-normal",
@@ -109,62 +111,74 @@ export function EmailsList({
 }) {
   const onLeave = useEmailFocus(emails, labelledBy);
   const onSent = useLaterRefreshes();
+  const news = useEmailNews(emails);
   const columns = useMemo(() => emailColumns(maySend, { onSent, onLeave }), [maySend, onSent, onLeave]);
   const { search, sent, created } = query.filters;
 
   return (
-    <ListTable
-      basePath={emailNavigation.basePath}
-      definition={emailsList}
-      query={query}
-      page={page}
-      label="Emails"
-      labelledBy={labelledBy}
-      noun={{ one: "email", other: "emails" }}
-      columns={columns}
-      rows={emails}
-      getRowId={(email) => email.id}
-      noMatches="No emails match these filters."
-      empty={
-        <Empty className="border" data-testid="emails-empty">
-          <EmptyHeader>
-            <EmptyTitle>No emails yet.</EmptyTitle>
-            <EmptyDescription>Each email the ERP sends appears here.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      }
-      filters={
-        <>
-          <DataTableTextFilter
-            name="search"
-            label="Search"
-            defaultValue={typeof search === "string" ? search : ""}
-            placeholder="Subject, name or address"
-            maxLength={emailSubjectMaxLength}
-          />
-          <DataTableOptionsFilter
-            name="sent"
-            label="Sent"
-            options={sentOptions}
-            defaultValues={Array.isArray(sent) ? sent : noChoices}
-          />
-          <DataTableDateRangeFilter
-            name="created"
-            label="Created between"
-            defaultValue={created !== undefined && isDateRange(created) ? created : { from: "", to: "" }}
-          />
-        </>
-      }
-    />
+    <>
+      <ListTable
+        basePath={emailNavigation.basePath}
+        definition={emailsList}
+        query={query}
+        page={page}
+        label="Emails"
+        labelledBy={labelledBy}
+        noun={{ one: "email", other: "emails" }}
+        columns={columns}
+        rows={emails}
+        getRowId={(email) => email.id}
+        noMatches="No emails match these filters."
+        empty={
+          <Empty className="border" data-testid="emails-empty">
+            <EmptyHeader>
+              <EmptyTitle>No emails yet.</EmptyTitle>
+              <EmptyDescription>Each email the ERP sends appears here.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        }
+        filters={
+          <>
+            <DataTableTextFilter
+              name="search"
+              label="Search"
+              defaultValue={typeof search === "string" ? search : ""}
+              placeholder="Subject, name or address"
+              maxLength={emailSubjectMaxLength}
+            />
+            <DataTableOptionsFilter
+              name="sent"
+              label="Sent"
+              options={sentOptions}
+              defaultValues={Array.isArray(sent) ? sent : noChoices}
+            />
+            <DataTableDateRangeFilter
+              name="created"
+              label="Created between"
+              defaultValue={created !== undefined && isDateRange(created) ? created : { from: "", to: "" }}
+            />
+          </>
+        }
+      />
+      <p role="status" className="sr-only" data-testid="emails-news">
+        {news}
+      </p>
+    </>
   );
 }
 
-function Subject({ email: { id, subject, attachmentCount } }: { email: EmailRow }) {
+function Subject({
+  email: { id, subject, attachmentCount },
+  onLeave,
+}: { email: EmailRow } & Pick<EmailHandlers, "onLeave">) {
+  const leave = useCallback(() => onLeave(id), [onLeave, id]);
+  const subjectRef = useLeaveWithFocus<HTMLSpanElement>(leave);
   const attachments = attachmentsText(attachmentCount);
 
   return (
     <span className="grid gap-0.5">
       <span
+        ref={subjectRef}
         tabIndex={-1}
         className="rounded-sm font-medium wrap-anywhere focus-ring"
         data-email-subject={id}
@@ -179,7 +193,7 @@ function Subject({ email: { id, subject, attachmentCount } }: { email: EmailRow 
   );
 }
 
-function SendAgain({ email, onSent, onLeave }: { email: EmailRow } & SendAgainHandlers) {
+function SendAgain({ email, onSent, onLeave }: { email: EmailRow } & EmailHandlers) {
   const { id, stage } = email;
   const leave = useCallback(() => onLeave(id), [onLeave, id]);
   const label = sendAgainLabel(stage);
@@ -188,7 +202,7 @@ function SendAgain({ email, onSent, onLeave }: { email: EmailRow } & SendAgainHa
   return (
     <EmailAction
       label={label}
-      accessibleName={sendAgainName(label, email)}
+      accessibleName={aboutEmail(label, email)}
       icon={RotateCcwIcon}
       send={() => sendEmailAgain(id)}
       onSent={onSent}

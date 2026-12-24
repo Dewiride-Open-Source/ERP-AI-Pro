@@ -103,13 +103,13 @@ export function sendAgainLabel(stage: EmailStage): string | undefined {
   return actionLabels[stage];
 }
 
-export function sendAgainName(label: string, { subject, recipients }: NamedEmail): string {
+export function aboutEmail(words: string, { subject, recipients }: NamedEmail): string {
   const recipient = recipients[0];
-  return recipient === undefined ? `${label}: ${subject}` : `${label}: ${subject}, to ${recipient.name}`;
+  return recipient === undefined ? `${words}: ${subject}` : `${words}: ${subject}, to ${recipient.name}`;
 }
 
 export function testEmailSent(address: string): string {
-  return `A test email to ${address} is on its way.`;
+  return `A test email to ${address} is waiting to leave. The list below shows what becomes of it.`;
 }
 
 // An action's request is built from what the page shows, so a request the API finds malformed means the page is out of

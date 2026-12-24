@@ -1,4 +1,4 @@
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 
 import {
   deliverEmails,
@@ -14,8 +14,15 @@ import {
 } from "../../../fixtures/records/emails";
 import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import { signIn } from "../../../fixtures/sign-in";
+import { offlineBaseURL } from "../../../fixtures/targets";
 import { expect, test, themes, type SignedInApi } from "../../../fixtures/test";
-import { EmailsPage, emailsPath, istDateTime } from "../../../pages/platform/email/emails.page";
+import { sessionRenewed } from "../../../pages/identity/auth/session.page";
+import {
+  EmailsPage,
+  emailsPath,
+  istDateTime,
+  testEmailToast,
+} from "../../../pages/platform/email/emails.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 
 type ListSeed = {
@@ -94,6 +101,30 @@ async function seedEmails(request: APIRequestContext, prefix: string): Promise<v
       expect(await deliverEmails(request, recipientAddress, answer), "the email handed over").toEqual([id]);
     }
   }
+}
+
+async function seedRejected(
+  request: APIRequestContext,
+  purpose: string,
+): Promise<{ readonly id: string; readonly seed: EmailSeed }> {
+  const seed: EmailSeed = {
+    recipientName: "Farah Khan",
+    recipientAddress: `${emailPrefix(purpose)}@example.com`,
+    subject: "Approval waiting: Travel to Pune",
+  };
+  const id = await queueEmail(request, seed);
+  expect(await deliverEmails(request, seed.recipientAddress, "rejected")).toEqual([id]);
+  return { id, seed };
+}
+
+// The web instance without an API answers a reading of the page as this one does while its own API is away.
+async function answerReadingsWithoutTheApi(page: Page): Promise<() => Promise<void>> {
+  const isEmailsPage = (url: URL) => url.pathname === emailsPath;
+  await page.route(isEmailsPage, async (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    await route.fulfill({ response: await route.fetch({ url: `${offlineBaseURL}${pathname}${search}` }) });
+  });
+  return () => page.unroute(isEmailsPage);
 }
 
 async function firstSubjects(api: SignedInApi, prefix: string, sort: string): Promise<string[]> {
@@ -202,7 +233,7 @@ test.describe("emails", () => {
         await expect(emails.sendTest).toHaveAttribute("aria-busy", "true");
         await page.keyboard.press("Enter");
         release();
-        await expect(shell.toast(`A test email to ${workEmail} is on its way.`)).toBeVisible();
+        await expect(shell.toast(testEmailToast(workEmail))).toBeVisible();
         await expect(emails.sendTest).not.toHaveAttribute("aria-busy");
         await expect(emails.sendTest).toBeFocused();
         const email = await emails.email(testEmailSubject);
@@ -216,6 +247,7 @@ test.describe("emails", () => {
           "the emails of two presses, one while the first was on its way",
         ).toHaveLength(1);
         await expect(emails.state(email)).toHaveText("Sent", byItself);
+        await expect(emails.news).toHaveText(`Sent: ${testEmailSubject}, to ${person.name}.`);
         await expect(search, "what the person typed while the page read itself again").toHaveValue(
           `${prefix}@`,
         );
@@ -572,5 +604,141 @@ test.describe("emails", () => {
     await expect(emails.state(email)).toHaveText("Sent", byItself);
     await expect(emails.sendAgain(email)).toHaveCount(0);
     await expect(emails.subject(email)).toBeFocused();
+  });
+
+  test("moves focus to the heading of the list when the email sent again leaves the emails not sent", async ({
+    page,
+    request,
+  }) => {
+    test.slow();
+    const emails = new EmailsPage(page);
+    const { id, seed } = await seedRejected(request, "leaving");
+
+    await emails.goto(`?search=${seed.recipientAddress}&sent=false`);
+    await emails.waitUntilInteractive();
+    const email = await emails.email(seed.subject);
+    await emails.sendAgain(email).click();
+    await expect(emails.state(email)).toHaveText("Waiting Leaves in a moment");
+    await expect(emails.subject(email)).toBeFocused();
+
+    expect(await deliverEmails(request, seed.recipientAddress)).toEqual([id]);
+    await expect(emails.list.noMatches).toBeVisible(byItself);
+    await expect(emails.emailsHeading).toBeFocused();
+  });
+
+  test("tells a person who does not see the list how each try of an email ended", async ({
+    page,
+    api,
+    request,
+  }) => {
+    test.slow();
+    const emails = new EmailsPage(page);
+    const { seed } = await seedRejected(request, "news");
+    const named = `${seed.subject}, to ${seed.recipientName}.`;
+
+    await emails.goto(`?search=${seed.recipientAddress}`);
+    await emails.waitUntilInteractive();
+    await expect(emails.news).toHaveRole("status");
+    await expect(emails.news).toBeEmpty();
+    const email = await emails.email(seed.subject);
+    const sendAgain = async (answer: MailServiceAnswer) => {
+      await emails.sendAgain(email).click();
+      await expect(emails.state(email)).toHaveText("Waiting Leaves in a moment");
+      await expect(emails.news, "the news of the try before").toBeEmpty();
+      expect(await deliverEmails(request, seed.recipientAddress, answer)).toHaveLength(1);
+    };
+
+    await sendAgain("rejected");
+    await expect(emails.news).toHaveText(`Could not be sent: ${named} ${rejected}`, byItself);
+
+    await sendAgain("senderRefused");
+    const { nextTryAt } = await readEmailTo(api, seed.recipientAddress);
+    await expect(emails.news).toHaveText(
+      `Waiting: ${named} Tries again at ${istDateTime(nextTryAt)}. ${senderRefused}`,
+      byItself,
+    );
+
+    await sendAgain("taken");
+    await expect(emails.news).toHaveText(`Sent: ${named}`, byItself);
+  });
+
+  test("tells a person who does not see the list about a second test email that ends like the first", async ({
+    page,
+    context,
+    request,
+  }) => {
+    test.slow();
+    const emails = new EmailsPage(page);
+    const workEmail = `${emailPrefix("news-test")}@example.com`;
+    const { person } = await signIn(context.request, "administrator", workEmail);
+
+    await emails.goto(`?search=${workEmail}`);
+    await emails.waitUntilInteractive();
+    for (const { order, shown } of [
+      { order: "first", shown: "Showing 1 email." },
+      { order: "second", shown: `Showing all 2 emails. ${createdSort}` },
+    ]) {
+      await emails.sendTest.click();
+      await expect(emails.list.status).toHaveText(shown);
+      await expect(emails.news, `the news while the ${order} test email leaves`).toBeEmpty();
+      expect(await deliverEmails(request, workEmail), `the ${order} test email`).toHaveLength(1);
+      await expect(emails.news).toHaveText(`Sent: ${testEmailSubject}, to ${person.name}.`, byItself);
+    }
+  });
+
+  test("reads the emails again by itself after a reading its API did not answer", async ({
+    page,
+    request,
+  }) => {
+    test.skip(!offlineBaseURL, "There is no web instance without an API to answer a reading.");
+    test.slow();
+    const emails = new EmailsPage(page);
+    const { id, seed } = await seedRejected(request, "repaired");
+
+    await emails.goto(`?search=${seed.recipientAddress}`);
+    await emails.waitUntilInteractive();
+    const email = await emails.email(seed.subject);
+    await emails.sendAgain(email).click();
+    await expect(emails.state(email)).toHaveText("Waiting Leaves in a moment");
+
+    const release = await answerReadingsWithoutTheApi(page);
+    await expect(emails.emailsUnavailable).toBeVisible(byItself);
+    await expect(emails.deliveryUnavailable).toBeVisible();
+    await release();
+    expect(await deliverEmails(request, seed.recipientAddress)).toEqual([id]);
+
+    await expect(emails.state(email)).toHaveText("Sent", byItself);
+    await expect(emails.deliveryUnavailable).toHaveCount(0);
+  });
+
+  test.describe("while the network is away", () => {
+    // Chromium logs each fetch of the shell that the missing network ends.
+    test.use({ expectedConsoleError: /^Failed to load resource: net::ERR_INTERNET_DISCONNECTED$/ });
+
+    test("keeps the page and reads the emails again once the network is back", async ({
+      page,
+      context,
+      request,
+    }) => {
+      const emails = new EmailsPage(page);
+      const { id, seed } = await seedRejected(request, "network");
+
+      await page.clock.install();
+      const renewed = sessionRenewed(page);
+      await emails.goto(`?search=${seed.recipientAddress}`);
+      await emails.waitUntilInteractive();
+      await renewed;
+      const email = await emails.email(seed.subject);
+      await emails.sendAgain(email).click();
+      await expect(emails.state(email)).toHaveText("Waiting Leaves in a moment");
+
+      await context.setOffline(true);
+      await page.clock.fastForward(6_000);
+      await context.setOffline(false);
+      expect(await deliverEmails(request, seed.recipientAddress)).toEqual([id]);
+      await page.clock.fastForward(6_000);
+
+      await expect(emails.state(email)).toHaveText("Sent");
+    });
   });
 });

@@ -18,7 +18,7 @@ import { endEntraSession, signIn } from "../../../fixtures/sign-in";
 import { expect, forEachTheme, test, themes } from "../../../fixtures/test";
 import { isSignInPage, LoginPage, sessionEndedNotice } from "../../../pages/identity/auth/login.page";
 import { sessionRenewed } from "../../../pages/identity/auth/session.page";
-import { EmailsPage, emailsPath } from "../../../pages/platform/email/emails.page";
+import { EmailsPage, emailsPath, testEmailToast } from "../../../pages/platform/email/emails.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 
 const notResendable =
@@ -168,7 +168,7 @@ test.describe("emails that cannot be sent as asked", () => {
 
           await page.unroute(calls);
           await emails.sendTest.click();
-          await expect(new AppShell(page).toast(`A test email to ${workEmail} is on its way.`)).toBeVisible();
+          await expect(new AppShell(page).toast(testEmailToast(workEmail))).toBeVisible();
           await expect(emails.sendTestError).toHaveCount(0);
           expect(await deliverEmails(request, workEmail)).toHaveLength(1);
         });
@@ -252,7 +252,7 @@ test.describe("emails that cannot be sent as asked", () => {
     const sendTest = serverFunctionCall(page);
     await emails.sendTest.click();
     const sendTestCall = await sendTest;
-    await expect(shell.toast(`A test email to ${administrator} is on its way.`)).toBeVisible();
+    await expect(shell.toast(testEmailToast(administrator))).toBeVisible();
     const sendKept = (sendAgainCall.postData() ?? "").replace(sentId, keptId);
     expect(sendKept, "the call names the other email").toContain(keptId);
 

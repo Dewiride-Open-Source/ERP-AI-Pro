@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { EmailDelivery, EmailResponse } from "@dewiride/erp-api-client";
 
-import { deliveryDetails, emailRow, emailRows } from "./email-rows.ts";
+import { deliveryDetails, emailNews, emailRow, emailRows } from "./email-rows.ts";
 
 const queuedAt = new Date("2026-12-24T09:00:00Z");
 
@@ -14,6 +14,11 @@ const sentAt = new Date("2026-12-24T09:00:03Z");
 const unreachable = {
   problemCode: "email.service-unavailable",
   problemMessage: "Microsoft 365 could not be reached or could not take the email.",
+};
+
+const rejected = {
+  problemCode: "email.rejected",
+  problemMessage: "Microsoft 365 did not accept this email. One of its addresses may be wrong.",
 };
 
 const sender = { senderName: "Example ERP", senderAddress: "erp@example.com" };
@@ -74,10 +79,6 @@ test("emailRow_ASentEmail_KeepsWhenItWasSent", () => {
 });
 
 test("emailRow_AnEmailThatCouldNotBeSent_SaysWhy", () => {
-  const rejected = {
-    problemCode: "email.rejected",
-    problemMessage: "Microsoft 365 did not accept this email. One of its addresses may be wrong.",
-  };
   const row = emailRow(email({ state: "failed", ...rejected }));
 
   assert.equal(row?.stage, "failed");
@@ -120,6 +121,75 @@ test("emailRows_AnEmailWithoutAnIdOrAState_IsLeftOut", () => {
     ),
     ["Kept"],
   );
+});
+
+test("emailNews_EachTryThatEnded_SaysHowInASentenceOfItsOwn", () => {
+  const another = {
+    id: "019b4c1d-2e3f-7a4b-8c5d-6e7f8a9b0c1e",
+    subject: "3 requests need your decision today",
+  };
+  const waiting = email({ id: "019b4c1d-2e3f-7a4b-8c5d-6e7f8a9b0c1f", subject: "Printer toner" });
+  const earlier = emailRows([email({}), email(another), waiting]);
+
+  assert.equal(
+    emailNews(
+      earlier,
+      emailRows([
+        email({ state: "sent", sentAt }),
+        email({ ...another, state: "failed", ...rejected }),
+        email({ ...waiting, nextTryAt, ...unreachable }),
+      ]),
+    ),
+    [
+      "Sent: Priya Nair asks for your approval, to Asha Rao.",
+      "Could not be sent: 3 requests need your decision today, to Asha Rao.",
+      "Microsoft 365 did not accept this email. One of its addresses may be wrong.",
+      "Waiting: Printer toner, to Asha Rao. Tries again at 24 Dec 2026, 2:35 pm.",
+      "Microsoft 365 could not be reached or could not take the email.",
+    ].join(" "),
+  );
+});
+
+test("emailNews_ATryThatFailedLikeTheOneBefore_SaysWhenTheNextOneIs", () => {
+  const waiting = emailRows([email({ nextTryAt, ...unreachable })]);
+  const putOffAgain = email({ nextTryAt: new Date("2026-12-24T09:15:00Z"), ...unreachable });
+
+  assert.equal(
+    emailNews(waiting, emailRows([putOffAgain])),
+    [
+      "Waiting: Priya Nair asks for your approval, to Asha Rao. Tries again at 24 Dec 2026, 2:45 pm.",
+      "Microsoft 365 could not be reached or could not take the email.",
+    ].join(" "),
+  );
+});
+
+test("emailNews_AnEmailBeingSentAgain_TakesTheEarlierNewsAway", () => {
+  const failed = emailRows([email({ state: "failed", ...rejected })]);
+
+  assert.equal(emailNews(failed, emailRows([email(rejected)])), "");
+});
+
+test("emailNews_ANewEmailAboutToLeave_TakesTheEarlierNewsAway", () => {
+  const sent = email({ state: "sent", sentAt });
+  const another = email({ id: "019b4c1d-2e3f-7a4b-8c5d-6e7f8a9b0c1e" });
+
+  assert.equal(emailNews(emailRows([sent]), emailRows([another, sent])), "");
+});
+
+test("emailNews_AnEmailThatStillWaitsForTheSameTry_IsNoNews", () => {
+  const waiting = email({ nextTryAt, ...unreachable });
+  const readAgain = email({ nextTryAt: new Date(nextTryAt), ...unreachable });
+
+  assert.equal(emailNews(emailRows([waiting]), emailRows([readAgain])), undefined);
+});
+
+test("emailNews_RowsThatOnlyCameOrWent_AreNoNews", () => {
+  const sent = email({ state: "sent", sentAt });
+  const other = email({ id: "019b4c1d-2e3f-7a4b-8c5d-6e7f8a9b0c1e", state: "failed" });
+
+  assert.equal(emailNews(emailRows([sent]), emailRows([sent])), undefined);
+  assert.equal(emailNews(emailRows([sent]), emailRows([other, sent])), undefined);
+  assert.equal(emailNews(emailRows([other, sent]), emailRows([])), undefined);
 });
 
 test("deliveryDetails_ByMicrosoft365_NamesTheSender", () => {
