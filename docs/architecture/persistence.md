@@ -35,7 +35,7 @@ Every module DbContext derives from `ModuleDbContext`, lives in `<Module>.Persis
 - a readiness health check named `database:<schema>` (`AddDbContextCheck<TContext>`) tagged `ready`, reported by `/healthz/ready`;
 - an entry in the `DbContextCatalog`, which `DatabaseMigrator.MigrateAllAsync` walks in registration order.
 
-`ErpHostComposition.AddErpPlatform(this IHostApplicationBuilder builder, Assembly hostAssembly)` in `Hosts/Composition/Dewiride.Erp.Host.Composition` runs the design-time source rule, then `AddErpConfiguration(hostAssembly)`, `AddErpCaching()`, `AddErpHttpClientDefaults()`, `AddErpPersistence()`, `AddErpIdempotency()`, `AddErpAuditing()`, `AddErpAttachments()`, `AddErpJobs()`, `AddErpIntegrationEvents()`, `AddErpEmail()`, `AddErpNumbering()`, `AddErpApprovals()` and `AddModules(Modules.All)`. The API host, the test database host and the migrator all call it, so no context can be missing from the catalogue; the catalogue order, and so the migrator's order, is `platform_caching`, `platform_idempotency`, `audit`, `files`, `platform_jobs`, `platform_email`, `platform_numbering`, `platform_approvals`, then the module schemas in `Modules.All` order. A building block that owns a schema registers its context with the same `AddModuleDbContext<TContext>(schema)` from its own registration method (`AddErpCaching`, `AddErpIdempotency`, `AddErpAuditing`, `AddErpAttachments`, `AddErpJobs`, `AddErpEmail`, `AddErpNumbering`, `AddErpApprovals`) instead of a module's `AddServices`. `AddErpIntegrationEvents` registers no context: its two tables live in the schemas of the modules that map them (section "Integration-event tables").
+`ErpHostComposition.AddErpPlatform(this IHostApplicationBuilder builder, Assembly hostAssembly, IReadOnlyList<IModule> modules, IReadOnlySet<string>? keyVaultReferences = null)` in `Hosts/Composition/Dewiride.Erp.Host.Composition` runs the design-time source rule, then `AddErpConfiguration(hostAssembly, keyVaultReferences)`, `AddErpCaching()`, `AddErpHttpClientDefaults()`, `AddErpPersistence()`, `AddErpIdempotency()`, `AddErpAuditing()`, `AddErpAttachments()`, `AddErpJobs()`, `AddErpIntegrationEvents()`, `AddErpEmail()`, `AddErpNumbering()`, `AddErpApprovals()` and `AddModules(modules)`. `AddErpApi`, the migrator and the test database host all call it with the module list of their program (`Modules.All` in the Community's), so no context can be missing from the catalogue; the catalogue order, and so the migrator's order, is `platform_caching`, `platform_idempotency`, `audit`, `files`, `platform_jobs`, `platform_email`, `platform_numbering`, `platform_approvals`, then the module schemas in the order of the list. A building block that owns a schema registers its context with the same `AddModuleDbContext<TContext>(schema)` from its own registration method (`AddErpCaching`, `AddErpIdempotency`, `AddErpAuditing`, `AddErpAttachments`, `AddErpJobs`, `AddErpEmail`, `AddErpNumbering`, `AddErpApprovals`) instead of a module's `AddServices`. `AddErpIntegrationEvents` registers no context: its two tables live in the schemas of the modules that map them (section "Integration-event tables").
 
 ## Conventions
 
@@ -148,7 +148,7 @@ A rule that reads rows other writes change, such as a cycle over a tree, holds o
 
 ## Migrations and design time
 
-From the repository root after `cd backend && dotnet tool restore` (`dotnet-ef` is a local tool in `.config/dotnet-tools.json`), through `scripts/ef/ef.ts`, which discovers every context, keys a module's context by its domain and module (`platform-system-info`) and a building block's by its class name (`jobs`), and passes `--context` with the context's full class name, `--project` and `--startup-project Hosts/Api/Dewiride.Erp.Host.Api` ([migrations guide](../guides/migrations.md)):
+From the repository root after `cd backend && dotnet tool restore` (`dotnet-ef` is a local tool in `.config/dotnet-tools.json`), through `scripts/ef/ef.ts`, which discovers every context, keys a module's context by its domain and module (`platform-system-info`) and a building block's by its class name (`jobs`), and passes `--context` with the context's full class name, `--project` and `--startup-project Hosts/Api/Dewiride.Erp.Host.Api` ([migrations guide](../guides/migrations.md)); the contexts of another source tree are reached with `--tree` and that tree's `--startup-project` ([composing more modules](composing-more-modules.md#migrations)):
 
 ```bash
 node scripts/ef/ef.ts add <Name> --context platform-system-info
@@ -166,7 +166,7 @@ node scripts/ef/ef.ts pending --all
 
 ## Test databases
 
-`SqlTestDatabase` in `Tests/Shared/Dewiride.Erp.Testing` is an xunit v3 assembly fixture, declared with `[assembly: AssemblyFixture(typeof(SqlTestDatabase))]` in every SQL-backed test project (`Tests/Host`, the integration tests of every module, `Tests/Architecture`, the BuildingBlocks integration tests):
+`SqlTestDatabase` in `Tests/Shared/Dewiride.Erp.Testing` is an xunit v3 assembly fixture, declared with `[assembly: AssemblyFixture(typeof(SqlTestDatabase))]` in every SQL-backed test project (`Tests/Host`, the integration tests of every module, `Tests/Architecture`, the BuildingBlocks integration tests; the tests of another source tree declare a fixture derived from it, which hands over that tree's module list, [composing more modules](composing-more-modules.md#tests)):
 
 - it reads `ERP_TEST_SQL_CONNECTION`, a server-level connection string with rights to create databases and no `Database=` part (on the owner's machine `Server=localhost;Integrated Security=True;Encrypt=True;TrustServerCertificate=True`), and fails with a message naming the variable and `docs/guides/testing.md` when it is missing;
 - it drops leftover databases named `ErpAiProTest_%` older than 24 hours, creates `ErpAiProTest_<yyyyMMddHHmmss>_<8 hex>` and migrates every catalogue context and runs every seeder, but no retention sweep, through `TestDatabaseHost`, a non-started host built with `AddErpPlatform`;
@@ -189,7 +189,7 @@ The composite action `.github/actions/start-sql-server` runs `docker run` of `mc
 
 | Workflow | Use of the outputs |
 |---|---|
-| `ci-backend.yml` | `ERP_TEST_SQL_CONNECTION` on the test step; `node scripts/ef/ef.ts pending --all --no-build` checks every discovered context |
+| `ci-backend.yml` | `ERP_TEST_SQL_CONNECTION` on the test step; `node scripts/ef/ef.ts pending --all --no-build` checks every discovered context, and a second run with `--tree backend/Tests/Extension` those of the example tree |
 | `e2e.yml` | `ERP_TEST_SQL_CONNECTION` on both end-to-end API hosts (the primary and the gated one), each of which creates, migrates and seeds its own `ErpAiProE2E_…` database (`SqlTestDatabase.WithNamePrefix`, ADR-0035) |
 | `docker-build.yml` | the compose secret files `infra/compose/secrets/Erp__Platform__Database__ConnectionString` and `Erp__Platform__Database__MigratorConnectionString` written from `container-connection-string`; the stack's migrator container migrates the database and the smoke test asserts it exited 0 |
 

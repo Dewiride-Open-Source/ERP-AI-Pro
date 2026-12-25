@@ -22,9 +22,9 @@ The roadmap runs from user management through clients, vendors, GST-compliant fi
 
 ```
 backend/     .NET solution — BuildingBlocks/, Hosts/{Api,Composition,HealthProbe,Migrator}, Modules/<Domain>/<Module>/, Tests/
-frontend/    pnpm workspace — apps/web (Next.js), packages/{api-client,config,ui}, e2e (Playwright)
+frontend/    pnpm workspace — apps/web (Next.js), packages/{api-client,config,ui}, e2e (Playwright), tests/extension (a web app that adds a module)
 infra/       Dockerfiles and Compose files
-scripts/     roadmap CLI, verification runner, repository checks, API client generation (Node 26, zero dependencies)
+scripts/     roadmap CLI, verification runner, repository checks, API client generation, module scaffolder (Node 26, zero dependencies)
 docs/        roadmap, architecture, guides, operations, ADRs, contributor licence agreements (cla/), configuration and routing registers, the OpenAPI document
 .github/     workflows, composite actions, Dependabot, CodeQL configuration, templates
 ```
@@ -55,7 +55,7 @@ cd frontend && pnpm install --frozen-lockfile && pnpm dev
 
 ## Documentation
 
-Start at [docs/README.md](docs/README.md): architecture overview, module anatomy, dependency rules, naming, guides and the architecture decision records. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); security reports follow [SECURITY.md](SECURITY.md).
+Start at [docs/README.md](docs/README.md): architecture overview, module anatomy, dependency rules, naming, guides and the architecture decision records. To run the ERP with modules of your own beside these, read [composing more modules](docs/architecture/composing-more-modules.md). Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); security reports follow [SECURITY.md](SECURITY.md).
 
 ## Editions
 

@@ -2,7 +2,7 @@
 
 ERP-AI-Pro is a modular monolith: one ASP.NET Core process hosts independent business modules behind one Next.js web application, deployed with Docker Compose on an on-premises Ubuntu server.
 
-This repository is the Community edition, licensed LGPL-3.0-only. The Enterprise edition has its own hosts in the private repository `Dewiride-Enterprise/ERP-AI-Pro-Enterprise`, which compose the Community modules and additional proprietary modules through the Community host entry points; Enterprise depends on Community, never the reverse ([ADR-0030](../adr/0030-community-and-enterprise-editions.md), [dependency rules](dependency-rules.md#editions)).
+This repository is the Community edition, licensed LGPL-3.0-only. Anybody who hosts it can compose modules of their own beside the Community's without changing it ([composing more modules](composing-more-modules.md)). The Enterprise edition has its own hosts in the private repository `Dewiride-Enterprise/ERP-AI-Pro-Enterprise`, which compose the Community modules and additional proprietary modules through the Community host entry points; Enterprise depends on Community, never the reverse ([ADR-0030](../adr/0030-community-and-enterprise-editions.md), [dependency rules](dependency-rules.md#editions)).
 
 ```
 ┌──────────────┐   https    ┌─────────────┐   /api/*   ┌──────────────────────────────────┐
@@ -23,7 +23,7 @@ This repository is the Community edition, licensed LGPL-3.0-only. The Enterprise
 
 | Piece | Technology | Notes |
 |---|---|---|
-| API host | .NET 11, ASP.NET Core minimal APIs | composes every module from `Modules.All` in `Hosts/Composition`; owns authentication, authorization, antiforgery, rate limiting, ProblemDetails, OpenAPI, health |
+| API host | .NET 11, ASP.NET Core minimal APIs | composes every module of `Modules.All` with `AddErpApi` and `UseErpApi` of `Hosts/Composition`; owns authentication, authorization, antiforgery, rate limiting, ProblemDetails, OpenAPI, health |
 | Modules | one assembly + one contracts assembly each | own schema, route group, feature flag, permissions; communicate through contracts and integration events |
 | Web app | Next.js 16 App Router | routing-only `app/`, feature folders mirroring modules, Server Components and Server Functions, nonce CSP |
 | Database | SQL Server (owner's instance) / Azure SQL | one database, schema per module, migrations per module, applied by the migrator container in production |

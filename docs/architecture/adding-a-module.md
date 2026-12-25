@@ -27,6 +27,7 @@ Every module belongs to one edition. Decide it by [ADR-0030](../adr/0030-communi
 
 - A Community module is generated in this repository by the command above; the steps below are what it does, and what a module that grows beyond its first feature follows by hand.
 - An Enterprise module is built by the same steps in the private repository `Dewiride-Enterprise/ERP-AI-Pro-Enterprise`, under the root namespace `Dewiride.Erp.Enterprise.Modules` (`Dewiride.Erp.Enterprise.Modules.<Domain>.<Module>` in place of `Dewiride.Erp.Modules.<Domain>.<Module>` in every project name below), and references only Community `*.Contracts`, `BuildingBlocks.*` and Enterprise `*.Contracts` ([dependency rules](dependency-rules.md#editions), [Enterprise modules](module-anatomy.md#enterprise-modules)). Nothing in this repository names it: `Modules.All` lists Community modules only, and the Enterprise solution and hosts that compose Enterprise modules arrive with the roadmap item `business-building-blocks-enterprise-edition-composition`.
+- A module that belongs to neither edition, such as one of a company that hosts the ERP itself, is built by the same steps in a source tree of its own ([composing more modules](composing-more-modules.md)).
 
 ## Backend
 

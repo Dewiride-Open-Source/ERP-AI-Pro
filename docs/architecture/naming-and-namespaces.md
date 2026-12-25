@@ -9,6 +9,7 @@
 | Module assembly | `Dewiride.Erp.Modules.<Domain>.<Module>` | `Dewiride.Erp.Modules.Finance.Sales` |
 | Contracts assembly | `Dewiride.Erp.Modules.<Domain>.<Module>.Contracts` | `Dewiride.Erp.Modules.Finance.Sales.Contracts` |
 | Enterprise module assembly | `Dewiride.Erp.Enterprise.Modules.<Domain>.<Module>`, with `.Contracts`, `.UnitTests` and `.IntegrationTests` beside it ([ADR-0030](../adr/0030-community-and-enterprise-editions.md)) | `Dewiride.Erp.Enterprise.Modules.Finance.Payroll` |
+| Assemblies of another source tree | the host, module and Contracts patterns above with the tree's root namespace (`ErpRootNamespace`) in place of `Dewiride.Erp` ([composing more modules](composing-more-modules.md)); its schemas, routes, flags and permissions follow the patterns below, which name no root | `Dewiride.Erp.Extension.Modules.Samples.Notebook` |
 | AI companion module | `<Module>Ai` in the same domain, an Enterprise module | `Finance/SalesAi` |
 | Test assemblies | `<assembly>.UnitTests`, `<assembly>.IntegrationTests` | `Dewiride.Erp.Modules.Finance.Sales.UnitTests` |
 | Namespace | assembly name + folder path | `Dewiride.Erp.Modules.Finance.Sales.Invoices.Domain` |
