@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,7 +14,12 @@ export const clientNamespace = "ErpApi";
 export const logFileName = ".kiota.log";
 export const lockFileName = "kiota-lock.json";
 
-const packageManifests = ["package.json", "tsconfig.json", "tsconfig.build.json"];
+const manifest = "package.json";
+const packageManifests = [manifest, "tsconfig.json", "tsconfig.build.json"];
+
+// What two packages of one client may differ in: the path of the document, which the lock file records relative to its own folder, and
+// the licence, which the source tree states whose document the client is generated from.
+const ownFields: Readonly<Record<string, string>> = { [lockFileName]: "descriptionLocation", [manifest]: "license" };
 const jsonSerializer = "@microsoft/kiota-serialization-json.JsonSerializationWriterFactory";
 const jsonDeserializer = "@microsoft/kiota-serialization-json.JsonParseNodeFactory";
 
@@ -81,13 +86,18 @@ function wrapperFiles(target: string): string[] {
   return [...packageManifests.filter((file) => existsSync(join(target, file))), ...modules.map((entry) => posix.join("src", entry.name))];
 }
 
+const readManifest = (path: string): Record<string, unknown> => JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+
 export function copyWrappers(target: string): void {
+  const own = join(target, manifest);
+  const license = existsSync(own) ? readManifest(own).license : undefined;
   mkdirSync(join(target, "src"), { recursive: true });
   for (const file of wrapperFiles(packageRoot)) copyFileSync(join(packageRoot, file), join(target, file));
+  if (license !== undefined) writeFileSync(own, `${JSON.stringify({ ...readManifest(own), license }, null, 2)}\n`);
 }
 
 export function readWrappers(target: string): Map<string, string> {
-  return new Map(wrapperFiles(target).map((file) => [file, readFileSync(join(target, file), "utf8").replaceAll("\r\n", "\n")]));
+  return new Map(wrapperFiles(target).map((file) => [file, normalise(file, readFileSync(join(target, file), "utf8").replaceAll("\r\n", "\n"))]));
 }
 
 export function readTree(root: string): Map<string, string> {
@@ -103,14 +113,14 @@ export function readTree(root: string): Map<string, string> {
   return new Map([...files].sort(([a], [b]) => a.localeCompare(b, "en")));
 }
 
-// The lock file records the document path relative to the output folder, which differs for every folder kiota writes into.
 export function normalise(path: string, content: string): string {
-  if (path !== lockFileName) return content;
+  const own = ownFields[path];
+  if (own === undefined) return content;
 
-  const lock = JSON.parse(content) as Record<string, unknown>;
-  delete lock.descriptionLocation;
+  const held = JSON.parse(content) as Record<string, unknown>;
+  delete held[own];
 
-  return JSON.stringify(lock, null, 2);
+  return JSON.stringify(held, null, 2);
 }
 
 export function compareTrees(expected: Map<string, string>, actual: Map<string, string>): string[] {

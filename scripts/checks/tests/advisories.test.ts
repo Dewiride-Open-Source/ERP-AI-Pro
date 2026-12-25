@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -14,6 +14,7 @@ import {
   type ReviewedAdvisory,
 } from '../lib/advisory-policy.ts';
 import { repoRoot } from '../lib/walk.ts';
+import { pnpmAnswer, standInPnpm } from './support/stand-in-pnpm.ts';
 
 const cli = join(repoRoot, 'scripts', 'checks', 'advisories.ts');
 
@@ -48,6 +49,17 @@ const pnpmReport = (...advisories: ReturnType<typeof pnpmAdvisory>[]) =>
       totalDependencies: 769,
     },
   });
+
+const reviewed = reviewedAdvisories.map((review, index) =>
+  pnpmAdvisory({
+    id: 2000000 + index,
+    module_name: review.name,
+    github_advisory_id: review.id,
+    url: `https://github.com/advisories/${review.id}`,
+    title: `${review.name} issue`,
+    findings: [{ version: '1.0.0', paths: [`apps__web>${review.through[0]}>${review.name}`] }],
+  }),
+);
 
 const advisory = (overrides: Partial<Advisory> = {}): Advisory => ({
   id: 'GHSA-vfj7-8cjw-p6xm',
@@ -194,16 +206,6 @@ test('the command line fails on every finding of a saved report and passes a cle
   const report = join(directory, 'pnpm-audit.json');
   const run = () => spawnSync(process.execPath, [cli, '--from', report], { encoding: 'utf8' });
 
-  const reviewed = reviewedAdvisories.map((review, index) =>
-    pnpmAdvisory({
-      id: 2000000 + index,
-      module_name: review.name,
-      github_advisory_id: review.id,
-      url: `https://github.com/advisories/${review.id}`,
-      title: `${review.name} issue`,
-      findings: [{ version: '1.0.0', paths: [`apps__web>${review.through[0]}>${review.name}`] }],
-    }),
-  );
   writeFileSync(
     report,
     pnpmReport(
@@ -258,4 +260,27 @@ test('the command line fails on every finding of a saved report and passes a cle
   const broken = run();
   assert.equal(broken.status, 1);
   assert.match(broken.stderr, /^pnpm audit --json printed no report/m);
+});
+
+test('the lockfile audited is that of the workspace the command names, or of the frontend folder', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'advisories-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const env = standInPnpm(join(directory, 'bin'));
+  const writeWorkspace = (name: string, report: string): string => {
+    const folder = join(directory, name);
+    mkdirSync(folder);
+    writeFileSync(join(folder, pnpmAnswer), report);
+    return folder;
+  };
+  const run = (...args: string[]) => spawnSync(process.execPath, [cli, '--root', directory, ...args], { encoding: 'utf8', env });
+  writeWorkspace('frontend', pnpmReport(...reviewed));
+  const own = writeWorkspace('own', pnpmReport(...reviewed, pnpmAdvisory()));
+
+  const frontend = run();
+  assert.equal(frontend.status, 0, frontend.stderr);
+  assert.match(frontend.stdout, /^advisories ok: 769 npm packages audited/m);
+
+  const named = run('--workspace', own);
+  assert.equal(named.status, 1);
+  assert.match(named.stderr, /^ {2}braces 3\.0\.3: GHSA-vfj7-8cjw-p6xm \(high\)/m);
 });

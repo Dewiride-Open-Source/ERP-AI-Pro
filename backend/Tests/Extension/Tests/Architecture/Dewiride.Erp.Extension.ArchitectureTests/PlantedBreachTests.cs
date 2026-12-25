@@ -106,7 +106,13 @@ public sealed class PlantedBreachTests : IDisposable
     {
         Write("Hosts/Api/Program.cs", "return;");
 
-        var report = Record.Exception(() => new SourceLayoutRules(Scope(ExtensionScope.Root, [])).EveryModule_HasTheFourProjectsAndAReadme());
+        var report = Record.Exception(() =>
+        {
+            var rules = new SourceLayoutRules(Scope(ExtensionScope.Root, []));
+            rules.EveryFile_DeclaresTheNamespaceOfItsFolder();
+            rules.EveryModule_HasTheFourProjectsAndAReadme();
+            rules.EveryFolder_HoldsAtMostTwelveSourceFiles();
+        });
 
         Assert.Null(report);
     }

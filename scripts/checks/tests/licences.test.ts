@@ -20,6 +20,7 @@ import {
   type ReviewedPackage,
 } from '../lib/licence-policy.ts';
 import { repoRoot } from '../lib/walk.ts';
+import { pnpmAnswer, standInPnpm } from './support/stand-in-pnpm.ts';
 
 const cli = join(repoRoot, 'scripts', 'checks', 'licences.ts');
 
@@ -401,6 +402,29 @@ test('the command line reports every package outside the policy', (t) => {
   assert.match(missing.stderr, /^ {2}contoso\.absenttool 4\.0\.0$/m);
 
   assert.equal(run('pip').status, 64);
+});
+
+test('the npm packages are those of the workspace the command names, or of the frontend folder', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'licences-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const env = standInPnpm(join(directory, 'bin'));
+  const writeWorkspace = (name: string, license: string): string => {
+    const folder = join(directory, name);
+    mkdirSync(folder);
+    writeFileSync(join(folder, pnpmAnswer), JSON.stringify({ [license]: [{ name: 'contoso', versions: ['1.0.0'], paths: [folder], license }] }));
+    return folder;
+  };
+  const run = (...args: string[]) => spawnSync(process.execPath, [cli, 'npm', '--root', directory, ...args], { encoding: 'utf8', env });
+  writeWorkspace('frontend', 'MIT');
+  const own = writeWorkspace('own', 'AGPL-3.0-only');
+
+  const frontend = run();
+  assert.equal(frontend.status, 0, frontend.stderr);
+  assert.match(frontend.stdout, /^licences ok: 1 npm packages$/m);
+
+  const named = run('--workspace', own);
+  assert.equal(named.status, 1);
+  assert.match(named.stderr, /^ {2}contoso 1\.0\.0: AGPL-3\.0-only$/m);
 });
 
 test('the dependency review configuration lists exactly the policy', () => {

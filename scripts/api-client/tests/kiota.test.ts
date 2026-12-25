@@ -68,7 +68,7 @@ test("the package of another document holds the Community's manifests and module
     const copied = readTree(target);
 
     assert.deepEqual([...copied.keys()], ["package.json", "src/connection.ts", "src/dates.ts", "src/index.ts", "tsconfig.build.json", "tsconfig.json"]);
-    for (const [path, content] of copied) assert.equal(content, readFileSync(join(packageRoot, path), "utf8").replaceAll("\r\n", "\n"), path);
+    for (const path of copied.keys()) assert.equal(readFileSync(join(target, path), "utf8"), readFileSync(join(packageRoot, path), "utf8"), path);
   } finally {
     rmSync(target, { recursive: true, force: true });
   }
@@ -89,6 +89,22 @@ test("a manifest or a module of that package that was edited, added or removed b
     rmSync(join(target, "src", "dates.ts"));
 
     assert.deepEqual(compareTrees(readWrappers(packageRoot), readWrappers(target)), ["package.json: content differs", "src/dates.ts: missing", "src/extra.ts: unexpected"]);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("the licence another source tree states in that package stays when the package is written again, and is no difference", () => {
+  const target = mkdtempSync(join(tmpdir(), "erp-api-client-test-"));
+  const manifest = join(target, "package.json");
+  const communitys = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8")) as object;
+  try {
+    writeFileSync(manifest, JSON.stringify({ license: "Apache-2.0", dependencies: { left: "1.0.0" } }));
+
+    copyWrappers(target);
+
+    assert.deepEqual(JSON.parse(readFileSync(manifest, "utf8")), { ...communitys, license: "Apache-2.0" });
+    assert.deepEqual(compareTrees(readWrappers(packageRoot), readWrappers(target)), []);
   } finally {
     rmSync(target, { recursive: true, force: true });
   }
@@ -117,7 +133,7 @@ test("the lock file is compared without the folder-relative document location", 
   );
 });
 
-test("files other than the lock file are compared exactly", () => {
+test("files other than the lock file and the manifest are compared exactly", () => {
   assert.equal(normalise("models/index.ts", "export {};\n"), "export {};\n");
 });
 

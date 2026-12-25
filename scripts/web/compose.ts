@@ -32,7 +32,7 @@ const written = [
   ...filesUnder(join(community, "public")).map((path) => ({ from: join(community, "public", path), to: `public/${path}` })),
 ];
 
-const previous = existsSync(record) ? (JSON.parse(readFileSync(record, "utf8")) as string[]) : [];
+const previous = writtenLastTime();
 const writtenBefore = new Set(previous.map(fold));
 const foreign = [...new Set(written.map(({ to }) => to.split("/")[0] ?? to))].flatMap(filesAt).filter((path) => !writtenBefore.has(fold(path)));
 if (foreign.length > 0) {
@@ -50,6 +50,15 @@ for (const { from, to } of written) {
 }
 
 console.log(`web app composed: ${written.length} files written to ${app}`);
+
+function writtenLastTime(): string[] {
+  try {
+    return JSON.parse(readFileSync(record, "utf8")) as string[];
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+}
 
 function filesUnder(folder: string): string[] {
   return readdirSync(folder, { recursive: true, withFileTypes: true })

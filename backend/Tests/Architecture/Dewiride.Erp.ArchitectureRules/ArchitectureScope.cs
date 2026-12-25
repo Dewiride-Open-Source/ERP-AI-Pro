@@ -83,7 +83,8 @@ public class ArchitectureScope
 
     internal bool IsProduct(string assembly) => assembly.StartsWith($"{CommunityRoot}.", StringComparison.Ordinal) || assembly.StartsWith($"{RootNamespace}.", StringComparison.Ordinal);
 
-    private static Assembly[] BuiltAssemblies(string rootNamespace) =>
+    // A program whose assembly bears another root's name, as the migrator of an image does, is not among them; a tree's scope adds it.
+    protected static IReadOnlyList<Assembly> BuiltAssemblies(string rootNamespace) =>
         [.. Directory.EnumerateFiles(AppContext.BaseDirectory, $"{rootNamespace}.*.dll")
             .Where(file => IsLayered(Path.GetFileNameWithoutExtension(file), rootNamespace))
             .Select(file => Assembly.Load(AssemblyName.GetAssemblyName(file)))
