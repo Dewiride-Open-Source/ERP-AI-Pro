@@ -32,7 +32,7 @@ public sealed class PendingModelChangesTests
     [InlineData(DatabaseProvider.AzureSql)]
     public void HasPendingModelChanges_SampleContext_IsFalse(DatabaseProvider provider)
     {
-        using var context = new SampleDbContext(SampleDbContextDesignTimeFactory.Options(provider));
+        using var context = SampleDbContextDesignTimeFactory.Create(provider);
 
         Assert.False(context.Database.HasPendingModelChanges());
     }

@@ -1,4 +1,4 @@
-namespace Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
+namespace Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
 internal sealed class EncryptionKeySet(EncryptionKey current, IReadOnlyList<EncryptionKey> retired)
 {

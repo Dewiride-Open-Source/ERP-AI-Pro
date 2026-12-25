@@ -22,7 +22,7 @@ public sealed class ModuleDbContextTests(SampleDatabase database) : IClassFixtur
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal([SampleDbContext.SchemaName], schemas);
-        Assert.Equal(["Claims", "Invoices", "OutboxMessages", "ProcessedMessages", "Receipts", "SampleLines", "SampleNotes", "Samples", "Shipments", ModuleDbContextRegistration.MigrationsHistoryTable], tables.Order(StringComparer.Ordinal));
+        Assert.Equal(["Claims", "Invoices", "OutboxMessages", "ProcessedMessages", "Receipts", "SampleLines", "SampleNotes", "SamplePayees", "Samples", "Shipments", ModuleDbContextRegistration.MigrationsHistoryTable], tables.Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class ModuleDbContextTests(SampleDatabase database) : IClassFixtur
     [Fact]
     public void Model_StronglyTypedIdProperty_UsesTheConverter()
     {
-        using var context = new SampleDbContext(SampleDbContextDesignTimeFactory.Options(BuildingBlocks.Persistence.Options.DatabaseProvider.SqlServer));
+        using var context = SampleDbContextDesignTimeFactory.Create(BuildingBlocks.Persistence.Options.DatabaseProvider.SqlServer);
 
         var property = context.Model.FindEntityType(typeof(SampleAggregate))!.FindProperty(nameof(SampleAggregate.Id))!;
 

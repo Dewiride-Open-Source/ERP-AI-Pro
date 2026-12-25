@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dewiride.Erp.ArchitectureRules.Rules;
+namespace Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 
 // A building block lends a module's context its tables, so what it keeps of a module's change commits with that change: a number,
 // a request for approval, an email. The context maps each table as its configuration does, so the module and the building block meet

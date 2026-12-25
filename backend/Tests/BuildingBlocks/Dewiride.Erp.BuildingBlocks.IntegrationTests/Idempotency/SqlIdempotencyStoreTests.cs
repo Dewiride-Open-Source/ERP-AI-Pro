@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Dewiride.Erp.BuildingBlocks.Encryption.Fields;
 using Dewiride.Erp.BuildingBlocks.Idempotency.Persistence;
 using Dewiride.Erp.BuildingBlocks.Idempotency.Storage;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Sample;
@@ -41,7 +42,7 @@ public sealed class SqlIdempotencyStoreTests(SampleDatabase database) : IClassFi
         var outcome = await BeginAsync(key, Fingerprint, database.Clock.GetUtcNow());
 
         Assert.Equal(BeginState.InProgress, outcome.State);
-        Assert.Equal(key, outcome.Existing!.Key);
+        Assert.Null(outcome.Response);
     }
 
     [Fact]
@@ -70,11 +71,31 @@ public sealed class SqlIdempotencyStoreTests(SampleDatabase database) : IClassFi
 
         var outcome = await BeginAsync(key, Fingerprint, now.AddSeconds(2));
         Assert.Equal(BeginState.Completed, outcome.State);
-        Assert.Equal(201, outcome.Existing!.StatusCode);
-        Assert.Equal("application/json", outcome.Existing.ContentType);
-        Assert.Equal("/api/things/1", outcome.Existing.Location);
-        Assert.Equal(body, outcome.Existing.Body);
-        Assert.Equal(now.AddSeconds(1), outcome.Existing.CompletedAt);
+        Assert.Equal(201, outcome.Response!.StatusCode);
+        Assert.Equal("application/json", outcome.Response.ContentType);
+        Assert.Equal("/api/things/1", outcome.Response.Location);
+        Assert.Equal(body, outcome.Response.Body);
+        Assert.Equal(now.AddSeconds(1), (await FindAsync(key)).CompletedAt);
+    }
+
+    [Fact]
+    public async Task CompleteAsync_BodyAndFingerprint_AreStoredProtectedForTheirOwnColumns()
+    {
+        var key = Guid.CreateVersion7();
+        var now = database.Clock.GetUtcNow();
+        await BeginAsync(key, Fingerprint, now);
+        var body = Encoding.UTF8.GetBytes("{\"pan\":\"ABCPE1234F\"}");
+
+        await using var scope = database.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IIdempotencyStore>().CompleteAsync(Actor, key, new StoredResponse(201, "application/json", null, body), now, TestContext.Current.CancellationToken);
+
+        var record = await FindAsync(key);
+        var protector = scope.ServiceProvider.GetRequiredService<IFieldProtector>();
+        Assert.Equal(-1, record.Body.AsSpan().IndexOf("ABCPE1234F"u8));
+        Assert.Equal(-1, record.Fingerprint.AsSpan().IndexOf(Fingerprint));
+        Assert.Equal(body, protector.Unprotect(record.Body, SqlIdempotencyStore.BodyPurpose));
+        Assert.Equal(Fingerprint, protector.Unprotect(record.Fingerprint, SqlIdempotencyStore.FingerprintPurpose));
+        Assert.Throws<FieldProtectionException>(() => protector.Unprotect(record.Body, SqlIdempotencyStore.FingerprintPurpose));
     }
 
     [Fact]
@@ -101,7 +122,7 @@ public sealed class SqlIdempotencyStoreTests(SampleDatabase database) : IClassFi
         var outcome = await BeginAsync(key, OtherFingerprint, now.AddDays(1).AddSeconds(1));
 
         Assert.Equal(BeginOutcome.Started, outcome);
-        Assert.Equal(OtherFingerprint, (await FindAsync(key)).Fingerprint);
+        Assert.Equal(BeginState.InProgress, (await BeginAsync(key, OtherFingerprint, now.AddDays(1).AddSeconds(2))).State);
     }
 
     [Fact]

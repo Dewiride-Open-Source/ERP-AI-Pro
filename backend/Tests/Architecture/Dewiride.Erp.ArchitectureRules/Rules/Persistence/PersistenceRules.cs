@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dewiride.Erp.ArchitectureRules.Rules;
+namespace Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 
 public class PersistenceRules(ArchitectureScope scope) : ScopedRules(scope)
 {

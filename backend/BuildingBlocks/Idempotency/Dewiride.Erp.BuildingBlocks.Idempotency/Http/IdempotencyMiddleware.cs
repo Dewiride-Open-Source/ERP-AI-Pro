@@ -50,34 +50,34 @@ internal sealed partial class IdempotencyMiddleware(RequestDelegate next, TimePr
                 await IdempotencyProblems.WriteAsync(context, problemDetails, StatusCodes.Status422UnprocessableEntity, IdempotencyProblems.KeyReused, "This idempotency key was already used for a different request; use a new key for a new request.").ConfigureAwait(false);
                 return;
             case BeginState.Completed:
-                await ReplayAsync(context, problemDetails, outcome.Existing!, cancellationToken).ConfigureAwait(false);
+                await ReplayAsync(context, problemDetails, outcome.Response!, cancellationToken).ConfigureAwait(false);
                 return;
         }
 
         await CaptureAsync(context, store, actorId, parsed.Key).ConfigureAwait(false);
     }
 
-    private async Task ReplayAsync(HttpContext context, IProblemDetailsService problemDetails, IdempotencyRecord record, CancellationToken cancellationToken)
+    private async Task ReplayAsync(HttpContext context, IProblemDetailsService problemDetails, StoredResponse response, CancellationToken cancellationToken)
     {
-        if (record.Body is null)
+        if (response.Body is null)
         {
             await IdempotencyProblems.WriteAsync(context, problemDetails, StatusCodes.Status409Conflict, IdempotencyProblems.ReplayUnavailable, "The original response was too large to store, so it cannot be replayed; the request itself has already been processed.").ConfigureAwait(false);
             return;
         }
 
-        context.Response.StatusCode = record.StatusCode!.Value;
+        context.Response.StatusCode = response.StatusCode;
         context.Response.Headers[IdempotencyKeyHeader.ReplayedName] = "true";
-        if (record.ContentType is not null)
+        if (response.ContentType is not null)
         {
-            context.Response.ContentType = record.ContentType;
+            context.Response.ContentType = response.ContentType;
         }
 
-        if (record.Location is not null)
+        if (response.Location is not null)
         {
-            context.Response.Headers.Location = record.Location;
+            context.Response.Headers.Location = response.Location;
         }
 
-        var body = ReplayedBody(context, record.ContentType, record.Body);
+        var body = ReplayedBody(context, response.ContentType, response.Body);
         context.Response.ContentLength = body.Length;
         await context.Response.Body.WriteAsync(body, cancellationToken).ConfigureAwait(false);
     }

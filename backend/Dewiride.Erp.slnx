@@ -8,6 +8,7 @@
     <Project Path="BuildingBlocks/Caching/Dewiride.Erp.BuildingBlocks.Caching/Dewiride.Erp.BuildingBlocks.Caching.csproj" />
     <Project Path="BuildingBlocks/Configuration/Dewiride.Erp.BuildingBlocks.Configuration/Dewiride.Erp.BuildingBlocks.Configuration.csproj" />
     <Project Path="BuildingBlocks/Email/Dewiride.Erp.BuildingBlocks.Email/Dewiride.Erp.BuildingBlocks.Email.csproj" />
+    <Project Path="BuildingBlocks/Encryption/Dewiride.Erp.BuildingBlocks.Encryption/Dewiride.Erp.BuildingBlocks.Encryption.csproj" />
     <Project Path="BuildingBlocks/Endpoints/Dewiride.Erp.BuildingBlocks.Endpoints/Dewiride.Erp.BuildingBlocks.Endpoints.csproj" />
     <Project Path="BuildingBlocks/Idempotency/Dewiride.Erp.BuildingBlocks.Idempotency/Dewiride.Erp.BuildingBlocks.Idempotency.csproj" />
     <Project Path="BuildingBlocks/IntegrationEvents/Dewiride.Erp.BuildingBlocks.IntegrationEvents/Dewiride.Erp.BuildingBlocks.IntegrationEvents.csproj" />

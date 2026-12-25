@@ -11,7 +11,7 @@ namespace Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes.Capture;
 // A value entry is {"property", "kind", "before", "after", "references"}: a created row has no "before", a removed row no
 // "after", and "references" names the change key of the recorded type a foreign key points at. A value is written the way the
 // API writes it: an enum as its camelCase member name, an id as its Guid, a time in UTC. Every number travels as a string, so
-// the json column, which may round a JSON number, keeps it exactly.
+// the json column, which may round a JSON number, keeps it exactly. A protected value is written as the word "withheld".
 internal static class ChangeValueWriter
 {
     private static readonly FrozenDictionary<ChangeValueKind, string> KindNames =
@@ -67,6 +67,12 @@ internal static class ChangeValueWriter
 
     private static void WriteValue(Utf8JsonWriter writer, RecordedProperty property, object? value)
     {
+        if (property.Kind == ChangeValueKind.Withheld)
+        {
+            WriteScalar(writer, value is null ? null : KindNames[ChangeValueKind.Withheld]);
+            return;
+        }
+
         if (property.Kind == ChangeValueKind.List && value is IEnumerable elements and not string and not byte[])
         {
             var converter = property.Property.GetElementType()?.GetValueConverter();

@@ -1,11 +1,11 @@
-using Dewiride.Erp.ArchitectureRules.Rules;
+using Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
 using Dewiride.Erp.BuildingBlocks.Email.Persistence;
 using Dewiride.Erp.BuildingBlocks.Numbering.Domain;
 using Dewiride.Erp.BuildingBlocks.Numbering.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Dewiride.Erp.ArchitectureTests.Rules;
+namespace Dewiride.Erp.ArchitectureTests.Rules.Persistence;
 
 public sealed class LentTableTests(CommunityScope scope) : LentTableRules(scope), IClassFixture<CommunityScope>
 {

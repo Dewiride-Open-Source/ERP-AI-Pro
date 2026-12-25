@@ -3,6 +3,7 @@ using Dewiride.Erp.BuildingBlocks.Application.DependencyInjection;
 using Dewiride.Erp.BuildingBlocks.Application.Origins;
 using Dewiride.Erp.BuildingBlocks.Auditing.Persistence;
 using Dewiride.Erp.BuildingBlocks.Configuration.Sources;
+using Dewiride.Erp.BuildingBlocks.Encryption.Fields;
 using Dewiride.Erp.BuildingBlocks.Idempotency.Persistence;
 using Dewiride.Erp.BuildingBlocks.Idempotency.Storage;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Fakes;
@@ -12,6 +13,7 @@ using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.BuildingBlocks.Persistence.Conventions;
 using Dewiride.Erp.BuildingBlocks.Persistence.Migrations;
 using Dewiride.Erp.BuildingBlocks.Persistence.Options;
+using Dewiride.Erp.Testing.Encryption;
 using Dewiride.Erp.Testing.Sql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -41,6 +43,7 @@ public sealed class SampleDatabase : IAsyncLifetime
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 [$"{DatabaseOptions.SectionName}:ConnectionString"] = ConnectionString,
+                [TestFieldProtection.EncryptionKeyKey] = TestFieldProtection.EncryptionKey,
                 [ErpConfigurationSourceResolver.SourceSetting] = ErpConfigurationSourceResolver.InMemorySource,
             })
             .Build());
@@ -65,14 +68,16 @@ public sealed class SampleDatabase : IAsyncLifetime
 
     public AsyncServiceScope CreateScope() => Provider.CreateAsyncScope();
 
-    public SampleDbContext CreateContext(params IInterceptor[] interceptors)
+    public SampleDbContext CreateContext(params IInterceptor[] interceptors) => CreateContext(Provider.GetRequiredService<IFieldProtector>(), interceptors);
+
+    public SampleDbContext CreateContext(IFieldProtector protector, params IInterceptor[] interceptors)
     {
         var options = new DbContextOptionsBuilder<SampleDbContext>();
         ModuleDbContextRegistration.Configure(options, new DatabaseOptions { ConnectionString = ConnectionString }, SampleDbContext.SchemaName)
             .AddInterceptors([new AuditingSaveChangesInterceptor(Actor, Origin, Clock), new BulkWriteGuardInterceptor(), .. interceptors])
             .ConfigureWarnings(warnings => warnings.Log(CoreEventId.ManyServiceProvidersCreatedWarning));
 
-        return new SampleDbContext(options.Options);
+        return new SampleDbContext(options.Options, protector);
     }
 
     public async Task AddAsync(SampleAggregate sample)

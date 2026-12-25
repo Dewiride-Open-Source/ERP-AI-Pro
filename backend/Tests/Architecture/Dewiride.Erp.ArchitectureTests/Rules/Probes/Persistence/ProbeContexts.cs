@@ -7,6 +7,8 @@ using Dewiride.Erp.BuildingBlocks.Numbering.Domain;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.BuildingBlocks.Persistence.Conventions;
+using Dewiride.Erp.BuildingBlocks.Persistence.Protection;
+using Dewiride.Erp.Testing.Encryption;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
@@ -138,6 +140,42 @@ public static class ProbeContexts
             modelBuilder.Entity<ProbeClaim>().RecordChangesAs(ProbeApprovals.ClaimsKey).Property(c => c.Id).ValueGeneratedNever();
             base.OnModelCreating(modelBuilder);
         }
+    }
+
+    public sealed class Protecting() : ModuleDbContext(Options<Protecting>(), "probe_payees", TestFieldProtection.CreateProtector(TestFieldProtection.EncryptionKey))
+    {
+        public const string SharedPurpose = "probe.payees.payees.number";
+
+        public const string StrayPurpose = "probe.other.payees.reference";
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ProbePayee>(payee =>
+            {
+                payee.Property(p => p.Id).ValueGeneratedNever();
+                payee.Property(p => p.Pan).HasMaxLength(10).IsProtected(SharedPurpose);
+                payee.Property(p => p.BankAccountNumber).HasMaxLength(34).IsProtected(SharedPurpose);
+                payee.Property(p => p.Reference).HasMaxLength(20).IsProtected(StrayPurpose);
+            });
+            base.OnModelCreating(modelBuilder);
+        }
+    }
+
+    public sealed class ProbePayee
+    {
+        public Guid Id { get; set; }
+
+        public string? Pan { get; set; }
+
+        public string? BankAccountNumber { get; set; }
+
+        public string? AadhaarNumber { get; set; }
+
+        public string? Reference { get; set; }
+
+        public string? CompanyName { get; set; }
+
+        public bool HasPan { get; set; }
     }
 
     private static DbContextOptions<TContext> Options<TContext>()

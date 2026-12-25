@@ -1,7 +1,7 @@
 using System.Globalization;
 using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Attachments.Options;
-using Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Encryption;
+using Dewiride.Erp.BuildingBlocks.UnitTests.Encryption.Keys;
 
 namespace Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Options;
 

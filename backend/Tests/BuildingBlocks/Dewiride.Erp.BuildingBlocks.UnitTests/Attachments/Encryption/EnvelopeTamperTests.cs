@@ -1,6 +1,9 @@
 using System.Security.Cryptography;
+using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
 using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
+using Dewiride.Erp.BuildingBlocks.UnitTests.Encryption.Keys;
 
 namespace Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Encryption;
 
@@ -254,7 +257,7 @@ public sealed class EnvelopeTamperTests
 
     private Task<byte[]> SealAsync() => Envelopes.SealAsync(_key, _contentId, _plaintext, 30011, TestContext.Current.CancellationToken);
 
-    private Task<EnvelopeReadStream> OpenAsync(byte[] envelope, KeyRing? keys = null, StoredContentId? contentId = null, long length = Length) =>
+    private Task<EnvelopeReadStream> OpenAsync(byte[] envelope, KeyRing<AttachmentsOptions>? keys = null, StoredContentId? contentId = null, long length = Length) =>
         Envelopes.OpenAsync(envelope, keys ?? Envelopes.Ring(_key), contentId ?? _contentId, length, TestContext.Current.CancellationToken);
 
     private Task<byte[]> OpenAndReadAsync(byte[] envelope, long length = Length) =>

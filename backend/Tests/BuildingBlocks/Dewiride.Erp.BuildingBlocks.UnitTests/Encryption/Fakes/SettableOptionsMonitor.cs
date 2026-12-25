@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Fakes;
+namespace Dewiride.Erp.BuildingBlocks.UnitTests.Encryption.Fakes;
 
 internal sealed class SettableOptionsMonitor<TOptions>(TOptions value) : IOptionsMonitor<TOptions>
 {

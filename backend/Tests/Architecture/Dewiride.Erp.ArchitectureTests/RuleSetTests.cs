@@ -1,5 +1,6 @@
 using Dewiride.Erp.ArchitectureRules;
 using Dewiride.Erp.ArchitectureRules.Rules;
+using Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 using Dewiride.Erp.Testing;
 
 namespace Dewiride.Erp.ArchitectureTests;
@@ -17,7 +18,7 @@ public sealed class RuleSetTests
 
         Assert.Equal(
             [
-                nameof(AggregateRules), nameof(ApprovalRules), nameof(ChangeRecordRules), nameof(IntegrationEventRules), nameof(JobRules), nameof(LayerRules),
+                nameof(AggregateRules), nameof(ApprovalRules), nameof(ChangeRecordRules), nameof(FieldProtectionRules), nameof(IntegrationEventRules), nameof(JobRules), nameof(LayerRules),
                 nameof(LentTableRules), nameof(ModuleBoundaryRules), nameof(ModuleCatalogRules), nameof(PersistenceRules), nameof(RequestRecordRules), nameof(SourceLayoutRules),
             ],
             missing);

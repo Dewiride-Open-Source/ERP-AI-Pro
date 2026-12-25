@@ -64,6 +64,7 @@ const operationVerbs: Readonly<Record<ChangeOperation, string>> = {
 
 const abbreviations: ReadonlyMap<string, string> = new Map([
   ["gstin", "GSTIN"],
+  ["pan", "PAN"],
   ["tan", "TAN"],
 ]);
 
@@ -74,6 +75,9 @@ const wholeNumber = /^-?\d+$/;
 const byteCount = new Intl.NumberFormat("en-IN");
 
 export const notSet = "Not set";
+
+// What the history says of a value the ERP keeps encrypted: that there was one, never which.
+export const notShown = "Not shown";
 
 export interface ChangeSentence {
   readonly actor: string;
@@ -216,6 +220,8 @@ export function valueText(
       return nonEmpty(name) ?? value;
     case "binary":
       return binaryText(value);
+    case "withheld":
+      return notShown;
     default:
       return value;
   }

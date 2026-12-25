@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
 namespace Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 
@@ -45,7 +46,7 @@ internal sealed class EnvelopeReadStream : Stream
 
     // The header, the data key and the first chunk are checked before the stream is handed out, so a damaged or foreign file
     // is refused before any byte reaches the caller; a later chunk that fails authentication throws from the read.
-    public static async Task<EnvelopeReadStream> OpenAsync(Stream source, KeyRing keys, StoredContentId expectedContentId, long expectedLength, CancellationToken cancellationToken)
+    public static async Task<EnvelopeReadStream> OpenAsync(Stream source, KeyRing<AttachmentsOptions> keys, StoredContentId expectedContentId, long expectedLength, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(keys);

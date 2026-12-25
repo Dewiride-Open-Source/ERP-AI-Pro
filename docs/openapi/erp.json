@@ -11441,7 +11441,8 @@
           "list",
           "reference",
           "id",
-          "binary"
+          "binary",
+          "withheld"
         ]
       },
       "ChooseOwnThemeRequest": {

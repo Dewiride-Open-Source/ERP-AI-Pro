@@ -3,6 +3,7 @@ using Dewiride.Erp.BuildingBlocks.Observability.Health;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing;
 using Dewiride.Erp.BuildingBlocks.Persistence.Catalog;
 using Dewiride.Erp.BuildingBlocks.Persistence.Options;
+using Dewiride.Erp.BuildingBlocks.Persistence.Protection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -37,7 +38,10 @@ public static class ModuleDbContextRegistration
         services.AddDbContext<TContext>((provider, options) =>
         {
             Configure(options, provider.GetRequiredService<IOptions<DatabaseOptions>>().Value, schema)
-                .AddInterceptors(provider.GetRequiredService<AuditingSaveChangesInterceptor>(), provider.GetRequiredService<BulkWriteGuardInterceptor>());
+                .AddInterceptors(
+                    provider.GetRequiredService<AuditingSaveChangesInterceptor>(),
+                    provider.GetRequiredService<BulkWriteGuardInterceptor>(),
+                    provider.GetRequiredService<ProtectedPropertyQueryGuard>());
             // Test hosts are built many times per process, each with its own interceptor instances, so EF Core's
             // many-internal-providers warning is expected there; the raw setting still marks a test host whose test swaps in
             // another ErpConfigurationInfo.

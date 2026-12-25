@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/Encryption/Dewiride.Erp.BuildingBlocks.Encryption/Dewiride.Erp.BuildingBlocks.Encryption.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Persistence/Dewiride.Erp.BuildingBlocks.Persistence/Dewiride.Erp.BuildingBlocks.Persistence.csproj" />
     <ProjectReference Include="../../../Hosts/Api/Dewiride.Erp.Host.Api/Dewiride.Erp.Host.Api.csproj" />
     <ProjectReference Include="../../../Hosts/Composition/Dewiride.Erp.Host.Composition/Dewiride.Erp.Host.Composition.csproj" />

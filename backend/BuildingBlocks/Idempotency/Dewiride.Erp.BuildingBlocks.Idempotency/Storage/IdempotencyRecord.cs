@@ -1,8 +1,12 @@
+using Dewiride.Erp.BuildingBlocks.Encryption.Fields;
+
 namespace Dewiride.Erp.BuildingBlocks.Idempotency.Storage;
 
 internal sealed class IdempotencyRecord
 {
     public const int FingerprintLength = 32;
+
+    public const int StoredFingerprintMaxLength = FingerprintLength + FieldProtectionFormat.MaxOverhead;
 
     public const int ContentTypeMaxLength = 256;
 
@@ -34,24 +38,18 @@ internal sealed class IdempotencyRecord
 
     public DateTimeOffset ExpiresAt { get; private set; }
 
-    public static IdempotencyRecord Start(Guid actorId, Guid key, byte[] fingerprint, DateTimeOffset now, DateTimeOffset expiresAt)
+    public static IdempotencyRecord Start(Guid actorId, Guid key, byte[] protectedFingerprint, DateTimeOffset now, DateTimeOffset expiresAt)
     {
-        ArgumentNullException.ThrowIfNull(fingerprint);
-        if (fingerprint.Length != FingerprintLength)
-        {
-            throw new ArgumentException($"A fingerprint is {FingerprintLength} bytes.", nameof(fingerprint));
-        }
+        ArgumentNullException.ThrowIfNull(protectedFingerprint);
 
         return new IdempotencyRecord
         {
             ActorId = actorId,
             Key = key,
-            Fingerprint = fingerprint,
+            Fingerprint = protectedFingerprint,
             Status = IdempotencyStatus.InProgress,
             CreatedAt = now,
             ExpiresAt = expiresAt,
         };
     }
-
-    public bool Matches(byte[] fingerprint) => Fingerprint.AsSpan().SequenceEqual(fingerprint);
 }

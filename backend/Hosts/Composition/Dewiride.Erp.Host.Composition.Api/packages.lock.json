@@ -367,6 +367,7 @@
         "dependencies": {
           "Azure.Storage.Blobs": "[12.30.2, )",
           "Dewiride.Erp.BuildingBlocks.Application": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Encryption": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )"
         }
@@ -418,6 +419,9 @@
           "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )"
         }
       },
+      "dewiride.erp.buildingblocks.encryption": {
+        "type": "Project"
+      },
       "dewiride.erp.buildingblocks.endpoints": {
         "type": "Project",
         "dependencies": {
@@ -430,6 +434,7 @@
         "type": "Project",
         "dependencies": {
           "Dewiride.Erp.BuildingBlocks.Application": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Encryption": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Endpoints": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.1, )"
@@ -487,6 +492,7 @@
         "dependencies": {
           "Dewiride.Erp.BuildingBlocks.Application": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Configuration": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Encryption": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Observability": "[1.0.0, )",
           "Microsoft.Data.SqlClient": "[8.0.0, )",
@@ -505,6 +511,7 @@
           "Dewiride.Erp.BuildingBlocks.Caching": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Configuration": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Email": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Encryption": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Idempotency": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.IntegrationEvents": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Jobs": "[1.0.0, )",

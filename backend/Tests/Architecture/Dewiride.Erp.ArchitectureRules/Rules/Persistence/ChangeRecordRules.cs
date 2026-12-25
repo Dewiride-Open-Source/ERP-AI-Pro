@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Dewiride.Erp.ArchitectureRules.Rules;
+namespace Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 
 public class ChangeRecordRules(ArchitectureScope scope) : ScopedRules(scope)
 {

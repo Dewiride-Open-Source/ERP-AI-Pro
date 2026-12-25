@@ -10,6 +10,7 @@ using Dewiride.Erp.BuildingBlocks.Attachments.Inspection;
 using Dewiride.Erp.BuildingBlocks.Attachments.Persistence;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage;
 using Dewiride.Erp.BuildingBlocks.Attachments.Telemetry;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Persistence.Queries;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ internal sealed partial class AttachmentService(
     AttachmentUploader uploader,
     IDocumentStore store,
     StoredContentVerifier verifier,
-    KeyRing keys,
+    KeyRing<AttachmentsOptions> keys,
     IActorContext actor,
     TimeProvider time,
     IOptionsMonitor<AttachmentsOptions> options,

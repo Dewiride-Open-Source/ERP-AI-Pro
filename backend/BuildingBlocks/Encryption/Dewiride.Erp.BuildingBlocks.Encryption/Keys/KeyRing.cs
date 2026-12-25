@@ -1,8 +1,9 @@
 using Microsoft.Extensions.Options;
 
-namespace Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
+namespace Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
-internal sealed class KeyRing(IOptionsMonitor<AttachmentsOptions> options)
+internal sealed class KeyRing<TOptions>(IOptionsMonitor<TOptions> options)
+    where TOptions : class, IEncryptionKeySettings
 {
     private Snapshot? _snapshot;
 
@@ -24,12 +25,12 @@ internal sealed class KeyRing(IOptionsMonitor<AttachmentsOptions> options)
                 return snapshot.Keys;
             }
 
-            var keys = EncryptionKeys.Parse(current.EncryptionKey, current.RetiredEncryptionKeys);
+            var keys = EncryptionKeys.Parse(TOptions.Source, current.EncryptionKey, current.RetiredEncryptionKeys);
             _snapshot = new Snapshot(current, keys);
 
             return keys;
         }
     }
 
-    private sealed record Snapshot(AttachmentsOptions Source, EncryptionKeySet Keys);
+    private sealed record Snapshot(TOptions Source, EncryptionKeySet Keys);
 }

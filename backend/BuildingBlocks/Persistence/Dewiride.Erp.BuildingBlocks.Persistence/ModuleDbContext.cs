@@ -1,9 +1,12 @@
+using Dewiride.Erp.BuildingBlocks.Encryption.Fields;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Dewiride.Erp.BuildingBlocks.Kernel.Monetary;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.BuildingBlocks.Persistence.Conventions;
+using Dewiride.Erp.BuildingBlocks.Persistence.Protection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace Dewiride.Erp.BuildingBlocks.Persistence;
 
@@ -13,16 +16,29 @@ public abstract class ModuleDbContext : DbContext
 
     public const int MoneyScale = 4;
 
-    protected ModuleDbContext(DbContextOptions options, string schema)
+    protected ModuleDbContext(DbContextOptions options, string schema, IFieldProtector? protector = null)
         : base(options)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(schema);
 
         Schema = schema;
+        Protector = protector;
         ChangeTracker.CascadeDeleteTiming = CascadeTiming.OnSaveChanges;
     }
 
     public string Schema { get; }
+
+    internal IFieldProtector? Protector { get; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(optionsBuilder);
+
+        if (Protector is not null)
+        {
+            optionsBuilder.ReplaceService<IModelCacheKeyFactory, ProtectedModelCacheKeyFactory>();
+        }
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -46,6 +62,6 @@ public abstract class ModuleDbContext : DbContext
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
         modelBuilder.MapChangeRecords(ownsTable: string.Equals(Schema, ChangeRecordMapping.Schema, StringComparison.Ordinal));
-        modelBuilder.ApplySoftDelete().ApplyRowVersion();
+        modelBuilder.ApplySoftDelete().ApplyRowVersion().ApplyFieldProtection(Protector);
     }
 }

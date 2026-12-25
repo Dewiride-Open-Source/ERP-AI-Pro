@@ -1,15 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 using Dewiride.Erp.BuildingBlocks.Attachments.Inspection;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
 namespace Dewiride.Erp.BuildingBlocks.Attachments;
 
-public sealed class AttachmentsOptions
+public sealed class AttachmentsOptions : IEncryptionKeySettings
 {
     public const string SectionName = "Erp:Platform:Attachments";
 
     public const long MaxSizeBytesCeiling = 100L * 1024 * 1024;
 
     public const string DefaultContainerName = "attachments";
+
+    static EncryptionKeySource IEncryptionKeySettings.Source { get; } = new(SectionName, "attachment");
 
     public string? BlobServiceUri { get; set; }
 

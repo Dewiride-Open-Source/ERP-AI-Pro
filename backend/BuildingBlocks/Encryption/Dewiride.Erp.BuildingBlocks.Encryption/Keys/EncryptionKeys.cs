@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 
-namespace Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
+namespace Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
 internal static class EncryptionKeys
 {
@@ -11,24 +11,34 @@ internal static class EncryptionKeys
 
     private const string Format = "'<key id>:<32 random bytes in base64>'";
 
-    public static EncryptionKeySet Parse(string? current, string? retired) =>
-        TryParse(current, retired, out var keys, out var problem) ? keys : throw new InvalidOperationException(problem);
+    public static EncryptionKeySet Parse(EncryptionKeySource source, string? current, string? retired) =>
+        TryParse(source, current, retired, out var keys, out var problem) ? keys : throw new InvalidOperationException(problem);
+
+    public static bool TryValidate<TSettings>(TSettings settings, [NotNullWhen(false)] out string? problem)
+        where TSettings : class, IEncryptionKeySettings
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return TryParse(TSettings.Source, settings.EncryptionKey, settings.RetiredEncryptionKeys, out _, out problem);
+    }
 
     // Messages name the setting and the key id, never the key material.
-    public static bool TryParse(string? current, string? retired, [NotNullWhen(true)] out EncryptionKeySet? keys, [NotNullWhen(false)] out string? problem)
+    public static bool TryParse(EncryptionKeySource source, string? current, string? retired, [NotNullWhen(true)] out EncryptionKeySet? keys, [NotNullWhen(false)] out string? problem)
     {
+        ArgumentNullException.ThrowIfNull(source);
+
         keys = null;
         if (string.IsNullOrWhiteSpace(current))
         {
-            problem = $"{AttachmentsOptions.SectionName}:EncryptionKey is required: set it to {Format}. It comes from the Key Vault reference " +
-                "Erp--Platform--Attachments--EncryptionKey through App Configuration, from dotnet user-secrets on a developer machine, from the environment " +
-                "variable Erp__Platform__Attachments__EncryptionKey in CI, or from the secret file /run/secrets/Erp__Platform__Attachments__EncryptionKey in a container.";
+            problem = $"{source.CurrentSetting} is required: set it to {Format}. It comes from the Key Vault reference " +
+                $"{source.SecretName} through App Configuration, from dotnet user-secrets on a developer machine, from the environment " +
+                $"variable {source.EnvironmentVariable} in CI, or from the secret file /run/secrets/{source.EnvironmentVariable} in a container.";
             return false;
         }
 
         if (!TryParseKey(current, out var currentKey))
         {
-            problem = $"{AttachmentsOptions.SectionName}:EncryptionKey is not {Format}.";
+            problem = $"{source.CurrentSetting} is not {Format}.";
             return false;
         }
 
@@ -38,7 +48,7 @@ internal static class EncryptionKeys
         {
             if (!TryParseKey(entries[index], out var retiredKey))
             {
-                problem = $"{AttachmentsOptions.SectionName}:RetiredEncryptionKeys entry {index + 1} is not {Format}; separate entries with '{ListSeparator}'.";
+                problem = $"{source.RetiredSetting} entry {index + 1} is not {Format}; separate entries with '{ListSeparator}'.";
                 return false;
             }
 
@@ -57,7 +67,7 @@ internal static class EncryptionKeys
             }
             else if (!CryptographicOperations.FixedTimeEquals(existing.Material, key.Material))
             {
-                problem = $"The attachment encryption key id '{key.Id}' names two different keys across EncryptionKey and RetiredEncryptionKeys.";
+                problem = $"The {source.Subject} encryption key id '{key.Id}' names two different keys across EncryptionKey and RetiredEncryptionKeys.";
                 return false;
             }
         }

@@ -1,4 +1,3 @@
-using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 using Dewiride.Erp.BuildingBlocks.Attachments.Hosting;
 using Dewiride.Erp.BuildingBlocks.Attachments.Options;
 using Dewiride.Erp.BuildingBlocks.Attachments.Persistence;
@@ -6,6 +5,7 @@ using Dewiride.Erp.BuildingBlocks.Attachments.Service;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage.Blob;
 using Dewiride.Erp.BuildingBlocks.Attachments.Telemetry;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 using Dewiride.Erp.BuildingBlocks.Observability.Health;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
@@ -33,7 +33,7 @@ public static class AttachmentsRegistration
             .ValidateDataAnnotations();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<AttachmentsOptions>, AttachmentsOptionsValidator>());
         builder.AddModuleDbContext<AttachmentsDbContext>(AttachmentsDbContext.SchemaName);
-        builder.Services.TryAddSingleton<KeyRing>();
+        builder.Services.TryAddSingleton<KeyRing<AttachmentsOptions>>();
         builder.Services.TryAddSingleton(AttachmentBlobClients.Create);
         builder.Services.TryAddSingleton<IDocumentStore, BlobDocumentStore>();
         builder.Services.TryAddSingleton<StoredContentVerifier>();

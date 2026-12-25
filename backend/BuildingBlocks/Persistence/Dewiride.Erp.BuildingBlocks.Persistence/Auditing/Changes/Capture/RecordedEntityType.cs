@@ -2,6 +2,7 @@ using System.Numerics;
 using System.Text.Json;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Dewiride.Erp.BuildingBlocks.Persistence.Conventions;
+using Dewiride.Erp.BuildingBlocks.Persistence.Protection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -87,6 +88,11 @@ internal sealed class RecordedEntityType
 
     private static RecordedProperty Describe(IProperty property)
     {
+        if (ProtectedPropertyConventions.PurposeOf(property) is not null)
+        {
+            return new RecordedProperty(property, PathOf(property), ChangeValueKind.Withheld, null);
+        }
+
         if (property.IsPrimitiveCollection)
         {
             return new RecordedProperty(property, PathOf(property), ChangeValueKind.List, null);

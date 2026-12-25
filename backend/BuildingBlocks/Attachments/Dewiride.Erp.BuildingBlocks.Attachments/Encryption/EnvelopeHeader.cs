@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
 namespace Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 
@@ -130,7 +131,7 @@ internal sealed class EnvelopeHeader
     }
 
     // The content id binds the header to its StoredContent row, so a blob copied under another name is refused.
-    public byte[] OpenDataKey(KeyRing keys, StoredContentId expectedContentId)
+    public byte[] OpenDataKey(KeyRing<AttachmentsOptions> keys, StoredContentId expectedContentId)
     {
         ArgumentNullException.ThrowIfNull(keys);
 

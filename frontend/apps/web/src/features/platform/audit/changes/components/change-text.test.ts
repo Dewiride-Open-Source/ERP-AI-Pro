@@ -8,6 +8,7 @@ import {
   actorText,
   changeSentence,
   notSet,
+  notShown,
   operationLabel,
   propertyLabel,
   recordHistoryLinkText,
@@ -215,6 +216,24 @@ test("valueText_EachKind_ReadsTheValueAsItsKindMeansIt", () => {
   );
   assert.equal(valueText("binary", "AQID"), "Binary data, 3 bytes");
   assert.equal(valueText("binary", "AQ=="), "Binary data, 1 byte");
+});
+
+test("shownValues_AProtectedValue_SaysOnlyThatItWasSetChangedOrRemoved", () => {
+  const pan = { property: "pan", kind: "withheld" } as const;
+
+  assert.deepEqual(shownValues("created", [value({ ...pan, after: "withheld" })]).values, [
+    { label: "PAN", value: notShown },
+  ]);
+  assert.deepEqual(
+    shownValues("updated", [
+      value({ ...pan, before: "withheld", after: "withheld" }),
+      value({ ...pan, before: "withheld" }),
+    ]).values,
+    [
+      { label: "PAN", value: notShown, was: notShown },
+      { label: "PAN", value: notSet, was: notShown },
+    ],
+  );
 });
 
 test("valueText_AReference_ShowsTheNameOfTheRecordItPointsAt", () => {

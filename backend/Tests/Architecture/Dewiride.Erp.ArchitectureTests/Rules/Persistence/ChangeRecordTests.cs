@@ -1,4 +1,4 @@
-using Dewiride.Erp.ArchitectureRules.Rules;
+using Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
@@ -7,7 +7,7 @@ using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Microsoft.EntityFrameworkCore;
 
-namespace Dewiride.Erp.ArchitectureTests.Rules;
+namespace Dewiride.Erp.ArchitectureTests.Rules.Persistence;
 
 public sealed class ChangeRecordTests(CommunityScope scope) : ChangeRecordRules(scope), IClassFixture<CommunityScope>
 {

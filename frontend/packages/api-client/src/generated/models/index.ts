@@ -7216,6 +7216,7 @@ export const ChangeValueKindObject = {
     Reference: "reference",
     Id: "id",
     Binary: "binary",
+    Withheld: "withheld",
 } as const;
 export const ClientKindObject = {
     Registered: "registered",

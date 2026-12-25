@@ -1,21 +1,22 @@
 using System.Security.Cryptography;
-using Dewiride.Erp.BuildingBlocks.Attachments;
-using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
-namespace Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Encryption;
+namespace Dewiride.Erp.BuildingBlocks.UnitTests.Encryption.Keys;
 
 public sealed class EncryptionKeysTests
 {
-    private const string CurrentSetting = $"{AttachmentsOptions.SectionName}:EncryptionKey";
+    private const string CurrentSetting = "Erp:Platform:Samples:EncryptionKey";
 
-    private const string RetiredSetting = $"{AttachmentsOptions.SectionName}:RetiredEncryptionKeys";
+    private const string RetiredSetting = "Erp:Platform:Samples:RetiredEncryptionKeys";
+
+    private static readonly EncryptionKeySource Source = new("Erp:Platform:Samples", "sample");
 
     [Fact]
     public void TryParse_ValidCurrentKey_ReturnsItsIdAndMaterialWithNoRetiredKeys()
     {
         var key = TestKeys.Create();
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(key), null, out var keys, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(key), null, out var keys, out var problem);
 
         Assert.True(parsed);
         Assert.Null(problem);
@@ -30,7 +31,7 @@ public sealed class EncryptionKeysTests
     [InlineData("ABCDEFGHIJKLMNOPQRSTUVWXYZ012345")]
     public void TryParse_KeyIdOfAllowedCharactersUpToThirtyTwo_Succeeds(string id)
     {
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(id, RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)), null, out var keys, out _);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(id, RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)), null, out var keys, out _);
 
         Assert.True(parsed);
         Assert.Equal(id, keys!.Current.Id);
@@ -44,7 +45,7 @@ public sealed class EncryptionKeysTests
     {
         var key = TestKeys.Create();
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(key) + trailing, null, out var keys, out _);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(key) + trailing, null, out var keys, out _);
 
         Assert.True(parsed);
         Assert.Equal(key.Material, keys!.Current.Material);
@@ -56,15 +57,15 @@ public sealed class EncryptionKeysTests
     [InlineData("   ")]
     public void TryParse_CurrentKeyMissing_FailsNamingTheSettingAndEverySource(string? current)
     {
-        var parsed = EncryptionKeys.TryParse(current, null, out var keys, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, current, null, out var keys, out var problem);
 
         Assert.False(parsed);
         Assert.Null(keys);
         Assert.Contains($"{CurrentSetting} is required", problem, StringComparison.Ordinal);
-        Assert.Contains("Erp--Platform--Attachments--EncryptionKey", problem, StringComparison.Ordinal);
+        Assert.Contains("Erp--Platform--Samples--EncryptionKey", problem, StringComparison.Ordinal);
         Assert.Contains("user-secrets", problem, StringComparison.Ordinal);
-        Assert.Contains("Erp__Platform__Attachments__EncryptionKey", problem, StringComparison.Ordinal);
-        Assert.Contains("/run/secrets/Erp__Platform__Attachments__EncryptionKey", problem, StringComparison.Ordinal);
+        Assert.Contains("Erp__Platform__Samples__EncryptionKey", problem, StringComparison.Ordinal);
+        Assert.Contains("/run/secrets/Erp__Platform__Samples__EncryptionKey", problem, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -77,7 +78,7 @@ public sealed class EncryptionKeysTests
     [InlineData(" padded")]
     public void TryParse_MalformedKeyId_FailsNamingTheSettingAndFormat(string id)
     {
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(id, RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)), null, out _, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(id, RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)), null, out _, out var problem);
 
         Assert.False(parsed);
         Assert.Equal($"{CurrentSetting} is not '<key id>:<32 random bytes in base64>'.", problem);
@@ -86,7 +87,7 @@ public sealed class EncryptionKeysTests
     [Fact]
     public void TryParse_NoIdSeparator_Fails()
     {
-        var parsed = EncryptionKeys.TryParse(Convert.ToBase64String(RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)), null, out _, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, Convert.ToBase64String(RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength)), null, out _, out var problem);
 
         Assert.False(parsed);
         Assert.StartsWith($"{CurrentSetting} is not ", problem, StringComparison.Ordinal);
@@ -100,7 +101,7 @@ public sealed class EncryptionKeysTests
     [InlineData(64)]
     public void TryParse_MaterialNotThirtyTwoBytes_Fails(int length)
     {
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(TestKeys.NewId(), RandomNumberGenerator.GetBytes(length)), null, out _, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(TestKeys.NewId(), RandomNumberGenerator.GetBytes(length)), null, out _, out var problem);
 
         Assert.False(parsed);
         Assert.StartsWith($"{CurrentSetting} is not ", problem, StringComparison.Ordinal);
@@ -109,7 +110,7 @@ public sealed class EncryptionKeysTests
     [Fact]
     public void TryParse_MaterialNotBase64_Fails()
     {
-        var parsed = EncryptionKeys.TryParse($"{TestKeys.NewId()}:not*base64*material*of*any*kind!", null, out _, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, $"{TestKeys.NewId()}:not*base64*material*of*any*kind!", null, out _, out var problem);
 
         Assert.False(parsed);
         Assert.StartsWith($"{CurrentSetting} is not ", problem, StringComparison.Ordinal);
@@ -121,7 +122,7 @@ public sealed class EncryptionKeysTests
         var current = TestKeys.Create();
         var retired = new[] { TestKeys.Create(), TestKeys.Create(), TestKeys.Create() };
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(current), TestKeys.RetiredSetting(retired), out var keys, out _);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(current), TestKeys.RetiredSetting(retired), out var keys, out _);
 
         Assert.True(parsed);
         Assert.Equal(retired.Select(key => key.Id), keys!.Retired.Select(key => key.Id));
@@ -135,7 +136,7 @@ public sealed class EncryptionKeysTests
         var first = TestKeys.Create();
         var second = TestKeys.Create();
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(TestKeys.Create()), $";{TestKeys.Setting(first)};; ;  {TestKeys.Setting(second)}  ;", out var keys, out _);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(TestKeys.Create()), $";{TestKeys.Setting(first)};; ;  {TestKeys.Setting(second)}  ;", out var keys, out _);
 
         Assert.True(parsed);
         Assert.Equal([first.Id, second.Id], keys!.Retired.Select(key => key.Id));
@@ -150,7 +151,7 @@ public sealed class EncryptionKeysTests
         var entries = Enumerable.Range(1, 3)
             .Select(index => index == position ? $"bad id:{Convert.ToBase64String(RandomNumberGenerator.GetBytes(EncryptionKey.MaterialLength))}" : TestKeys.Setting(TestKeys.Create()));
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(TestKeys.Create()), string.Join(EncryptionKeys.ListSeparator, entries), out var keys, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(TestKeys.Create()), string.Join(EncryptionKeys.ListSeparator, entries), out var keys, out var problem);
 
         Assert.False(parsed);
         Assert.Null(keys);
@@ -162,10 +163,10 @@ public sealed class EncryptionKeysTests
     {
         var current = TestKeys.Create();
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(current), TestKeys.RetiredSetting(TestKeys.Create(), TestKeys.Create(current.Id)), out _, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(current), TestKeys.RetiredSetting(TestKeys.Create(), TestKeys.Create(current.Id)), out _, out var problem);
 
         Assert.False(parsed);
-        Assert.Equal($"The attachment encryption key id '{current.Id}' names two different keys across EncryptionKey and RetiredEncryptionKeys.", problem);
+        Assert.Equal($"The sample encryption key id '{current.Id}' names two different keys across EncryptionKey and RetiredEncryptionKeys.", problem);
     }
 
     [Fact]
@@ -174,7 +175,7 @@ public sealed class EncryptionKeysTests
         var current = TestKeys.Create();
         var retired = TestKeys.Create();
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(current), TestKeys.RetiredSetting(retired, current), out var keys, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(current), TestKeys.RetiredSetting(retired, current), out var keys, out var problem);
 
         Assert.True(parsed, problem);
         Assert.Equal(current.Id, keys!.Current.Id);
@@ -186,7 +187,7 @@ public sealed class EncryptionKeysTests
     {
         var retired = TestKeys.Create();
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(TestKeys.Create()), TestKeys.RetiredSetting(retired, TestKeys.Create(retired.Id)), out _, out var problem);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(TestKeys.Create()), TestKeys.RetiredSetting(retired, TestKeys.Create(retired.Id)), out _, out var problem);
 
         Assert.False(parsed);
         Assert.Contains($"'{retired.Id}'", problem, StringComparison.Ordinal);
@@ -198,7 +199,7 @@ public sealed class EncryptionKeysTests
         var current = TestKeys.Create("rotation-a");
         var retired = TestKeys.Create("Rotation-A");
 
-        var parsed = EncryptionKeys.TryParse(TestKeys.Setting(current), TestKeys.Setting(retired), out var keys, out _);
+        var parsed = EncryptionKeys.TryParse(Source, TestKeys.Setting(current), TestKeys.Setting(retired), out var keys, out _);
 
         Assert.True(parsed);
         Assert.Same(keys!.Retired[0], keys.Find("Rotation-A"));
@@ -221,7 +222,7 @@ public sealed class EncryptionKeysTests
 
         foreach (var (currentValue, retiredValue) in failures)
         {
-            Assert.False(EncryptionKeys.TryParse(currentValue, retiredValue, out _, out var problem));
+            Assert.False(EncryptionKeys.TryParse(Source, currentValue, retiredValue, out _, out var problem));
             Assert.DoesNotContain(Convert.ToBase64String(current.Material), problem, StringComparison.Ordinal);
             Assert.DoesNotContain(Convert.ToBase64String(retired.Material), problem, StringComparison.Ordinal);
             Assert.DoesNotContain(shortMaterial, problem, StringComparison.Ordinal);
@@ -234,7 +235,7 @@ public sealed class EncryptionKeysTests
         var current = TestKeys.Create();
         var retired = TestKeys.Create();
 
-        var keys = EncryptionKeys.Parse(TestKeys.Setting(current), TestKeys.Setting(retired));
+        var keys = EncryptionKeys.Parse(Source, TestKeys.Setting(current), TestKeys.Setting(retired));
 
         Assert.Equal(current.Id, keys.Current.Id);
         Assert.Equal(retired.Material, keys.Find(retired.Id)!.Material);
@@ -243,7 +244,7 @@ public sealed class EncryptionKeysTests
     [Fact]
     public void Parse_Invalid_ThrowsWithTheProblemAsTheMessage()
     {
-        var exception = Assert.Throws<InvalidOperationException>(() => EncryptionKeys.Parse(null, null));
+        var exception = Assert.Throws<InvalidOperationException>(() => EncryptionKeys.Parse(Source, null, null));
 
         Assert.StartsWith($"{CurrentSetting} is required", exception.Message, StringComparison.Ordinal);
     }

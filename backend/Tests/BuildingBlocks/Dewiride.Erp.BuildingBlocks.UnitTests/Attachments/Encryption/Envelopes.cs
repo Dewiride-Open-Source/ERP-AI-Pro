@@ -2,7 +2,9 @@ using System.Security.Cryptography;
 using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
 using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
-using Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Fakes;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
+using Dewiride.Erp.BuildingBlocks.UnitTests.Encryption.Fakes;
+using Dewiride.Erp.BuildingBlocks.UnitTests.Encryption.Keys;
 
 namespace Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Encryption;
 
@@ -34,17 +36,17 @@ internal static class Envelopes
         return destination.ToArray();
     }
 
-    public static KeyRing Ring(EncryptionKey current, params EncryptionKey[] retired) =>
+    public static KeyRing<AttachmentsOptions> Ring(EncryptionKey current, params EncryptionKey[] retired) =>
         new(new SettableOptionsMonitor<AttachmentsOptions>(new AttachmentsOptions
         {
             EncryptionKey = TestKeys.Setting(current),
             RetiredEncryptionKeys = TestKeys.RetiredSetting(retired),
         }));
 
-    public static Task<EnvelopeReadStream> OpenAsync(byte[] envelope, KeyRing keys, StoredContentId contentId, long length, CancellationToken cancellationToken) =>
+    public static Task<EnvelopeReadStream> OpenAsync(byte[] envelope, KeyRing<AttachmentsOptions> keys, StoredContentId contentId, long length, CancellationToken cancellationToken) =>
         EnvelopeReadStream.OpenAsync(new MemoryStream(envelope), keys, contentId, length, cancellationToken);
 
-    public static async Task<byte[]> OpenAndReadAsync(byte[] envelope, KeyRing keys, StoredContentId contentId, long length, CancellationToken cancellationToken)
+    public static async Task<byte[]> OpenAndReadAsync(byte[] envelope, KeyRing<AttachmentsOptions> keys, StoredContentId contentId, long length, CancellationToken cancellationToken)
     {
         await using var stream = await OpenAsync(envelope, keys, contentId, length, cancellationToken);
         using var output = new MemoryStream();

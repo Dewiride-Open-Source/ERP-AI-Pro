@@ -6,6 +6,7 @@ using Dewiride.Erp.BuildingBlocks.Application.Queries.Paging;
 using Dewiride.Erp.BuildingBlocks.Auditing.Changes;
 using Dewiride.Erp.BuildingBlocks.Auditing.Persistence;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Sample;
+using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Sample.Payees;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Microsoft.Extensions.Time.Testing;
@@ -268,6 +269,38 @@ public sealed class ChangeHistoryTests(SampleDatabase database) : IClassFixture<
     }
 
     [Fact]
+    public async Task ListAsyncAndExportAsync_ProtectedValueSetChangedAndRemoved_SayThatThereWasOneNeverWhich()
+    {
+        var id = SamplePayeeId.Create();
+        await using (var context = database.CreateContext())
+        {
+            var payee = new SamplePayee(id, "Payee", "ABCPE1234F", accountNumber: null);
+            context.Payees.Add(payee);
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+            foreach (var accountNumber in new[] { "50100123456789", "919010012345678", null })
+            {
+                database.Clock.Advance(TimeSpan.FromMinutes(1));
+                payee.PayInto(accountNumber);
+                await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+            }
+        }
+
+        var listed = await ListAsync(sort: "occurredAt:asc", filter: $"subjectId:eq:{id.Value}");
+        await using var scope = database.CreateScope();
+        var export = await ExportAsync(scope, $"subjectId:eq:{id.Value}");
+
+        ChangedValueDetails[][] expected =
+        [
+            [Withheld("accountNumber", null, null), new("name", ChangeValueKind.Text, null, "Payee", null, null, null), Withheld("pan", null, "withheld")],
+            [Withheld("accountNumber", null, "withheld")],
+            [Withheld("accountNumber", "withheld", "withheld")],
+            [Withheld("accountNumber", "withheld", null)],
+        ];
+        Assert.Equal(expected, listed.Value.Items.Select(record => record.Changes));
+        Assert.Equal(expected, (await ReadAllAsync(export.Value)).Select(record => record.Changes));
+    }
+
+    [Fact]
     public async Task ExportAsync_FilterOutsideTheAllowList_IsRefusedAsAnInvalidField()
     {
         await using var scope = database.CreateScope();
@@ -296,6 +329,8 @@ public sealed class ChangeHistoryTests(SampleDatabase database) : IClassFixture<
             subjectId,
             changes,
             valueCount);
+
+    private static ChangedValueDetails Withheld(string property, string? before, string? after) => new(property, ChangeValueKind.Withheld, before, after, null, null, null);
 
     private static string Values(params string[] entries) => $"[{string.Join(',', entries)}]";
 

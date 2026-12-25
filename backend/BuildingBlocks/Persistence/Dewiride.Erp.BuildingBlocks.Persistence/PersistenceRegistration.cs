@@ -1,10 +1,12 @@
 using Dewiride.Erp.BuildingBlocks.Application.Actors;
 using Dewiride.Erp.BuildingBlocks.Application.Origins;
 using Dewiride.Erp.BuildingBlocks.Application.Pipeline;
+using Dewiride.Erp.BuildingBlocks.Encryption;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing;
 using Dewiride.Erp.BuildingBlocks.Persistence.Catalog;
 using Dewiride.Erp.BuildingBlocks.Persistence.Migrations;
 using Dewiride.Erp.BuildingBlocks.Persistence.Options;
+using Dewiride.Erp.BuildingBlocks.Persistence.Protection;
 using Dewiride.Erp.BuildingBlocks.Persistence.Seeding;
 using Dewiride.Erp.BuildingBlocks.Persistence.Telemetry;
 using Dewiride.Erp.BuildingBlocks.Persistence.UnitOfWork;
@@ -31,6 +33,7 @@ public static class PersistenceRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.AddErpFieldProtectionCore();
         services.AddOptions<DatabaseOptions>()
             .BindConfiguration(DatabaseOptions.SectionName)
             .ValidateDataAnnotations()
@@ -44,6 +47,7 @@ public static class PersistenceRegistration
         services.TryAddScoped<IRequestOrigin, SystemRequestOrigin>();
         services.TryAddScoped<AuditingSaveChangesInterceptor>();
         services.TryAddSingleton<BulkWriteGuardInterceptor>();
+        services.TryAddSingleton<ProtectedPropertyQueryGuard>();
         services.AddApplicationPipeline();
         services.TryAddScoped<UnitOfWorkSignal>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPipelineStep, UnitOfWorkStep>());

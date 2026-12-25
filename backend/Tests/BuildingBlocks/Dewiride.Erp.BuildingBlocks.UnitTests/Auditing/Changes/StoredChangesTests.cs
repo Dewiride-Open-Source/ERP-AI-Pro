@@ -78,6 +78,7 @@ public sealed class StoredChangesTests
     [InlineData("reference", ChangeValueKind.Reference)]
     [InlineData("id", ChangeValueKind.Id)]
     [InlineData("binary", ChangeValueKind.Binary)]
+    [InlineData("withheld", ChangeValueKind.Withheld)]
     public void Parse_Kind_IsReadFromItsCamelCaseName(string stored, ChangeValueKind expected)
     {
         var value = Assert.Single(StoredChanges.Parse($$"""[{"property":"field","kind":"{{stored}}","after":null}]"""));

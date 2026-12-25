@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 
-namespace Dewiride.Erp.BuildingBlocks.UnitTests.Attachments.Encryption;
+namespace Dewiride.Erp.BuildingBlocks.UnitTests.Encryption.Keys;
 
 internal static class TestKeys
 {

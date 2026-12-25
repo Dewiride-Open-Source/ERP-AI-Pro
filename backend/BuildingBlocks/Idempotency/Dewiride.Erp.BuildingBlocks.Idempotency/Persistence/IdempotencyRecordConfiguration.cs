@@ -10,7 +10,7 @@ internal sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<
     {
         builder.ToTable("IdempotencyKeys");
         builder.HasKey(r => new { r.ActorId, r.Key });
-        builder.Property(r => r.Fingerprint).HasMaxLength(IdempotencyRecord.FingerprintLength).IsFixedLength();
+        builder.Property(r => r.Fingerprint).HasMaxLength(IdempotencyRecord.StoredFingerprintMaxLength);
         builder.Property(r => r.Status).HasConversion<byte>();
         builder.Property(r => r.ContentType).HasMaxLength(IdempotencyRecord.ContentTypeMaxLength);
         builder.Property(r => r.Location).HasMaxLength(IdempotencyRecord.LocationMaxLength);

@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
-using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 using Dewiride.Erp.BuildingBlocks.Attachments.Inspection;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 using Microsoft.Extensions.Options;
 
 namespace Dewiride.Erp.BuildingBlocks.Attachments.Options;
@@ -33,7 +33,7 @@ internal sealed partial class AttachmentsOptionsValidator : IValidateOptions<Att
             failures.Add($"{Section}:UploadReservationLifetime must be at least twice {Section}:TransferTimeout, so an upload still in progress is never swept.");
         }
 
-        if (!EncryptionKeys.TryParse(options.EncryptionKey, options.RetiredEncryptionKeys, out _, out var keyProblem))
+        if (!EncryptionKeys.TryValidate(options, out var keyProblem))
         {
             failures.Add(keyProblem);
         }

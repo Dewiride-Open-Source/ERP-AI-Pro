@@ -1,11 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
 using Dewiride.Erp.BuildingBlocks.Application.Actors;
+using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
-using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 using Dewiride.Erp.BuildingBlocks.Attachments.Service;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage.Blob;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Attachments.Fakes;
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Sample;
 using Dewiride.Erp.Testing;
@@ -47,7 +48,7 @@ public sealed class AttachmentUploadTests(ErpApiFactory factory) : IClassFixture
         Assert.Equal(AttachmentScanStatus.NotScanned, attachment.ScanStatus);
         Assert.Equal(sha256, attachment.Content.Sha256);
         Assert.Equal(plaintext.Length, attachment.Content.Length);
-        Assert.Equal(factory.Services.GetRequiredService<KeyRing>().Current.Id, attachment.Content.KeyId);
+        Assert.Equal(factory.Services.GetRequiredService<KeyRing<AttachmentsOptions>>().Current.Id, attachment.Content.KeyId);
         Assert.False(await factory.QueryAsync((context, cancellationToken) => context.UploadReservations.AnyAsync(r => r.ContentId == attachment.ContentId, cancellationToken)));
         Assert.Equal(
             new AttachmentDetails(attachment.Id, attachment.FileName, TestFiles.TextType, plaintext.Length, Convert.ToHexStringLower(sha256), AttachmentScanStatus.NotScanned, attachment.CreatedAt, ActorIds.System),

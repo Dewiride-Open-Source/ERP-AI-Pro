@@ -6,6 +6,7 @@ using Dewiride.Erp.Testing.Authentication;
 using Dewiride.Erp.Testing.Authentication.BearerTokens;
 using Dewiride.Erp.Testing.Blob;
 using Dewiride.Erp.Testing.Deployment;
+using Dewiride.Erp.Testing.Encryption;
 using Dewiride.Erp.Testing.Graph;
 using Dewiride.Erp.Testing.Jobs;
 using Dewiride.Erp.Testing.Sql;
@@ -235,6 +236,7 @@ public abstract class ApiFactory<TEntryPoint, TSelf> : WebApplicationFactory<TEn
             builder.UseSetting(ErpApiFactory.AttachmentsEncryptionKeyKey, BlobTestContainer.EncryptionKey);
         }
 
+        UseSettingUnlessSupplied(builder, TestFieldProtection.EncryptionKeyKey, TestFieldProtection.EncryptionKey);
         UseSettingUnlessSupplied(builder, ErpApiFactory.IdentityTenantIdKey, TestIdentityProvider.TenantId);
         UseSettingUnlessSupplied(builder, ErpApiFactory.IdentityClientIdKey, TestIdentityProvider.ClientId);
         UseSettingUnlessSupplied(builder, ErpApiFactory.IdentityWebOriginKey, TestIdentityProvider.WebOrigin);

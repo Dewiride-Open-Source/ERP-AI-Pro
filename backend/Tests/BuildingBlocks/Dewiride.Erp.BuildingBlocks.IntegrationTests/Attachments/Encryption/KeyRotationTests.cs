@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
-using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 using Dewiride.Erp.BuildingBlocks.Attachments.Service;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 using Dewiride.Erp.Testing;
 using Microsoft.EntityFrameworkCore;
 

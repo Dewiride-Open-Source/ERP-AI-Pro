@@ -1,5 +1,5 @@
-using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage.Blob;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -11,7 +11,7 @@ namespace Dewiride.Erp.BuildingBlocks.Attachments.Hosting;
 // encryption key.
 internal sealed partial class AttachmentStorageInitializer(
     IOptions<AttachmentsOptions> options,
-    KeyRing keys,
+    KeyRing<AttachmentsOptions> keys,
     AttachmentBlobClients clients,
     ILogger<AttachmentStorageInitializer> logger) : IHostedService
 {

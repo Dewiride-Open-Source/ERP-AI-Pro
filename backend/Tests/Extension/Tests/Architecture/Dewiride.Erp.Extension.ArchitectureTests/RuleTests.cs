@@ -1,4 +1,5 @@
 using Dewiride.Erp.ArchitectureRules.Rules;
+using Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 
 namespace Dewiride.Erp.Extension.ArchitectureTests;
 
@@ -7,6 +8,8 @@ public sealed class AggregateTests(ExtensionScope scope) : AggregateRules(scope)
 public sealed class ApprovalTests(ExtensionScope scope) : ApprovalRules(scope), IClassFixture<ExtensionScope>;
 
 public sealed class ChangeRecordTests(ExtensionScope scope) : ChangeRecordRules(scope), IClassFixture<ExtensionScope>;
+
+public sealed class FieldProtectionTests(ExtensionScope scope) : FieldProtectionRules(scope), IClassFixture<ExtensionScope>;
 
 public sealed class IntegrationEventTests(ExtensionScope scope) : IntegrationEventRules(scope), IClassFixture<ExtensionScope>;
 

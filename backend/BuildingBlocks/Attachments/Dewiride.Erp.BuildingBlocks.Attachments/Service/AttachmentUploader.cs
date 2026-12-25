@@ -8,6 +8,7 @@ using Dewiride.Erp.BuildingBlocks.Attachments.Persistence;
 using Dewiride.Erp.BuildingBlocks.Attachments.Scanning;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage;
 using Dewiride.Erp.BuildingBlocks.Attachments.Telemetry;
+using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -22,7 +23,7 @@ internal sealed partial class AttachmentUploader(
     AttachmentsDbContext context,
     IDocumentStore store,
     StoredContentVerifier verifier,
-    KeyRing keys,
+    KeyRing<AttachmentsOptions> keys,
     IActorContext actor,
     TimeProvider time,
     IOptionsMonitor<AttachmentsOptions> options,

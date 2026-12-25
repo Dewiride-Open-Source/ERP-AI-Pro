@@ -1,11 +1,19 @@
+using System.Security.Cryptography;
+using Dewiride.Erp.BuildingBlocks.Encryption.Fields;
 using Dewiride.Erp.BuildingBlocks.Idempotency.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace Dewiride.Erp.BuildingBlocks.Idempotency.Storage;
 
-internal sealed class SqlIdempotencyStore(IdempotencyDbContext context) : IIdempotencyStore
+// The body of a response may show what the request sent, and a fingerprint could be matched by trying every number a request
+// may hold, so the database keeps both protected.
+internal sealed class SqlIdempotencyStore(IdempotencyDbContext context, IFieldProtector protector) : IIdempotencyStore
 {
+    public const string FingerprintPurpose = "platform.idempotency.keys.fingerprint";
+
+    public const string BodyPurpose = "platform.idempotency.keys.body";
+
     private const int UniqueIndexViolation = 2601;
 
     private const int UniqueConstraintViolation = 2627;
@@ -15,6 +23,7 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context) : IIdemp
     public async Task<BeginOutcome> BeginAsync(Guid actorId, Guid key, byte[] fingerprint, DateTimeOffset now, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(fingerprint);
+        ArgumentOutOfRangeException.ThrowIfNotEqual(fingerprint.Length, IdempotencyRecord.FingerprintLength, nameof(fingerprint));
 
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
@@ -35,12 +44,12 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context) : IIdemp
                 continue;
             }
 
-            if (!existing.Matches(fingerprint))
+            if (!CryptographicOperations.FixedTimeEquals(protector.Unprotect(existing.Fingerprint, FingerprintPurpose), fingerprint))
             {
-                return new BeginOutcome(BeginState.FingerprintMismatch, existing);
+                return new BeginOutcome(BeginState.FingerprintMismatch);
             }
 
-            return new BeginOutcome(existing.Status == IdempotencyStatus.Completed ? BeginState.Completed : BeginState.InProgress, existing);
+            return existing.Status == IdempotencyStatus.Completed ? new BeginOutcome(BeginState.Completed, ResponseOf(existing)) : new BeginOutcome(BeginState.InProgress);
         }
 
         throw new InvalidOperationException($"Idempotency key {key} for actor {actorId} could not be claimed after {MaxAttempts} attempts.");
@@ -50,6 +59,8 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context) : IIdemp
     {
         ArgumentNullException.ThrowIfNull(response);
 
+        var protectedBody = response.Body is null ? null : protector.Protect(response.Body, BodyPurpose);
+
         return context.Records
             .Where(r => r.ActorId == actorId && r.Key == key && r.Status == IdempotencyStatus.InProgress)
             .ExecuteUpdateAsync(
@@ -58,7 +69,7 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context) : IIdemp
                     .SetProperty(r => r.StatusCode, response.StatusCode)
                     .SetProperty(r => r.ContentType, response.ContentType)
                     .SetProperty(r => r.Location, response.Location)
-                    .SetProperty(r => r.Body, response.Body)
+                    .SetProperty(r => r.Body, protectedBody)
                     .SetProperty(r => r.CompletedAt, now),
                 cancellationToken);
     }
@@ -71,9 +82,12 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context) : IIdemp
     public Task<int> DeleteExpiredAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
         context.Records.Where(r => r.ExpiresAt <= now).ExecuteDeleteAsync(cancellationToken);
 
+    private StoredResponse ResponseOf(IdempotencyRecord record) =>
+        new(record.StatusCode!.Value, record.ContentType, record.Location, record.Body is null ? null : protector.Unprotect(record.Body, BodyPurpose));
+
     private async Task<bool> TryInsertAsync(Guid actorId, Guid key, byte[] fingerprint, DateTimeOffset now, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
-        var record = IdempotencyRecord.Start(actorId, key, fingerprint, now, expiresAt);
+        var record = IdempotencyRecord.Start(actorId, key, protector.Protect(fingerprint, FingerprintPurpose), now, expiresAt);
         context.Records.Add(record);
         try
         {

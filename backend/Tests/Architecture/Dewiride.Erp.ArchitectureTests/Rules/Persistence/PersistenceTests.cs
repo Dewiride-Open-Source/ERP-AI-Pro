@@ -1,7 +1,7 @@
-using Dewiride.Erp.ArchitectureRules.Rules;
+using Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
 
-namespace Dewiride.Erp.ArchitectureTests.Rules;
+namespace Dewiride.Erp.ArchitectureTests.Rules.Persistence;
 
 public sealed class PersistenceTests(CommunityScope scope) : PersistenceRules(scope), IClassFixture<CommunityScope>
 {
