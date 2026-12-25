@@ -3,12 +3,10 @@ import { z } from "zod";
 
 import { formMessages } from "@/shared/forms/errors/form-messages";
 import type { ProblemMessages } from "@/shared/forms/errors/problem-to-form-state";
-import { optionalPhoneNumber } from "@/shared/forms/schemas/contact-details";
+import { emailMaxLength, optionalPhoneNumber } from "@/shared/forms/schemas/contact-details";
 import { calendarDateSchema, optionalInput, requiredText } from "@/shared/forms/schemas/field-schemas";
 
 export const displayNameMaxLength = 256;
-
-export const workEmailMaxLength = 254;
 
 export const employeeCodeMaxLength = 32;
 
@@ -56,7 +54,7 @@ export const recordVersionSchema = z
 
 export const registerPersonSchema = z.object({
   displayName: requiredText(displayNameMaxLength, { required: nameMissing }),
-  workEmail: requiredText(workEmailMaxLength, { required: workEmailMissing })
+  workEmail: requiredText(emailMaxLength, { required: workEmailMissing })
     .toLowerCase()
     .pipe(z.email({ error: workEmailMalformed })),
   employeeCode: employeeCodeSchema,

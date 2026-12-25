@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import {
   addClient,
   clientApi,
+  findClients,
   overseasClient,
   readClient,
   registeredClient,
@@ -152,8 +153,17 @@ test.describe("adding and changing clients", () => {
           expect(saves.count(), "Server Function calls").toBe(0);
           await capture("new-client-refused-in-the-browser");
 
+          await newPage.kindChoice("Client outside India").click();
+          await expect(newPage.postalCode, "the box that asked for a PIN code").not.toHaveAttribute(
+            "aria-invalid",
+          );
+          await expect(newPage.fieldOf(newPage.postalCode)).not.toContainText("Enter the PIN code.");
+          await newPage.kindChoice("Business in India with a GST number").click();
+
           await newPage.gstin.fill(taken);
           await expect(newPage.state, "the State the GST number starts with").toHaveValue("27 Maharashtra");
+          await expect(newPage.state).not.toBeEditable();
+          await expect(newPage.fieldOf(newPage.state).getByRole("button")).toHaveCount(0);
           await newPage.legalName.fill(name);
           await newPage.tradeName.fill("Residency Works");
           await newPage.addressLine1.fill("14 Residency Road");
@@ -275,6 +285,7 @@ test.describe("adding and changing clients", () => {
           await newPage.city.fill("Mumbai");
           await newPage.pinCode.fill("040002");
           await newPage.save.click();
+          await expect(newPage.state, "the first wrong box a person meets").toBeFocused();
           await expect(newPage.fieldOf(newPage.state)).toContainText("Choose the State or Union Territory.");
           await expect(newPage.fieldOf(newPage.pinCode)).toContainText(
             "Enter a 6-digit PIN code that does not start with 0.",
@@ -348,6 +359,9 @@ test.describe("adding and changing clients", () => {
           );
 
           await editPage.kindChoice("Business in India with a GST number").click();
+          await editPage.save.click();
+          await expect(editPage.gstin, "the first wrong box a person meets").toBeFocused();
+          await expect(editPage.fieldOf(editPage.gstin)).toContainText("Enter the GSTIN.");
           await editPage.gstin.fill(gstin);
           await editPage.addressLine1.fill("22 Barakhamba Road");
           await editPage.city.fill("New Delhi");
@@ -376,7 +390,7 @@ test.describe("adding and changing clients", () => {
           await editPage.save.click();
           await expect(editPage.summary).toBeFocused();
           await expect(editPage.summary).toContainText(
-            "Someone else changed this client after the page was loaded. Reload the page, then make your changes again.",
+            "Someone else changed this client after the page was loaded, or another client is being saved right now. Try once more; if this message comes back, reload the page and make your changes again.",
           );
           await capture("edit-client-changed-elsewhere");
           expect((await readClient(api, id)).paymentDays, "the change made elsewhere kept").toBe(60);
@@ -386,6 +400,63 @@ test.describe("adding and changing clients", () => {
       });
     });
   }
+
+  test("says that no State has the code a GST number starts with, and refuses its client", async ({
+    page,
+    api,
+  }) => {
+    const newPage = new NewClientPage(page);
+    const prefix = uniquePrefix("clients");
+    try {
+      await newPage.goto();
+      await newPage.gstin.fill(uniqueGstin("72"));
+      await expect(newPage.state).toHaveValue("72 (no State has this code)");
+      await newPage.legalName.fill(`${prefix} Private Limited`);
+      await newPage.addressLine1.fill("14 Residency Road");
+      await newPage.city.fill("Bengaluru");
+      await newPage.pinCode.fill("560025");
+      await newPage.save.click();
+      await expect(newPage.fieldOf(newPage.gstin)).toContainText(
+        "The first two digits of the GSTIN are the GST code of no State or Union Territory today.",
+      );
+      expect(await findClients(api, prefix), "the clients added").toEqual([]);
+    } finally {
+      await removeClients(api, prefix);
+    }
+  });
+
+  test("keeps the optional details of a client when something else is changed", async ({ page, api }) => {
+    const shell = new AppShell(page);
+    const clientPage = new ClientPage(page);
+    const editPage = new EditClientPage(page);
+    const prefix = uniquePrefix("clients");
+    const name = `${prefix} Private Limited`;
+    const optional = {
+      tradeName: "Residency Works",
+      addressLine2: "Third floor",
+      invoiceEmail: "accounts@example.com",
+      phoneNumber: "+918022223333",
+      tan: "BLRA12345B",
+    };
+    try {
+      const { id } = await addClient(api, registeredClient(name, optional));
+
+      await editPage.goto(id);
+      await expect(editPage.tradeName).toHaveValue(optional.tradeName);
+      await expect(editPage.addressLine2).toHaveValue(optional.addressLine2);
+      await expect(editPage.email).toHaveValue(optional.invoiceEmail);
+      await expect(editPage.phone).toHaveValue(optional.phoneNumber);
+      await expect(editPage.tan).toHaveValue(optional.tan);
+      await editPage.paymentDays.fill("60");
+      await editPage.save.click();
+      await expect(shell.toast(`Saved the details of ${name}.`)).toBeVisible();
+      await expect(clientPage.detail("Payment due")).toHaveText("60 days after the invoice date");
+
+      expect(await readClient(api, id)).toMatchObject({ ...optional, paymentDays: 60 });
+    } finally {
+      await removeClients(api, prefix);
+    }
+  });
 
   test("Cancel leaves the add page for the list and the edit page for the client, saving nothing", async ({
     page,

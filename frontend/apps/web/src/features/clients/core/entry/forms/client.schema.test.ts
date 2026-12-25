@@ -150,7 +150,9 @@ test("newClientSchema_AMalformedPinCode_IsRefused", () => {
 });
 
 test("newClientSchema_AMalformedPostalCodeAbroad_IsRefused", () => {
-  assert.equal(newClientSchema.parse({ ...overseas, postalCode: " SW1A 1AA " }).postalCode, "SW1A 1AA");
+  for (const postalCode of [" SW1A 1AA ", "SW1A\u00a01AA", "SW1A \t 1AA"]) {
+    assert.equal(newClientSchema.parse({ ...overseas, postalCode }).postalCode, "SW1A 1AA");
+  }
   assert.deepEqual(messagesOf({ ...overseas, postalCode: "SW1A_1AA" }), {
     postalCode: ["Use letters, digits, spaces and hyphens."],
   });
@@ -204,27 +206,37 @@ test("newClientSchema_AnUnknownKindOrAMissingBox_IsRefused", () => {
   assert.deepEqual(messagesOf({ ...registered, city: undefined }), { city: [formMessages.pageOutOfDate] });
 });
 
-test("changeClientValues_AClientInIndia_LeavesItsCountryAndCurrencyBoxesEmpty", () => {
+test("changeClientValues_AClientInIndia_FillsEveryBoxItHasAndLeavesItsCountryAndCurrencyEmpty", () => {
   const values = changeClientValues({
     id: recordId,
     kind: "registered",
     gstin: "27AAPFU0939F1ZV",
     legalName: "Meridian Textiles Private Limited",
+    tradeName: "Meridian",
     addressLine1: "14 Mill Road",
+    addressLine2: "Second floor",
     city: "Mumbai",
     stateCode: "27",
     postalCode: "400013",
     countryCode: "IN",
+    invoiceEmail: "accounts@example.com",
+    phoneNumber: "+912223456789",
     currency: "INR",
     paymentDays: 0,
+    tan: "MUMM12345B",
     version: "AAAAAAAAB9E=",
   });
 
   assert.deepEqual(values, {
     ...registered,
     id: recordId,
+    tradeName: "Meridian",
+    addressLine2: "Second floor",
     stateCode: "27",
+    invoiceEmail: "accounts@example.com",
+    phoneNumber: "+912223456789",
     paymentDays: "0",
+    tan: "MUMM12345B",
     version: "AAAAAAAAB9E=",
   });
 });

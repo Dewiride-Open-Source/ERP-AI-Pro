@@ -38,6 +38,11 @@ const branches: readonly ComboboxOption[] = [
   { value: "pune", label: "Pune" },
 ];
 
+const regions: readonly ComboboxOption[] = [
+  { value: "south", label: "South" },
+  { value: "west", label: "West" },
+];
+
 const suppliers: readonly ComboboxOption[] = [
   { value: "globex", label: "Globex Cloud Services" },
   { value: "initech", label: "Initech Software" },
@@ -118,6 +123,22 @@ export function ComboboxSpecimen() {
               onValueChange={() => undefined}
               emptyMessage="No branch matches."
               disabled
+            />
+          )}
+        </FormField>
+        <FormField
+          id="ks-forms-region"
+          label="Region"
+          description="Follows from the branch, so it is shown and not chosen."
+        >
+          {(frame) => (
+            <Combobox
+              {...frame}
+              options={regions}
+              value="south"
+              onValueChange={() => undefined}
+              emptyMessage="No region matches."
+              readOnly
             />
           )}
         </FormField>

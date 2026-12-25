@@ -133,9 +133,8 @@ export function indianStateOptions(
     value,
     (code) => {
       const latest = latestEntry(states, code);
-      return latest === undefined
-        ? undefined
-        : `${code} ${latest.name} (not in force on ${displayDate(day)})`;
+      if (latest !== undefined) return `${code} ${latest.name} (not in force on ${displayDate(day)})`;
+      return list.status === "read" ? `${code} (no State has this code)` : undefined;
     },
   );
 }

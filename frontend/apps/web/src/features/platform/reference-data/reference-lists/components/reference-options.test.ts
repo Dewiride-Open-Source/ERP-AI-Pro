@@ -215,10 +215,10 @@ test("indianStateOptions_ChosenCodeOutOfForceOnTheDate_StaysChosenUnderItsLatest
   });
 });
 
-test("indianStateOptions_ChosenCodeNoEntryNames_StaysChosenUnderItsCode", () => {
+test("indianStateOptions_ChosenCodeNoEntryNames_StaysChosenAndSaysWhetherTheListCouldBeRead", () => {
   assert.deepEqual(indianStateOptions(states, null, today, "99")[0], {
     value: "99",
-    label: "99 (name not available)",
+    label: "99 (no State has this code)",
   });
   assert.deepEqual(indianStateOptions({ status: "failed" }, null, today, "27"), [
     { value: "27", label: "27 (name not available)" },

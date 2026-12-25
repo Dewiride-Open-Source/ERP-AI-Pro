@@ -104,12 +104,16 @@ export async function setClientStatus(
 }
 
 // Every client a test adds, through the API or a form, carries the test's own prefix in its name, so the prefix finds them all.
-export async function removeClients(api: SignedInApi, prefix: string): Promise<void> {
+export async function findClients(api: SignedInApi, prefix: string): Promise<readonly AddedClient[]> {
   const query = new URLSearchParams({ filter: `text:contains:${prefix}`, pageSize: "100" });
   const response = await api.get(`${clientsApi}?${query.toString()}`);
-  expect(response.status(), `the clients of ${prefix} to remove`).toBe(200);
-  const { items } = (await response.json()) as { items?: readonly { readonly id: string }[] };
-  for (const { id } of items ?? []) {
+  expect(response.status(), `the clients of ${prefix}`).toBe(200);
+  const { items } = (await response.json()) as { items?: readonly AddedClient[] };
+  return items ?? [];
+}
+
+export async function removeClients(api: SignedInApi, prefix: string): Promise<void> {
+  for (const { id } of await findClients(api, prefix)) {
     const removed = await api.delete(clientApi(id));
     expect([204, 404], `the removal of the client ${id}`).toContain(removed.status());
   }

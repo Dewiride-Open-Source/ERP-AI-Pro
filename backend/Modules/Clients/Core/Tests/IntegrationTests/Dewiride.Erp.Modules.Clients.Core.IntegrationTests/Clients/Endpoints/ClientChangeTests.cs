@@ -75,6 +75,36 @@ public sealed class ClientChangeTests(ErpApiFactory factory) : IClassFixture<Erp
     }
 
     [Fact]
+    public async Task Change_WithoutAKind_Returns400KeyedByKindAndKeepsTheClientAsItWas()
+    {
+        using var client = Administrator();
+        var body = ClientBody.Registered();
+        var created = await ClientsApi.CreateAsync(client, body);
+        var change = ClientsApi.JsonOf(body with { PaymentDays = 45 });
+        change.Remove("kind");
+        change["version"] = created.Version;
+
+        using var response = await client.PutAsJsonAsync(ClientsApi.Path($"/{created.Id}"), change, ClientsApi.Json, TestContext.Current.CancellationToken);
+
+        await ClientsApi.AssertInvalidAsync(response, "request.invalid", "kind");
+        using var current = await ClientsApi.GetAsync(client, created.Id);
+        Assert.Equal(created, await ClientsApi.ReadAsync<ClientResponse>(current));
+    }
+
+    [Fact]
+    public async Task ChangeStatus_WithoutAStatus_Returns400KeyedByStatusAndKeepsTheClientAsItWas()
+    {
+        using var client = Administrator();
+        var created = await ClientsApi.CreateAsync(client, ClientBody.Registered());
+
+        using var response = await client.PutAsJsonAsync(ClientsApi.Path($"/{created.Id}/status"), new { version = created.Version }, ClientsApi.Json, TestContext.Current.CancellationToken);
+
+        await ClientsApi.AssertInvalidAsync(response, "request.invalid", "status");
+        using var current = await ClientsApi.GetAsync(client, created.Id);
+        Assert.Equal(created, await ClientsApi.ReadAsync<ClientResponse>(current));
+    }
+
+    [Fact]
     public async Task ChangeStatus_OfAClient_MakesItInactiveAndActiveAgain()
     {
         using var client = Administrator();

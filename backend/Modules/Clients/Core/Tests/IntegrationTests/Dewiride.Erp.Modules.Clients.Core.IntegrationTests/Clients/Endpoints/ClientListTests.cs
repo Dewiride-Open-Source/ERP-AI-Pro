@@ -15,13 +15,36 @@ public sealed class ClientListTests(ErpApiFactory factory) : IClassFixture<ErpAp
         var created = await ClientsApi.CreateAsync(client, body);
         await ClientsApi.CreateAsync(client, ClientBody.Registered());
 
-        foreach (var text in new[] { body.LegalName!, trade, body.Gstin![2..].ToLowerInvariant() })
+        var gstin = body.Gstin!;
+        foreach (var text in new[] { body.LegalName!, trade, gstin[2..].ToLowerInvariant(), $"{gstin[..2]} {gstin[2..12]}-{gstin[12..]}" })
         {
             var page = await ClientsApi.ListAsync(client, $"filter={ClientsApi.Filter($"text:contains:{text}")}");
 
             Assert.Equal(created, Assert.Single(page.Items));
             Assert.Equal(1, page.TotalCount);
         }
+    }
+
+    [Fact]
+    public async Task List_SearchedByAHyphenAlone_FindsNoClientByItsGstin()
+    {
+        using var client = Administrator();
+        var probe = Guid.CreateVersion7().ToString("N");
+        await ClientsApi.CreateAsync(client, ClientBody.Registered() with { LegalName = $"A {probe}" });
+        var hyphenated = await ClientsApi.CreateAsync(client, ClientBody.Registered() with { LegalName = $"B-{probe}" });
+
+        Assert.Equal([hyphenated.Id], await IdsAsync(client, $"text:contains:{probe};text:contains:-"));
+    }
+
+    [Fact]
+    public async Task List_StateCodeThatStoodForAnotherTerritoryBefore_NamesTheOneItStandsForToday()
+    {
+        using var client = Administrator();
+        var created = await ClientsApi.CreateAsync(client, ClientBody.Registered("26"));
+
+        var page = await ClientsApi.ListAsync(client, $"filter={ClientsApi.Filter($"text:contains:{created.Gstin}")}");
+
+        Assert.Equal("Dadra and Nagar Haveli and Daman and Diu", Assert.Single(page.Items).StateName);
     }
 
     [Fact]
@@ -56,18 +79,17 @@ public sealed class ClientListTests(ErpApiFactory factory) : IClassFixture<ErpAp
     }
 
     [Theory]
-    [InlineData("legalName")]
-    [InlineData("kind")]
-    [InlineData("gstin")]
-    [InlineData("paymentDays")]
-    [InlineData("status")]
-    public async Task List_SortedByAColumn_ReturnsTheClientsInThatOrderBothWays(string column)
+    [InlineData("legalName", "A", "B")]
+    [InlineData("gstin", "B", "A")]
+    [InlineData("paymentDays", "B", "A")]
+    [InlineData("status", "B", "A")]
+    public async Task List_SortedByAColumn_ReturnsTheClientsInThatOrderBothWays(string column, string first, string last)
     {
         using var client = Administrator();
         var probe = Guid.CreateVersion7().ToString("N");
-        var first = await ClientsApi.CreateAsync(client, ClientBody.Registered("07") with { LegalName = $"A {probe}", PaymentDays = 15 });
-        var last = await ClientsApi.CreateAsync(client, ClientBody.SpecialEconomicZone() with { LegalName = $"B {probe}", PaymentDays = 60 });
-        using (var response = await ClientsApi.ChangeStatusAsync(client, last.Id, "inactive", last.Version))
+        var stopped = await ClientsApi.CreateAsync(client, ClientBody.Registered("29") with { LegalName = $"A {probe}", PaymentDays = 60 });
+        await ClientsApi.CreateAsync(client, ClientBody.Registered("07") with { LegalName = $"B {probe}", PaymentDays = 15 });
+        using (var response = await ClientsApi.ChangeStatusAsync(client, stopped.Id, "inactive", stopped.Version))
         {
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         }
@@ -76,12 +98,13 @@ public sealed class ClientListTests(ErpApiFactory factory) : IClassFixture<ErpAp
         var ascending = await ClientsApi.ListAsync(client, $"sort={column}:asc&filter={filter}");
         var descending = await ClientsApi.ListAsync(client, $"sort={column}:desc&filter={filter}");
 
-        Assert.Equal([first.Id, last.Id], ascending.Items.Select(item => item.Id));
-        Assert.Equal([last.Id, first.Id], descending.Items.Select(item => item.Id));
+        Assert.Equal([$"{first} {probe}", $"{last} {probe}"], ascending.Items.Select(item => item.LegalName));
+        Assert.Equal([$"{last} {probe}", $"{first} {probe}"], descending.Items.Select(item => item.LegalName));
     }
 
     [Theory]
     [InlineData("?sort=createdAt:asc")]
+    [InlineData("?sort=kind:asc")]
     [InlineData("?filter=invoiceEmail%3Aeq%3Aaccounts")]
     public async Task List_FieldItDoesNotSortOrFilterBy_Returns400InvalidField(string query)
     {

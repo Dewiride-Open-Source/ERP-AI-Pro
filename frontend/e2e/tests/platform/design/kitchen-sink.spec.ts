@@ -1065,6 +1065,11 @@ test.describe("design system kitchen sink", () => {
               - button "Show options Branch" [disabled]
             - status
         - group:
+          - text: Region
+          - group:
+            - combobox "Region": South
+            - status
+        - group:
           - text: Supplier
           - group:
             - combobox "Supplier": Globex Cloud Services
@@ -2486,6 +2491,18 @@ test.describe("design system kitchen sink", () => {
       await expect(account).toHaveValue("");
       await expect(accountValue).toHaveText("Value: (none)");
       await expect(account).toBeFocused();
+
+      const region = combos.getByRole("combobox", { name: "Region", exact: true });
+      await expect(region).toHaveValue("South");
+      await expect(region).not.toBeEditable();
+      await expect(
+        fieldOf(combos, page.getByRole("combobox", { name: "Region", exact: true })).getByRole("button"),
+      ).toHaveCount(0);
+      await region.click();
+      await region.press("ArrowDown");
+      expect(await listboxCount(page), "lists a box that is only shown opened").toBe(0);
+      await expect(region).toHaveAttribute("aria-expanded", "false");
+      await expect(region).toHaveValue("South");
 
       const supplier = combos.getByRole("combobox", { name: "Supplier", exact: true });
       const suppliers = page.getByRole("listbox", { name: "Supplier", exact: true });

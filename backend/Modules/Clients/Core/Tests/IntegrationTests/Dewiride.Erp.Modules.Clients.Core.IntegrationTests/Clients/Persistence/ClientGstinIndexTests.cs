@@ -8,7 +8,7 @@ namespace Dewiride.Erp.Modules.Clients.Core.IntegrationTests.Clients.Persistence
 
 public sealed class ClientGstinIndexTests(ErpApiFactory factory) : IClassFixture<ErpApiFactory>
 {
-    // Two people adding one GSTIN at the same moment both pass the check that no client has it, so the index refuses the second.
+    // A save through the API finds the other client under a lock first; the index refuses the second one whatever writes it.
     [Fact]
     public async Task Save_TwoClientsOfOneGstin_IsRefusedByTheDatabase()
     {

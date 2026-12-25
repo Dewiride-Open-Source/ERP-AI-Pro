@@ -53,10 +53,11 @@ const pinCode = z
   .min(1, { error: pinCodeMissing, abort: true })
   .regex(/^[1-9][0-9]{5}$/, { error: "Enter a 6-digit PIN code that does not start with 0." });
 
+// The space inside a postal code pasted from a letter can be one that never breaks a line, which looks like any other.
 const postalCodeAbroad = optionalInput(
   z
     .string()
-    .trim()
+    .overwrite((value) => value.trim().replace(/\s+/g, " "))
     .max(postalCodeMaxLength, { error: `Use ${postalCodeMaxLength} characters or fewer.`, abort: true })
     .regex(/^[A-Za-z0-9 -]+$/, { error: "Use letters, digits, spaces and hyphens." }),
 );
@@ -216,13 +217,12 @@ export function stateCodeOf(gstin: string): string | null {
 }
 
 export const newClientProblemMessages: ProblemMessages = {
-  "concurrency.conflict":
-    "Someone added a client with this GST number at the same moment. Check the list, then try again.",
+  "concurrency.conflict": "Another client is being saved right now. Try again in a moment.",
 };
 
 export const changeClientProblemMessages: ProblemMessages = {
   "concurrency.conflict":
-    "Someone else changed this client after the page was loaded. Reload the page, then make your changes again.",
+    "Someone else changed this client after the page was loaded, or another client is being saved right now. Try once more; if this message comes back, reload the page and make your changes again.",
   "client.not-found": "This client no longer exists.",
 };
 

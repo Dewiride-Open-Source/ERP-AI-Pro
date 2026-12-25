@@ -61,8 +61,10 @@ test("clientsList_KindsAndStatusesItDoesNotKnow_AreLeftOut", () => {
 });
 
 test("clientsList_ASortFieldItDoesNotOffer_FallsBackToTheNameFromAToZ", () => {
-  const { query, canonical } = readListQuery({ sort: "city:desc" }, clientsList);
+  for (const sort of ["city:desc", "kind:asc"]) {
+    const { query, canonical } = readListQuery({ sort }, clientsList);
 
-  assert.equal(canonical, false);
-  assert.deepEqual(query.sort, { field: "legalName", direction: "asc" });
+    assert.equal(canonical, false);
+    assert.deepEqual(query.sort, { field: "legalName", direction: "asc" });
+  }
 });

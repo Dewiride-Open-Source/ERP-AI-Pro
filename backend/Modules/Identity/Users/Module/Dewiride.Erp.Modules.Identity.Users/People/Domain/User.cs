@@ -1,4 +1,3 @@
-using System.Net.Mail;
 using Dewiride.Erp.BuildingBlocks.Kernel.Access;
 using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
@@ -18,7 +17,7 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
 {
     public const int DisplayNameMaxLength = 256;
 
-    public const int WorkEmailMaxLength = 254;
+    public const int WorkEmailMaxLength = EmailAddresses.MaxLength;
 
     public const int EmployeeCodeMaxLength = 32;
 
@@ -228,7 +227,7 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
         }
 
         var email = NormaliseWorkEmail(workEmail ?? string.Empty);
-        if (email.Length > WorkEmailMaxLength || !MailAddress.TryCreate(email, out var address) || !string.Equals(address.Address, email, StringComparison.Ordinal))
+        if (!EmailAddresses.IsWellFormed(email))
         {
             return UserErrors.WorkEmailInvalid;
         }

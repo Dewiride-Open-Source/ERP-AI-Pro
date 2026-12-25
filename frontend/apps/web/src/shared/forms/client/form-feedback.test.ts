@@ -8,10 +8,11 @@ import { schemaResolver } from "../schemas/schema-resolver.ts";
 import { formFailed, formInvalid, formSucceeded, idleFormState } from "../state/form-state.ts";
 import {
   fieldErrorMessages,
+  fieldErrorPaths,
+  firstInvalidControl,
   formAlertContent,
   formErrorAlertContent,
   formFieldId,
-  hasFieldErrors,
   renderedField,
   renderedFieldErrors,
   serverErrorMessage,
@@ -148,7 +149,7 @@ test("formErrorAlertContent_SchemaIssueWithoutAPath_ReachesTheSummaryWithNoField
 
   const { errors } = await schemaResolver(schema)({ from: "cash", to: "cash" }, undefined, resolverOptions);
 
-  assert.equal(hasFieldErrors(errors), false);
+  assert.deepEqual(fieldErrorPaths(errors), []);
   assert.deepEqual(formErrorAlertContent(errors.root?.message), {
     title: formMessages.detailsNeedAttention,
     messages: [{ message: "Choose two different accounts." }],
@@ -194,11 +195,47 @@ test("renderedFieldErrors_StateOtherThanInvalid_SetsNoFieldError", () => {
   assert.deepEqual(renderedFieldErrors(formSucceeded(), rendered), []);
 });
 
-test("hasFieldErrors_ErrorsOnFieldsOrOnlyOnTheForm_TellsThemApart", () => {
-  assert.equal(hasFieldErrors({}), false);
-  assert.equal(hasFieldErrors({ root: { type: "custom", message: "Check the form." } }), false);
-  assert.equal(hasFieldErrors({ legalName: { type: "too_small" } }), true);
-  assert.equal(hasFieldErrors({ root: { type: "custom" }, lines: { root: { type: "too_small" } } }), true);
+test("fieldErrorPaths_ErrorsOfFieldsListsAndTheForm_NamesEveryFieldAndLeavesOutTheForm", () => {
+  assert.deepEqual(fieldErrorPaths({}), []);
+  assert.deepEqual(fieldErrorPaths({ root: { type: "custom", message: "Check the form." } }), []);
+  assert.deepEqual(
+    fieldErrorPaths({
+      root: { type: "custom" },
+      legalName: { type: "too_small", message: "Enter the legal name." },
+      roles: { root: { type: "too_small" } },
+      validity: { type: "custom", message: "The dates overlap.", to: { type: "invalid_format" } },
+      type: { type: "invalid_value" },
+    }),
+    ["legalName", "roles", "validity", "validity.to", "type"],
+  );
+});
+
+test("fieldErrorPaths_ErrorsASchemaFinds_NameTheFieldsOfItsIssues", async () => {
+  const schema = z.object({
+    name: z.string().min(1),
+    roles: z.array(z.string()).min(1),
+    lines: z.array(z.object({ amount: z.string().min(1) })),
+  });
+
+  const { errors } = await schemaResolver(schema)(
+    { name: "", roles: [], lines: [{ amount: "1" }, { amount: "" }] },
+    undefined,
+    resolverOptions,
+  );
+
+  assert.deepEqual(fieldErrorPaths(errors), ["name", "roles", "lines.1.amount"]);
+});
+
+test("firstInvalidControl_FieldsWithErrors_IsTheFirstOfThemInTheOrderOfTheForm", () => {
+  const errors = { postalCode: { type: "too_small" }, stateCode: { type: "invalid_format" } };
+  const controls = ["legalName", "stateCode", "postalCode"].map((name) => ({
+    id: formFieldId(formId, name),
+  }));
+  const fieldId = (path: string) => formFieldId(formId, path);
+
+  assert.equal(firstInvalidControl(controls, errors, fieldId), controls[1]);
+  assert.equal(firstInvalidControl(controls, { city: { type: "too_small" } }, fieldId), undefined);
+  assert.equal(firstInvalidControl(controls, {}, fieldId), undefined);
 });
 
 test("serverErrorMessage_EachState_IsTheFormLevelMessageOrNothing", () => {

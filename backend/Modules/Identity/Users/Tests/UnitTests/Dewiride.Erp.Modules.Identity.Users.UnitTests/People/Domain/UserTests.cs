@@ -46,6 +46,8 @@ public sealed class UserTests
     [InlineData("   ", "meera.nair@dewiride.com", "user.display-name-required", "DisplayName")]
     [InlineData("Meera Nair", "meera.nair", "user.work-email-invalid", "WorkEmail")]
     [InlineData("Meera Nair", "Meera Nair <meera.nair@dewiride.com>", "user.work-email-invalid", "WorkEmail")]
+    [InlineData("Meera Nair", "\"meera.nair\"@dewiride.com", "user.work-email-invalid", "WorkEmail")]
+    [InlineData("Meera Nair", "meera.nair@[192.0.2.1]", "user.work-email-invalid", "WorkEmail")]
     [InlineData("Meera Nair", "", "user.work-email-invalid", "WorkEmail")]
     public void Register_InvalidNameOrEmail_FailsWithTheCodeOfThatMember(string displayName, string workEmail, string expectedCode, string expectedMember)
     {

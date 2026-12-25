@@ -237,6 +237,99 @@ test.describe("clients", () => {
     });
   }
 
+  test("sorts by every column that has an order, both ways, and turns the pages of a long list", async ({
+    page,
+    api,
+  }) => {
+    test.slow();
+    const listPage = new ClientsPage(page);
+    const { list } = listPage;
+    const prefix = uniquePrefix("clients");
+    const view = `?search=${prefix}&size=10`;
+    const inactive = 5;
+    const numbers = Array.from({ length: 11 }, (_, index) => index + 1);
+    const nameOf = (number: number) => `${prefix} ${String(number).padStart(2, "0")}`;
+    const paymentDaysOf = (number: number) => (number * 4) % 11;
+    const stateCodeOf = (number: number) => String(((number * 7) % 11) + 1).padStart(2, "0");
+    const byPaymentDays = numbers.toSorted((a, b) => paymentDaysOf(a) - paymentDaysOf(b));
+    const byGstin = numbers.toSorted((a, b) => Number(stateCodeOf(a)) - Number(stateCodeOf(b)));
+    const expectAddress = (search: string) =>
+      expect(page).toHaveURL((url) => url.pathname === clientsPath && url.search === search);
+    const expectSortedBy = async (choice: string, sort: string | null) => {
+      await expect(page).toHaveURL((url) => url.searchParams.get("sort") === sort);
+      await expect(list.status).toHaveText(`Showing 1–10 of 11 clients. Sorted by ${choice}.`);
+    };
+    try {
+      for (const number of numbers) {
+        const added = await addClient(
+          api,
+          registeredClient(nameOf(number), {
+            gstin: uniqueGstin(stateCodeOf(number)),
+            paymentDays: paymentDaysOf(number),
+          }),
+        );
+        if (number === inactive) await setClientStatus(api, added, "inactive");
+      }
+
+      await listPage.goto(view);
+      await listPage.waitUntilInteractive();
+      for (const { header, choice, sort, order } of [
+        { header: "GST number", choice: "GST number, A to Z", sort: "gstin:asc", order: byGstin },
+        {
+          header: "GST number",
+          choice: "GST number, Z to A",
+          sort: "gstin:desc",
+          order: byGstin.toReversed(),
+        },
+        {
+          header: "Payment due",
+          choice: "Payment due, highest first",
+          sort: "paymentDays:desc",
+          order: byPaymentDays.toReversed(),
+        },
+        {
+          header: "Payment due",
+          choice: "Payment due, lowest first",
+          sort: "paymentDays:asc",
+          order: byPaymentDays,
+        },
+        { header: "Name", choice: "Name, A to Z", sort: null, order: numbers },
+        { header: "Name", choice: "Name, Z to A", sort: "legalName:desc", order: numbers.toReversed() },
+      ]) {
+        await list.sortBy(header, choice);
+        await expectSortedBy(choice, sort);
+        await expect.poll(() => listPage.names(), choice).toEqual(order.slice(0, 10).map(nameOf));
+      }
+      await list.sortBy("Status", "Status, A to Z");
+      await expectSortedBy("Status, A to Z", "status:asc");
+      expect(await listPage.names(), "the active clients first").not.toContain(nameOf(inactive));
+      await list.sortBy("Status", "Status, Z to A");
+      await expectSortedBy("Status, Z to A", "status:desc");
+      expect((await listPage.names())[0], "the inactive client first").toBe(nameOf(inactive));
+
+      await listPage.goto(view);
+      await listPage.waitUntilInteractive();
+      await expect(list.pageLabel).toHaveText("Page 1 of 2");
+      await list.nextPage.click();
+      await expectAddress(`${view}&page=2`);
+      await expect(list.pageLabel).toHaveText("Page 2 of 2");
+      await expect(list.status).toHaveText("Showing 11–11 of 11 clients. Sorted by Name, A to Z.");
+      await expect.poll(() => listPage.names()).toEqual([nameOf(11)]);
+      await list.previousPage.click();
+      await expectAddress(view);
+      await list.lastPage.click();
+      await expectAddress(`${view}&page=2`);
+      await list.firstPage.click();
+      await expectAddress(view);
+
+      await listPage.goto(`${view}&page=99`);
+      await expectAddress(`${view}&page=2`);
+      await expect(list.pageLabel).toHaveText("Page 2 of 2");
+    } finally {
+      await removeClients(api, prefix);
+    }
+  });
+
   test.describe("that does not exist", () => {
     test.use({ expectedConsoleError: /the server responded with a status of 404/ });
 

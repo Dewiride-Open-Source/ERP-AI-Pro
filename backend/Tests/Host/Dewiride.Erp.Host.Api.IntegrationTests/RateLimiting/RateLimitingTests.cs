@@ -50,7 +50,7 @@ public sealed class RateLimitingTests
         using var client = factory.CreateClient();
 
         await AssertServedAsync(client, new Uri("/healthz/live", UriKind.Relative), times: 5);
-        await AssertServedAsync(client, new Uri("/healthz/ready", UriKind.Relative), times: 5);
+        await AssertNeverLimitedAsync(client, new Uri("/healthz/ready", UriKind.Relative), times: 5);
 
         await AssertServedAsync(client, AnonymousPath, times: 2);
     }
@@ -122,6 +122,16 @@ public sealed class RateLimitingTests
         {
             using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+    }
+
+    // The readiness answer says how the database and the storage are at that moment, which can be 503 on a busy computer.
+    private static async Task AssertNeverLimitedAsync(HttpClient client, Uri path, int times)
+    {
+        for (var i = 0; i < times; i++)
+        {
+            using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, response.StatusCode);
         }
     }
 

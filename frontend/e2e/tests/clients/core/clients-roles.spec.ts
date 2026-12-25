@@ -4,13 +4,15 @@ import {
   addClient,
   clientApi,
   clientsApi,
+  findClients,
+  readClient,
   registeredClient,
   removeClients,
   uniqueGstin,
 } from "../../../fixtures/records/client-records";
 import { assignRoles, uniquePrefix } from "../../../fixtures/records/person-records";
 import { expect, forEachTheme, test, themes } from "../../../fixtures/test";
-import { NewClientPage } from "../../../pages/clients/core/client-form.page";
+import { EditClientPage, NewClientPage } from "../../../pages/clients/core/client-form.page";
 import { ClientPage } from "../../../pages/clients/core/client.page";
 import {
   clientPath,
@@ -91,8 +93,8 @@ test.describe("clients for a finance person", () => {
     const name = `${prefix} Private Limited`;
     await assignRoles(request, person, ["finance"]);
     try {
-      const { id } = await addClient(api, registeredClient(name));
-      await clientPage.goto(id);
+      const client = await addClient(api, registeredClient(name));
+      await clientPage.goto(client.id);
       await assignRoles(request, person, ["manager"]);
 
       await clientPage.statusAction.click();
@@ -102,6 +104,45 @@ test.describe("clients for a finance person", () => {
       await clientPage.answer(`Delete ${name}?`, "Delete");
       await expect(clientPage.deleteError).toHaveText("You do not have permission to do this.");
       await expect(clientPage.status).toHaveText("Active");
+      expect(await readClient(api, client.id), "the client after both refusals").toEqual(client);
+    } finally {
+      await assignRoles(request, person, ["finance"]);
+      await removeClients(api, prefix);
+    }
+  });
+
+  test("is refused by the add and edit forms opened before the role was taken away", async ({
+    page,
+    api,
+    person,
+    request,
+  }) => {
+    test.slow();
+    const newPage = new NewClientPage(page);
+    const editPage = new EditClientPage(page);
+    const prefix = uniquePrefix("clients");
+    await assignRoles(request, person, ["finance"]);
+    try {
+      const client = await addClient(api, registeredClient(`${prefix} Kept`));
+
+      await newPage.goto();
+      await newPage.gstin.fill(uniqueGstin("29"));
+      await newPage.legalName.fill(`${prefix} Never added`);
+      await newPage.addressLine1.fill("14 Residency Road");
+      await newPage.city.fill("Bengaluru");
+      await newPage.pinCode.fill("560025");
+      await assignRoles(request, person, ["manager"]);
+      await newPage.save.click();
+      await expect(newPage.summary).toContainText("You do not have permission to do this.");
+
+      await assignRoles(request, person, ["finance"]);
+      await editPage.goto(client.id);
+      await editPage.legalName.fill(`${prefix} Never changed`);
+      await assignRoles(request, person, ["manager"]);
+      await editPage.save.click();
+      await expect(editPage.summary).toContainText("You do not have permission to do this.");
+
+      expect(await findClients(api, prefix), "the clients after both refusals").toEqual([client]);
     } finally {
       await assignRoles(request, person, ["finance"]);
       await removeClients(api, prefix);

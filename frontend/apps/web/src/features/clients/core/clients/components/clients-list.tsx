@@ -52,7 +52,6 @@ const clientColumns: readonly DataTableColumn<ClientRow>[] = [
     id: "kind",
     header: "Kind",
     cell: (client) => (client.kind === undefined ? notRecorded : kindLabel(client.kind)),
-    sort: "text",
   },
   {
     id: "gstin",

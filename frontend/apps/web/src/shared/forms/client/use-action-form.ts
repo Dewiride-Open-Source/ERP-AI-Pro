@@ -30,10 +30,11 @@ import { schemaResolver } from "../schemas/schema-resolver.ts";
 import { idleFormState, type FormState } from "../state/form-state.ts";
 import { idempotencyKeyToSend, type SentIdempotencyKey } from "../state/idempotency-key.ts";
 import {
+  fieldErrorPaths,
+  firstInvalidControl,
   formAlertContent,
   formErrorAlertContent,
   formFieldId,
-  hasFieldErrors,
   renderedField,
   renderedFieldErrors,
   serverErrorMessage,
@@ -88,7 +89,7 @@ export function useActionForm<TSchema extends z.ZodType<unknown, FieldValues>>({
     defaultValues,
     mode: "onTouched",
     criteriaMode: "firstError",
-    shouldFocusError: true,
+    shouldFocusError: false,
   });
   const settle = useCallback(
     async (previous: Answer, { submission, controlIds }: Sending<z.input<TSchema>>): Promise<Answer> => {
@@ -160,8 +161,9 @@ export function useActionForm<TSchema extends z.ZodType<unknown, FieldValues>>({
     startTransition(() => dispatch({ submission: { values, idempotencyKey: sent.key }, controlIds }));
   };
 
-  const refuse = (invalid: FieldErrors<z.input<TSchema>>) => {
-    alertAwaitsFocus.current = !hasFieldErrors(invalid);
+  const refuse = (invalid: FieldErrors<z.input<TSchema>>, controls: readonly HTMLElement[]) => {
+    alertAwaitsFocus.current = fieldErrorPaths(invalid).length === 0;
+    firstInvalidControl(controls, invalid, fieldId)?.focus();
   };
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -169,13 +171,19 @@ export function useActionForm<TSchema extends z.ZodType<unknown, FieldValues>>({
       event.preventDefault();
       return;
     }
-    const controlIds = formControlIds(event.currentTarget);
-    void form.handleSubmit(() => send(controlIds), refuse)(event);
+    const controls = formControls(event.currentTarget);
+    const controlIds = new Set(controls.map((control) => control.id));
+    void form.handleSubmit(
+      () => send(controlIds),
+      (invalid) => refuse(invalid, controls),
+    )(event);
   };
 
   return { form, state, pending, ready, onSubmit, alertRef, alert, fieldId, idempotencyKey };
 }
 
-function formControlIds(form: HTMLFormElement): ReadonlySet<string> {
-  return new Set(Array.from(form.elements, (control) => control.id).filter((id) => id !== ""));
+function formControls(form: HTMLFormElement): readonly HTMLElement[] {
+  return Array.from(form.elements).filter(
+    (control): control is HTMLElement => control instanceof HTMLElement && control.id !== "",
+  );
 }

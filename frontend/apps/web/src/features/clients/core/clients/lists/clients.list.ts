@@ -16,7 +16,7 @@ export const clientSearchMaxLength = 100;
 export const clientsList = defineList({
   pageSizes: [10, 20, 50, 100],
   defaultPageSize: 20,
-  sortFields: ["legalName", "kind", "gstin", "paymentDays", "status"],
+  sortFields: ["legalName", "gstin", "paymentDays", "status"],
   defaultSort: { field: "legalName", direction: "asc" },
   filters: [
     {

@@ -3,6 +3,7 @@ using Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints.Responses;
 using Dewiride.Erp.Modules.Clients.Core.Contracts.Clients;
 using Dewiride.Erp.Testing;
 using Dewiride.Erp.Testing.Authentication;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace Dewiride.Erp.Modules.Clients.Core.IntegrationTests.Clients.Endpoints;
 
@@ -83,6 +84,16 @@ public sealed class ClientCreationTests(ErpApiFactory factory) : IClassFixture<E
         Assert.Equal(("IN", "INR", 30), (created.CountryCode, created.Currency, created.PaymentDays));
     }
 
+    [Fact]
+    public async Task Create_StateCodeThatStoodForAnotherTerritoryBefore_NamesTheOneItStandsForToday()
+    {
+        using var client = Administrator();
+
+        var created = await ClientsApi.CreateAsync(client, ClientBody.Registered("26"));
+
+        Assert.Equal(("26", "Dadra and Nagar Haveli and Daman and Diu"), (created.StateCode, created.StateName));
+    }
+
     [Theory]
     [InlineData("28")]
     [InlineData("25")]
@@ -126,6 +137,39 @@ public sealed class ClientCreationTests(ErpApiFactory factory) : IClassFixture<E
 
         var problem = await ClientsApi.AssertProblemAsync(response, HttpStatusCode.Conflict, "client.gstin-taken");
         Assert.Contains(holder.LegalName, problem.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Create_OneGstinTwiceAtTheSameMoment_AddsOneClientAndLogsNothingOfTheGstin()
+    {
+        await using var logged = factory.WithWebHostBuilder(builder => builder.ConfigureServices(services => services.AddFakeLogging()));
+        using var client = logged.CreateClient().AsUser(TestUsers.Administrator);
+        var body = ClientBody.Registered();
+
+        var answers = await Task.WhenAll(
+            ClientsApi.PostAsync(client, body),
+            ClientsApi.PostAsync(client, body with { LegalName = ClientBody.UniqueName("Client") }));
+
+        using var added = Assert.Single(answers, answer => answer.StatusCode == HttpStatusCode.Created);
+        using var refused = Assert.Single(answers, answer => answer.StatusCode != HttpStatusCode.Created);
+        var created = await ClientsApi.ReadAsync<ClientResponse>(added);
+        var problem = await ClientsApi.AssertProblemAsync(refused, HttpStatusCode.Conflict, "client.gstin-taken");
+        Assert.Contains(created.LegalName, problem.Detail, StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            logged.Services.GetRequiredService<FakeLogCollector>().GetSnapshot(),
+            record => $"{record.Message} {record.Exception}".Contains(body.Gstin!, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task Create_WithoutAKind_Returns400KeyedByKind()
+    {
+        using var client = Administrator();
+        var body = ClientsApi.JsonOf(ClientBody.Registered());
+        body.Remove("kind");
+
+        using var response = await ClientsApi.PostAsync(client, body);
+
+        await ClientsApi.AssertInvalidAsync(response, "request.invalid", "kind");
     }
 
     [Theory]

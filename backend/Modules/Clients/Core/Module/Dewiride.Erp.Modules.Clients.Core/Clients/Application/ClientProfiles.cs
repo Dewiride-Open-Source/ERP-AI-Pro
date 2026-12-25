@@ -34,6 +34,11 @@ internal sealed class ClientProfiles(CoreDbContext context, IIndianStates states
 
         if (profile.Gstin is { } gstin)
         {
+            if (!await GstinLock.TryAcquireAsync(context, cancellationToken).ConfigureAwait(false))
+            {
+                return GstinLock.Busy;
+            }
+
             var self = changing ?? default;
             var holder = await context.Clients
                 .Where(c => c.Gstin == gstin && c.Id != self)

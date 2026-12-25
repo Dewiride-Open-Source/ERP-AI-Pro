@@ -29,10 +29,11 @@ const hopByHopHeaders: ReadonlySet<string> = new Set([
 
 const idleConnectionTimeout = 60_000;
 
-// next start closes an idle connection when its keep-alive timeout runs out, and a request sent on a connection it is closing
-// at that moment fails with ECONNRESET, which the front could only answer with 502; a new loopback connection per request
-// costs nothing.
-const upstreamAgent = new Agent({ keepAlive: false });
+// Every connection that closes keeps its port for a while, and Windows has 16,384 of them for new ones, so a connection per
+// request makes connecting fail with EADDRINUSE in a long run, which the front could only answer with 502. The agent closes an
+// idle connection a second before the keep-alive timeout that next start announces, so it sends no request on a connection the
+// server is closing.
+const upstreamAgent = new Agent({ keepAlive: true });
 
 function routes(args: readonly string[]): Route[] {
   if (args.length === 0)
@@ -140,10 +141,15 @@ function forward(upstream: URL) {
       },
     );
     proxied.on("error", (error) => {
+      // A browser that has gone, such as one whose navigation cancelled a prefetch, ended the request itself.
+      if (outgoing.destroyed) return;
       if (outgoing.headersSent) {
         outgoing.destroy(error);
         return;
       }
+      console.error(
+        `${incoming.method} ${upstream.origin}${incoming.url?.split("?", 1)[0]} was not answered: ${error.message}`,
+      );
       outgoing.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
       outgoing.end(`The https front could not reach ${upstream.origin}: ${error.message}`);
     });

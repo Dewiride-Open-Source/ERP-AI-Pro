@@ -12,10 +12,12 @@ public static class Gstins
 
     public const int StateCodeLength = 2;
 
+    public static string Tidy(string? text) => TaxIdentifiers.Tidy(text);
+
     public static bool TryNormalise(string? text, [NotNullWhen(true)] out string? gstin)
     {
         gstin = null;
-        var typed = TaxIdentifiers.Tidy(text);
+        var typed = Tidy(text);
         if (typed.Length != Length || !typed.All(char.IsAsciiLetterOrDigit) || !typed.Take(StateCodeLength).All(char.IsAsciiDigit))
         {
             return false;

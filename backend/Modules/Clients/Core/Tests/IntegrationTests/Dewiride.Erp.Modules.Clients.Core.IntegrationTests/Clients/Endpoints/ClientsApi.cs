@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Dewiride.Erp.BuildingBlocks.Endpoints.Paging;
 using Dewiride.Erp.BuildingBlocks.Endpoints.Results;
@@ -31,7 +32,9 @@ internal static class ClientsApi
 
     public static string Filter(string filter) => Uri.EscapeDataString(filter);
 
-    public static async Task<HttpResponseMessage> PostAsync(HttpClient client, ClientBody body, string? idempotencyKey = null)
+    public static JsonObject JsonOf(ClientBody body) => JsonSerializer.SerializeToNode(body, Json)!.AsObject();
+
+    public static async Task<HttpResponseMessage> PostAsync<TBody>(HttpClient client, TBody body, string? idempotencyKey = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, Path()) { Content = JsonContent.Create(body, options: Json) };
         request.Headers.Add(IdempotencyKeyHeader, idempotencyKey ?? Guid.CreateVersion7().ToString());
@@ -49,7 +52,7 @@ internal static class ClientsApi
 
     public static async Task<HttpResponseMessage> ChangeAsync(HttpClient client, Guid id, ClientBody body, string version)
     {
-        var change = JsonSerializer.SerializeToNode(body, Json)!.AsObject();
+        var change = JsonOf(body);
         change["version"] = version;
 
         return await client.PutAsJsonAsync(Path($"/{id}"), change, Json, TestContext.Current.CancellationToken);

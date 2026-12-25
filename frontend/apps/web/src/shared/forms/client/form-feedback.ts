@@ -61,8 +61,32 @@ export function formErrorAlertContent(message: string | undefined): FormAlertCon
     : { title: formMessages.detailsNeedAttention, messages: [{ message }] };
 }
 
-export function hasFieldErrors(errors: object): boolean {
-  return Object.keys(errors).some((name) => name !== "root");
+// react-hook-form keeps the errors of a form in a tree shaped like its values: an error carries its "type" as text, the
+// error of a list itself sits under the list's "root" and one of the whole form under the form's "root", which names no field.
+export function fieldErrorPaths(errors: object): readonly string[] {
+  return Object.entries(errors).flatMap(([name, error]) => (name === "root" ? [] : errorPaths(name, error)));
+}
+
+function errorPaths(path: string, error: unknown): readonly string[] {
+  if (typeof error !== "object" || error === null) return [];
+  const { root, ...members } = error as { readonly root?: unknown };
+  const nested = Object.entries(members).flatMap(([name, member]) => errorPaths(`${path}.${name}`, member));
+  return isError(error) || isError(root) ? [path, ...nested] : nested;
+}
+
+function isError(value: unknown): boolean {
+  return typeof (value as { readonly type?: unknown } | null | undefined)?.type === "string";
+}
+
+// A choice in a form can bring boxes that were not there before, so the order in which react-hook-form came to know the
+// fields is not the order a person meets them in; the order of the form's own controls is.
+export function firstInvalidControl<TControl extends { readonly id: string }>(
+  controls: readonly TControl[],
+  errors: object,
+  fieldId: (path: string) => string,
+): TControl | undefined {
+  const invalid = new Set(fieldErrorPaths(errors).map(fieldId));
+  return controls.find((control) => invalid.has(control.id));
 }
 
 export function serverErrorMessage(state: FormState): string | undefined {
