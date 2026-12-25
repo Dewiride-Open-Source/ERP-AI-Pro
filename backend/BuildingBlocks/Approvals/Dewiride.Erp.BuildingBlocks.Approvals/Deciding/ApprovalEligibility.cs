@@ -1,4 +1,4 @@
-namespace Dewiride.Erp.BuildingBlocks.Approvals.Routing;
+namespace Dewiride.Erp.BuildingBlocks.Approvals.Deciding;
 
 internal enum ApprovalEligibility
 {

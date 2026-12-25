@@ -5,7 +5,6 @@ using Dewiride.Erp.BuildingBlocks.Approvals.Inbox;
 using Dewiride.Erp.BuildingBlocks.Approvals.Outcomes;
 using Dewiride.Erp.BuildingBlocks.Approvals.Persistence;
 using Dewiride.Erp.BuildingBlocks.Approvals.Reminding.Hosting;
-using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Persistence.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
@@ -44,7 +43,7 @@ internal sealed partial class ApprovalDecisions(
             caller,
             (request, now) =>
             {
-                var eligibility = ApprovalRouting.EligibilityOf(request, caller);
+                var eligibility = DecisionRights.EligibilityOf(request, caller);
                 if (eligibility == ApprovalEligibility.OwnRequest)
                 {
                     return ApprovalErrors.OwnRequest;
@@ -75,7 +74,7 @@ internal sealed partial class ApprovalDecisions(
             id,
             version,
             caller,
-            (request, now) => ApprovalRouting.IsOwn(request, caller.ObjectId) ? request.Withdraw(comment, now) : ApprovalErrors.NotYoursToWithdraw,
+            (request, now) => DecisionRights.IsOwn(request, caller.ObjectId) ? request.Withdraw(comment, now) : ApprovalErrors.NotYoursToWithdraw,
             cancellationToken);
     }
 

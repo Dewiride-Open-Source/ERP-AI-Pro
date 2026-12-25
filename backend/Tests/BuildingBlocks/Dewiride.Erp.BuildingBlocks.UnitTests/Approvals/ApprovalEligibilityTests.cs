@@ -1,7 +1,6 @@
 using Dewiride.Erp.BuildingBlocks.Approvals.Deciding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
 using Dewiride.Erp.BuildingBlocks.Approvals.Inbox;
-using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Kernel.Access;
 
 namespace Dewiride.Erp.BuildingBlocks.UnitTests.Approvals;
@@ -26,13 +25,13 @@ public sealed class ApprovalEligibilityTests
         var request = ManagerThenFinance();
         var caller = Caller(asker ? Asker : Submitter, seesAll: true, decidesAny: true, ErpRole.Administrator, ErpRole.Finance);
 
-        Assert.Equal(ApprovalEligibility.OwnRequest, ApprovalRouting.EligibilityOf(request, caller));
+        Assert.Equal(ApprovalEligibility.OwnRequest, DecisionRights.EligibilityOf(request, caller));
     }
 
     [Fact]
     public void EligibilityOf_ThePersonTheWaitingStepWaitsFor_IsItsApprover()
     {
-        Assert.Equal(ApprovalEligibility.Approver, ApprovalRouting.EligibilityOf(ManagerThenFinance(), Caller(Manager)));
+        Assert.Equal(ApprovalEligibility.Approver, DecisionRights.EligibilityOf(ManagerThenFinance(), Caller(Manager)));
     }
 
     [Fact]
@@ -41,20 +40,20 @@ public sealed class ApprovalEligibilityTests
         var request = ManagerThenFinance();
         Assert.True(request.Approve(Manager, inPlaceOfApprover: false, comment: null, SubmittedAt.AddHours(1)).IsSuccess);
 
-        Assert.Equal(ApprovalEligibility.Approver, ApprovalRouting.EligibilityOf(request, Caller(Stranger, seesAll: false, decidesAny: false, ErpRole.Finance)));
-        Assert.Equal(ApprovalEligibility.None, ApprovalRouting.EligibilityOf(request, Caller(Stranger, seesAll: false, decidesAny: false, ErpRole.Hr)));
+        Assert.Equal(ApprovalEligibility.Approver, DecisionRights.EligibilityOf(request, Caller(Stranger, seesAll: false, decidesAny: false, ErpRole.Finance)));
+        Assert.Equal(ApprovalEligibility.None, DecisionRights.EligibilityOf(request, Caller(Stranger, seesAll: false, decidesAny: false, ErpRole.Hr)));
     }
 
     [Fact]
     public void EligibilityOf_APersonWhoMayDecideAnyRequest_DecidesInPlaceOfTheApprover()
     {
-        Assert.Equal(ApprovalEligibility.InPlaceOfApprover, ApprovalRouting.EligibilityOf(ManagerThenFinance(), Caller(Stranger, seesAll: true, decidesAny: true, ErpRole.Administrator)));
+        Assert.Equal(ApprovalEligibility.InPlaceOfApprover, DecisionRights.EligibilityOf(ManagerThenFinance(), Caller(Stranger, seesAll: true, decidesAny: true, ErpRole.Administrator)));
     }
 
     [Fact]
     public void EligibilityOf_APersonTheRequestDoesNotWaitFor_IsNone()
     {
-        Assert.Equal(ApprovalEligibility.None, ApprovalRouting.EligibilityOf(ManagerThenFinance(), Caller(Stranger, seesAll: true, decidesAny: false, ErpRole.Finance)));
+        Assert.Equal(ApprovalEligibility.None, DecisionRights.EligibilityOf(ManagerThenFinance(), Caller(Stranger, seesAll: true, decidesAny: false, ErpRole.Finance)));
     }
 
     [Fact]
@@ -63,7 +62,7 @@ public sealed class ApprovalEligibilityTests
         var request = ManagerThenFinance();
         Assert.True(request.Reject(Manager, inPlaceOfApprover: false, "No.", SubmittedAt.AddHours(1)).IsSuccess);
 
-        Assert.Equal(ApprovalEligibility.None, ApprovalRouting.EligibilityOf(request, Caller(Manager, seesAll: true, decidesAny: true, ErpRole.Finance)));
+        Assert.Equal(ApprovalEligibility.None, DecisionRights.EligibilityOf(request, Caller(Manager, seesAll: true, decidesAny: true, ErpRole.Finance)));
     }
 
     [Fact]

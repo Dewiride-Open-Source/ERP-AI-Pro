@@ -6,7 +6,6 @@ using Dewiride.Erp.BuildingBlocks.Approvals.Deciding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Definitions;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
 using Dewiride.Erp.BuildingBlocks.Approvals.Persistence;
-using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.BuildingBlocks.Persistence.Queries;
@@ -110,7 +109,7 @@ internal sealed class ApprovalInbox(
             cancellationToken).ConfigureAwait(false);
         var now = timeProvider.GetUtcNow();
         var open = request.State == ApprovalState.Submitted && catalog.Find(request.Kind) is not null;
-        var eligibility = ApprovalRouting.EligibilityOf(request, caller);
+        var eligibility = DecisionRights.EligibilityOf(request, caller);
 
         return new ApprovalRequestDetails(
             SummaryOf(row, names, now),
@@ -119,7 +118,7 @@ internal sealed class ApprovalInbox(
             earlier,
             open && eligibility is ApprovalEligibility.Approver or ApprovalEligibility.InPlaceOfApprover,
             open && eligibility == ApprovalEligibility.InPlaceOfApprover,
-            open && ApprovalRouting.IsOwn(request, caller.ObjectId));
+            open && DecisionRights.IsOwn(request, caller.ObjectId));
     }
 
     public async Task<ApprovalCounts> CountAsync(ApprovalCaller caller, CancellationToken cancellationToken)

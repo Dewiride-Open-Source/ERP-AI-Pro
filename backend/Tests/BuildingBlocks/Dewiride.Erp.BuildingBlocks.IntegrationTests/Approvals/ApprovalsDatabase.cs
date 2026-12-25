@@ -44,7 +44,7 @@ namespace Dewiride.Erp.BuildingBlocks.IntegrationTests.Approvals;
 // emails are the test's. The sample's commands run through the application pipeline, so a decision moves the claim through a real
 // command whose unit of work joins the decision's transaction. Each call runs in a scope of its own, as the person who makes it and
 // with a correlation id of its own. No job runs by itself, and email is set up only for a test that asks for it, one of the emails'
-// collection. The provider checks scopes but not every registration as it is built, because the pipeline registers every handler of
+// collection. A test that hands over a route replaces the routing with it, as a module does. The provider checks scopes but not every registration as it is built, because the pipeline registers every handler of
 // this assembly, the other samples' among them, whose services this host does not compose. Today is Friday 27 November 2026, 10:00
 // in India.
 internal sealed class ApprovalsDatabase : IAsyncDisposable
@@ -98,7 +98,7 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
 
     public static ApprovalCaller Administrator(Guid person) => new(person, new HashSet<ErpRole>([ErpRole.Employee, ErpRole.Administrator]), SeesAll: true, DecidesAny: true);
 
-    public static async Task<ApprovalsDatabase> CreateAsync(EmailDelivery delivery = EmailDelivery.None)
+    public static async Task<ApprovalsDatabase> CreateAsync(EmailDelivery delivery = EmailDelivery.None, Func<ApprovalToRoute, IReadOnlyList<ApprovalStepPlan>>? route = null)
     {
         var suffix = Guid.CreateVersion7().ToString("N", CultureInfo.InvariantCulture)[^12..];
         var manager = Kind($"manager-{suffix}", "Claim approval", ApprovalStepDefinition.Manager("Manager"));
@@ -106,7 +106,7 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
         var finance = Kind($"finance-{suffix}", "Claim approval by Finance", ApprovalStepDefinition.HeldBy("Finance", ErpRole.Finance));
 
         var unmapped = Kind($"unmapped-{suffix}", "Claim approval saved nowhere", ApprovalStepDefinition.Manager("Manager"));
-        var database = new ApprovalsDatabase(Build([manager, chain, finance], unmapped, delivery), manager, chain, finance, unmapped);
+        var database = new ApprovalsDatabase(Build([manager, chain, finance], unmapped, delivery, route), manager, chain, finance, unmapped);
         await MigrateOnceAsync(database._host);
 
         return database;
@@ -268,7 +268,7 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
     private static ApprovalKind Kind(string name, string title, params ApprovalStepDefinition[] steps) =>
         new($"test.approvals.{name}", title, "A sample claim waits for its approval before it is paid.", SampleClaimConfiguration.ChangeKey, steps, KindWorkingDays);
 
-    private static IHost Build(IReadOnlyList<ApprovalKind> sampleKinds, ApprovalKind unmapped, EmailDelivery delivery)
+    private static IHost Build(IReadOnlyList<ApprovalKind> sampleKinds, ApprovalKind unmapped, EmailDelivery delivery, Func<ApprovalToRoute, IReadOnlyList<ApprovalStepPlan>>? route)
     {
         var builder = Microsoft.Extensions.Hosting.Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = Environments.Development });
         builder.ConfigureContainer(new DefaultServiceProviderFactory(new ServiceProviderOptions { ValidateScopes = true }));
@@ -309,6 +309,11 @@ internal sealed class ApprovalsDatabase : IAsyncDisposable
         }
 
         builder.Services.AddApprovalKind<AuditingDbContext, SampleClaimOutcomes>(unmapped);
+        if (route is not null)
+        {
+            builder.Services.AddSingleton(route);
+            builder.Services.ReplaceApprovalRouting<ScriptedRouting>();
+        }
 
         return builder.Build();
     }

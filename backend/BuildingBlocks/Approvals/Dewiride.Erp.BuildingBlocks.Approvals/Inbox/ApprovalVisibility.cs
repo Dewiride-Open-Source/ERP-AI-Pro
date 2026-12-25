@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using Dewiride.Erp.BuildingBlocks.Approvals.Deciding;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
-using Dewiride.Erp.BuildingBlocks.Approvals.Routing;
 using Dewiride.Erp.BuildingBlocks.Kernel.Access;
 
 namespace Dewiride.Erp.BuildingBlocks.Approvals.Inbox;
@@ -66,7 +65,7 @@ internal static class ApprovalVisibility
         ArgumentNullException.ThrowIfNull(caller);
 
         return caller.SeesAll
-            || ApprovalRouting.IsOwn(request, caller.ObjectId)
-            || request.Steps.Any(step => step.DecidedBy == caller.ObjectId || ApprovalRouting.WaitsFor(step, caller));
+            || DecisionRights.IsOwn(request, caller.ObjectId)
+            || request.Steps.Any(step => step.DecidedBy == caller.ObjectId || DecisionRights.WaitsFor(step, caller));
     }
 }

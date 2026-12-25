@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Dewiride.Erp.BuildingBlocks.UnitTests.Approvals;
 
-public sealed class ApprovalRoutingTests
+public sealed class DeclaredStepsRoutingTests
 {
     private static readonly DateOnly Today = new(2026, 11, 27);
 
@@ -121,6 +121,8 @@ public sealed class ApprovalRoutingTests
 
         await using var provider = services.BuildServiceProvider();
 
-        return await new ApprovalRouting(provider).PlanAsync(kind, kind.WorkingDaysToDecide, requestedFor, submittedBy ?? requestedFor, Today, TestContext.Current.CancellationToken);
+        var approval = new ApprovalToRoute(kind, Guid.CreateVersion7(), requestedFor, submittedBy ?? requestedFor, kind.WorkingDaysToDecide, Today);
+
+        return await new DeclaredStepsRouting(provider).PlanAsync(approval, TestContext.Current.CancellationToken);
     }
 }

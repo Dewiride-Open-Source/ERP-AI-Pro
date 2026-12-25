@@ -24,7 +24,7 @@ namespace Dewiride.Erp.BuildingBlocks.Approvals.Submitting;
 internal sealed class RecordApprovals(
     ApprovalKindCatalog catalog,
     ApprovalsDbContext approvals,
-    ApprovalRouting routing,
+    IApprovalRouting routing,
     ApprovalNoticeSource notices,
     UnitOfWorkSignal signal,
     IActorContext actor,
@@ -67,7 +67,9 @@ internal sealed class RecordApprovals(
 
         var now = timeProvider.GetUtcNow();
         var workingDays = setting?.WorkingDaysToDecide ?? registration.Kind.WorkingDaysToDecide;
-        var steps = await routing.PlanAsync(registration.Kind, workingDays, requestedFor, actor.ActorId, IndianStandardTime.IstDate(now), cancellationToken).ConfigureAwait(false);
+        var approval = new ApprovalToRoute(registration.Kind, subjectId, requestedFor, actor.ActorId, workingDays, IndianStandardTime.IstDate(now));
+        var steps = await routing.PlanAsync(approval, cancellationToken).ConfigureAwait(false);
+        ApprovalPlanLimits.EnsureKept(steps, approval, routing.GetType());
         var submitted = ApprovalRequest.Submit(kind, registration.Kind.SubjectType, subjectId, requestedFor, steps, now);
         requests.Add(submitted);
         var first = submitted.Steps[0].Id;

@@ -17,7 +17,8 @@ using Microsoft.Extensions.Hosting;
 namespace Dewiride.Erp.BuildingBlocks.Approvals;
 
 // The people's reporting lines and work emails are a module's, so a module answers for them: IReportingManagers, which the routing
-// asks for only when a step goes to a manager, and IApproverContacts, which the job runner asks for to email approvers.
+// asks for only when a step goes to a manager, and IApproverContacts, which the job runner asks for to email approvers. The declared
+// steps' routing is registered under its own type too, so a routing that replaces it can ask it for the requests it leaves alone.
 public static class ApprovalsRegistration
 {
     public static IHostApplicationBuilder AddErpApprovals(this IHostApplicationBuilder builder)
@@ -26,7 +27,8 @@ public static class ApprovalsRegistration
 
         builder.AddModuleDbContext<ApprovalsDbContext>(ApprovalsDbContext.SchemaName);
         builder.Services.TryAddSingleton(provider => new ApprovalKindCatalog(provider.GetServices<ApprovalKindRegistration>()));
-        builder.Services.TryAddScoped<ApprovalRouting>();
+        builder.Services.TryAddScoped<DeclaredStepsRouting>();
+        builder.Services.TryAddScoped<IApprovalRouting, DeclaredStepsRouting>();
         builder.Services.TryAddScoped<IApprovals, RecordApprovals>();
         builder.Services.TryAddScoped<IApprovalInbox, ApprovalInbox>();
         builder.Services.TryAddScoped<IApprovalDecisions, ApprovalDecisions>();
