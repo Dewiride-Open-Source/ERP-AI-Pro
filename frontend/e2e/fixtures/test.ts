@@ -137,17 +137,25 @@ export const test = base.extend<Fixtures>({
   capture: async ({ page, theme }, use, testInfo) => {
     await use(async (name: string, target?: Locator) => {
       await waitForRest(page, name);
-      const file = screenshotPath(testInfo, name, theme);
+      const fileOf = (image: string) => screenshotPath(testInfo, image, theme);
+      const images: string[] = [];
       const heldMotion = await page.addStyleTag({ content: heldMotionStyle });
       try {
         await expectNoSeriousAccessibilityViolations(page, name, target);
-        mkdirSync(dirname(file), { recursive: true });
+        mkdirSync(dirname(fileOf(name)), { recursive: true });
         if (target === undefined) {
-          const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-          await expectOneCapture(page, pageHeight, name);
-          await page.screenshot({ path: file, fullPage: true, animations: "disabled" });
+          for (const { image, clip } of await partsOfPage(page, name)) {
+            await page.screenshot({
+              path: fileOf(image),
+              fullPage: true,
+              animations: "disabled",
+              ...(clip && { clip }),
+            });
+            images.push(image);
+          }
         } else {
-          await captureElement(target, file, name);
+          await captureElement(target, fileOf(name), name);
+          images.push(name);
         }
       } finally {
         await heldMotion.evaluate((style) => {
@@ -158,7 +166,9 @@ export const test = base.extend<Fixtures>({
           if (style instanceof Element) style.remove();
         });
       }
-      await testInfo.attach(`${name}--${theme}`, { path: file, contentType: "image/png" });
+      for (const image of images) {
+        await testInfo.attach(`${image}--${theme}`, { path: fileOf(image), contentType: "image/png" });
+      }
     });
   },
 });
@@ -353,8 +363,24 @@ async function expectNoSeriousAccessibilityViolations(
 }
 
 // Chromium paints at most 16,384 device pixels of a capture's height and leaves the rest blank, and WebKit refuses a capture
-// taller than 32,767, so a capture that would be cut fails here instead of being kept as incomplete evidence.
+// taller than 32,767, so a taller page is kept in parts, and a taller element fails, because its test names the parts to keep.
 const maxCaptureDevicePixels = 16_384;
+
+type PagePart = { image: string; clip?: { x: number; y: number; width: number; height: number } };
+
+async function partsOfPage(page: Page, name: string): Promise<PagePart[]> {
+  const { width, height, devicePixelRatio } = await page.evaluate(() => ({
+    width: document.documentElement.scrollWidth,
+    height: document.documentElement.scrollHeight,
+    devicePixelRatio: window.devicePixelRatio,
+  }));
+  const partHeight = Math.floor(maxCaptureDevicePixels / devicePixelRatio);
+  if (height <= partHeight) return [{ image: name }];
+  return Array.from({ length: Math.ceil(height / partHeight) }, (_, index) => ({
+    image: index === 0 ? name : `${name}-part-${index + 1}`,
+    clip: { x: 0, y: index * partHeight, width, height: partHeight },
+  }));
+}
 
 async function expectOneCapture(page: Page, cssHeight: number, name: string): Promise<void> {
   const devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
