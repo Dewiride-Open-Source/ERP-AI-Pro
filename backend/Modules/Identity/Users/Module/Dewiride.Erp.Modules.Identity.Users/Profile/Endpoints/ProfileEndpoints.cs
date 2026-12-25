@@ -19,7 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Dewiride.Erp.Modules.Identity.Users.Profile.Endpoints;
 
 // Every route reads or changes the caller's own record only, so any signed-in person may call them, and none requires a
-// permission (ModuleCatalogTests.SignedInRoutes). The photo is read from the company directory on the caller's behalf, so only
+// permission (ModuleCatalogRules.SignedInRoutes). The photo is read from the company directory on the caller's behalf, so only
 // a request can read it, as with the invitations. A person the directory holds no photo of is answered 204 rather than 404:
 // the web app shows the photo as an image on every page, a browser reports every image answered 400 or above as a failed
 // load, and an image without content leaves the initials in its place.

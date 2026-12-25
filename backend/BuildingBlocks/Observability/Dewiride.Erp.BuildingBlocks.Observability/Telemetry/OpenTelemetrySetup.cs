@@ -15,6 +15,8 @@ public static class OpenTelemetrySetup
 
     public const string OtlpEndpointVariable = "OTEL_EXPORTER_OTLP_ENDPOINT";
 
+    private const string RequestLinesLogCategory = "Microsoft.AspNetCore.Hosting.Diagnostics";
+
     public static IHostApplicationBuilder AddErpTelemetry(this IHostApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -36,6 +38,11 @@ public static class OpenTelemetrySetup
                 console.TimestampFormat = "O";
             });
         }
+
+        // The request lines print the query string, which carries the token of an attachment's download link. The configured
+        // log level rules are added before this one, so it wins over any rule for the same or a shorter category; only a rule
+        // configured for one logging provider would override it, for that provider.
+        builder.Logging.AddFilter(RequestLinesLogCategory, LogLevel.Warning);
 
         builder.Services.AddSingleton<ErpResourceDetector>();
         var telemetry = builder.Services.AddOpenTelemetry()

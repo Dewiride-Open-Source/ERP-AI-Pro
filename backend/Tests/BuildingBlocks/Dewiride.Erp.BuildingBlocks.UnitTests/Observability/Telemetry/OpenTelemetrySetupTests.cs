@@ -5,6 +5,7 @@ using Dewiride.Erp.BuildingBlocks.Observability.Telemetry;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
 using Microsoft.Extensions.Options;
 using OpenTelemetry;
@@ -102,6 +103,23 @@ public sealed class OpenTelemetrySetupTests
         Assert.Equal(formatter is not null, json.UseUtcTimestamp);
         Assert.Equal(formatter is null ? null : "O", json.TimestampFormat);
         Assert.False(json.JsonWriterOptions.Indented);
+    }
+
+    [Theory]
+    [InlineData("Default")]
+    [InlineData("Microsoft.AspNetCore")]
+    [InlineData("Microsoft.AspNetCore.Hosting.Diagnostics")]
+    public void AddErpTelemetry_ALogLevelSettingThatAdmitsInformation_StillWritesNoRequestLine(string configuredCategory)
+    {
+        var builder = CreateBuilder(new Dictionary<string, string?> { [$"Logging:LogLevel:{configuredCategory}"] = "Information" });
+        builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
+        builder.AddErpTelemetry();
+        using var provider = builder.Services.BuildServiceProvider();
+
+        var requestLines = provider.GetRequiredService<ILoggerFactory>().CreateLogger("Microsoft.AspNetCore.Hosting.Diagnostics");
+
+        Assert.False(requestLines.IsEnabled(LogLevel.Information));
+        Assert.True(requestLines.IsEnabled(LogLevel.Warning));
     }
 
     private static HostApplicationBuilder CreateBuilder(Dictionary<string, string?> settings, string? label = null, string environment = "Production")

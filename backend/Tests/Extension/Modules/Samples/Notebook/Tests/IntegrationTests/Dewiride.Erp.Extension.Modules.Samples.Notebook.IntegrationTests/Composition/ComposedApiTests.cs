@@ -5,6 +5,7 @@ using Dewiride.Erp.Extension.Modules.Samples.Notebook.IntegrationTests.Notes.End
 using Dewiride.Erp.Extension.Testing;
 using Dewiride.Erp.Testing;
 using Dewiride.Erp.Testing.Authentication;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace Dewiride.Erp.Extension.Modules.Samples.Notebook.IntegrationTests.Composition;
 
@@ -44,6 +45,21 @@ public sealed class ComposedApiTests(ExtensionApiFactory composed, ErpApiFactory
             [NotebookPermissions.ReadNotes] = "Read the notes of everyone.",
             [NotebookPermissions.CreateNotes] = "Write a note.",
         }, own);
+    }
+
+    [Fact]
+    public async Task Get_WithAQuery_WritesNoLogRecordCarryingItsValue()
+    {
+        using var logged = composed.WithWebHostBuilder(builder => builder.ConfigureServices(services => services.AddFakeLogging()));
+        using var client = logged.CreateClient().AsUser(TestUsers.Administrator);
+        var word = Guid.CreateVersion7().ToString("N");
+
+        using var response = await client.GetAsync(NotesApi.Path($"?filter={NotesApi.Filter($"name:contains:{word}")}"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var records = logged.Services.GetRequiredService<FakeLogCollector>().GetSnapshot();
+        Assert.NotEmpty(records);
+        Assert.DoesNotContain(records, record => record.Message.Contains(word, StringComparison.Ordinal));
     }
 
     private static HashSet<string> RoutesOf(IServiceProvider services) =>
