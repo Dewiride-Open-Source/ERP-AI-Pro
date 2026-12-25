@@ -1,19 +1,24 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
-import { imageNames, noticesFiles } from "../checks/lib/image-contents.ts";
+import { describedImages, noticesFiles, readImageSet } from "../checks/lib/images/set.ts";
 import { repoRoot } from "../checks/lib/walk.ts";
 import { committedNotices, writeNotices } from "./lib/images.ts";
 import { differences } from "./lib/render.ts";
 
-const committed = committedNotices(repoRoot);
+const { values } = parseArgs({ options: { root: { type: "string" } } });
+const command = `node scripts/notices/generate.ts${values.root === undefined ? "" : ` --root ${values.root}`}`;
 const workspace = mkdtempSync(join(tmpdir(), "erp-notices-drift-"));
 let problems: string[] = [];
 
 try {
-  const written = await writeNotices(repoRoot, workspace, imageNames);
-  const expected = new Set(imageNames.flatMap((image) => noticesFiles.map((file) => `${image}/${file}`)));
+  const set = readImageSet(resolve(values.root ?? repoRoot));
+  const images = describedImages(set);
+  const committed = committedNotices(set);
+  const written = await writeNotices(set, workspace, images);
+  const expected = new Set(images.flatMap((image) => noticesFiles.map((file) => `${image}/${file}`)));
   const present = existsSync(committed) ? readdirSync(committed, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name).slice(committed.length + 1).replaceAll("\\", "/")) : [];
   problems = [
     ...present.filter((path) => !expected.has(path)).map((path) => `infra/docker/notices/${path} is not a notices file of an image`),
@@ -31,7 +36,7 @@ try {
 }
 
 if (problems.length > 0) {
-  console.error("The committed notices differ from what scripts/notices/generate.ts writes now. Run 'node scripts/notices/generate.ts' and commit the result:");
+  console.error(`The committed notices differ from what scripts/notices/generate.ts writes now. Run '${command}' and commit the result:`);
   for (const problem of problems) console.error(`  ${problem}`);
   process.exit(1);
 }

@@ -1,16 +1,7 @@
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join, posix } from "node:path";
+import { posix } from "node:path";
 import { Readable, pipeline } from "node:stream";
 import { createGunzip, createZstdDecompress } from "node:zlib";
-
-export type ImageName = "api" | "web" | "proxy";
-
-export const imageNames: readonly ImageName[] = ["api", "web", "proxy"];
-
-export const imageRepository = (image: ImageName): string => `ghcr.io/dewiride-open-source/erp-ai-pro/${image}`;
-
-export const isImageName = (value: string | undefined): value is ImageName => imageNames.some((image) => image === value);
 
 export type TarEntry = { name: string; type: string; mode: number; uid: number; gid: number };
 
@@ -29,6 +20,8 @@ export type ImageArchive = { config: ImageConfig; created: string | undefined; c
 export type FileSystemEntry = LayerEntry & { layer: number; content: Uint8Array | undefined };
 
 export type WantedContent = (path: string, size: number) => boolean;
+
+export type ImageExpectation = { readonly labels: Readonly<Record<string, string>>; readonly files: ReadonlyMap<string, Uint8Array> };
 
 const blockSize = 512;
 const regularTypes = new Set(["0", "\0", "7"]);
@@ -445,57 +438,13 @@ export const forbiddenRules: readonly ForbiddenRule[] = [
 
 export const listedPathsPerRule = 10;
 
-export const documentationFolder = "usr/share/doc/erp-ai-pro";
-
-export const licenceFiles = ["COPYING", "COPYING.LESSER"] as const;
-
-export const noticesFiles = ["THIRD-PARTY-NOTICES.txt", "third-party-notices.json"] as const;
-
-export const requiredFiles: readonly string[] = [...licenceFiles, ...noticesFiles].map((file) => `${documentationFolder}/${file}`);
-
-export const repositoryUrl = "https://github.com/Dewiride-Open-Source/ERP-AI-Pro";
-
-export const vendor = "Dewiride Technologies Private Limited";
-
-export const imageDescriptions: Readonly<Record<ImageName, { readonly title: string; readonly description: string; readonly licences: string }>> = {
-  api: {
-    title: "ERP-AI-Pro API",
-    description: "The ERP-AI-Pro API host, with its database migrator and health probe",
-    licences: "LGPL-3.0-only",
-  },
-  web: {
-    title: "ERP-AI-Pro web app",
-    description: "The ERP-AI-Pro web app, served by the Next.js standalone server",
-    licences: "LGPL-3.0-only",
-  },
-  proxy: {
-    title: "ERP-AI-Pro edge proxy",
-    description: "The ERP-AI-Pro edge proxy: Caddy with the ERP's site configuration",
-    licences: "LGPL-3.0-only AND Apache-2.0",
-  },
-};
-
-export function expectedLabels(image: ImageName): Record<string, string> {
-  const { title, description, licences } = imageDescriptions[image];
-  return {
-    "org.opencontainers.image.title": title,
-    "org.opencontainers.image.description": description,
-    "org.opencontainers.image.source": repositoryUrl,
-    "org.opencontainers.image.url": repositoryUrl,
-    "org.opencontainers.image.documentation": `${repositoryUrl}/tree/main/docs`,
-    "org.opencontainers.image.vendor": vendor,
-    "org.opencontainers.image.licenses": licences,
-  };
-}
-
 export const releaseLabels: Readonly<Record<string, { readonly pattern: RegExp; readonly shape: string }>> = {
   "org.opencontainers.image.version": { pattern: /^(?:local|(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/, shape: "local or a version such as 1.2.3" },
   "org.opencontainers.image.revision": { pattern: /^(?:unknown|[0-9a-f]{40})$/, shape: "unknown or a 40-character commit" },
   "org.opencontainers.image.created": { pattern: /^(?:|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/, shape: "empty or a UTC time such as 2026-10-28T09:30:00Z" },
 };
 
-export function labelProblems(image: ImageName, labels: Record<string, string>): string[] {
-  const expected = expectedLabels(image);
+export function labelProblems(expected: Readonly<Record<string, string>>, labels: Readonly<Record<string, string>>): string[] {
   const known = new Set<string>([...Object.keys(expected), ...Object.keys(releaseLabels)]);
   return [
     ...Object.entries(expected)
@@ -529,29 +478,17 @@ export function forbiddenProblems(layers: readonly Layer[]): string[] {
   });
 }
 
-export function requiredProblems(files: ReadonlyMap<string, FileSystemEntry>, expectedContents: ReadonlyMap<string, Uint8Array> = new Map()): string[] {
-  return requiredFiles.flatMap((path) => {
+export function requiredProblems(files: ReadonlyMap<string, FileSystemEntry>, expected: ReadonlyMap<string, Uint8Array>): string[] {
+  return [...expected].flatMap(([path, content]) => {
     const entry = files.get(path);
     if (entry === undefined) return [`/${path} is missing`];
     if (!regularTypes.has(entry.type)) return [`/${path} is not a regular file`];
     if (entry.size === 0) return [`/${path} is empty`];
-    const expected = expectedContents.get(path);
-    if (expected === undefined) return [];
     if (entry.content === undefined) return [`/${path} was not read from the image`];
-    return Buffer.from(entry.content).equals(expected) ? [] : [`/${path} differs from the repository's copy`];
+    return Buffer.from(entry.content).equals(content) ? [] : [`/${path} differs from the repository's copy`];
   });
 }
 
-export const isRequiredFile: WantedContent = (path) => requiredFiles.includes(path);
-
-export function repositoryCopies(root: string, image: ImageName): Map<string, Uint8Array> {
-  return new Map([
-    ...licenceFiles.map((file): [string, Uint8Array] => [`${documentationFolder}/${file}`, readFileSync(join(root, file))]),
-    ...noticesFiles.map((file): [string, Uint8Array] => [`${documentationFolder}/${file}`, readFileSync(join(root, "infra", "docker", "notices", image, file))]),
-  ]);
-}
-
-export function imageContentsProblems(image: ImageName, archive: ImageArchive, expectedContents?: ReadonlyMap<string, Uint8Array>): string[] {
-  const files = finalFileSystem(archive.layers);
-  return [...forbiddenProblems(archive.layers), ...requiredProblems(files, expectedContents), ...labelProblems(image, archive.config.Labels ?? {})];
+export function imageContentsProblems(archive: ImageArchive, { labels, files }: ImageExpectation): string[] {
+  return [...forbiddenProblems(archive.layers), ...requiredProblems(finalFileSystem(archive.layers), files), ...labelProblems(labels, archive.config.Labels ?? {})];
 }

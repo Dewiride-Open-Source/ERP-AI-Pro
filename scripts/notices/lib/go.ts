@@ -3,7 +3,7 @@ import { posix } from "node:path";
 import { Readable } from "node:stream";
 import { createGunzip } from "node:zlib";
 
-import { collect, readTar } from "../../checks/lib/image-contents.ts";
+import { collect, readTar } from "../../checks/lib/images/contents.ts";
 import { byCodeUnits, type Component, golangPurl, noAssertion, uniqueLines } from "./inventory.ts";
 import { canonicalText, identifyLicence, splitCopyright, type TextTable } from "./licence-texts.ts";
 

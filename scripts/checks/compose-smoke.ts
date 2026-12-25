@@ -7,18 +7,18 @@ import { join, posix, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { connect, getCiphers, type ConnectionOptions } from "node:tls";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 import { imageInventoryProblems, isInventoryEvidence } from "../notices/lib/spdx.ts";
-import { imageContentsProblems, imageNames, imageRepository, isRequiredFile, readFirstTarEntry, readSavedImage, repositoryCopies, type TarEntry } from "./lib/image-contents.ts";
+import { imageContentsProblems, readFirstTarEntry, readSavedImage, type TarEntry } from "./lib/images/contents.ts";
+import { imageExpectation, type ImageName, imageNames, imageRepository, type ImageSet, readImageSet } from "./lib/images/set.ts";
 import { repoRoot } from "./lib/walk.ts";
 
 const composeDirectory = join(repoRoot, "infra", "compose");
 const composeFiles = ["-f", "compose.yaml", "-f", "compose.override.yaml"];
 const secretFiles = ["Erp__Platform__Database__ConnectionString", "Erp__Platform__Database__MigratorConnectionString", "Erp__Platform__Attachments__EncryptionKey", "Erp__Platform__FieldProtection__EncryptionKey", "Erp__Platform__Identity__ClientCertificate"];
 const projectName = "erp-ai-pro-smoke";
-const imageTag = process.env.IMAGE_TAG || "local";
-const apiImage = `${imageRepository("api")}:${imageTag}`;
-const proxyImage = `${imageRepository("proxy")}:${imageTag}`;
+const environment: NodeJS.ProcessEnv = { ...process.env, IMAGE_TAG: process.env.IMAGE_TAG || "local" };
 const apiBaseUrl = "http://127.0.0.1:5080";
 const webBaseUrl = "http://127.0.0.1:3000";
 const siteAddress = "127.0.0.1";
@@ -69,6 +69,8 @@ type AdaptedServer = { read_timeout?: number; write_timeout?: number; read_idle_
 export type AdaptedConfig = { apps?: { http?: { servers?: Record<string, AdaptedServer> } } };
 
 export type ImageDirectory = { label: string; path: string; expected: TarEntry };
+
+export type StackImage = { image: ImageName; set: ImageSet; reference: string };
 
 export const keyRing: ImageDirectory = { label: "api image", path: keyRingDirectory, expected: { name: `${posix.basename(keyRingDirectory)}/`, type: "5", mode: 0o700, uid: appUserId, gid: appUserId } };
 
@@ -129,6 +131,19 @@ const stoppedApiCheck: ProxyCheck = { name: "the proxy answers for a stopped api
 function describeTarEntry(entry: TarEntry): string {
   const kind = tarEntryKinds.get(entry.type) ?? `a tar entry of type '${entry.type}'`;
   return `${kind} owned by ${entry.uid}:${entry.gid} with mode ${(entry.mode & 0o7777).toString(8).padStart(4, "0")}`;
+}
+
+// A source tree of its own brings an image of its api, its web app or both, and the stack runs the Community's in every other place.
+export function stackImages(community: ImageSet, tree: ImageSet, tag: string): StackImage[] {
+  return imageNames.map((image) => {
+    const set = image === "proxy" || tree.images[image] === undefined ? community : tree;
+    return { image, set, reference: `${imageRepository(set, image)}:${tag}` };
+  });
+}
+
+// An empty value stands for the Community's image, whatever the caller's environment or an .env file names.
+export function stackVariables(community: ImageSet, images: readonly StackImage[]): Record<string, string> {
+  return Object.fromEntries(images.filter(({ image }) => image !== "proxy").map(({ image, set, reference }) => [`${image.toUpperCase()}_IMAGE`, set.root === community.root ? "" : reference]));
 }
 
 export function directoryProblem(directory: ImageDirectory, entry: TarEntry): string | undefined {
@@ -231,7 +246,7 @@ function compose(...args: string[]): void {
     cwd: composeDirectory,
     stdio: "inherit",
     shell: useShell,
-    env: { ...process.env, IMAGE_TAG: imageTag },
+    env: environment,
   });
   if (result.status !== 0) throw new Error(`docker compose ${args.join(" ")} exited with ${result.status}`);
 }
@@ -241,7 +256,7 @@ function composeOutput(...args: string[]): { status: number | null; stdout: stri
     cwd: composeDirectory,
     encoding: "utf8",
     shell: useShell,
-    env: { ...process.env, IMAGE_TAG: imageTag },
+    env: environment,
     maxBuffer: 64 * 1024 * 1024,
   });
 }
@@ -267,14 +282,14 @@ function directoryOutcome(image: string, directory: ImageDirectory): string | un
   }
 }
 
-async function imageContentsOutcomes(): Promise<string[]> {
+async function imageContentsOutcomes(images: readonly StackImage[]): Promise<string[]> {
   const outcomes: string[] = [];
-  for (const image of imageNames) {
-    const reference = `${imageRepository(image)}:${imageTag}`;
+  for (const { image, set, reference } of images) {
     try {
-      const archive = await readSavedImage(reference, (path, size) => isRequiredFile(path, size) || isInventoryEvidence(path));
+      const expectation = imageExpectation(set, image);
+      const archive = await readSavedImage(reference, (path) => expectation.files.has(path) || isInventoryEvidence(path));
       outcomes.push(
-        ...imageContentsProblems(image, archive, repositoryCopies(repoRoot, image)).map((problem) => `${image} image contents: ${problem}`),
+        ...imageContentsProblems(archive, expectation).map((problem) => `${image} image contents: ${problem}`),
         ...imageInventoryProblems(image, archive).map((problem) => `${image} image inventory: ${problem}`),
       );
     } catch (error) {
@@ -444,16 +459,21 @@ async function proxyOutcomes(): Promise<(string | undefined)[]> {
 }
 
 async function main(): Promise<void> {
+  const { values } = parseArgs({ options: { root: { type: "string", default: repoRoot } } });
+  const community = readImageSet(repoRoot);
+  const images = stackImages(community, readImageSet(resolve(values.root)), environment.IMAGE_TAG ?? "local");
+  Object.assign(environment, stackVariables(community, images));
+  const referenceOf = (name: ImageName) => images.find(({ image }) => image === name)?.reference ?? "";
   const missingSecrets = secretFiles.filter((name) => !existsSync(join(composeDirectory, "secrets", name)));
   if (missingSecrets.length > 0) {
     console.error(`compose smoke: ${new Intl.ListFormat("en", { type: "conjunction" }).format(missingSecrets.map((name) => `infra/compose/secrets/${name}`))} missing; create them as described in docs/guides/local-development.md`);
     process.exit(1);
   }
 
-  let failures: string[] = await imageContentsOutcomes();
+  let failures: string[] = await imageContentsOutcomes(images);
   try {
     compose("up", "--detach", "--wait", "--wait-timeout", "180", "--no-build");
-    const outcomes = [directoryOutcome(apiImage, keyRing), directoryOutcome(proxyImage, proxyData), imageUserOutcome(proxyImage, proxyUser), migratorOutcome(), ...(await Promise.all(checks.map(verify))), ...(await proxyOutcomes())];
+    const outcomes = [directoryOutcome(referenceOf("api"), keyRing), directoryOutcome(referenceOf("proxy"), proxyData), imageUserOutcome(referenceOf("proxy"), proxyUser), migratorOutcome(), ...(await Promise.all(checks.map(verify))), ...(await proxyOutcomes())];
     failures = [...failures, ...outcomes.filter((f): f is string => f !== undefined)];
   } finally {
     if (failures.length > 0) compose("logs", "--no-color", "--tail", "100");
@@ -466,7 +486,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  console.log(`compose smoke ok: the ${imageNames.join(", ")} images hold no forbidden file, the licence and notices files of this checkout and only their own labels, and notices that list exactly the packages they hold, the api image holds ${keyRingDirectory} as ${describeTarEntry(keyRing.expected)}, the proxy image runs as ${proxyUser} and holds /data as ${describeTarEntry(proxyData.expected)}, the migrator completed, ${checks.length} checks passed against the api and the web container, and through the proxy its TLS policy, its configured limits and timeouts, ${proxyChecks.length + 1} requests and a log without query strings or headers`);
+  console.log(`compose smoke ok: ${images.map(({ reference }) => reference).join(", ")} hold no forbidden file, the licence and notices files of their source trees and only their own labels, and notices that list exactly the packages they hold, the api image holds ${keyRingDirectory} as ${describeTarEntry(keyRing.expected)}, the proxy image runs as ${proxyUser} and holds /data as ${describeTarEntry(proxyData.expected)}, the migrator completed, ${checks.length} checks passed against the api and the web container, and through the proxy its TLS policy, its configured limits and timeouts, ${proxyChecks.length + 1} requests and a log without query strings or headers`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

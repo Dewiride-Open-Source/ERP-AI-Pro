@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { posix } from "node:path";
 
-import { CommandFailure, collect, readCommandArchive, readTar } from "../../checks/lib/image-contents.ts";
+import { CommandFailure, collect, readCommandArchive, readTar } from "../../checks/lib/images/contents.ts";
 
 export type ImageFile = { readonly path: string; readonly type: string; readonly linkName: string; readonly content: Uint8Array | undefined };
 

@@ -1,20 +1,23 @@
 import { createHash } from "node:crypto";
 
-import { type FileSystemEntry, finalFileSystem, type ImageArchive, type ImageName, imageRepository, repositoryUrl, vendor } from "../../checks/lib/image-contents.ts";
+import { type FileSystemEntry, finalFileSystem, type ImageArchive } from "../../checks/lib/images/contents.ts";
+import { documentationFolder, type ImageName } from "../../checks/lib/images/set.ts";
 import { shippedPackages } from "./dotnet.ts";
 import { goBuildInfo } from "./go.ts";
 import { byCodeUnits, noAssertion } from "./inventory.ts";
 import { installedAlpinePackages, installedDebianPackages } from "./os-packages.ts";
 import type { NoticesDocument, NoticesEntry } from "./render.ts";
 
-export const noticesPath = "usr/share/doc/erp-ai-pro/third-party-notices.json";
+export const noticesPath = `${documentationFolder}/third-party-notices.json`;
+
+export const ownLicencePath = `${documentationFolder}/LICENSE`;
 
 const dependencyFile = /^app\/(?:probe\/|migrator\/)?[^/]+\.deps\.json$/;
 const npmManifest = /(?:^|\/)node_modules\/((?:@[^/]+\/)?[^/@.][^/]*)\/package\.json$/;
 const caddyBinary = "usr/bin/caddy";
 
 export const isInventoryEvidence = (path: string): boolean =>
-  path === noticesPath || path === "var/lib/dpkg/status" || path === "lib/apk/db/installed" || path === caddyBinary || dependencyFile.test(path) || (path.startsWith("app/") && npmManifest.test(path));
+  path === noticesPath || path === ownLicencePath || path === "var/lib/dpkg/status" || path === "lib/apk/db/installed" || path === caddyBinary || dependencyFile.test(path) || (path.startsWith("app/") && npmManifest.test(path));
 
 export type ObservedImage = {
   readonly deb: ReadonlyMap<string, string>;
@@ -101,12 +104,16 @@ export function imageInventoryProblems(image: ImageName, archive: ImageArchive):
   return inventoryProblems(image, JSON.parse(new TextDecoder().decode(notices)) as NoticesDocument, observedImage(files, imageEnvironment(archive)));
 }
 
+export type OwnLicence = { readonly licenseId: string; readonly name: string; readonly extractedText: string };
+
 export type SpdxInput = {
   readonly image: ImageName;
   readonly version: string;
   readonly created: string;
   readonly configDigest: string;
   readonly licence: string;
+  readonly ownLicences: readonly OwnLicence[];
+  readonly vendor: string;
   readonly document: NoticesDocument;
 };
 
@@ -120,8 +127,19 @@ export function spdxCreated(created: string): string {
   return time.toISOString().replace(/\.\d{3}Z$/, "Z");
 }
 
+// SPDX identifies a licence that is not on its list by a LicenseRef, whose text the document then has to hold.
+export function ownLicencesOf(licence: string, text: string | undefined): OwnLicence[] {
+  const references = [...new Set(licence.match(/\bLicenseRef-[A-Za-z0-9.-]+/g) ?? [])];
+  const [licenseId] = references;
+  if (licenseId === undefined) return [];
+  if (references.length > 1) throw new Error(`the licence expression ${licence} names ${references.length} licences that SPDX does not list, and /${ownLicencePath} holds the text of one`);
+  const name = text?.split(/\r?\n/).find((line) => line.trim() !== "")?.trim();
+  if (text === undefined || name === undefined) throw new Error(`the licence expression ${licence} names ${licenseId}, whose text /${ownLicencePath} does not hold`);
+  return [{ licenseId, name, extractedText: text }];
+}
+
 export function spdxDocument(input: SpdxInput): Record<string, unknown> {
-  const repository = imageRepository(input.image);
+  const { repository, source } = input.document;
   const digest = input.configDigest.replace(/^sha256:/, "");
   const packages = Object.entries(input.document.components).map(([purl, entry]) => ({
     SPDXID: spdxIdOf(purl),
@@ -143,15 +161,16 @@ export function spdxDocument(input: SpdxInput): Record<string, unknown> {
     dataLicense: "CC0-1.0",
     SPDXID: "SPDXRef-DOCUMENT",
     name: `${repository}:${input.version}`,
-    documentNamespace: `${repositoryUrl}/spdx/${input.image}/${encodeURIComponent(input.version)}/${digest}`,
-    creationInfo: { created: spdxCreated(input.created), creators: [`Organization: ${vendor}`, `Tool: ${spdxTool}`] },
+    documentNamespace: `${source}/spdx/${input.image}/${encodeURIComponent(input.version)}/${digest}`,
+    creationInfo: { created: spdxCreated(input.created), creators: [`Organization: ${input.vendor}`, `Tool: ${spdxTool}`] },
+    ...(input.ownLicences.length === 0 ? {} : { hasExtractedLicensingInfos: input.ownLicences }),
     packages: [
       {
         SPDXID: "SPDXRef-Image",
         name: repository,
         versionInfo: input.version,
-        supplier: `Organization: ${vendor}`,
-        downloadLocation: /^\d+\.\d+\.\d+$/.test(input.version) ? `${repositoryUrl}/releases/tag/v${input.version}` : noAssertion,
+        supplier: `Organization: ${input.vendor}`,
+        downloadLocation: /^\d+\.\d+\.\d+$/.test(input.version) ? `${source}/releases/tag/v${input.version}` : noAssertion,
         filesAnalyzed: false,
         licenseConcluded: noAssertion,
         licenseDeclared: input.licence,

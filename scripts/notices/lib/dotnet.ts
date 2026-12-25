@@ -8,14 +8,6 @@ import type { ImageFiles } from "./container-files.ts";
 import { type Component, genericPurl, noAssertion, nugetPurl, uniqueLines } from "./inventory.ts";
 import { canonicalText, licenceIds, spdxExpression, splitCopyright, type TextTable, textBase } from "./licence-texts.ts";
 
-export type PublishedHost = { readonly project: string; readonly assembly: string; readonly publishFolder: string; readonly imageFolder: string };
-
-export const publishedHosts: readonly PublishedHost[] = [
-  { project: "Hosts/Api/Dewiride.Erp.Host.Api/Dewiride.Erp.Host.Api.csproj", assembly: "Dewiride.Erp.Host.Api", publishFolder: "/app/api", imageFolder: "/app" },
-  { project: "Hosts/HealthProbe/Dewiride.Erp.Host.HealthProbe/Dewiride.Erp.Host.HealthProbe.csproj", assembly: "Dewiride.Erp.Host.HealthProbe", publishFolder: "/app/probe", imageFolder: "/app/probe" },
-  { project: "Hosts/Migrator/Dewiride.Erp.Host.Migrator/Dewiride.Erp.Host.Migrator.csproj", assembly: "Dewiride.Erp.Host.Migrator", publishFolder: "/app/migrator", imageFolder: "/app/migrator" },
-];
-
 export type DependencyFile = {
   readonly targets?: Record<string, Record<string, { readonly runtime?: Record<string, unknown>; readonly native?: Record<string, unknown>; readonly runtimeTargets?: Record<string, unknown>; readonly resources?: Record<string, unknown> }>>;
   readonly libraries?: Record<string, { readonly type?: string }>;
@@ -49,15 +41,16 @@ function run(command: string, args: readonly string[], cwd: string): void {
   if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} exited with ${result.status}\n${`${result.stdout}\n${result.stderr}`.trim().split("\n").slice(-40).join("\n")}`);
 }
 
-export function publishHosts(backendRoot: string, output: string): Map<PublishedHost, string> {
-  const published = new Map<PublishedHost, string>();
-  for (const host of publishedHosts) {
-    run("dotnet", ["restore", host.project, "--locked-mode"], backendRoot);
-    const folder = join(output, host.assembly);
-    run("dotnet", ["publish", host.project, "--configuration", "Release", "--no-restore", "--output", folder, "-p:ContinuousIntegrationBuild=true"], backendRoot);
-    published.set(host, readFileSync(join(folder, `${host.assembly}.deps.json`), "utf8"));
-  }
-  return published;
+export function publishedDependencies(backendRoot: string, projects: readonly string[], output: string): string[] {
+  return projects.map((project, index) => {
+    run("dotnet", ["restore", project, "--locked-mode"], backendRoot);
+    const folder = join(output, String(index));
+    run("dotnet", ["publish", project, "--configuration", "Release", "--no-restore", "--output", folder, "-p:ContinuousIntegrationBuild=true"], backendRoot);
+    const files = readdirSync(folder).filter((file) => file.endsWith(".deps.json"));
+    const [file] = files;
+    if (file === undefined || files.length > 1) throw new Error(`${project} publishes ${files.length} programs (${files.join(", ")}), not one`);
+    return readFileSync(join(folder, file), "utf8");
+  });
 }
 
 const xmlEntities: Readonly<Record<string, string>> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'", "&amp;": "&" };

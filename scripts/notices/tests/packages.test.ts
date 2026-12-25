@@ -4,9 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
+import { describedImage, readImageSet } from "../../checks/lib/images/set.ts";
 import { repoRoot } from "../../checks/lib/walk.ts";
 import { finalBaseImage, ImageFiles, type ImageFile, osRelease } from "../lib/container-files.ts";
-import { nugetComponent, publishedHosts, shippedPackages } from "../lib/dotnet.ts";
+import { nugetComponent, shippedPackages } from "../lib/dotnet.ts";
 import { canonicalBody, TextTable } from "../lib/licence-texts.ts";
 import { declaredLicence, excludedFromWebImage, npmComponent, packageFolder, pnpmFolders } from "../lib/npm.ts";
 
@@ -51,13 +52,14 @@ test("shippedPackages lists the packages whose runtime, native, runtime-target o
   ]);
 });
 
-test("the published hosts are the three that api.Dockerfile publishes, into the folders it copies", () => {
+test("api.Dockerfile publishes the hosts that images.json names, each into a folder it copies into the image", () => {
   const dockerfile = readFileSync(join(repoRoot, "infra", "docker", "api.Dockerfile"), "utf8");
-  for (const host of publishedHosts) {
-    assert.match(dockerfile, new RegExp(`dotnet publish ${host.project.replaceAll(".", "\\.")}\\s*\\\\\\s*\\n[^\\n]*--output ${host.publishFolder}\\b`), host.project);
-    assert.match(dockerfile, new RegExp(`COPY --from=build --chown=app:app ${host.publishFolder}/ \\./${host.imageFolder === "/app" ? "" : host.imageFolder.slice("/app/".length).replace(/$/, "/")}\\n`), host.imageFolder);
-  }
-  assert.equal((dockerfile.match(/dotnet publish /g) ?? []).length, publishedHosts.length);
+  const published = [...dockerfile.matchAll(/dotnet publish (\S+) [^&]*?--output (\S+)/g)].map(([, project, folder]) => [project, folder]);
+  const copied = [...dockerfile.matchAll(/^COPY --from=build --chown=app:app (\S+)\/ (\S+)$/gm)].map(([, folder, target]) => [folder, target]);
+  assert.deepEqual(published.map(([project]) => project), describedImage(readImageSet(repoRoot), "api").hosts);
+  assert.deepEqual(copied, [["/app/api", "./"], ["/app/probe", "./probe/"], ["/app/migrator", "./migrator/"]]);
+  assert.deepEqual(published.map(([, folder]) => folder), copied.map(([folder]) => folder));
+  assert.equal(dockerfile.match(/dotnet publish /g)?.length, published.length);
 });
 
 test("a NuGet package declaring an expression gets its canonical text, its nuspec copyright and its notices", () => {

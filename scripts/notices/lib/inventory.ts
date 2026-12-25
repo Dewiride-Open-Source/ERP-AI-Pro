@@ -1,4 +1,4 @@
-import type { ImageName } from "../../checks/lib/image-contents.ts";
+import type { ImageName } from "../../checks/lib/images/set.ts";
 import { TextTable } from "./licence-texts.ts";
 
 export type ComponentKind = "runtime" | "nuget" | "npm" | "golang" | "deb" | "apk";

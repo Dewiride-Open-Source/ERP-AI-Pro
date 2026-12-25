@@ -1,0 +1,41 @@
+{
+  "product": "ERP-AI-Pro",
+  "registry": "ghcr.io/dewiride-open-source/erp-ai-pro",
+  "repository": "https://github.com/Dewiride-Open-Source/ERP-AI-Pro",
+  "vendor": "Dewiride Technologies Private Limited",
+  "licenceFiles": {
+    "COPYING": "COPYING",
+    "COPYING.LESSER": "COPYING.LESSER"
+  },
+  "statement": [
+    "ERP-AI-Pro is free software. {copyright}",
+    "It is licensed under the GNU Lesser General Public License version 3 only (LGPL-3.0-only),",
+    "in /usr/share/doc/erp-ai-pro/COPYING.LESSER, which supplements the GNU General Public License version 3",
+    "in /usr/share/doc/erp-ai-pro/COPYING. Its corresponding source is the commit of the release tag this image",
+    "was built from, in https://github.com/Dewiride-Open-Source/ERP-AI-Pro."
+  ],
+  "images": {
+    "api": {
+      "title": "ERP-AI-Pro API",
+      "description": "The ERP-AI-Pro API host, with its database migrator and health probe",
+      "licences": "LGPL-3.0-only",
+      "hosts": [
+        "Hosts/Api/Dewiride.Erp.Host.Api/Dewiride.Erp.Host.Api.csproj",
+        "Hosts/HealthProbe/Dewiride.Erp.Host.HealthProbe/Dewiride.Erp.Host.HealthProbe.csproj",
+        "Hosts/Migrator/Dewiride.Erp.Host.Migrator/Dewiride.Erp.Host.Migrator.csproj"
+      ]
+    },
+    "web": {
+      "title": "ERP-AI-Pro web app",
+      "description": "The ERP-AI-Pro web app, served by the Next.js standalone server",
+      "licences": "LGPL-3.0-only",
+      "workspace": "frontend",
+      "app": "apps/web"
+    },
+    "proxy": {
+      "title": "ERP-AI-Pro edge proxy",
+      "description": "The ERP-AI-Pro edge proxy: Caddy with the ERP's site configuration",
+      "licences": "LGPL-3.0-only AND Apache-2.0"
+    }
+  }
+}

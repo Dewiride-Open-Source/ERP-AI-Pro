@@ -1,25 +1,26 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
 import {
   collect,
-  documentationFolder,
-  expectedLabels,
   finalFileSystem,
   forbiddenProblems,
   imageContentsProblems,
-  isRequiredFile,
   labelProblems,
   type Layer,
   listedPathsPerRule,
   readFirstTarEntry,
   readImageArchive,
   readTar,
-  requiredFiles,
   requiredProblems,
   type TarEntry,
-} from "../lib/image-contents.ts";
+} from "../lib/images/contents.ts";
+import { describedImage, describedImages, documentationFolder, imageExpectation, imageNames, imageRepository, imageSetFile, readImageSet } from "../lib/images/set.ts";
+import { repoRoot } from "../lib/walk.ts";
 
 type HeaderFields = { name: string; type?: string; mode?: number; uid?: number; gid?: number; size?: number; linkName?: string; prefix?: string; magic?: string; modeField?: string; uidBytes?: number[] };
 
@@ -228,36 +229,38 @@ test("paths that only resemble forbidden ones pass", () => {
   assert.deepEqual(forbiddenProblems([layerOf(["app/sharpness.dll", "app/node_modules/sharpie/index.js", "app/node_modules/.pnpm/imaging/node_modules/img/index.js", "app/node_modules/@next/env/dist/index.js", "usr/lib/msal.txt"])]), []);
 });
 
-const required = Object.fromEntries(requiredFiles.map((path) => [path, `content of ${path}`]));
+const required = Object.fromEntries(["COPYING", "COPYING.LESSER", "THIRD-PARTY-NOTICES.txt", "third-party-notices.json"].map((file) => [`${documentationFolder}/${file}`, `content of ${file}`]));
+
+const expected = new Map(Object.entries(required).map(([path, text]) => [path, encoder.encode(text)]));
 
 test("the licence and notices files must be regular, non-empty and equal to the repository's copies", () => {
-  const expected = new Map(Object.entries(required).map(([path, text]) => [path, encoder.encode(text)]));
   assert.deepEqual(requiredProblems(finalFileSystem([layerOf(Object.keys(required), required)]), expected), []);
   const changed = { ...required, [`${documentationFolder}/COPYING`]: "another licence" };
   const files = finalFileSystem([layerOf([...Object.keys(required).filter((path) => !path.endsWith(".json")), `${documentationFolder}/third-party-notices.json/`], changed)]);
   assert.deepEqual(requiredProblems(files, expected), [`/${documentationFolder}/COPYING differs from the repository's copy`, `/${documentationFolder}/third-party-notices.json is not a regular file`]);
-  assert.deepEqual(requiredProblems(finalFileSystem([layerOf([`${documentationFolder}/COPYING`], { [`${documentationFolder}/COPYING`]: "" })])), [
+  assert.deepEqual(requiredProblems(finalFileSystem([layerOf([`${documentationFolder}/COPYING`], { [`${documentationFolder}/COPYING`]: "" })]), expected), [
     `/${documentationFolder}/COPYING is empty`,
     `/${documentationFolder}/COPYING.LESSER is missing`,
     `/${documentationFolder}/THIRD-PARTY-NOTICES.txt is missing`,
     `/${documentationFolder}/third-party-notices.json is missing`,
   ]);
-  assert.equal(isRequiredFile(`${documentationFolder}/THIRD-PARTY-NOTICES.txt`, 1), true);
-  assert.equal(isRequiredFile("usr/share/doc/other/COPYING", 1), false);
 });
 
+const community = readImageSet(repoRoot);
+
 test("an image passes with its own labels and the release values or their local defaults", () => {
-  for (const image of ["api", "web", "proxy"] as const) {
-    assert.deepEqual(labelProblems(image, { ...expectedLabels(image), ...releaseValues }), []);
-    assert.deepEqual(labelProblems(image, { ...expectedLabels(image), "org.opencontainers.image.version": "local", "org.opencontainers.image.revision": "unknown", "org.opencontainers.image.created": "" }), []);
+  for (const image of imageNames) {
+    const { labels } = imageExpectation(community, image);
+    assert.deepEqual(labelProblems(labels, { ...labels, ...releaseValues }), []);
+    assert.deepEqual(labelProblems(labels, { ...labels, "org.opencontainers.image.version": "local", "org.opencontainers.image.revision": "unknown", "org.opencontainers.image.created": "" }), []);
   }
-  assert.equal(expectedLabels("proxy")["org.opencontainers.image.licenses"], "LGPL-3.0-only AND Apache-2.0");
 });
 
 test("a label inherited from a base image, a missing release label and a malformed release value fail", () => {
+  const { labels } = imageExpectation(community, "proxy");
   assert.deepEqual(
-    labelProblems("proxy", {
-      ...expectedLabels("proxy"),
+    labelProblems(labels, {
+      ...labels,
       "org.opencontainers.image.vendor": "Light Code Labs",
       "org.opencontainers.image.version": "v2.11.7",
       "org.opencontainers.image.revision": "main",
@@ -275,8 +278,102 @@ test("a label inherited from a base image, a missing release label and a malform
 
 test("imageContentsProblems combines the forbidden paths, the required files and the labels of a saved image", async () => {
   const layer = archive(...Object.entries(required).map(([path, text]) => entry({ name: path }, text)), entry({ name: "app/libvips.so.42" }, "so"));
-  const read = await readImageArchive(chunks(savedImage({ labels: { ...expectedLabels("web"), ...releaseValues }, layers: [layer] })), isRequiredFile);
-  const expected = new Map(Object.entries(required).map(([path, text]) => [path, encoder.encode(text)]));
-  assert.deepEqual(imageContentsProblems("web", read, expected), ["layer 1 holds /app/libvips.so.42: libvips, an LGPL library of sharp that the web image keeps out"]);
-  assert.match(imageContentsProblems("api", read, expected).join("\n"), /org\.opencontainers\.image\.title: expected "ERP-AI-Pro API"/);
+  const { labels } = imageExpectation(community, "web");
+  const read = await readImageArchive(chunks(savedImage({ labels: { ...labels, ...releaseValues }, layers: [layer] })), (path) => expected.has(path));
+  assert.deepEqual(imageContentsProblems(read, { labels, files: expected }), ["layer 1 holds /app/libvips.so.42: libvips, an LGPL library of sharp that the web image keeps out"]);
+  assert.match(imageContentsProblems(read, { labels: imageExpectation(community, "api").labels, files: expected }).join("\n"), /org\.opencontainers\.image\.title: expected "ERP-AI-Pro API"/);
+});
+
+test("this repository describes its three images, whose licence files and notices are its own", () => {
+  assert.deepEqual(describedImages(community), ["api", "web", "proxy"]);
+  assert.equal(imageRepository(community, "api"), "ghcr.io/dewiride-open-source/erp-ai-pro/api");
+  assert.match(community.copyright, /^Copyright \(c\) \d{4} Dewiride Technologies Private Limited\.$/);
+  assert.equal(community.statement[0], `ERP-AI-Pro is free software. ${community.copyright}`);
+  assert.equal(imageExpectation(community, "proxy").labels["org.opencontainers.image.licenses"], "LGPL-3.0-only AND Apache-2.0");
+  assert.deepEqual([...imageExpectation(community, "proxy").files.keys()], Object.keys(required));
+});
+
+type JsonObject = Record<string, unknown>;
+
+const ledgerImages = {
+  api: { title: "Ledger Plus API", description: "The API of Ledger Plus", licences: "LGPL-3.0-only AND LicenseRef-Ledger-Plus", hosts: ["Hosts/Api/Ledger.Api.csproj", "../core/Hosts/Probe/Probe.csproj"] },
+  web: { title: "Ledger Plus web app", description: "The web app of Ledger Plus", licences: "LicenseRef-Ledger-Plus", workspace: ".", app: "apps/ledger" },
+};
+
+const ledgerSet = {
+  product: "Ledger Plus",
+  registry: "registry.example/ledger-plus",
+  repository: "https://git.example/ledger/ledger-plus",
+  vendor: "Ledger Works LLP",
+  licenceFiles: { LICENSE: "LICENSE", COPYING: "core/COPYING" },
+  statement: ["Ledger Plus is licensed as /usr/share/doc/erp-ai-pro/LICENSE says. {copyright}", "The ERP inside it is free software: /usr/share/doc/erp-ai-pro/COPYING."],
+  images: ledgerImages,
+};
+
+const ledgerReadme = "# Ledger Plus\n\nCopyright (c) 2025-2026 Ledger Works LLP. All rights reserved. Use is governed by the licence.\n";
+
+function withTree(files: Record<string, string>, check: (root: string) => void): void {
+  const root = mkdtempSync(join(tmpdir(), "erp-image-set-"));
+  try {
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), content);
+    }
+    check(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("another source tree describes its own api and web images, licence files and copyright line", () => {
+  const notices = Object.fromEntries(["api", "web"].flatMap((image) => ["THIRD-PARTY-NOTICES.txt", "third-party-notices.json"].map((file) => [`infra/docker/notices/${image}/${file}`, `${image} ${file}`])));
+  withTree({ [imageSetFile]: JSON.stringify(ledgerSet), "README.md": ledgerReadme, LICENSE: "the licence", "core/COPYING": "the GPL", ...notices }, (root) => {
+    const set = readImageSet(root);
+    assert.deepEqual(describedImages(set), ["api", "web"]);
+    assert.equal(set.copyright, "Copyright (c) 2025-2026 Ledger Works LLP.");
+    assert.equal(set.statement[0], "Ledger Plus is licensed as /usr/share/doc/erp-ai-pro/LICENSE says. Copyright (c) 2025-2026 Ledger Works LLP.");
+    assert.deepEqual(describedImage(set, "api").hosts, ledgerImages.api.hosts);
+    assert.deepEqual([describedImage(set, "web").workspace, describedImage(set, "web").app], [".", "apps/ledger"]);
+    assert.throws(() => imageExpectation(set, "proxy"), /images\.json describes no proxy image/);
+    const { labels, files } = imageExpectation(set, "web");
+    assert.deepEqual(labels, {
+      "org.opencontainers.image.title": "Ledger Plus web app",
+      "org.opencontainers.image.description": "The web app of Ledger Plus",
+      "org.opencontainers.image.source": "https://git.example/ledger/ledger-plus",
+      "org.opencontainers.image.url": "https://git.example/ledger/ledger-plus",
+      "org.opencontainers.image.documentation": "https://git.example/ledger/ledger-plus/tree/main/docs",
+      "org.opencontainers.image.vendor": "Ledger Works LLP",
+      "org.opencontainers.image.licenses": "LicenseRef-Ledger-Plus",
+    });
+    assert.deepEqual(Object.fromEntries([...files].map(([path, content]) => [path.slice(documentationFolder.length + 1), new TextDecoder().decode(content)])), {
+      LICENSE: "the licence",
+      COPYING: "the GPL",
+      "THIRD-PARTY-NOTICES.txt": "web THIRD-PARTY-NOTICES.txt",
+      "third-party-notices.json": "web third-party-notices.json",
+    });
+  });
+});
+
+test("a description that lacks a value, holds one nothing reads or contradicts the tree is refused with its file", () => {
+  const { vendor: _, ...withoutVendor } = ledgerSet;
+  const refused: [JsonObject, RegExp, string?][] = [
+    [withoutVendor, /the file lacks vendor/],
+    [{ ...ledgerSet, colour: "red" }, /the file holds colour, which nothing reads/],
+    [{ ...ledgerSet, product: " Ledger" }, /product is " Ledger", which does not match/],
+    [{ ...ledgerSet, registry: "registry.example" }, /registry is "registry\.example", which does not match/],
+    [{ ...ledgerSet, repository: "https://git.example/ledger/" }, /repository is "https:\/\/git\.example\/ledger\/", which does not match/],
+    [{ ...ledgerSet, licenceFiles: {} }, /licenceFiles is not an object that holds something/],
+    [{ ...ledgerSet, statement: ledgerSet.statement.slice(1) }, /statement does not say \{copyright\} on one line/],
+    [{ ...ledgerSet, statement: ["See /usr/share/doc/erp-ai-pro/LICENSE.txt. {copyright}", ledgerSet.statement[1]] }, /statement does not name \/usr\/share\/doc\/erp-ai-pro\/LICENSE$/],
+    [{ ...ledgerSet, images: {} }, /images is not an object that holds something/],
+    [{ ...ledgerSet, images: { ...ledgerImages, worker: ledgerImages.web } }, /images holds worker, not only api, web, proxy/],
+    [{ ...ledgerSet, images: { api: { ...ledgerImages.api, hosts: [] } } }, /images\.api\.hosts is not a list that holds something/],
+    [{ ...ledgerSet, images: { web: ledgerImages.api } }, /images\.web lacks workspace and lacks app and holds hosts, which nothing reads/],
+    [ledgerSet, /README\.md of .* states no copyright line of Ledger Works LLP/, "# Ledger Plus\n\nCopyright (c) Ledger Works LLP.\n"],
+  ];
+  for (const [set, message, readme] of refused) {
+    withTree({ [imageSetFile]: JSON.stringify(set), "README.md": readme ?? ledgerReadme }, (root) => {
+      assert.throws(() => readImageSet(root), (error: Error) => error.message.startsWith(join(root, imageSetFile)) && message.test(error.message), String(message));
+    });
+  }
 });

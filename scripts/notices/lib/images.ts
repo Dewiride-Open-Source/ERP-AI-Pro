@@ -2,10 +2,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 
-import { type ImageName, noticesFiles } from "../../checks/lib/image-contents.ts";
+import { describedImage, type ImageName, type ImageSet, noticesFiles } from "../../checks/lib/images/set.ts";
 import { globalPackagesFolder } from "../../checks/lib/nuget-packages.ts";
 import { describeImage, finalBaseImage, type ImageFiles, osRelease, readImageFiles } from "./container-files.ts";
-import { dotnetRuntimeComponents, nugetComponent, publishHosts, shippedPackages } from "./dotnet.ts";
+import { dotnetRuntimeComponents, nugetComponent, publishedDependencies, shippedPackages } from "./dotnet.ts";
 import { caddyComponent, caddySourceFiles, goBuildInfo, goModuleComponents, goToolchainComponent } from "./go.ts";
 import { type ImageInventory, sortedComponents } from "./inventory.ts";
 import { TextTable } from "./licence-texts.ts";
@@ -13,7 +13,7 @@ import { nodeRuntimeComponents, webPackageComponents } from "./npm.ts";
 import { alpineComponents, debianComponents, type DistributionRelease } from "./os-packages.ts";
 import { noticesDocument, renderJson, renderText } from "./render.ts";
 
-export type InventoryOptions = { readonly repoRoot: string; readonly workspace: string };
+export type InventoryOptions = { readonly set: ImageSet; readonly workspace: string };
 
 const smallLegalFile = (path: string): boolean =>
   /^usr\/share\/doc\/[^/]+\/copyright$/.test(path) ||
@@ -21,16 +21,8 @@ const smallLegalFile = (path: string): boolean =>
   ["var/lib/dpkg/status", "lib/apk/db/installed", "usr/lib/os-release", "etc/os-release"].includes(path) ||
   /^(?:package\.json|licen[cs]e(?:\.\w+)?|thirdpartynotices\.txt)$/i.test(posix.basename(path));
 
-export function projectCopyright(repoRoot: string): string {
-  const line = readFileSync(join(repoRoot, "README.md"), "utf8")
-    .split(/\r?\n/)
-    .find((candidate) => /^Copyright \(c\) \d{4}(?:-\d{4})? Dewiride Technologies Private Limited\.$/.test(candidate));
-  if (line === undefined) throw new Error("README.md states no copyright line of Dewiride Technologies Private Limited");
-  return line;
-}
-
-function dockerfile(repoRoot: string, image: ImageName): string {
-  return finalBaseImage(readFileSync(join(repoRoot, "infra", "docker", `${image}.Dockerfile`), "utf8"));
+function baseImage(set: ImageSet, image: ImageName): string {
+  return finalBaseImage(readFileSync(join(set.root, "infra", "docker", `${image}.Dockerfile`), "utf8"));
 }
 
 function debianRelease(files: ImageFiles): { release: DistributionRelease; system: string } {
@@ -41,14 +33,15 @@ function debianRelease(files: ImageFiles): { release: DistributionRelease; syste
 
 const debianPaths = ["/var/lib/dpkg/status", "/usr/share/doc", "/usr/share/common-licenses", "/usr/lib/os-release", "/etc/os-release"];
 
-async function apiInventory({ repoRoot, workspace }: InventoryOptions): Promise<ImageInventory> {
-  const base = dockerfile(repoRoot, "api");
+async function apiInventory({ set, workspace }: InventoryOptions): Promise<ImageInventory> {
+  const { hosts } = describedImage(set, "api");
+  const base = baseImage(set, "api");
   const table = new TextTable();
   const files = await readImageFiles(base, [...debianPaths, "/usr/share/dotnet"], smallLegalFile);
   const { release, system } = debianRelease(files);
-  const backend = join(repoRoot, "backend");
-  const published = publishHosts(backend, join(workspace, "publish"));
-  const packages = new Map([...published.values()].flatMap(shippedPackages).map((item) => [`${item.name}/${item.version}`.toLowerCase(), item]));
+  const backend = join(set.root, "backend");
+  const dependencies = publishedDependencies(backend, hosts, join(workspace, "publish"));
+  const packages = new Map(dependencies.flatMap(shippedPackages).map((item) => [`${item.name}/${item.version}`.toLowerCase(), item]));
   const globalFolder = globalPackagesFolder(backend);
   return {
     image: "api",
@@ -59,8 +52,9 @@ async function apiInventory({ repoRoot, workspace }: InventoryOptions): Promise<
   };
 }
 
-async function webInventory({ repoRoot }: InventoryOptions): Promise<ImageInventory> {
-  const base = dockerfile(repoRoot, "web");
+async function webInventory({ set }: InventoryOptions): Promise<ImageInventory> {
+  const { workspace, app } = describedImage(set, "web");
+  const base = baseImage(set, "web");
   const table = new TextTable();
   const files = await readImageFiles(base, [...debianPaths, "/usr/local/LICENSE", "/usr/local/lib/node_modules", "/opt"], smallLegalFile);
   const { release, system } = debianRelease(files);
@@ -69,12 +63,12 @@ async function webInventory({ repoRoot }: InventoryOptions): Promise<ImageInvent
     base,
     system,
     texts: table,
-    components: sortedComponents([...nodeRuntimeComponents(files, describeImage(base).env), ...webPackageComponents(join(repoRoot, "frontend"), table), ...debianComponents(files, release, table)]),
+    components: sortedComponents([...nodeRuntimeComponents(files, describeImage(base).env), ...webPackageComponents(join(set.root, workspace), app, table), ...debianComponents(files, release, table)]),
   };
 }
 
-async function proxyInventory({ repoRoot }: InventoryOptions): Promise<ImageInventory> {
-  const base = dockerfile(repoRoot, "proxy");
+async function proxyInventory({ set }: InventoryOptions): Promise<ImageInventory> {
+  const base = baseImage(set, "proxy");
   const table = new TextTable();
   const files = await readImageFiles(base, ["/lib/apk/db/installed", "/usr/lib/os-release", "/etc/os-release", "/usr/bin/caddy"], (path) => smallLegalFile(path) || path === "usr/bin/caddy");
   const release = osRelease(files);
@@ -107,22 +101,21 @@ export function buildInventory(image: ImageName, options: InventoryOptions): Pro
   }
 }
 
-export const committedNotices = (repoRoot: string): string => join(repoRoot, "infra", "docker", "notices");
+export const committedNotices = (set: ImageSet): string => join(set.root, "infra", "docker", "notices");
 
 export type WrittenNotices = { readonly image: ImageName; readonly components: number; readonly texts: number; readonly files: readonly { readonly path: string; readonly bytes: number }[] };
 
-export async function writeNotices(repoRoot: string, output: string, images: readonly ImageName[]): Promise<WrittenNotices[]> {
+export async function writeNotices(set: ImageSet, output: string, images: readonly ImageName[]): Promise<WrittenNotices[]> {
   const workspace = mkdtempSync(join(tmpdir(), "erp-notices-"));
   try {
-    const copyright = projectCopyright(repoRoot);
     const written: WrittenNotices[] = [];
     for (const image of images) {
-      const inventory = await buildInventory(image, { repoRoot, workspace });
+      const inventory = await buildInventory(image, { set, workspace });
       const folder = join(output, image);
       mkdirSync(folder, { recursive: true });
-      const document = noticesDocument(inventory, copyright);
+      const document = noticesDocument(set, inventory);
       const files = [
-        { path: join(folder, noticesFiles[0]), content: renderText(inventory, copyright) },
+        { path: join(folder, noticesFiles[0]), content: renderText(set, inventory) },
         { path: join(folder, noticesFiles[1]), content: renderJson(document) },
       ];
       for (const file of files) writeFileSync(file.path, file.content);

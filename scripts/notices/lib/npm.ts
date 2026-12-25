@@ -57,7 +57,7 @@ export function packageFolder(folders: ReadonlyMap<string, string>, name: string
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as PackageManifest;
     if (manifest.name === name && manifest.version === version) return folder;
   }
-  throw new Error(`${name} ${version} is not installed under frontend/node_modules/.pnpm; run "pnpm install --frozen-lockfile" in frontend first`);
+  throw new Error(`${name} ${version} is not installed under node_modules/.pnpm of the workspace; run "pnpm install --frozen-lockfile" there first`);
 }
 
 function filesMatching(folder: string, pattern: RegExp): string[] {
@@ -123,12 +123,12 @@ export function npmComponent(folder: string, table: TextTable): Component {
   };
 }
 
-export function webPackageComponents(frontendRoot: string, table: TextTable): Component[] {
-  const lockfile = readLockfile(readFileSync(join(frontendRoot, "pnpm-lock.yaml"), "utf8"), "apps/web");
-  const storeRoot = join(frontendRoot, "node_modules", ".pnpm");
-  if (!existsSync(storeRoot) || !statSync(storeRoot).isDirectory()) throw new Error(`${storeRoot} is missing; run "pnpm install --frozen-lockfile" in frontend first`);
+export function webPackageComponents(workspaceRoot: string, app: string, table: TextTable): Component[] {
+  const lockfile = readLockfile(readFileSync(join(workspaceRoot, "pnpm-lock.yaml"), "utf8"), app);
+  const storeRoot = join(workspaceRoot, "node_modules", ".pnpm");
+  if (!existsSync(storeRoot) || !statSync(storeRoot).isDirectory()) throw new Error(`${storeRoot} is missing; run "pnpm install --frozen-lockfile" in ${workspaceRoot} first`);
   const folders = pnpmFolders(storeRoot);
-  return productionClosure(lockfile, "apps/web", { excluded: excludedFromWebImage }).map(({ name, version }) => {
+  return productionClosure(lockfile, app, { excluded: excludedFromWebImage }).map(({ name, version }) => {
     const component = npmComponent(packageFolder(folders, name, version), table);
     if (component.name !== name || component.version !== version) throw new Error(`${name} ${version} is installed as ${component.name} ${component.version}`);
     return component;

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { documentationFolder, imageRepository, type ImageName, repositoryUrl } from "../../checks/lib/image-contents.ts";
+import { imageRepository, type ImageName, type ImageSet } from "../../checks/lib/images/set.ts";
 import { type Component, type ComponentKind, type ImageInventory, noAssertion } from "./inventory.ts";
 import { spdxExpression } from "./licence-texts.ts";
 
@@ -47,7 +47,7 @@ function numbering(inventory: ImageInventory): Map<string, number> {
   return numbers;
 }
 
-export function noticesDocument(inventory: ImageInventory, copyright: string): NoticesDocument {
+export function noticesDocument(set: ImageSet, inventory: ImageInventory): NoticesDocument {
   const numbers = numbering(inventory);
   const numbered = (keys: readonly string[]) => keys.map((key) => numbers.get(key) as number);
   const components = Object.fromEntries(
@@ -76,7 +76,7 @@ export function noticesDocument(inventory: ImageInventory, copyright: string): N
       return [String(number), { title: text.title, sha256: createHash("sha256").update(text.text).digest("hex") }];
     }),
   );
-  return { image: inventory.image, repository: imageRepository(inventory.image), base: inventory.base, system: inventory.system, source: repositoryUrl, copyright, components, texts };
+  return { image: inventory.image, repository: imageRepository(set, inventory.image), base: inventory.base, system: inventory.system, source: set.repository, copyright: set.copyright, components, texts };
 }
 
 export function renderJson(document: NoticesDocument): string {
@@ -126,20 +126,15 @@ function underline(title: string, character: string): string[] {
   return [title, character.repeat(title.length), ""];
 }
 
-export function renderText(inventory: ImageInventory, copyright: string): string {
+export function renderText(set: ImageSet, inventory: ImageInventory): string {
   const numbers = numbering(inventory);
-  const repository = imageRepository(inventory.image);
   const header = [
-    ...underline(`Third-party notices of the ERP-AI-Pro ${inventory.image} image`, "="),
-    `This file describes ${repository},`,
+    ...underline(`Third-party notices of the ${set.product} ${inventory.image} image`, "="),
+    `This file describes ${imageRepository(set, inventory.image)},`,
     `built on ${inventory.base}`,
     `(${inventory.system}).`,
     "",
-    `ERP-AI-Pro is free software. ${copyright}`,
-    "It is licensed under the GNU Lesser General Public License version 3 only (LGPL-3.0-only),",
-    `in /${documentationFolder}/COPYING.LESSER, which supplements the GNU General Public License version 3`,
-    `in /${documentationFolder}/COPYING. Its corresponding source is the commit of the release tag this image`,
-    `was built from, in ${repositoryUrl}.`,
+    ...set.statement,
     "",
     "The image also holds the third-party components below, each under its own licence. Every entry names",
     "the component's licence, its copyright notices and where its source or package is. A licence or notice",

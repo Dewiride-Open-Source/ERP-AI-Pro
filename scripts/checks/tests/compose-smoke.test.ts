@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   adaptedConfigProblems,
@@ -7,12 +8,33 @@ import {
   keyRing,
   proxyData,
   proxyLogProblems,
+  stackImages,
+  stackVariables,
   tls12SuiteProblem,
   type AdaptedConfig,
 } from '../compose-smoke.ts';
-import type { TarEntry } from '../lib/image-contents.ts';
+import type { TarEntry } from '../lib/images/contents.ts';
+import { readImageSet, type ImageSet } from '../lib/images/set.ts';
+import { repoRoot } from '../lib/walk.ts';
 
 const keyRingFolder: TarEntry = { name: 'DataProtection-Keys/', type: '5', mode: 0o700, uid: 1654, gid: 1654 };
+
+test('the stack runs the api and web images of a source tree of its own and the images of this repository in every other place', () => {
+  const community = readImageSet(repoRoot);
+  const own: ImageSet = { ...community, root: join(repoRoot, 'own'), registry: 'registry.example/ledger-plus' };
+  const references = (tree: ImageSet) => stackImages(community, tree, '1.2.3').map(({ image, set, reference }) => [image, set.root === community.root, reference]);
+  const variables = (tree: ImageSet) => stackVariables(community, stackImages(community, tree, '1.2.3'));
+  const proxy = ['proxy', true, 'ghcr.io/dewiride-open-source/erp-ai-pro/proxy:1.2.3'];
+
+  assert.deepEqual(references(community), [['api', true, 'ghcr.io/dewiride-open-source/erp-ai-pro/api:1.2.3'], ['web', true, 'ghcr.io/dewiride-open-source/erp-ai-pro/web:1.2.3'], proxy]);
+  assert.deepEqual(variables(community), { API_IMAGE: '', WEB_IMAGE: '' });
+  assert.deepEqual(references(own), [['api', false, 'registry.example/ledger-plus/api:1.2.3'], ['web', false, 'registry.example/ledger-plus/web:1.2.3'], proxy]);
+  assert.deepEqual(variables(own), { API_IMAGE: 'registry.example/ledger-plus/api:1.2.3', WEB_IMAGE: 'registry.example/ledger-plus/web:1.2.3' });
+
+  const { api } = community.images;
+  assert.ok(api);
+  assert.deepEqual(variables({ ...own, images: { api } }), { API_IMAGE: 'registry.example/ledger-plus/api:1.2.3', WEB_IMAGE: '' });
+});
 
 test('the key ring directory passes only as a directory owned by 1654:1654 with mode 0700', () => {
   assert.equal(directoryProblem(keyRing, keyRingFolder), undefined);
