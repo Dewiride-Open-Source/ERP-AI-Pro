@@ -58,6 +58,13 @@ test("an entity named as its module, its domain or a generated folder, and a cha
   assert.match(problemsOf({ ...valid, entities: "VeryLongLedgerNotesKeptForTheScaffoldProofOfEveryBranch" }), /longer than the 64 characters/);
 });
 
+test("a module named as its domain and a plural named as its module are refused, because the route would repeat a segment", () => {
+  const problemsOf = (input: ScaffoldInput) => nameProblems(input).join("\n");
+  assert.match(problemsOf({ ...valid, domain: "Assets", module: "Assets" }), /the module "Assets" would make the route repeat itself \(\/assets\/assets\)/);
+  assert.match(problemsOf({ ...valid, module: "LedgerNotes" }), /the entities "LedgerNotes" would make the route repeat itself \(\/ledger-notes\/ledger-notes\)/);
+  assert.deepEqual(nameProblems({ ...valid, domain: "LedgerNotes", module: "Core" }), []);
+});
+
 test("a single-word domain, module or plural that becomes a reserved word of the API client is refused, and a longer name holding one is not", () => {
   const problemsOf = (input: ScaffoldInput) => nameProblems(input).join("\n");
   assert.match(problemsOf({ ...valid, domain: "Default" }), /the domain "Default" becomes the API client property "default"/);

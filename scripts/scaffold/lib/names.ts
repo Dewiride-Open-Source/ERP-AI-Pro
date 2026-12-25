@@ -192,6 +192,13 @@ function namingClashes(input: ScaffoldInput): string[] {
 
   if (input.entity === input.entities) problems.push(`the entity and its plural are both "${input.entity}"`);
 
+  for (const [role, name, before] of [["module", input.module, input.domain], ["entities", input.entities, input.module]] as const) {
+    if (name === before && isPascalName(name)) {
+      const segment = formsOf(name).kebab;
+      problems.push(`the ${role} "${name}" would make the route repeat itself (/${segment}/${segment}), for which the client generator writes TypeScript that does not compile`);
+    }
+  }
+
   if (pascalName.test(input.module) && formsOf(input.module).words.split(" ").at(-1) === "ai") {
     problems.push(`the module "${input.module}" ends in Ai, the name of an Enterprise companion module`);
   }
