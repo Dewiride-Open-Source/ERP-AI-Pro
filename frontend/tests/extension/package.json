@@ -14,7 +14,8 @@
     "dev": "pnpm build:api-client && pnpm compose && next dev",
     "build": "pnpm build:api-client && pnpm compose && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:unit": "erp-unit-tests"
   },
   "dependencies": {
     "@dewiride/erp-ui": "workspace:*",

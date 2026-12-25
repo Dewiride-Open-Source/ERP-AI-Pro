@@ -1,3 +1,5 @@
+import { stripCodeExtension } from "../../checks/lib/web-source.ts";
+
 export const registryPath = "features/registry.ts";
 
 export type SourceFolder = "community" | "own";
@@ -10,7 +12,7 @@ const moduleFile = /^features\/([^/]+)\/(?!_shared\/)([^/]+)\//;
 
 // Next.js reads its routes and entry files (proxy.ts, the instrumentation) from one folder alone, so those of both source folders
 // are copied into the app's own. Every other file stays where it is and is found through the "@/*" path of the app's
-// tsconfig.json, which looks in the app's source folder first: a path in both folders would replace the Community's file unseen.
+// tsconfig.json, which looks in the app's source folder first: a file both folders name alike would replace the Community's unseen.
 export function compose(community: readonly string[], own: readonly string[]): Composition {
   return {
     files: [
@@ -39,9 +41,9 @@ function sharedModuleProblems(community: readonly string[], own: readonly string
 }
 
 function sharedPathProblems(community: readonly string[], own: readonly string[]): string[] {
-  const taken = new Set(community.map(fold));
+  const taken = new Set(community.map(importedPath));
   return own
-    .filter((path) => path !== registryPath && moduleOf(path) === undefined && taken.has(fold(path)))
+    .filter((path) => path !== registryPath && moduleOf(path) === undefined && taken.has(importedPath(path)))
     .map((path) => `src/${path} is a file of the Community: give yours a path of its own`);
 }
 
@@ -50,6 +52,12 @@ function moduleOf(path: string): string | undefined {
   return domain === undefined || module === undefined ? undefined : `features/${domain}/${module}/`;
 }
 
-function fold(path: string): string {
+// An import names a code file without its ending and a folder's index by the folder, so two files that differ in these alone
+// are one to it.
+function importedPath(path: string): string {
+  return stripCodeExtension(fold(path)).replace(/\/index$/, "");
+}
+
+export function fold(path: string): string {
   return path.toLowerCase();
 }

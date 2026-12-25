@@ -4,7 +4,7 @@ import { SidebarProvider } from "@dewiride/erp-ui/components/ui/sidebar";
 import { HouseIcon } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { requireSession } from "@/shared/auth/session";
 import { WordmarkMark } from "@/shared/brand/wordmark";
@@ -12,6 +12,7 @@ import { publicEnv } from "@/shared/config/public-env";
 import { getFeatureFlags } from "@/shared/feature-flags/queries";
 
 import type { HeaderControl } from "./header-control";
+import { HeaderControlBoundary } from "./header-control-boundary";
 import { mainContentId } from "./main-content";
 import type { NavigationEntry } from "./navigation-entry";
 import { AppBreadcrumbs } from "./navigation/app-breadcrumbs";
@@ -72,9 +73,19 @@ export async function AppShell({
           <AppBreadcrumbs sources={trailSources} className="min-w-0 max-lg:hidden" />
           <div className="ml-auto flex items-center gap-2">
             <PageSearch items={searchItems} />
-            {visibleEntries(headerControls, flags, session).map(({ id, control: Control }) => (
-              <Control key={id} />
-            ))}
+            {visibleEntries(headerControls, flags, session).map(
+              ({ id, control: Control, skeleton: Skeleton }) => (
+                <HeaderControlBoundary key={id}>
+                  {Skeleton === undefined ? (
+                    <Control />
+                  ) : (
+                    <Suspense fallback={<Skeleton />}>
+                      <Control />
+                    </Suspense>
+                  )}
+                </HeaderControlBoundary>
+              ),
+            )}
             {account}
           </div>
         </header>

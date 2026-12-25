@@ -22,7 +22,7 @@
     "./prettier": "./prettier.mjs"
   },
   "scripts": {
-    "test:unit": "node cli/run-unit-tests.mjs \"eslint/*.test.mjs\""
+    "test:unit": "node cli/run-unit-tests.mjs \"{cli,eslint}/*.test.mjs\""
   },
   "dependencies": {
     "@eslint/compat": "catalog:",

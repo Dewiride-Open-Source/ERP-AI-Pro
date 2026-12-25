@@ -5,6 +5,18 @@ import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 test.describe("theme toggle", () => {
   test.use({ persona: "administrator" });
 
+  test("comes with the page's first HTML, so the header does not move while the page loads", async ({
+    page,
+  }) => {
+    const response = await page.request.get("/");
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+
+    expect(html.slice(html.indexOf("<header"), html.indexOf("</header>"))).toContain(
+      'data-testid="theme-toggle"',
+    );
+  });
+
   test("switches between light, dark and system", async ({ page, capture }) => {
     const shell = new AppShell(page);
     await new SystemInfoPage(page).goto();

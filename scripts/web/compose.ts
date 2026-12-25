@@ -1,9 +1,9 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 
-import { compose, type SourceFolder } from "./lib/composition.ts";
+import { compose, fold, type SourceFolder } from "./lib/composition.ts";
 
 const usage = `Usage: node scripts/web/compose.ts [<app folder>]
 
@@ -32,10 +32,16 @@ const written = [
   ...filesUnder(join(community, "public")).map((path) => ({ from: join(community, "public", path), to: `public/${path}` })),
 ];
 
-removePrevious();
-const foreign = [...new Set(written.map(({ to }) => to.split("/")[0] ?? to))].filter((name) => existsSync(join(app, name)));
-if (foreign.length > 0) fail(foreign.map((name) => `${join(app, name)} holds files this command did not write; keep yours in src/`));
+const previous = existsSync(record) ? (JSON.parse(readFileSync(record, "utf8")) as string[]) : [];
+const writtenBefore = new Set(previous.map(fold));
+const foreign = [...new Set(written.map(({ to }) => to.split("/")[0] ?? to))].flatMap(filesAt).filter((path) => !writtenBefore.has(fold(path)));
+if (foreign.length > 0) {
+  const places = "It alone writes app/, public/, proxy.ts and the instrumentation here: keep pages and code in src/";
+  fail(foreign.map((path) => `${join(app, path)} is not a file this command wrote. ${places}`));
+}
 
+for (const path of previous) rmSync(join(app, path), { force: true });
+for (const folder of new Set(previous.map((path) => posix.dirname(path)))) removeEmpty(folder);
 writeFileSync(record, `${JSON.stringify(written.map(({ to }) => to), null, 2)}\n`);
 for (const { from, to } of written) {
   const target = join(app, to);
@@ -52,11 +58,10 @@ function filesUnder(folder: string): string[] {
     .sort();
 }
 
-function removePrevious(): void {
-  if (!existsSync(record)) return;
-  const paths = JSON.parse(readFileSync(record, "utf8")) as string[];
-  for (const path of paths) rmSync(join(app, path), { force: true });
-  for (const folder of new Set(paths.map((path) => posix.dirname(path)))) removeEmpty(folder);
+function filesAt(name: string): string[] {
+  const found = statSync(join(app, name), { throwIfNoEntry: false });
+  if (found === undefined) return [];
+  return found.isDirectory() ? filesUnder(join(app, name)).map((path) => `${name}/${path}`) : [name];
 }
 
 function removeEmpty(folder: string): void {

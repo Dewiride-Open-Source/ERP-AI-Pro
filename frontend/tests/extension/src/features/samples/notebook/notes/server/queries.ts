@@ -10,6 +10,13 @@ export type NotesRead =
   | { readonly status: "read"; readonly list: PagedResponseOfNoteResponse }
   | { readonly status: "failed"; readonly reason: unknown };
 
+export async function countNotes(): Promise<number> {
+  const { totalCount } = await callApi((client) =>
+    client.api.samples.notebook.notes.get({ queryParameters: { page: 1, pageSize: 1 } }),
+  );
+  return totalCount ?? 0;
+}
+
 export async function readNotes({ filter, ...page }: ListApiParameters): Promise<NotesRead> {
   try {
     const queryParameters = filter === undefined ? page : { ...page, filter };

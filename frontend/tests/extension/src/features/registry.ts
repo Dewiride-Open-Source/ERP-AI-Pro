@@ -1,4 +1,4 @@
-import { NotesLink, notesNavigation } from "@/features/samples/notebook";
+import { NotesLink, NotesLinkSkeleton, notesNavigation } from "@/features/samples/notebook";
 import type { HeaderControl } from "@/shared/layout/header-control";
 import type { NavigationEntry } from "@/shared/layout/navigation-entry";
 
@@ -12,6 +12,7 @@ export const headerControls: readonly HeaderControl[] = [
     featureFlag: notesNavigation.featureFlag,
     permission: notesNavigation.permission,
     control: NotesLink,
+    skeleton: NotesLinkSkeleton,
   },
   ...community.headerControls,
 ];

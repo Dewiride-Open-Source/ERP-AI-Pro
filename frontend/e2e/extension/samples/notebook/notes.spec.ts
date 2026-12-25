@@ -11,9 +11,10 @@ import {
   type RegisteredNavigation,
 } from "../../../fixtures/navigation";
 import { uniquePrefix } from "../../../fixtures/records/person-records";
-import { gatedBaseURL } from "../../../fixtures/targets";
+import { addUnverifiedSessionCookie } from "../../../fixtures/sign-in";
+import { gatedBaseURL, offlineBaseURL } from "../../../fixtures/targets";
 import { expect, forEachTheme, signedInApi, test } from "../../../fixtures/test";
-import { StartPage } from "../../../pages/platform/home/start.page";
+import { homePath, StartPage } from "../../../pages/platform/home/start.page";
 import { notesApi, NotesPage, notesPath } from "../../../pages/samples/notebook/notes.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 
@@ -112,6 +113,37 @@ test.describe("a module of another source folder", () => {
         ).toBeVisible();
         await expect(notes.listCard).toHaveCount(0);
         await capture("notes-no-access");
+      },
+    );
+  });
+
+  test.describe("without the API", () => {
+    test.skip(
+      !offlineBaseURL,
+      "E2E_OFFLINE_BASE_URL is not set and Playwright did not start the offline web instance",
+    );
+    test.use({
+      baseURL: offlineBaseURL ?? "",
+      persona: null,
+      expectedConsoleError: /the server responded with a status of 500|Minified React error #441;/,
+    });
+    test.beforeEach(async ({ context }) => {
+      await addUnverifiedSessionCookie(context, offlineBaseURL ?? "");
+    });
+
+    forEachTheme(
+      "loses its control, which reads its own API, and keeps the page, the menu and the other controls",
+      async ({ page, capture }) => {
+        const shell = new AppShell(page);
+        const load = await page.goto(homePath);
+        expect(load?.status(), "the page, which the server renders without its control").toBe(200);
+        await shell.waitUntilInteractive();
+
+        await expect(shell.main).toMatchAriaSnapshot(startPageSnapshot(navigation, "Welcome"));
+        await expect(shell.primaryNavigation).toMatchAriaSnapshot(primaryNavigationSnapshot(navigation));
+        await expect(shell.themeToggle).toBeVisible();
+        await expect(new NotesPage(page).headerLink).toHaveCount(0);
+        await capture("start-without-api");
       },
     );
   });
