@@ -44,28 +44,25 @@ public partial class SourceLayoutRules(ArchitectureScope scope) : ScopedRules(sc
     {
         var violations = new List<string>();
 
-        foreach (var domain in Directory.EnumerateDirectories(Path.Combine(Scope.Source.Root, "Modules")))
+        foreach (var module in Scope.Source.ModuleFolders())
         {
-            foreach (var module in Directory.EnumerateDirectories(domain))
+            var assembly = $"{Scope.ModulesPrefix}{Path.GetFileName(Path.GetDirectoryName(module))}.{Path.GetFileName(module)}";
+            if (!File.Exists(Path.Combine(module, "README.md")))
             {
-                var assembly = $"{Scope.ModulesPrefix}{Path.GetFileName(domain)}.{Path.GetFileName(module)}";
-                if (!File.Exists(Path.Combine(module, "README.md")))
-                {
-                    violations.Add($"{Scope.Source.Relative(module)} has no README.md");
-                }
+                violations.Add($"{Scope.Source.Relative(module)} has no README.md");
+            }
 
-                foreach (var folder in ModuleProjectFolders)
+            foreach (var folder in ModuleProjectFolders)
+            {
+                var project = folder switch
                 {
-                    var project = folder switch
-                    {
-                        "Contracts" => assembly + ArchitectureScope.ContractsSuffix,
-                        "Module" => assembly,
-                        _ => assembly + "." + Path.GetFileName(folder),
-                    };
-                    if (!File.Exists(Path.Combine(module, folder, project, project + ".csproj")))
-                    {
-                        violations.Add($"{Scope.Source.Relative(module)} lacks {folder}/{project}/{project}.csproj");
-                    }
+                    "Contracts" => assembly + ArchitectureScope.ContractsSuffix,
+                    "Module" => assembly,
+                    _ => assembly + "." + Path.GetFileName(folder),
+                };
+                if (!File.Exists(Path.Combine(module, folder, project, project + ".csproj")))
+                {
+                    violations.Add($"{Scope.Source.Relative(module)} lacks {folder}/{project}/{project}.csproj");
                 }
             }
         }

@@ -102,6 +102,16 @@ public sealed class PlantedBreachTests : IDisposable
     }
 
     [Fact]
+    public void SourceLayoutRules_ATreeWithoutAModule_ReportNothing()
+    {
+        Write("Hosts/Api/Program.cs", "return;");
+
+        var report = Record.Exception(() => new SourceLayoutRules(Scope(ExtensionScope.Root, [])).EveryModule_HasTheFourProjectsAndAReadme());
+
+        Assert.Null(report);
+    }
+
+    [Fact]
     public void SourceLayoutRules_AFolderOfThirteenFiles_ReportIt()
     {
         WriteModule();

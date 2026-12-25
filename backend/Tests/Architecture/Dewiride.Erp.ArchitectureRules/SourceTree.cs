@@ -2,7 +2,9 @@ namespace Dewiride.Erp.ArchitectureRules;
 
 public sealed class SourceTree(string root)
 {
-    private static readonly string[] SourceRoots = ["BuildingBlocks", "Hosts", "Modules", "Tests"];
+    private const string ModulesFolder = "Modules";
+
+    private static readonly string[] SourceRoots = ["BuildingBlocks", "Hosts", ModulesFolder, "Tests"];
 
     private static readonly string[] GeneratedSegments = ["bin", "obj", "Migrations"];
 
@@ -14,6 +16,13 @@ public sealed class SourceTree(string root)
             .Where(Directory.Exists)
             .SelectMany(folder => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories))
             .Where(file => !IsGenerated(file));
+
+    public IEnumerable<string> ModuleFolders()
+    {
+        var modules = Path.Combine(Root, ModulesFolder);
+
+        return Directory.Exists(modules) ? Directory.EnumerateDirectories(modules).SelectMany(Directory.EnumerateDirectories) : [];
+    }
 
     public string? ProjectDirectory(string file)
     {
