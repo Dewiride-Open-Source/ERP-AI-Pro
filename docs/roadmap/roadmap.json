@@ -1550,7 +1550,7 @@
           "id": "business-building-blocks-minimal-transactional-email-sender",
           "title": "Minimal transactional email sender",
           "scope": "Add backend/BuildingBlocks/Email with Microsoft Graph sendMail from a shared mailbox, a dark-mode-safe HTML template base, attachment support, a delivery log, a local dev mail-sink compose profile and SPF/DKIM/DMARC documentation, used for invoice delivery, approval requests and reminders until `notifications` generalises it (tag bridge).",
-          "status": "blocked",
+          "status": "done",
           "edition": "community",
           "editionConfirmedOn": "2026-11-01",
           "acceptance": [
@@ -1563,8 +1563,8 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-24",
-          "blockedReason": "Built and pushed; waits for release v0.3.0 on the company server and its test email.",
-          "notes": "Owner decision of 2026-11-27: this item also builds the daily reminder job over the waiting approval steps' due times of `business-building-blocks-shared-minimal-approvals-building-block` and sends its emails, the SLA reminders that item's scope named. Owner decisions of 2026-12-24: the ERP sends from a free shared mailbox nobody can sign in to, and approvers are emailed at once and reminded on working mornings. Owner decision of 2026-12-25: local development sends real emails from the same mailbox too, in place of the scope's mail-sink compose profile."
+          "completedOn": "2026-12-25",
+          "notes": "`BuildingBlocks.Email` (ADR-0070) keeps each email in `platform_email.EmailMessages`, committed with the change it tells about, hands it to the job `platform.email.send` (12 attempts over about six hours) and deletes its text once it is sent; `microsoft365`, in production and in local development alike, sends through Microsoft Graph from one shared mailbox, which keeps no copy and which is all the Exchange Online role of the ERP covers, and `none` sends nothing and says so. One template with one light palette that reads in light and dark, links to the ERP alone and files of up to 3,000,000 bytes together. Approvers get an email when a step starts to wait for them and a reminder at 9:00 on working mornings while a request is due or late. Administrators see every email at `/platform/email`, send themselves a test and send a failed one again."
         }
       ]
     },
@@ -2990,7 +2990,8 @@
           "edition": "community",
           "acceptance": [],
           "tags": [],
-          "dependsOn": []
+          "dependsOn": [],
+          "notes": "Already built by `business-building-blocks-minimal-transactional-email-sender` (ADR-0070): the queued sender with retries behind `IEmailTransport`, with a Microsoft Graph transport, the test mailbox and the page `/platform/email`. This item adds the SMTP fallback, bounces read from the mailbox and delivery tracking."
         },
         {
           "id": "notifications-transactional-templates",
