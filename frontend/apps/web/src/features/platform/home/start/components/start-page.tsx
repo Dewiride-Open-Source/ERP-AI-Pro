@@ -6,11 +6,11 @@ import {
   CardTitle,
 } from "@dewiride/erp-ui/components/ui/card";
 import { ArrowRightIcon } from "lucide-react";
-import Link from "next/link";
 
 import { requireSession } from "@/shared/auth/session";
 import { getFeatureFlags } from "@/shared/feature-flags/queries";
 import type { NavigationEntry } from "@/shared/layout/navigation-entry";
+import { PageLink } from "@/shared/layout/navigation/page-link";
 import { visibleEntries } from "@/shared/layout/navigation/visible-entries";
 
 const areasHeadingId = "start-areas-heading";
@@ -52,13 +52,13 @@ export async function StartPage({ navigation }: { navigation: readonly Navigatio
                     <CardDescription>{entry.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="mt-auto">
-                    <Link
+                    <PageLink
                       href={entry.basePath}
                       className="inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-primary focus-ring hover:underline"
                     >
                       Open {entry.title}
                       <ArrowRightIcon className="size-4" aria-hidden />
-                    </Link>
+                    </PageLink>
                   </CardContent>
                 </Card>
               </li>

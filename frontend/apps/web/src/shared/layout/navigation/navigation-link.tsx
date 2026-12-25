@@ -2,11 +2,11 @@
 
 import { SidebarMenuButton, SidebarMenuItem } from "@dewiride/erp-ui/components/ui/sidebar";
 import type { Route } from "next";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { currentPage } from "./navigation-trail";
+import { PageLink } from "./page-link";
 
 export function NavigationLink({
   href,
@@ -24,13 +24,13 @@ export function NavigationLink({
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={current !== undefined} tooltip={title}>
-        <Link
+        <PageLink
           href={href}
           aria-current={current === "page" ? "page" : current === "section" ? "true" : undefined}
         >
           {icon}
           <span>{title}</span>
-        </Link>
+        </PageLink>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );

@@ -503,7 +503,7 @@ const routes: readonly WebRoute[] = [
 ];
 
 // The scripts are read from the page's own HTML, never from the responses a browser loads, because a browser also prefetches
-// the chunks of the pages its navigation links to.
+// the chunks of pages its links lead to.
 async function scriptsOf(request: APIRequestContext, path: string): Promise<string> {
   const page = await request.get(path);
   expect(page.status(), `${path} status`).toBe(200);

@@ -10,6 +10,7 @@ import {
 import { expect, forEachTheme, holdShortcut, tabOntoLink, test } from "../../../fixtures/test";
 import { PeoplePage, peoplePath } from "../../../pages/identity/users/people.page";
 import { AttachmentsPage, attachmentsPath } from "../../../pages/platform/attachments/files.page";
+import { auditTrailPath } from "../../../pages/platform/audit/changes.page";
 import { formKitPath } from "../../../pages/platform/design/form-kit.page";
 import { homePath, StartPage } from "../../../pages/platform/home/start.page";
 import { SystemInfoPage } from "../../../pages/platform/system-info/info.page";
@@ -602,6 +603,32 @@ test.describe("app shell navigation", () => {
     await shell.wordmarkLink.click();
     await expect(page).toHaveURL((url) => url.pathname === homePath);
     await expect(new StartPage(page).heading).toBeVisible();
+  });
+
+  test("a page is prepared only once the pointer or the keyboard reaches a link to it", async ({ page }) => {
+    const shell = new AppShell(page);
+    const start = new StartPage(page);
+    const entries = registeredNavigation.map((entry) => entry.href);
+    const prepared = new Set<string>();
+    page.on("request", (request) => {
+      if (request.headers()["next-router-prefetch"] !== undefined)
+        prepared.add(new URL(request.url()).pathname);
+    });
+    await start.goto();
+    await shell.waitUntilInteractive();
+
+    await start.openLink("Audit trail").hover();
+    await expect.poll(() => [...prepared]).toContain(auditTrailPath);
+    await shell.openNavigation();
+    await shell.navigationLink("Attachments").hover();
+    await expect.poll(() => [...prepared]).toContain(attachmentsPath);
+    await shell.navigationLink("People").focus();
+    await expect.poll(() => [...prepared]).toContain(peoplePath);
+
+    expect(
+      entries.filter((href) => prepared.has(href)),
+      "the pages of the menu that were prepared",
+    ).toEqual(entries.filter((href) => [auditTrailPath, attachmentsPath, peoplePath].includes(href)));
   });
 
   forEachTheme("the user menu names who is signed in and offers Sign out", async ({ page, capture }) => {

@@ -111,8 +111,8 @@ export const test = base.extend<Fixtures>({
     async ({ page, expectedConsoleError }, use) => {
       const errors: string[] = [];
       // WebKit reports a router fetch that a navigation cancels as an access-control failure, which Playwright raises as a
-      // page error, and the shell prefetches its links on every page, so a test that loads one page after another can cancel
-      // one; a router fetch goes to the page's own origin and cannot fail an access-control check otherwise.
+      // page error, and a page prefetches links it shows, so a test that loads one page after another can cancel one; a router
+      // fetch goes to the page's own origin and cannot fail an access-control check otherwise.
       const isExpected = (text: string) =>
         cancelledRouterFetch.test(text) || (expectedConsoleError?.test(text) ?? false);
       page.on("console", (message) => {
