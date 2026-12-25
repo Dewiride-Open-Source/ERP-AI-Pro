@@ -1581,7 +1581,7 @@
           "id": "business-building-blocks-edition-extension-points",
           "title": "Composition open to modules from another repository",
           "scope": "Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.",
-          "status": "in-progress",
+          "status": "done",
           "edition": "community",
           "editionConfirmedOn": "2026-11-01",
           "acceptance": [
@@ -1594,18 +1594,27 @@
           "dependsOn": [
             "business-building-blocks-shared-minimal-approvals-building-block"
           ],
-          "startedOn": "2026-12-25"
+          "startedOn": "2026-12-25",
+          "completedOn": "2026-12-25",
+          "notes": "The Community's API program, migrator, architecture rules, web app and approval routing compose modules of another source tree through public entry points, proven on every push by the example tree under backend/Tests/Extension and frontend/tests/extension (ADR-0071)."
         },
         {
           "id": "enterprise-edition-encrypted-identity-numbers",
           "title": "Encrypted identity numbers",
           "scope": "Add the field protection every edition uses for the numbers that identify a person or an account: PAN, Aadhaar and bank account numbers. A protected property is encrypted by the ERP before it is saved, with a key of its own kept in Key Vault and never in the database, bound to the column it belongs to, readable again after the key is rotated, refused in a query that would compare it, withheld from the change history and from the stored replies of create requests, with tests that no value is readable in the rows written; it is built before the first feature that keeps such a number.",
-          "status": "planned",
+          "status": "in-progress",
           "edition": "community",
           "editionConfirmedOn": "2026-12-25",
-          "acceptance": [],
+          "acceptance": [
+            "A string property marked protected in its entity configuration is saved encrypted under a key the database never holds, and a test that reads the row written, its change records and the stored reply of a create request finds the value in none of them.",
+            "A protected value opens only for the purpose of the column it was saved in, and still opens after the key is rotated while the former key is listed as retired.",
+            "A query that filters, sorts, groups or otherwise compares a protected property is refused with a message naming it, while reading it whole and asking whether it is empty work.",
+            "The change history shows that a protected value was set, changed or removed and never the value, on the page, in the API and in the exported file.",
+            "The API does not start without a usable key, the migrator and dotnet ef run without one, and the key store of each environment holds a key of its own that the settings store refers to."
+          ],
           "tags": [],
-          "dependsOn": []
+          "dependsOn": [],
+          "startedOn": "2026-12-25"
         },
         {
           "id": "business-building-blocks-enterprise-edition-composition",
