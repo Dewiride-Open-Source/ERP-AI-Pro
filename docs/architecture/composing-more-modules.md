@@ -34,7 +34,10 @@ Nothing of the Community is published as a package. A tree references the Commun
 </Project>
 ```
 
-`backend/build/Layers.props` then treats `<root>.Modules.*` and `<root>.Host.*` as it treats the Community's: a module gets the ASP.NET Core framework reference and shows its internals to its two test projects, and a host restores with a lock file. Under a root namespace that does not begin with `Dewiride.Erp.`, give meters and activity sources a name that does, because the telemetry exports only `Dewiride.Erp.*` beside those of the framework and its libraries ([observability](../guides/observability.md)).
+`backend/build/Layers.props` then treats `<root>.Modules.*` and `<root>.Host.*` as it treats the Community's: a module gets the ASP.NET Core framework reference and shows its internals to its two test projects, and a host restores with a lock file. Two things look for names that begin with `Dewiride.Erp.`, so a tree under another root namespace does them itself:
+
+- it gives its meters and activity sources a name that does, because the telemetry exports only `Dewiride.Erp.*` beside those of the framework and its libraries ([observability](../guides/observability.md));
+- it names `StronglyTypedIdConverter<TId>` in the entity configuration of a property whose id type another of its assemblies declares, because the convention finds the id types of the context's own assembly and of the `Dewiride.Erp.*` assemblies it references ([persistence](persistence.md)).
 
 A tree inside `backend/`, as this one, also finds `Directory.Build.targets`, `Directory.Packages.props`, `global.json`, `nuget.config` and `.editorconfig` in the folders above it. A tree anywhere else brings those files itself and imports the Community's; nothing in this repository proves such a place.
 
@@ -64,10 +67,10 @@ app.Run();
 ```
 
 - `AddErpApi` (`Dewiride.Erp.Host.Composition.Api`) composes what the Community's API composes, the job runner included; `UseErpApi` builds the [request pipeline](request-pipeline.md) and maps the health checks, the OpenAPI document, the sign-in routes and every module's routes.
-- The program registers the OpenAPI document itself, with the name as a literal, because ASP.NET Core's source generator turns XML documentation into descriptions only for the `AddOpenApi` call it compiles. Registered inside `AddErpApi`, the document would have no descriptions.
+- The program registers the OpenAPI document itself, with the name as a literal, because ASP.NET Core's source generator turns XML documentation into descriptions only for the `AddOpenApi` call it compiles. Registered inside `AddErpApi`, the document would describe the Community's modules and leave out those that only the program references.
 - The assembly it hands over gives the version that the System information page and the telemetry report.
 - Its project references `Dewiride.Erp.Host.Composition.Api`, `Dewiride.Erp.Host.Composition` and its modules, `Microsoft.AspNetCore.OpenApi`, which brings that generator, and `Microsoft.EntityFrameworkCore.Design` for `dotnet ef`.
-- Its settings come from the sources the Community's program reads ([configuration](../configuration.md)); in Development its user secrets are those of a `UserSecretsId` of its own. Every value of the Community's `appsettings.json` besides the log levels is also the default in code, so the program needs no such file; without one, the framework logs at `Information`.
+- Its settings come from the sources the Community's program reads ([configuration](../configuration.md)); in Development its user secrets are those of a `UserSecretsId` of its own. Every value of the Community's `appsettings.json` besides the log levels is also the default in code, so the program needs no such file; without one, the framework logs at `Information`, except its lines that print a query string, a redirect's address or a file's name, which `AddErpTelemetry` keeps out of every program's log, as it does those that print the links it makes ([observability](../guides/observability.md)).
 
 ### The migrator program
 
@@ -79,7 +82,7 @@ return await MigratorApplication.RunAsync(args, typeof(Program).Assembly, <the l
 
 ### An image
 
-This repository builds images of the Community's programs only. An image that others receive must not hold `Microsoft.Identity.Client.NativeInterop`, whose licence forbids distributing it: the Community's two programs reference that package with `ExcludeAssets` `all` ([ADR-0053](../adr/0053-the-release-public-images-a-dependabot-gate-attestations-verified-on-the-server-and-the-deployment-scripts.md)), and a program of another tree does the same before it goes into one. The example's program does not, because it is part of no image.
+This repository builds images of the Community's programs only. An image leaves out `Microsoft.Identity.Client.NativeInterop`, which SqlClient asks for on Windows alone: the Community's two programs reference that package with `ExcludeAssets` `all` ([ADR-0069](../adr/0069-net-11-for-the-backend-and-node-26-for-the-web.md)), `scripts/checks/image-contents.ts` refuses an image that holds it, and a program of another tree does the same before it goes into one. The example's program does not, because it is part of no image.
 
 ## Migrations
 
@@ -95,7 +98,7 @@ node scripts/ef/ef.ts pending --all --tree backend/Tests/Extension --startup-pro
 - **The API.** `ExtensionApiFactory : ApiFactory<ExtensionApi, ExtensionApiFactory>` starts the program as `ErpApiFactory` starts the Community's, with the same methods (`WithFeature`, `WithConfiguration`, `WithKestrel` and the rest, [testing](../guides/testing.md)).
 - **The database.** `ExtensionTestDatabase() : SqlTestDatabase(ExtensionApi.Modules)` holds the schemas of the whole list. Every test project that starts the program declares it and `BlobTestContainer` as assembly fixtures.
 - **The end-to-end host.** `EndToEndHost.RunAsync<ExtensionApi, ExtensionApiFactory>(args, Environment.GetEnvironmentVariable, ExtensionApi.Modules, ExtensionApiFactory.ForEnvironment)` is the whole program Playwright starts, with the sign-in and seeding routes of the Community's end-to-end host.
-- **The architecture rules.** `ExtensionScope : ArchitectureScope` names the root namespace, the tree's folder, the module list and a running host, and `RuleTests.cs` declares one class per rule set, such as `public sealed class LayerTests(ExtensionScope scope) : LayerRules(scope), IClassFixture<ExtensionScope>;`. Declare all twelve: a rule set without a class runs nowhere. The rules look at the tree's own assemblies, modules and files; the routes, jobs and tables of the host they look at whole.
+- **The architecture rules.** `ExtensionScope : ArchitectureScope` names the root namespace, the tree's folder, the module list and a running host, and `RuleTests.cs` declares one class per rule set, such as `public sealed class LayerTests(ExtensionScope scope) : LayerRules(scope), IClassFixture<ExtensionScope>;`. A rule set without a class runs nowhere, so `RuleSetTests` fails while the project lacks a class for one, also for a rule set that an update of the Community brings. The rules look at the tree's own assemblies, modules and files; the routes, jobs and tables of the host they look at whole.
 
 ## Replacing who an approval request goes to
 
@@ -119,9 +122,9 @@ The app is a folder of the Community's pnpm workspace (`frontend/tests/extension
 
 `node scripts/web/compose.ts [<app folder>]` (`pnpm compose`, part of `dev` and `build`) writes into the app's folder what Next.js reads from one folder alone: the routes and entry files (`app/**`, `proxy.ts`, the instrumentation) of both source folders, and the Community's `public/`. Every other file stays where it is and is found through the `@/*` path. The files it wrote are listed in `.composed.json`, and the next run removes them first.
 
-It refuses, naming each file:
+It refuses, naming each file and leaving the app's folder as it was:
 
-- a file of its own at the path of a Community file, `src/features/registry.ts` aside, and a module folder the Community has. The own folder is searched first, so such a file would replace the Community's unseen, and an update of the replaced one would go unnoticed;
+- a file of its own that an import names as it names a Community file, `src/features/registry.ts` aside, and a module folder the Community has. Two paths are one name when they differ only in upper and lower case, in the ending of a code file or in being a folder's index: `shared/auth/session.tsx` and `shared/auth/session/index.ts` are both `@/shared/auth/session`. The own folder is searched first, so such a file would replace the Community's unseen, and an update of the replaced one would go unnoticed;
 - a missing `src/features/registry.ts`;
 - a file at a place it writes to that it did not write: `app/`, `public/`, `proxy.ts` and the instrumentation at the app's root are written by it alone, so an app of its own adds no public file.
 
@@ -129,8 +132,10 @@ It refuses, naming each file:
 
 `src/features/registry.ts` imports the Community's by its relative path, the one import that may leave a source folder (rule I8 of the [register](dependency-rules.md#rule-register)), and exports two lists:
 
-- `navigation`, one entry per module, which the menu, the page search and the start page show to whoever holds its permission while its flag is on;
-- `headerControls`, one `HeaderControl` (`id`, `control`, `featureFlag`, `permission`) per control, a component without properties, shown under the same conditions between the page search and the account menu, in the order of the list. A phone's header has room for one icon button beside the Community's.
+- `navigation`, one entry per page of a module that the menu lists, which the menu, the page search and the start page show to whoever holds its permission while its flag is on;
+- `headerControls`, one `HeaderControl` (`id`, `control`, `skeleton`, `featureFlag`, `permission`) per control, a component without properties, shown under the same conditions between the page search and the account menu, in the order of the list. A phone's header has room for one icon button beside the Community's.
+
+The header is on every page, so each control stands in a boundary of its own (`shared/layout/header-control-boundary.tsx`) and one that fails is missing alone. A control that reads nothing is part of the page's first HTML. One that reads its API is an asynchronous component and names its `skeleton`, which stands in its place until the answer arrives, so no page waits for it while it loads. After a Server Function that calls `refresh()`, though, React shows the refreshed page only once the control has its answer too, so its read has to be quick. `NotesLink` of the example reads the number of notes.
 
 ### The API client
 
@@ -145,15 +150,20 @@ The example's document and client are git-ignored and written again by every run
 
 ### The checks
 
-`node scripts/checks/feature-boundaries.ts frontend/tests/extension/src` holds the second source folder to the rules of the first, `pnpm lint` covers the package with the workspace, and `next build` checks its types.
+`node scripts/checks/feature-boundaries.ts frontend/tests/extension/src` holds the second source folder to the rules of the first, `pnpm lint` covers the package with the workspace, and `next build` checks its types. `pnpm test:unit` runs the tests of its pure modules (`src/**/*.test.ts`), whose `@/` imports resolve through the `@/*` path of its `tsconfig.json`, in both source folders.
+
+### What the audit trail shows
+
+A change of a record of another tree is recorded, listed and exported like every other, but the page `/platform/audit` names the Community's kinds of record alone (`features/platform/audit/changes`): it shows such a change under its change key, such as `samples.notebook.notes`, and its filter by kind of record does not offer that key.
 
 ## Where it is proven
 
 | What | By | Runs in |
 |---|---|---|
-| The program has the Community's routes and the module's, its flag, permissions, OpenAPI descriptions, schema and migration, writes no query string to the log, and routes approval requests by the replacement | the four test classes of `Samples/Notebook`'s integration tests under `Composition/` | ci-backend and `verify.ts`, with all .NET tests |
-| The rules hold for the tree, and a planted breach is reported | `Dewiride.Erp.Extension.ArchitectureTests` | the same |
+| The program has the Community's routes and the module's, its flag, permissions, OpenAPI descriptions, schema and migration, keeps the framework's lines that print a query string, a download link, a redirect's address or a file's name out of its log, and routes approval requests by the replacement | the four test classes of `Samples/Notebook`'s integration tests under `Composition/` | ci-backend and `verify.ts`, with all .NET tests |
+| Every rule set runs and holds for the tree, and a planted breach is reported | `Dewiride.Erp.Extension.ArchitectureTests` | the same |
 | The tree's migrations match its model | `ef.ts pending --all` with `--tree` | ci-backend and `verify.ts` |
 | What composing writes and refuses | `scripts/web/tests/*.test.ts` | ci-frontend and `verify.ts` |
 | The second source folder keeps the structure and import rules | `scripts/checks/feature-boundaries.ts frontend/tests/extension/src` | the same |
-| The page is in the menu, the page search and on the start page, opens behind its flag and permission, and its control stands in the header | `frontend/e2e/extension`, run by `node scripts/web/prove.ts --e2e` | the job "Web app of two source folders" of the e2e workflow; `verify.ts` builds the app, and runs the specs with `--e2e` |
+| A unit test of the app loads what its subject imports by `@/` from the first source folder that holds it | `packages/config/cli/resolve-source-alias.test.mjs` and the example's `notes.list.test.ts`, run by `pnpm test:unit` | the same |
+| The page is in the menu, the page search and on the start page, opens behind its flag and permission, and its control stands in the header and is missing alone while its API does not answer | `frontend/e2e/extension`, run by `node scripts/web/prove.ts --e2e` | the job "Web app of two source folders" of the e2e workflow; `verify.ts` builds the app, and runs the specs with `--e2e` |

@@ -60,6 +60,7 @@ A module decides whom the steps of a request wait for with `services.ReplaceAppr
 - **A plan is settled once.** A request that waits keeps its steps, whatever the routing would answer now.
 - **`ApprovalPlanLimits` refuses a plan nobody could decide**: no step or more than five, two steps of one title, a step outside 1 to 30 working days, the role Employee, or the person who asked for or submitted the request. It throws, because the mistake is in the routing's code, and the submission saves nothing.
 - **Who may decide stays the block's** (`DecisionRights`): nobody decides a request they asked for or submitted, and administrators decide in place of an approver, whatever the routing answers.
+- **The page "Kinds of request" keeps showing what a kind declares.** It and `GET /api/platform/approvals/kinds` answer the declared steps, because a replacement answers per request; whom a request really waits for stands on the request.
 
 ## Time
 
