@@ -1650,7 +1650,7 @@
           "id": "clients-client-aggregate",
           "title": "Client aggregate",
           "scope": "Create backend/Modules/Clients/Core with legal/trade name, client type (domestic B2B, domestic B2C, export, SEZ, deemed export), GSTIN with checksum and State-code validation, PAN with GSTIN consistency, TAN, CIN, MSME flag, billing/shipping addresses with PIN and State, country and currency, default payment terms, status lifecycle, tags and duplicate detection, plus CRUD endpoints in schema `clients` and tests.",
-          "status": "blocked",
+          "status": "done",
           "edition": "community",
           "editionConfirmedOn": "2026-12-25",
           "acceptance": [
@@ -1663,8 +1663,8 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-25",
-          "blockedReason": "Built, reviewed and pushed to main as ce984c6; waits for main's checks, then for the module's flag to be switched on under both labels and version 0.4.0 to be installed on the company server, which the owner approved on 2026-12-25.",
-          "notes": "From business-building-blocks-reference-data-module (ADR-0062): a form takes its country, State and currency from Platform/ReferenceData by wrapping itself in `ReferenceListsProvider` (from `@/features/platform/reference-data`) and using `CountryPicker`, `IndianStatePicker` (with the document's date as `on`) and `CurrencyPicker`; the API checks a GSTIN's first two digits with `IIndianStates.FindAsync(gstCode, date)` and a country with `ICountries.FindAsync(code)`."
+          "completedOn": "2026-12-25",
+          "notes": "The module `Clients/Core` (README in its folder) with the owner-approved fields, one client per GSTIN, its list, search, forms and audit trail; `GstinLock` and the unique index keep a GSTIN with one client, `Gstins` and `Tans` of `Kernel.Taxation` and `EmailAddresses` and `PhoneNumbers` of `Kernel.Contact` read the identifiers and contacts; live on the company server with v0.4.0 since 2026-12-25, its flag on under both labels. Left for the feature that needs them: PAN (invoices), delivery address, CIN, MSME, tags and deemed exports; contact people are the next list. Names, addresses, GST numbers, emails and phones are stored readable here and are encrypted by `enterprise-edition-encrypted-identifying-details`, so the company adds sample clients only until its server runs that edition."
         },
         {
           "id": "clients-contacts",
