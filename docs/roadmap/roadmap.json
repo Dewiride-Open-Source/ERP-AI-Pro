@@ -1569,6 +1569,69 @@
       ]
     },
     {
+      "id": "enterprise-edition",
+      "title": "Enterprise Edition",
+      "goal": "Set the Enterprise edition up beside the Community one and give it its first capability, so that the details that say who a client, a vendor or a person is cannot be read by anyone who opens its database, and move the company's own server to it before the first real client is entered.",
+      "milestone": "m4-master-data-live",
+      "dependsOn": [
+        "business-building-blocks"
+      ],
+      "subPhases": [
+        {
+          "id": "business-building-blocks-edition-extension-points",
+          "title": "Composition open to modules from another repository",
+          "scope": "Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.",
+          "status": "planned",
+          "edition": "community",
+          "editionConfirmedOn": "2026-11-01",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": [
+            "business-building-blocks-shared-minimal-approvals-building-block"
+          ]
+        },
+        {
+          "id": "enterprise-edition-encrypted-identity-numbers",
+          "title": "Encrypted identity numbers",
+          "scope": "Add the field protection every edition uses for the numbers that identify a person or an account: PAN, Aadhaar and bank account numbers. A protected property is encrypted by the ERP before it is saved, with a key of its own kept in Key Vault and never in the database, bound to the column it belongs to, readable again after the key is rotated, refused in a query that would compare it, withheld from the change history and from the stored replies of create requests, with tests that no value is readable in the rows written; it is built before the first feature that keeps such a number.",
+          "status": "planned",
+          "edition": "community",
+          "editionConfirmedOn": "2026-12-25",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": []
+        },
+        {
+          "id": "business-building-blocks-enterprise-edition-composition",
+          "title": "Enterprise edition composition",
+          "scope": "In the private repository Dewiride-Enterprise/ERP-AI-Pro-Enterprise: pin this repository as a git submodule; add the Enterprise solution, pnpm workspace and hosts that compose the Community and Enterprise module sets through the extension points of `business-building-blocks-edition-extension-points`; run the architecture tests and the frontend structure and import checks over both trees and prove that schemas, route groups, feature flags and permissions are unique across both editions; commit the Enterprise OpenAPI snapshot and generated client; build and publish private api and web images with their licence labels and notices; and switch the production deployment to the Enterprise images.",
+          "status": "planned",
+          "edition": "enterprise",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": [
+            "business-building-blocks-edition-extension-points"
+          ],
+          "notes": "Owner decision of 2026-10-18 (ADR-0048): the owner's own server goes live on the Community images of the first deployment and switches here to the Enterprise api and web images, which the deploy script takes by name; the proxy image stays the Community one. From `first-deployment-release-and-deploy-pipeline` (ADR-0053) and the go-live (ADR-0057): the server pulls and verifies the public Community images without a credential. The Enterprise api and web images are packages of the private repository, which GitHub creates private, and GitHub Packages accepts only a personal access token (classic), whose `read:packages` scope reads every package its account may read (docs.github.com, \"About permissions for GitHub Packages\"); the server's pull and `deploy.sh`'s attestation check then need such a credential, chosen with the owner when this item starts."
+        },
+        {
+          "id": "enterprise-edition-encrypted-identifying-details",
+          "title": "Encrypted identifying details",
+          "scope": "In the private repository: encrypt every detail that says who a client, a vendor or a person is, their names, addresses, GST numbers, TAN, emails and phone numbers, in the records, the change history, the stored replies and the backups, with search and the check for duplicates still working in the ERP, and convert the rows a Community database already holds when it moves to the Enterprise edition; then switch the company's own server to it.",
+          "status": "planned",
+          "edition": "enterprise",
+          "editionConfirmedOn": "2026-12-25",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": [
+            "business-building-blocks-enterprise-edition-composition",
+            "enterprise-edition-encrypted-identity-numbers",
+            "clients-client-aggregate"
+          ]
+        }
+      ]
+    },
+    {
       "id": "clients",
       "title": "Clients (Customer Master & Engagements)",
       "goal": "Model the customers the company bills with Indian tax identity, contacts, engagements and rate cards, a tax profile and a pre-client pipeline, providing everything invoicing, timesheets and projects need.",
@@ -1753,8 +1816,8 @@
     },
     {
       "id": "platform-extensions",
-      "title": "Web Kit, Developer Tools and Edition Composition",
-      "goal": "Extend the shared web kit and the developer tooling and let hosts outside this repository compose the modules, once the first business modules show what they need.",
+      "title": "Web Kit and Developer Tools",
+      "goal": "Extend the shared web kit and the developer tooling once the first business modules show what they need.",
       "milestone": "m5-ai-ready",
       "dependsOn": [
         "business-building-blocks"
@@ -1782,32 +1845,6 @@
           "acceptance": [],
           "tags": [],
           "dependsOn": []
-        },
-        {
-          "id": "business-building-blocks-edition-extension-points",
-          "title": "Composition open to modules from another repository",
-          "scope": "Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.",
-          "status": "planned",
-          "edition": "community",
-          "editionConfirmedOn": "2026-11-01",
-          "acceptance": [],
-          "tags": [],
-          "dependsOn": [
-            "business-building-blocks-shared-minimal-approvals-building-block"
-          ]
-        },
-        {
-          "id": "business-building-blocks-enterprise-edition-composition",
-          "title": "Enterprise edition composition",
-          "scope": "In the private repository Dewiride-Enterprise/ERP-AI-Pro-Enterprise: pin this repository as a git submodule; add the Enterprise solution, pnpm workspace and hosts that compose the Community and Enterprise module sets through the extension points of `business-building-blocks-edition-extension-points`; run the architecture tests and the frontend structure and import checks over both trees and prove that schemas, route groups, feature flags and permissions are unique across both editions; commit the Enterprise OpenAPI snapshot and generated client; build and publish private api and web images with their licence labels and notices; and switch the production deployment to the Enterprise images.",
-          "status": "planned",
-          "edition": "enterprise",
-          "acceptance": [],
-          "tags": [],
-          "dependsOn": [
-            "business-building-blocks-edition-extension-points"
-          ],
-          "notes": "Owner decision of 2026-10-18 (ADR-0048): the owner's own server goes live on the Community images of the first deployment and switches here to the Enterprise api and web images, which the deploy script takes by name; the proxy image stays the Community one. From `first-deployment-release-and-deploy-pipeline` (ADR-0053) and the go-live (ADR-0057): the server pulls and verifies the public Community images without a credential. The Enterprise api and web images are packages of the private repository, which GitHub creates private, and GitHub Packages accepts only a personal access token (classic), whose `read:packages` scope reads every package its account may read (docs.github.com, \"About permissions for GitHub Packages\"); the server's pull and `deploy.sh`'s attestation check then need such a credential, chosen with the owner when this item starts."
         }
       ]
     },
@@ -1818,6 +1855,7 @@
       "milestone": "m5-ai-ready",
       "dependsOn": [
         "business-building-blocks",
+        "enterprise-edition",
         "platform-extensions"
       ],
       "subPhases": [
@@ -2852,6 +2890,7 @@
       "milestone": "m9-operations-backbone",
       "dependsOn": [
         "business-building-blocks",
+        "enterprise-edition",
         "platform-extensions"
       ],
       "subPhases": [
@@ -2928,6 +2967,7 @@
       "milestone": "m9-operations-backbone",
       "dependsOn": [
         "business-building-blocks",
+        "enterprise-edition",
         "platform-extensions"
       ],
       "subPhases": [
