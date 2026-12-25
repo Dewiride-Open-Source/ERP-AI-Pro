@@ -1,18 +1,20 @@
-import { dirname, join } from "node:path";
+import { dirname, resolve } from "node:path";
+import { parseArgs } from "node:util";
 
-import { hasSegment, repoRoot, toRepoPath, walk } from "./lib/walk.ts";
+import { hasSegment, repoRoot, sourceFolders, toRepoPath, walk } from "./lib/walk.ts";
 
 const MAX_SOURCE_FILES_PER_FOLDER = 12;
 const sourceExtensions = [".cs", ".ts", ".tsx", ".cs.tmpl", ".ts.tmpl", ".tsx.tmpl"];
 const generatedFolders = ["Migrations"];
 const generatedPaths = ["/components/ui", "/api-client/src/generated"];
 
-const roots = [join(repoRoot, "backend"), join(repoRoot, "frontend"), join(repoRoot, "scripts")];
+const { values } = parseArgs({ options: { root: { type: "string", default: repoRoot } } });
+const root = resolve(values.root);
 
 const counts = new Map<string, number>();
-for (const root of roots) {
-  for (const file of walk(root, (f) => sourceExtensions.some((ext) => f.endsWith(ext)))) {
-    const repoPath = toRepoPath(file);
+for (const sourceFolder of sourceFolders(root, ["backend", "frontend", "scripts"])) {
+  for (const file of walk(sourceFolder, (f) => sourceExtensions.some((ext) => f.endsWith(ext)))) {
+    const repoPath = toRepoPath(file, root);
     if (repoPath.endsWith(".d.ts")) continue;
     const folder = dirname(repoPath);
     if (isGenerated(folder)) continue;

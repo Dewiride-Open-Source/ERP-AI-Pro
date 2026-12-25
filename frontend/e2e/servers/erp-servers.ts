@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import type { PlaywrightTestConfig } from "@playwright/test";
 
 import {
@@ -21,6 +23,7 @@ export type ErpUnderTest = {
 
 const isCI = Boolean(process.env.CI);
 const testingEnvironment = { ASPNETCORE_ENVIRONMENT: "Testing" };
+const httpsFront = fileURLToPath(new URL("./https-front.ts", import.meta.url));
 
 const portOf = (origin: string | undefined) => new URL(origin ?? "").port;
 const webOrigin = (port: number) => `http://127.0.0.1:${port}`;
@@ -86,7 +89,7 @@ export function erpServers({ apiHost, webApp, moduleFlags }: ErpUnderTest): ErpS
     {
       name: "https",
       command: [
-        "node servers/https-front.ts",
+        `node "${httpsFront}"`,
         `${portOf(baseURL)}=${webOrigin(webPorts.primary)}`,
         `${portOf(offlineBaseURL)}=${webOrigin(webPorts.offline)}`,
         `${portOf(gatedBaseURL)}=${webOrigin(webPorts.gated)}`,

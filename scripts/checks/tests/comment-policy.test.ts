@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 import { commentLines, isScanned, policyFindings } from "../lib/comment-policy.ts";
+import { repoRoot } from "../lib/walk.ts";
 
 const history = "comments describe the current code, not its history";
 const taskMarker = "use a roadmap note instead of a task marker";
@@ -79,4 +84,43 @@ test("a scaffolder template is read in the language of the file it renders, and 
   assert.deepEqual(reasonsOf("scripts/scaffold/templates/backend/__Module__Module.cs.tmpl", 'var name = "__Module__";\n// TODO: name it'), [`2: ${taskMarker}`]);
   assert.deepEqual(reasonsOf("scripts/scaffold/templates/web/feature/nav.ts.tmpl", "/* Legacy entry. */\nexport const id = 1;"), [`1: ${history}`]);
   for (const path of ["scripts/scaffold/templates/registrations/routing-row.md.tmpl", "a.tmpl", "a.json.tmpl"]) assert.equal(isScanned(path), false, path);
+});
+
+test("the comment policy and the folder cap read another source tree by its root: the folders it has, and no checkout inside it", () => {
+  const root = mkdtempSync(join(tmpdir(), "erp-source-tree-test-"));
+  const write = (path: string, content = "") => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), content);
+  };
+  const writeThirteen = (folder: string) => {
+    for (let index = 1; index <= 13; index += 1) write(`${folder}/File${index}.cs`);
+  };
+  const run = (check: string, folder = root) => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [join(repoRoot, "scripts", "checks", check), "--root", folder], { encoding: "utf8" });
+    return { status, output: stdout + stderr };
+  };
+  try {
+    write("frontend/web/src/page.ts", "export const page = 1;\n");
+    write("community/backend/Old.cs", "// TODO: remove\n");
+    writeThirteen("community/backend");
+    assert.deepEqual(run("comment-policy.ts"), { status: 0, output: "comment policy ok\n" });
+    assert.deepEqual(run("folder-size.ts"), { status: 0, output: "folder cap ok: 1 folders, none above 12 source files\n" });
+
+    write("infra/docker/api.Dockerfile", "# TODO: pin the image\nFROM scratch\n");
+    writeThirteen("backend/Hosts");
+    const policy = run("comment-policy.ts");
+    assert.equal(policy.status, 1);
+    assert.match(policy.output, /^ {2}infra\/docker\/api\.Dockerfile:1: /m);
+    const cap = run("folder-size.ts");
+    assert.equal(cap.status, 1);
+    assert.match(cap.output, /^ {3}13 {2}backend\/Hosts$/m);
+
+    for (const check of ["comment-policy.ts", "folder-size.ts"]) {
+      const refused = run(check, join(root, "community", "backend"));
+      assert.equal(refused.status, 1, check);
+      assert.match(refused.output, /is no source tree: it holds none of backend, frontend/, check);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

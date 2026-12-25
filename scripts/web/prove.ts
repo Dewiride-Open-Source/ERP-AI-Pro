@@ -13,7 +13,8 @@ const notebook = "Dewiride.Erp.Extension.Modules.Samples.Notebook.IntegrationTes
 const usage = `Usage: node scripts/web/prove.ts [--e2e]
 
 Builds the web app of two source folders, frontend/tests/extension: the OpenAPI document of the program that has its module, the client of
-that document, and the app composed of both folders. --e2e also runs its specs on Chromium, against servers Playwright starts.`;
+that document, which must match it, and the app composed of both folders. --e2e also runs its specs on Chromium, against servers
+Playwright starts.`;
 
 type Step = { name: string; cwd: string; command: string; args: string[]; env?: Record<string, string>; shell?: boolean };
 
@@ -29,6 +30,8 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+const client = ["--document", "backend/artifacts/openapi/extension.json", "--package", "frontend/tests/extension/api-client"];
+
 const steps: Step[] = [
   {
     name: "OpenAPI document",
@@ -38,13 +41,8 @@ const steps: Step[] = [
     env: { ERP_OPENAPI_SNAPSHOT: "update" },
     shell: false,
   },
-  {
-    name: "API client",
-    cwd: repoRoot,
-    command: "node",
-    args: ["scripts/api-client/generate.ts", "--document", "backend/artifacts/openapi/extension.json", "--package", "frontend/tests/extension/api-client"],
-    shell: false,
-  },
+  { name: "API client", cwd: repoRoot, command: "node", args: ["scripts/api-client/generate.ts", ...client], shell: false },
+  { name: "API client drift", cwd: repoRoot, command: "node", args: ["scripts/api-client/drift.ts", ...client], shell: false },
   { name: "web app", cwd: frontend, command: "pnpm", args: ["--filter", "@dewiride/erp-web-extension", "build"] },
 ];
 

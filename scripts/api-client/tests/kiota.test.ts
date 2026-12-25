@@ -16,6 +16,7 @@ import {
   normalise,
   packageRoot,
   readTree,
+  readWrappers,
   repoRoot,
 } from "../lib/kiota.ts";
 
@@ -73,6 +74,26 @@ test("the package of another document holds the Community's manifests and module
   }
 });
 
+test("a manifest or a module of that package that was edited, added or removed by hand is a difference, its generated client and installed packages aside", () => {
+  const target = mkdtempSync(join(tmpdir(), "erp-api-client-test-"));
+  try {
+    copyWrappers(target);
+    for (const folder of ["src/generated", "node_modules", "dist"]) {
+      mkdirSync(join(target, folder), { recursive: true });
+      writeFileSync(join(target, folder, "index.ts"), "export {};\n");
+    }
+    assert.deepEqual(compareTrees(readWrappers(packageRoot), readWrappers(target)), []);
+
+    writeFileSync(join(target, "package.json"), "{}\n");
+    writeFileSync(join(target, "src", "extra.ts"), "export {};\n");
+    rmSync(join(target, "src", "dates.ts"));
+
+    assert.deepEqual(compareTrees(readWrappers(packageRoot), readWrappers(target)), ["package.json: content differs", "src/dates.ts: missing", "src/extra.ts: unexpected"]);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
 test("identical trees have no differences", () => {
   const tree = new Map([["a.ts", "x"], ["b/c.ts", "y"]]);
 
@@ -121,21 +142,25 @@ test("a folder that does not exist reads as an empty tree", () => {
   assert.equal(readTree(join(tmpdir(), "erp-api-client-absent-folder")).size, 0);
 });
 
-const generateFrom = (...args: string[]) =>
-  spawnSync(process.execPath, [join(repoRoot, "scripts", "api-client", "generate.ts"), ...args], { encoding: "utf8" });
+const run = (command: string, ...args: string[]) =>
+  spawnSync(process.execPath, [join(repoRoot, "scripts", "api-client", command), ...args], { encoding: "utf8" });
 
-test("the command line takes the document of another program only together with a folder for its client", () => {
+test("both commands take the document of another program only together with the folder of its client", () => {
   const absent = join(tmpdir(), "erp-api-client-absent-folder");
-  for (const alone of ["--document", "--package"]) {
-    const { status, stderr } = generateFrom(alone, absent);
-    assert.equal(status, 1, alone);
-    assert.match(stderr, /--document and --package go together/, alone);
+  for (const command of ["generate.ts", "drift.ts"]) {
+    for (const alone of ["--document", "--package"]) {
+      const { status, stderr } = run(command, alone, absent);
+      assert.equal(status, 1, `${command} ${alone}`);
+      assert.match(stderr, /--document and --package go together/, `${command} ${alone}`);
+    }
   }
 });
 
-test("the command line refuses to write the client of another program's document over the Community's", () => {
-  const { status, stderr } = generateFrom("--document", join(tmpdir(), "erp-api-client-absent-document.json"), "--package", packageRoot);
+test("neither command takes the Community's client for that of another program's document", () => {
+  for (const command of ["generate.ts", "drift.ts"]) {
+    const { status, stderr } = run(command, "--document", join(tmpdir(), "erp-api-client-absent-document.json"), "--package", packageRoot);
 
-  assert.equal(status, 1);
-  assert.match(stderr, /holds the Community's client/);
+    assert.equal(status, 1, command);
+    assert.match(stderr, /holds the Community's client/, command);
+  }
 });

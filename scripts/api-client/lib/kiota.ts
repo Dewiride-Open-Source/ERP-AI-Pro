@@ -56,12 +56,38 @@ export function generate(output: string, document = documentPath): void {
   if (result.status !== 0) fail(`dotnet kiota exited with ${result.status}.`);
 }
 
+export type Client = { readonly document: string; readonly package: string };
+
+export const isCommunityClient = (client: Client): boolean => client.package === packageRoot;
+
+export function clientOf(document: string | undefined, folder: string | undefined): Client {
+  if ((document === undefined) !== (folder === undefined)) {
+    fail("--document and --package go together: the client of another document belongs to another web app.");
+  }
+  if (document === undefined || folder === undefined) return { document: documentPath, package: packageRoot };
+
+  const client = { document: resolve(document), package: resolve(folder) };
+  if (isCommunityClient(client)) {
+    fail(`${relative(repoRoot, packageRoot).split(sep).join(posix.sep)} holds the Community's client, which docs/openapi/erp.json alone describes; name a folder of the other web app.`);
+  }
+
+  return client;
+}
+
+function wrapperFiles(target: string): string[] {
+  const source = join(target, "src");
+  const modules = existsSync(source) ? readdirSync(source, { withFileTypes: true }).filter((entry) => entry.isFile()) : [];
+
+  return [...packageManifests.filter((file) => existsSync(join(target, file))), ...modules.map((entry) => posix.join("src", entry.name))];
+}
+
 export function copyWrappers(target: string): void {
-  const modules = readdirSync(join(packageRoot, "src"), { withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join("src", entry.name));
   mkdirSync(join(target, "src"), { recursive: true });
-  for (const file of [...packageManifests, ...modules]) copyFileSync(join(packageRoot, file), join(target, file));
+  for (const file of wrapperFiles(packageRoot)) copyFileSync(join(packageRoot, file), join(target, file));
+}
+
+export function readWrappers(target: string): Map<string, string> {
+  return new Map(wrapperFiles(target).map((file) => [file, readFileSync(join(target, file), "utf8").replaceAll("\r\n", "\n")]));
 }
 
 export function readTree(root: string): Map<string, string> {

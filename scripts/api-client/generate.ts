@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
-import { join, posix, relative, resolve, sep } from "node:path";
+import { join, posix, relative, sep } from "node:path";
 import { parseArgs } from "node:util";
 
-import { backendRoot, copyWrappers, documentPath, fail, generate, lockFileName, logFileName, packageRoot, repoRoot } from "./lib/kiota.ts";
+import { backendRoot, clientOf, copyWrappers, fail, generate, isCommunityClient, lockFileName, logFileName, repoRoot } from "./lib/kiota.ts";
 
 const snapshotProject = "Tests/Host/Dewiride.Erp.Host.Api.IntegrationTests/Dewiride.Erp.Host.Api.IntegrationTests.csproj";
 const snapshotFilter = "*OpenApiSnapshotTests";
@@ -29,17 +29,9 @@ if (values.help) {
   process.exit(0);
 }
 
-if ((values.document === undefined) !== (values.package === undefined)) {
-  fail("--document and --package go together: the client of another document belongs to another web app.");
-}
+const client = clientOf(values.document, values.package);
 
-const document = values.document === undefined ? documentPath : resolve(values.document);
-const target = values.package === undefined ? packageRoot : resolve(values.package);
-if (values.package !== undefined && target === packageRoot) {
-  fail(`${pathOf(target)} holds the Community's client, which docs/openapi/erp.json alone describes; name a folder of the other web app.`);
-}
-
-if (values.document === undefined && !values["skip-snapshot"]) {
+if (isCommunityClient(client) && !values["skip-snapshot"]) {
   const missing = testHostVariables.filter((name) => !process.env[name]);
   if (missing.length > 0) {
     fail(
@@ -56,10 +48,10 @@ if (values.document === undefined && !values["skip-snapshot"]) {
   if (test.status !== 0) fail(`the OpenAPI snapshot test exited with ${test.status}.`);
 }
 
-const generatedRoot = join(target, "src", "generated");
-console.log(`▶ generating ${pathOf(generatedRoot)} from ${pathOf(document)}`);
-if (target !== packageRoot) copyWrappers(target);
-generate(generatedRoot, document);
+const generatedRoot = join(client.package, "src", "generated");
+console.log(`▶ generating ${pathOf(generatedRoot)} from ${pathOf(client.document)}`);
+if (!isCommunityClient(client)) copyWrappers(client.package);
+generate(generatedRoot, client.document);
 rmSync(join(generatedRoot, logFileName), { force: true });
 
 if (!existsSync(join(generatedRoot, lockFileName))) {

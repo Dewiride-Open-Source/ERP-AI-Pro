@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import { defineConfig, devices } from "@playwright/test";
 
 import { baseURL, gatedFeatureFlags, productionURL } from "./fixtures/targets";
@@ -10,7 +12,7 @@ const browserOnly = { testIgnore: ["**/tests/smoke/**", productionTests] };
 export default defineConfig({
   testDir: "./tests",
   outputDir: "./test-results",
-  globalSetup: "./global-setup.ts",
+  globalSetup: fileURLToPath(new URL("./global-setup.ts", import.meta.url)),
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,

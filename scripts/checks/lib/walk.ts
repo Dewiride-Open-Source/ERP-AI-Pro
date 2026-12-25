@@ -34,8 +34,15 @@ export function walk(root: string, accept: (file: string) => boolean): string[] 
   return files;
 }
 
-export function toRepoPath(file: string): string {
-  return relative(repoRoot, file).split(sep).join("/");
+// A source tree need not have each of the folders a check reads; one that has none of them is not a source tree.
+export function sourceFolders(root: string, names: readonly string[]): string[] {
+  const folders = names.map((name) => join(root, name)).filter((folder) => statSync(folder, { throwIfNoEntry: false })?.isDirectory());
+  if (folders.length === 0) throw new Error(`${root} is no source tree: it holds none of ${names.join(", ")}`);
+  return folders;
+}
+
+export function toRepoPath(file: string, root = repoRoot): string {
+  return relative(root, file).split(sep).join("/");
 }
 
 export function hasSegment(repoPath: string, segment: string): boolean {
