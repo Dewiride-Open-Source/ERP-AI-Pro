@@ -106,20 +106,25 @@ public sealed class OpenTelemetrySetupTests
     }
 
     [Theory]
-    [InlineData("Default")]
-    [InlineData("Microsoft.AspNetCore")]
-    [InlineData("Microsoft.AspNetCore.Hosting.Diagnostics")]
-    public void AddErpTelemetry_ALogLevelSettingThatAdmitsInformation_StillWritesNoRequestLine(string configuredCategory)
+    [InlineData("Default", "Microsoft.AspNetCore.Hosting.Diagnostics")]
+    [InlineData("Microsoft.AspNetCore", "Microsoft.AspNetCore.Hosting.Diagnostics")]
+    [InlineData("Microsoft.AspNetCore.Hosting.Diagnostics", "Microsoft.AspNetCore.Hosting.Diagnostics")]
+    [InlineData("Default", "Microsoft.AspNetCore.Http.Result.FileStreamResult")]
+    [InlineData("Microsoft.AspNetCore", "Microsoft.AspNetCore.Http.Result.RedirectResult")]
+    [InlineData("Microsoft.AspNetCore.Http.Result", "Microsoft.AspNetCore.Http.Result.RedirectResult")]
+    [InlineData("Default", "Microsoft.AspNetCore.Routing.DefaultLinkGenerator")]
+    [InlineData("Microsoft.AspNetCore.Routing", "Microsoft.AspNetCore.Routing.DefaultLinkGenerator")]
+    public void AddErpTelemetry_ALogLevelSettingThatAdmitsInformation_StillWritesNoLineCarryingRequestData(string configuredCategory, string category)
     {
         var builder = CreateBuilder(new Dictionary<string, string?> { [$"Logging:LogLevel:{configuredCategory}"] = "Information" });
         builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
         builder.AddErpTelemetry();
         using var provider = builder.Services.BuildServiceProvider();
 
-        var requestLines = provider.GetRequiredService<ILoggerFactory>().CreateLogger("Microsoft.AspNetCore.Hosting.Diagnostics");
+        var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger(category);
 
-        Assert.False(requestLines.IsEnabled(LogLevel.Information));
-        Assert.True(requestLines.IsEnabled(LogLevel.Warning));
+        Assert.False(logger.IsEnabled(LogLevel.Information));
+        Assert.True(logger.IsEnabled(LogLevel.Warning));
     }
 
     private static HostApplicationBuilder CreateBuilder(Dictionary<string, string?> settings, string? label = null, string environment = "Production")
