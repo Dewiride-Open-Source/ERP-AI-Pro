@@ -1,0 +1,71 @@
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
+import { parseArgs } from "node:util";
+import { fileURLToPath } from "node:url";
+
+import { compose, type SourceFolder } from "./lib/composition.ts";
+
+const usage = `Usage: node scripts/web/compose.ts [<app folder>]
+
+Writes into the folder of a web app of its own (the current folder unless one is named) what Next.js reads from one folder alone: the
+routes and entry files of the Community's source folder and of the app's own src/, and the Community's public files. It lists them in
+.composed.json, so the next run removes them first. The app's .gitignore names all of them.`;
+
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { help: { type: "boolean", default: false } } });
+if (values.help || positionals.length > 1) {
+  console.log(usage);
+  process.exit(values.help ? 0 : 64);
+}
+
+const community = join(resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), "frontend", "apps", "web");
+const app = resolve(positionals[0] ?? ".");
+const record = join(app, ".composed.json");
+const sources: Readonly<Record<SourceFolder, string>> = { community: join(community, "src"), own: join(app, "src") };
+
+if (!existsSync(sources.own)) fail([`${sources.own} does not exist: a web app of its own keeps its source files in src/`]);
+
+const { files, problems } = compose(filesUnder(sources.community), filesUnder(sources.own));
+if (problems.length > 0) fail(problems);
+
+const written = [
+  ...files.map(({ from, path }) => ({ from: join(sources[from], path), to: path })),
+  ...filesUnder(join(community, "public")).map((path) => ({ from: join(community, "public", path), to: `public/${path}` })),
+];
+
+removePrevious();
+const foreign = [...new Set(written.map(({ to }) => to.split("/")[0] ?? to))].filter((name) => existsSync(join(app, name)));
+if (foreign.length > 0) fail(foreign.map((name) => `${join(app, name)} holds files this command did not write; keep yours in src/`));
+
+writeFileSync(record, `${JSON.stringify(written.map(({ to }) => to), null, 2)}\n`);
+for (const { from, to } of written) {
+  const target = join(app, to);
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(from, target);
+}
+
+console.log(`web app composed: ${written.length} files written to ${app}`);
+
+function filesUnder(folder: string): string[] {
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(folder, join(entry.parentPath, entry.name)).split(sep).join(posix.sep))
+    .sort();
+}
+
+function removePrevious(): void {
+  if (!existsSync(record)) return;
+  const paths = JSON.parse(readFileSync(record, "utf8")) as string[];
+  for (const path of paths) rmSync(join(app, path), { force: true });
+  for (const folder of new Set(paths.map((path) => posix.dirname(path)))) removeEmpty(folder);
+}
+
+function removeEmpty(folder: string): void {
+  if (folder === "." || !existsSync(join(app, folder)) || readdirSync(join(app, folder)).length > 0) return;
+  rmdirSync(join(app, folder));
+  removeEmpty(posix.dirname(folder));
+}
+
+function fail(reasons: readonly string[]): never {
+  for (const reason of reasons) console.error(`✖ ${reason}`);
+  process.exit(1);
+}

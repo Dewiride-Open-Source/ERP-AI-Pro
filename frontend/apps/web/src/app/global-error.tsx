@@ -1,6 +1,6 @@
 "use client";
 
-import "@dewiride/erp-ui/globals.css";
+import "@/shared/styles/globals.css";
 
 import { useStoredTheme } from "@dewiride/erp-ui/components/theme/use-stored-theme";
 import { cn } from "@dewiride/erp-ui/lib/utils";

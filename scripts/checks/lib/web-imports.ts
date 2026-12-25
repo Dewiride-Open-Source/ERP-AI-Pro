@@ -23,6 +23,7 @@ type ModulePlace = Extract<Place, { readonly kind: "module" }>;
 type Problem = { readonly rule: WebRule; readonly message: string };
 
 const unexportedFolders = new Set(["server", "forms", "lists"]);
+const registryModule = /\/features\/registry(?:\.ts)?$/;
 
 const staticImport = /(?:^|[\n;])\s*(?:import|export)\b[^;]*?\bfrom\s*(["'])([^"'\r\n]+)\1/g;
 const sideEffectImport = /(?:^|[\n;])\s*import\s*(["'])([^"'\r\n]+)\1/g;
@@ -73,9 +74,9 @@ function placeOf(path: string): Place {
 }
 
 function violation(source: string, specifier: string): Problem | undefined {
-  const target = resolveTarget(source, specifier);
-  if (target === undefined) return undefined;
   const from = placeOf(stripCodeExtension(source));
+  const target = resolveTarget(source, specifier);
+  if (target === undefined) return outsideProblem(from, specifier);
   const to = placeOf(target);
 
   if (from.kind === "app") return appProblem(specifier, to);
@@ -89,6 +90,9 @@ function violation(source: string, specifier: string): Problem | undefined {
         : `${source} never imports features/`;
     return { rule: "I5", message };
   }
+  if (from.kind === "entry" && to.kind === "shared" && isRelative(specifier)) {
+    return { rule: "I8", message: `a web app of two source folders copies ${source} into its own, so it reaches shared/ through the @/ alias` };
+  }
   if (to.kind === "registry") {
     return { rule: "I4", message: "features/registry.ts is imported only from app/" };
   }
@@ -100,6 +104,15 @@ function violation(source: string, specifier: string): Problem | undefined {
   }
   if (to.kind === "module" && !to.publicSurface) return moduleInternalsProblem(from, to);
   return undefined;
+}
+
+// The registry of a web app that adds modules to this one lists the Community's pages and controls beside its own, and the "@/" alias
+// finds its own registry, so it names the Community's by a relative path.
+function outsideProblem(from: Place, specifier: string): Problem | undefined {
+  if (!isRelative(specifier)) return undefined;
+  if (from.kind === "app") return appProblem(specifier, { kind: "entry" });
+  if (from.kind === "registry" && registryModule.test(specifier)) return undefined;
+  return { rule: "I8", message: "a relative import stays inside the source folder; only features/registry.ts names another one's registry" };
 }
 
 function appProblem(specifier: string, to: Place): Problem | undefined {

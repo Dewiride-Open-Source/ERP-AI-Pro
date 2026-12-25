@@ -72,6 +72,7 @@ steps.push(
   { name: "api client tests", cwd: repoRoot, command: "node", args: ["--test", "scripts/api-client/tests/*.test.ts"] },
   { name: "ef script tests", cwd: repoRoot, command: "node", args: ["--test", "scripts/ef/tests/*.test.ts"] },
   { name: "scaffold tests", cwd: repoRoot, command: "node", args: ["--test", "scripts/scaffold/tests/*.test.ts"] },
+  { name: "web composition tests", cwd: repoRoot, command: "node", args: ["--test", "scripts/web/tests/*.test.ts"] },
   { name: "roadmap check", cwd: repoRoot, command: "node", args: ["scripts/roadmap/roadmap.ts", "check"] },
 );
 
@@ -86,9 +87,14 @@ if (!values["skip-frontend"]) {
     { name: "frontend unit tests", cwd: frontend, command: "pnpm", args: ["test:unit"] },
     { name: "frontend format", cwd: frontend, command: "pnpm", args: ["format:check"] },
     { name: "feature boundaries", cwd: repoRoot, command: "node", args: ["scripts/checks/feature-boundaries.ts"] },
+    { name: "feature boundaries (extension)", cwd: repoRoot, command: "node", args: ["scripts/checks/feature-boundaries.ts", "frontend/tests/extension/src"] },
     { name: "frontend build", cwd: frontend, command: "pnpm", args: ["build"] },
     { name: "web startup guard", cwd: repoRoot, command: "node", args: ["scripts/checks/web-startup-guard.ts"] },
   );
+}
+
+if (!values["skip-backend"] && !values["skip-frontend"]) {
+  steps.push({ name: "web app of two source folders", cwd: repoRoot, command: "node", args: ["scripts/web/prove.ts", ...(values.e2e ? ["--e2e"] : [])] });
 }
 
 if (values.e2e) {

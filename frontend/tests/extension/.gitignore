@@ -1,0 +1,11 @@
+# Written by scripts/web/compose.ts
+/.composed.json
+/app/
+/public/
+/proxy.ts
+/instrumentation.ts
+/instrumentation.node.ts
+/instrumentation-client.ts
+
+# Written by scripts/api-client/generate.ts
+/api-client/

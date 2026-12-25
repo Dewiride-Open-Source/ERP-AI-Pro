@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { repoRoot } from "./walk.ts";
 
-export type WebRule = "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "I1" | "I2" | "I3" | "I4" | "I5" | "I6" | "I7";
+export type WebRule = "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "I1" | "I2" | "I3" | "I4" | "I5" | "I6" | "I7" | "I8";
 
 export interface WebSourceFile {
   readonly path: string;

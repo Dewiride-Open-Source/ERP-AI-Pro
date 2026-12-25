@@ -6,7 +6,7 @@ import { repoRoot, toRepoPath, walk } from "./lib/walk.ts";
 
 const roots = ["backend", "frontend", "scripts", "infra", ".github"].map((r) => join(repoRoot, r));
 const efMigrationFile = /\/Migrations\/(\d{14}_[^/]*|[^/]*ModelSnapshot)\.cs$/;
-const generatedPaths = ["/components/ui/", "/packages/api-client/src/generated/"];
+const generatedPaths = ["/components/ui/", "/api-client/src/generated/"];
 
 const findings: string[] = [];
 

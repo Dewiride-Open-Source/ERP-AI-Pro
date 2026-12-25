@@ -1,15 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { apiBasePath } from "./shared/api/base-path";
-import { withoutForwardedHeaders } from "./shared/api/forwarded-headers";
+import { apiBasePath } from "@/shared/api/base-path";
+import { withoutForwardedHeaders } from "@/shared/api/forwarded-headers";
 import {
   loginAddressWithoutForeignReturn,
   sessionCookieName,
   signInRedirectFor,
-} from "./shared/auth/page-access";
-import { loginPath, pagePathHeaderName } from "./shared/auth/sign-in-addresses";
-import { readServerEnv, type ServerEnv } from "./shared/config/env.schema";
-import { contentSecurityPolicy, isSecureRequest } from "./shared/security/content-security-policy";
+} from "@/shared/auth/page-access";
+import { loginPath, pagePathHeaderName } from "@/shared/auth/sign-in-addresses";
+import { readServerEnv, type ServerEnv } from "@/shared/config/env.schema";
+import { contentSecurityPolicy, isSecureRequest } from "@/shared/security/content-security-policy";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 const apiPrefixes = [`${apiBasePath}/`, "/openapi/"];

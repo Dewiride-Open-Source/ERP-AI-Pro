@@ -92,6 +92,7 @@ jobs:
             "Playwright (mobile-ios, shard 2 of 2)"
             "Playwright (tablet-ios, shard 1 of 2)"
             "Playwright (tablet-ios, shard 2 of 2)"
+            "Web app of two source folders"
             "Playwright"
             "Analyze (csharp)"
             "Analyze (javascript-typescript)"

@@ -25,6 +25,7 @@ export type NavigationManifest = {
 export type NavigationArea = { readonly name: string; readonly id: string; readonly title: string };
 
 const importDeclaration = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+"([^"]+)";[ \t]*\n/gm;
+const moduleSpecifier = "@/features/";
 const registryList = /\bexport const navigation\b[^=]*=\s*\[/;
 const fixtureList = /\bexport const registeredNavigation\b[^=]*=\s*\[/;
 const changeKeysList = /\bexport const changeKeys\b[^=]*=\s*\[/;
@@ -43,7 +44,7 @@ export function registryOf(text: string): readonly RegistryEntry[] {
   });
 }
 
-// The import keeps the module specifiers in order, and the entry follows the last entry of the module's domain, so each
+// The import keeps its place in the order of the modules' imports, and the entry follows the last entry of the module's domain, so each
 // area's entries stay together in the shell; a new domain's area comes last.
 export function registerInRegistry(text: string, module: ScaffoldModule): string {
   return preservingShape(text, (source) => {
@@ -51,12 +52,12 @@ export function registerInRegistry(text: string, module: ScaffoldModule): string
     if ([...imported.values()].includes(module.webModule)) throw new Error(`it already imports ${module.webModule}`);
     if (imported.has(module.navigationExport)) throw new Error(`it already imports a navigation named ${module.navigationExport}`);
     const list = listAfter(source, registryList, "navigation list");
-    const domainPrefix = `@/features/${module.domain.kebab}/`;
+    const domainPrefix = `${moduleSpecifier}${module.domain.kebab}/`;
     const last = lastWhere(list, (span) => (imported.get(source.slice(span.start, span.end).replace(/,$/, "").trim()) ?? "").startsWith(domainPrefix));
     const withEntry = insertElement(source, list, last ?? list.elements.at(-1), module.navigationExport);
-    const declarations = [...withEntry.matchAll(importDeclaration)];
+    const declarations = [...withEntry.matchAll(importDeclaration)].filter((declaration) => (declaration[3] as string).startsWith(moduleSpecifier));
     const lastDeclaration = declarations.at(-1);
-    if (lastDeclaration === undefined) throw new Error("it holds no import to add the module's beside");
+    if (lastDeclaration === undefined) throw new Error("it imports no module to add the new one's import beside");
     const next = declarations.find((declaration) => ordinal(declaration[3] as string, module.webModule) > 0);
     const line = `import { ${module.navigationExport} } from "${module.webModule}";\n`;
     return insertAt(withEntry, next?.index ?? lastDeclaration.index + lastDeclaration[0].length, line);

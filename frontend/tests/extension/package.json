@@ -1,0 +1,49 @@
+{
+  "name": "@dewiride/erp-web-extension",
+  "version": "0.1.0",
+  "private": true,
+  "license": "LGPL-3.0-only",
+  "type": "module",
+  "sideEffects": [
+    "./instrumentation-client.ts",
+    "*.css"
+  ],
+  "scripts": {
+    "build:api-client": "tsc -p api-client/tsconfig.build.json",
+    "compose": "node ../../../scripts/web/compose.ts",
+    "dev": "pnpm build:api-client && pnpm compose && next dev",
+    "build": "pnpm build:api-client && pnpm compose && next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@dewiride/erp-ui": "workspace:*",
+    "@microsoft/kiota-abstractions": "catalog:",
+    "@microsoft/kiota-http-fetchlibrary": "catalog:",
+    "@microsoft/kiota-serialization-json": "catalog:",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/api-logs": "catalog:",
+    "@opentelemetry/instrumentation": "catalog:",
+    "@opentelemetry/sdk-logs": "catalog:",
+    "@vercel/otel": "catalog:",
+    "geist": "catalog:",
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "server-only": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@dewiride/erp-config": "workspace:*",
+    "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-next": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}

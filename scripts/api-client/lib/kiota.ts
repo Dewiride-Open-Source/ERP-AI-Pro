@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,6 +14,7 @@ export const clientNamespace = "ErpApi";
 export const logFileName = ".kiota.log";
 export const lockFileName = "kiota-lock.json";
 
+const packageManifests = ["package.json", "tsconfig.json", "tsconfig.build.json"];
 const jsonSerializer = "@microsoft/kiota-serialization-json.JsonSerializationWriterFactory";
 const jsonDeserializer = "@microsoft/kiota-serialization-json.JsonParseNodeFactory";
 
@@ -53,6 +54,14 @@ export function generate(output: string, document = documentPath): void {
   const result = spawnSync("dotnet", generateArguments(output, document), { cwd: backendRoot, stdio: "inherit" });
   if (result.error) fail(`dotnet kiota could not be started (${result.error.message}). Run 'dotnet tool restore' in backend/.`);
   if (result.status !== 0) fail(`dotnet kiota exited with ${result.status}.`);
+}
+
+export function copyWrappers(target: string): void {
+  const modules = readdirSync(join(packageRoot, "src"), { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join("src", entry.name));
+  mkdirSync(join(target, "src"), { recursive: true });
+  for (const file of [...packageManifests, ...modules]) copyFileSync(join(packageRoot, file), join(target, file));
 }
 
 export function readTree(root: string): Map<string, string> {

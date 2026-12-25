@@ -1,5 +1,4 @@
 import { SkipLink } from "@dewiride/erp-ui/components/layout/skip-link";
-import { ThemeToggle } from "@dewiride/erp-ui/components/theme/theme-toggle";
 import { Separator } from "@dewiride/erp-ui/components/ui/separator";
 import { SidebarProvider } from "@dewiride/erp-ui/components/ui/sidebar";
 import { HouseIcon } from "lucide-react";
@@ -12,6 +11,7 @@ import { WordmarkMark } from "@/shared/brand/wordmark";
 import { publicEnv } from "@/shared/config/public-env";
 import { getFeatureFlags } from "@/shared/feature-flags/queries";
 
+import type { HeaderControl } from "./header-control";
 import { mainContentId } from "./main-content";
 import type { NavigationEntry } from "./navigation-entry";
 import { AppBreadcrumbs } from "./navigation/app-breadcrumbs";
@@ -24,10 +24,12 @@ import { PageSearch, type PageSearchItem } from "./search/page-search";
 
 export async function AppShell({
   navigation,
+  headerControls,
   account,
   children,
 }: {
   navigation: readonly NavigationEntry[];
+  headerControls: readonly HeaderControl[];
   account: ReactNode;
   children: ReactNode;
 }) {
@@ -70,7 +72,9 @@ export async function AppShell({
           <AppBreadcrumbs sources={trailSources} className="min-w-0 max-lg:hidden" />
           <div className="ml-auto flex items-center gap-2">
             <PageSearch items={searchItems} />
-            <ThemeToggle />
+            {visibleEntries(headerControls, flags, session).map(({ id, control: Control }) => (
+              <Control key={id} />
+            ))}
             {account}
           </div>
         </header>

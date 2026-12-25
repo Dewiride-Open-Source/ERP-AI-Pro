@@ -1,7 +1,7 @@
 import { OTLPHttpJsonTraceExporter, OTLPHttpProtoTraceExporter, registerOTel } from "@vercel/otel";
 
-import { EnvironmentValidationError, readServerEnv, type ServerEnv } from "./shared/config/env.schema";
-import { queryFreeSpans } from "./shared/telemetry/query-free-spans";
+import { EnvironmentValidationError, readServerEnv, type ServerEnv } from "@/shared/config/env.schema";
+import { queryFreeSpans } from "@/shared/telemetry/query-free-spans";
 
 export function registerNodeRuntime() {
   const env = validatedServerEnv();

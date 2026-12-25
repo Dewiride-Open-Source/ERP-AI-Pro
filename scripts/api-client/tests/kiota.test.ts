@@ -1,10 +1,22 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { compareTrees, documentPath, generateArguments, generatedRoot, lockFileName, logFileName, normalise, readTree, repoRoot } from "../lib/kiota.ts";
+import {
+  compareTrees,
+  copyWrappers,
+  documentPath,
+  generateArguments,
+  generatedRoot,
+  lockFileName,
+  logFileName,
+  normalise,
+  packageRoot,
+  readTree,
+  repoRoot,
+} from "../lib/kiota.ts";
 
 const value = (args: string[], option: string) => args[args.indexOf(option) + 1];
 
@@ -44,6 +56,20 @@ test("the missing server entry is accepted because the web app sets the base URL
 
 test("a document path can be supplied for a run against another description", () => {
   assert.equal(value(generateArguments("out", "other.json"), "--openapi"), "other.json");
+});
+
+test("the package of another document holds the Community's manifests and modules, without its generated client", () => {
+  const target = mkdtempSync(join(tmpdir(), "erp-api-client-test-"));
+  try {
+    copyWrappers(target);
+
+    const copied = readTree(target);
+
+    assert.deepEqual([...copied.keys()], ["package.json", "src/connection.ts", "src/dates.ts", "src/index.ts", "tsconfig.build.json", "tsconfig.json"]);
+    for (const [path, content] of copied) assert.equal(content, readFileSync(join(packageRoot, path), "utf8").replaceAll("\r\n", "\n"), path);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
 });
 
 test("identical trees have no differences", () => {

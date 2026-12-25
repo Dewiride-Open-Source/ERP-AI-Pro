@@ -73,6 +73,17 @@ test("visibleEntries_SessionUnavailable_KeepsEveryEntryWhoseFlagIsEnabled", () =
   ]);
 });
 
+test("visibleEntries_EntryWithoutAFlagOrAPermission_IsKeptForEveryone", () => {
+  const controls: readonly { id: string; featureFlag?: string; permission?: Permission }[] = [
+    systemInfo,
+    { id: "theme" },
+  ];
+  const flags = new Map([["Erp.Modules.Platform.SystemInfo", false]]);
+
+  assert.deepEqual(ids(visibleEntries(controls, flags, signedIn([]))), ["theme"]);
+  assert.deepEqual(ids(visibleEntries(controls, flags, unavailable)), ["theme"]);
+});
+
 test("visibleEntries_FlagDisabled_LeavesTheEntryOutWhateverTheSession", () => {
   const flags = new Map([["Erp.Modules.Platform.SystemInfo", false]]);
   const administrator = signedIn(["platform.attachments.files.read", "platform.system-info.info.read"]);

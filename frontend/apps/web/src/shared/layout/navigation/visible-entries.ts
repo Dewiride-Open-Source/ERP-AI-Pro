@@ -3,12 +3,14 @@ import type { HeldSession } from "../../auth/session.ts";
 import { isFeatureEnabled, type FeatureFlags } from "../../feature-flags/feature-flags.ts";
 import type { NavigationEntry } from "../navigation-entry.ts";
 
-export function visibleEntries<TEntry extends Pick<NavigationEntry, "featureFlag" | "permission">>(
-  navigation: readonly TEntry[],
+export function visibleEntries<TEntry extends Partial<Pick<NavigationEntry, "featureFlag" | "permission">>>(
+  entries: readonly TEntry[],
   flags: FeatureFlags,
   session: HeldSession,
 ): readonly TEntry[] {
-  return navigation.filter(
-    (entry) => isFeatureEnabled(flags, entry.featureFlag) && mayShow(session, entry.permission),
+  return entries.filter(
+    ({ featureFlag, permission }) =>
+      (featureFlag === undefined || isFeatureEnabled(flags, featureFlag)) &&
+      (permission === undefined || mayShow(session, permission)),
   );
 }

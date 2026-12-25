@@ -9,3 +9,9 @@ all-blob-reports
 next-env.d.ts
 packages/api-client/dist
 packages/api-client/src/generated
+tests/extension/.composed.json
+tests/extension/api-client
+tests/extension/app
+tests/extension/instrumentation*.ts
+tests/extension/proxy.ts
+tests/extension/public

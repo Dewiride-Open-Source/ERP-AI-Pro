@@ -120,6 +120,10 @@ function assertSorted(values: readonly string[]): void {
   assert.deepEqual(values, [...values].sort(ordinal));
 }
 
+function modulesImportedBy(registry: string): readonly string[] {
+  return [...new Set(importsOf(registry).values())].filter((specifier) => specifier.startsWith("@/features/"));
+}
+
 function windowsShaped(text: string): string {
   return `\uFEFF${text.replaceAll("\n", "\r\n")}`;
 }
@@ -293,11 +297,11 @@ test("the web registry imports the module's navigation in specifier order and li
   assert.equal(entries[position]?.from, "@/features/platform/scaffold-ledger");
   assert.ok(entries[position - 1]?.from.startsWith("@/features/platform/"));
   assert.ok(!entries[position + 1]?.from.startsWith("@/features/platform/"));
-  assertSorted([...new Set(importsOf(edited).values())]);
+  assertSorted(modulesImportedBy(edited));
 
   const another = registerInRegistry(original, newDomain);
   assert.equal(registryOf(another).at(-1)?.name, "scaffoldNotesNavigation");
-  assertSorted([...new Set(importsOf(another).values())]);
+  assertSorted(modulesImportedBy(another));
   assert.throws(() => registerInRegistry(edited, platformModule), /already imports @\/features\/platform\/scaffold-ledger/);
   assert.throws(() => registerInRegistry(original.replace("export const navigation", "export const entries"), platformModule), /holds no navigation list/);
   assertKeepsShape(original, registerInRegistry);

@@ -12,6 +12,7 @@ COPY frontend/packages/api-client/package.json ./packages/api-client/
 COPY frontend/packages/config/package.json ./packages/config/
 COPY frontend/packages/ui/package.json ./packages/ui/
 COPY frontend/e2e/package.json ./e2e/
+COPY frontend/tests/extension/package.json ./tests/extension/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --filter @dewiride/erp-web...
 

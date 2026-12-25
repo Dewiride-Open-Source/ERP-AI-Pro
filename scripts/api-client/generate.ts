@@ -1,27 +1,45 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
-import { join, posix, relative, sep } from "node:path";
+import { join, posix, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 
-import { backendRoot, fail, generate, generatedRoot, lockFileName, logFileName, repoRoot } from "./lib/kiota.ts";
+import { backendRoot, copyWrappers, documentPath, fail, generate, lockFileName, logFileName, packageRoot, repoRoot } from "./lib/kiota.ts";
 
 const snapshotProject = "Tests/Host/Dewiride.Erp.Host.Api.IntegrationTests/Dewiride.Erp.Host.Api.IntegrationTests.csproj";
 const snapshotFilter = "*OpenApiSnapshotTests";
 const testHostVariables = ["ERP_TEST_SQL_CONNECTION", "ERP_TEST_BLOB_EMULATOR_HOST"];
 
+const usage = `Usage: node scripts/api-client/generate.ts [--skip-snapshot]
+       node scripts/api-client/generate.ts --document <OpenAPI document> --package <folder>
+
+The first writes docs/openapi/erp.json and the Community's client from it; --skip-snapshot takes the document as it is. The second writes
+the same package into another folder from the document of a program that composes more modules, for that program's web app.`;
+
 const { values } = parseArgs({
   options: {
     "skip-snapshot": { type: "boolean", default: false },
+    document: { type: "string" },
+    package: { type: "string" },
     help: { type: "boolean", default: false },
   },
 });
 
 if (values.help) {
-  console.log("Usage: node scripts/api-client/generate.ts [--skip-snapshot]");
+  console.log(usage);
   process.exit(0);
 }
 
-if (!values["skip-snapshot"]) {
+if ((values.document === undefined) !== (values.package === undefined)) {
+  fail("--document and --package go together: the client of another document belongs to another web app.");
+}
+
+const document = values.document === undefined ? documentPath : resolve(values.document);
+const target = values.package === undefined ? packageRoot : resolve(values.package);
+if (values.package !== undefined && target === packageRoot) {
+  fail(`${pathOf(target)} holds the Community's client, which docs/openapi/erp.json alone describes; name a folder of the other web app.`);
+}
+
+if (values.document === undefined && !values["skip-snapshot"]) {
   const missing = testHostVariables.filter((name) => !process.env[name]);
   if (missing.length > 0) {
     fail(
@@ -38,8 +56,10 @@ if (!values["skip-snapshot"]) {
   if (test.status !== 0) fail(`the OpenAPI snapshot test exited with ${test.status}.`);
 }
 
-console.log(`▶ generating ${relative(repoRoot, generatedRoot).split(sep).join(posix.sep)}`);
-generate(generatedRoot);
+const generatedRoot = join(target, "src", "generated");
+console.log(`▶ generating ${pathOf(generatedRoot)} from ${pathOf(document)}`);
+if (target !== packageRoot) copyWrappers(target);
+generate(generatedRoot, document);
 rmSync(join(generatedRoot, logFileName), { force: true });
 
 if (!existsSync(join(generatedRoot, lockFileName))) {
@@ -47,3 +67,7 @@ if (!existsSync(join(generatedRoot, lockFileName))) {
 }
 
 console.log("✔ api client generated");
+
+function pathOf(path: string): string {
+  return relative(repoRoot, path).split(sep).join(posix.sep);
+}

@@ -139,9 +139,46 @@ jobs:
           path: ${{ runner.temp }}/*.log
           retention-days: 7
 
+  two-source-folders:
+    name: Web app of two source folders
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up backend
+        uses: ./.github/actions/setup-backend
+      - name: Set up frontend
+        uses: ./.github/actions/setup-frontend
+      - name: Start SQL Server
+        id: sql
+        uses: ./.github/actions/start-sql-server
+      - name: Start Azurite
+        id: azurite
+        uses: ./.github/actions/start-azurite
+      - name: Install Chromium
+        working-directory: frontend/e2e
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build it and run its specs
+        env:
+          ERP_TEST_SQL_CONNECTION: ${{ steps.sql.outputs.server-connection-string }}
+          ERP_TEST_BLOB_EMULATOR_HOST: ${{ steps.azurite.outputs.emulator-host }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: node scripts/web/prove.ts --e2e
+      - name: Upload screenshots and failure evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-two-source-folders
+          path: |
+            frontend/e2e/screenshots
+            frontend/e2e/test-results
+          retention-days: 14
+          if-no-files-found: warn
+
   report:
     name: Playwright
-    needs: playwright
+    needs: [playwright, two-source-folders]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -168,11 +205,13 @@ jobs:
           path: frontend/e2e/playwright-report
           retention-days: 14
           if-no-files-found: error
-      # The one job the ruleset requires, so it fails whenever a shard did not pass, whatever the number of projects and shards.
-      - name: Fail when a shard did not pass
-        if: ${{ needs.playwright.result != 'success' }}
+      # The one job the ruleset requires, so it fails whenever a shard or the web app of two source folders did not pass, whatever
+      # the number of projects and shards.
+      - name: Fail when a shard or the web app of two source folders did not pass
+        if: ${{ needs.playwright.result != 'success' || needs.two-source-folders.result != 'success' }}
         env:
           SHARDS_RESULT: ${{ needs.playwright.result }}
+          TWO_SOURCE_FOLDERS_RESULT: ${{ needs.two-source-folders.result }}
         run: |
-          echo "::error::The Playwright shards ended as $SHARDS_RESULT."
+          echo "::error::The Playwright shards ended as $SHARDS_RESULT, the web app of two source folders as $TWO_SOURCE_FOLDERS_RESULT."
           exit 1

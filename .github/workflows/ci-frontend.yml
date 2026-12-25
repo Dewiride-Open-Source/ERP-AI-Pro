@@ -46,7 +46,11 @@ jobs:
         working-directory: frontend
         run: pnpm format:check
       - name: Feature boundaries
-        run: node scripts/checks/feature-boundaries.ts
+        run: |
+          node scripts/checks/feature-boundaries.ts
+          node scripts/checks/feature-boundaries.ts frontend/tests/extension/src
+      - name: Web composition tests
+        run: node --test "scripts/web/tests/*.test.ts"
       - name: Build
         working-directory: frontend
         run: pnpm build

@@ -287,10 +287,14 @@ const cases: readonly Case[] = [
   {
     condition: "ProxyImportingShared",
     source: "proxy.ts",
-    content: ['import { apiBasePath } from "./shared/api/base-path";', 'import { readServerEnv } from "@/shared/config/env.schema";'].join(
-      "\n",
-    ),
+    content: 'import { readServerEnv } from "@/shared/config/env.schema";\n',
     expected: [],
+  },
+  {
+    condition: "ProxyImportingSharedByRelativePath",
+    source: "proxy.ts",
+    content: 'import { apiBasePath } from "./shared/api/base-path";\n',
+    expected: ["I8"],
   },
   {
     condition: "InstrumentationImportingItsNodeRuntimeFile",
@@ -341,14 +345,40 @@ const cases: readonly Case[] = [
     expected: ["I6"],
   },
   {
-    condition: "PackagesAndPathsOutsideTheSourceRoot",
+    condition: "Packages",
     source: "proxy.ts",
-    content: [
-      'import { NextResponse } from "next/server";',
-      'import nextConfig from "../next.config";',
-      'import "./shared/api/base-path";',
-    ].join("\n"),
+    content: 'import { NextResponse } from "next/server";\n',
     expected: [],
+  },
+  {
+    condition: "EntryFileImportingAPathOutsideTheSourceFolder",
+    source: "proxy.ts",
+    content: 'import nextConfig from "../next.config";\n',
+    expected: ["I8"],
+  },
+  {
+    condition: "ModuleImportingAnotherSourceFoldersInternals",
+    source: systemInfoComponent,
+    content: 'import { listAttachments } from "../../../../../../../../apps/web/src/features/platform/attachments/files/server/queries";\n',
+    expected: ["I8"],
+  },
+  {
+    condition: "RouteImportingAPathOutsideTheSourceFolder",
+    source: "app/(app)/page.tsx",
+    content: 'import { AppShell } from "../../../../../apps/web/src/shared/layout/app-shell";\n',
+    expected: ["I3"],
+  },
+  {
+    condition: "RegistryNamingAnotherSourceFoldersRegistry",
+    source: "features/registry.ts",
+    content: 'import * as community from "../../../../apps/web/src/features/registry";\n',
+    expected: [],
+  },
+  {
+    condition: "RegistryNamingAnotherSourceFoldersModule",
+    source: "features/registry.ts",
+    content: 'import { jobsNavigation } from "../../../../apps/web/src/features/platform/jobs";\n',
+    expected: ["I8"],
   },
   {
     condition: "FileThatIsNotCode",

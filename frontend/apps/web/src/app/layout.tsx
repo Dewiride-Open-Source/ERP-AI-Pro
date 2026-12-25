@@ -1,4 +1,4 @@
-import "@dewiride/erp-ui/globals.css";
+import "@/shared/styles/globals.css";
 
 import { ThemeProvider } from "@dewiride/erp-ui/components/theme/theme-provider";
 import { Toaster } from "@dewiride/erp-ui/components/ui/sonner";

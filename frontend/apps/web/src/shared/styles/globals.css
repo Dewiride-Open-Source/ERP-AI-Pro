@@ -1,0 +1,4 @@
+@import "@dewiride/erp-ui/globals.css";
+
+/* Tailwind reads class names from the folder a build runs in, which is another folder for a web app composed of these sources. */
+@source "../../**/*.{ts,tsx}";
