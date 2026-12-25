@@ -43,8 +43,8 @@ Edition: Community (this repository, LGPL-3.0-only) · Enterprise (built in the 
 | P06 | [User Management & Authorisation](#phase-user-management) | M3 First on-prem deployment | Community | done | 8/8 |
 | P07 | [First On-Prem Deployment](#phase-first-deployment) | M3 First on-prem deployment | Community | done | 10/11 |
 | P08 | [Business Building Blocks & Reference Data](#phase-business-building-blocks) | M4 Master data live | Community | done | 10/12 |
-| P09 | [Enterprise Edition](#phase-enterprise-edition) | M4 Master data live | Mixed | planned | 0/4 |
-| P10 | [Clients (Customer Master & Engagements)](#phase-clients) | M4 Master data live | Community | ⏳ in progress | 0/8 |
+| P09 | [Enterprise Edition](#phase-enterprise-edition) | M4 Master data live | Mixed | ⏳ in progress | 0/4 |
+| P10 | [Clients (Customer Master & Engagements)](#phase-clients) | M4 Master data live | Community | ⛔ blocked | 0/8 |
 | P11 | [Vendors (Suppliers & Contractors)](#phase-vendors) | M4 Master data live | Community | planned | 0/7 |
 | P12 | [Web Kit and Developer Tools](#phase-platform-extensions) | M5 AI-ready | Community | planned | 0/2 |
 | P13 | [AI platform core and first consumers](#phase-ai-platform) | M5 AI-ready | Mixed | planned | 0/12 |
@@ -70,12 +70,12 @@ Edition: Community (this repository, LGPL-3.0-only) · Enterprise (built in the 
 
 ## Next up
 
-- ⏳ **P10.1** Client aggregate (`clients-client-aggregate`) · Community (confirmed 2026-12-25) — in progress since 2026-12-25
-- **P09.1** Composition open to modules from another repository (`business-building-blocks-edition-extension-points`) · Community (confirmed 2026-11-01) — Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.
+- ⏳ **P09.1** Composition open to modules from another repository (`business-building-blocks-edition-extension-points`) · Community (confirmed 2026-11-01) — in progress since 2026-12-25
 - **P09.2** Encrypted identity numbers (`enterprise-edition-encrypted-identity-numbers`) · Community (confirmed 2026-12-25) — Add the field protection every edition uses for the numbers that identify a person or an account: PAN, Aadhaar and bank account numbers. A protected property is encrypted by the ERP before it is saved, with a key of its own kept in Key Vault and never in the database, bound to the column it belongs to, readable again after the key is rotated, refused in a query that would compare it, withheld from the change history and from the stored replies of create requests, with tests that no value is readable in the rows written; it is built before the first feature that keeps such a number.
 - **P10.2** Contacts (`clients-contacts`) · Community (recommended) — Add multiple contacts per client with roles (billing, technical, signatory), preferred channel, portal-access flag, and de-duplication rules on email/phone with merge support.
 - **P10.3** Engagements and rate cards (`clients-engagements-and-rate-cards`) · Community (recommended) — Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.
 - **P10.4** Client tax profile (`clients-client-tax-profile`) · Community (recommended) — Implement a tax-profile service returning the GST treatment for a client (intra-State CGST+SGST, inter-State IGST, export/SEZ zero-rated with LUT), expected client-side TDS section/rate and foreign-exchange settings from the statutory store, with a golden-value test table covering every client type.
+- **P10.5** Web: client list, wizard and import (`clients-web-client-list-wizard-and-import`) · Community (recommended) — Build the client list with facets, a create/edit wizard with GSTIN formatting and CSV import with dry-run preview, covered by Playwright on desktop and mobile with screenshots.
 
 ## P01 — Monorepo skeleton, roadmap tooling, engineering docs, CI and Docker skeleton <a id="phase-foundation"></a>
 
@@ -738,10 +738,14 @@ Id `business-building-blocks` · Milestone: M4 Master data live · Edition: Comm
 
 Set the Enterprise edition up beside the Community one and give it its first capability, so that the details that say who a client, a vendor or a person is cannot be read by anyone who opens its database, and move the company's own server to it before the first real client is entered.
 
-Id `enterprise-edition` · Milestone: M4 Master data live · Edition: Mixed · Status: planned · Depends on: `business-building-blocks`
+Id `enterprise-edition` · Milestone: M4 Master data live · Edition: Mixed · Status: ⏳ in progress · Depends on: `business-building-blocks`
 
-- [ ] **P09.1** Composition open to modules from another repository (`business-building-blocks-edition-extension-points`) <a id="business-building-blocks-edition-extension-points"></a>
+- [ ] **P09.1** Composition open to modules from another repository (`business-building-blocks-edition-extension-points`) — ⏳ in progress since 2026-12-25 <a id="business-building-blocks-edition-extension-points"></a>
   Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.
+  - A second API program in this repository composes every Community module and one test module through the same public entry points as the Community's own program, from a module list of its own: the test module's routes, permissions, feature flag, schema, migration and OpenAPI descriptions work there as a Community module's do, and the migrator applies its migration from the same list.
+  - The architecture rules run over a given module list, root namespace and source folder: over the Community, and over the test module's own namespace and folder beside it, where a planted breach is reported.
+  - A second web app built from two source folders lists the test module's page in the menu, the page search and the start page, opens it behind the module's flag and permission, and shows the module's control in the shell's header, proven in a real browser; scripts/checks/feature-boundaries.ts checks that second folder by the same rules.
+  - A module can replace the approval routing: a request then goes to whom the replacement names, while nobody decides a request of their own and a plan that breaks the building block's limits is refused.
   - Edition: Community (confirmed 2026-11-01)
   - Depends on: `business-building-blocks-shared-minimal-approvals-building-block`
 - [ ] **P09.2** Encrypted identity numbers (`enterprise-edition-encrypted-identity-numbers`) <a id="enterprise-edition-encrypted-identity-numbers"></a>
@@ -761,9 +765,9 @@ Id `enterprise-edition` · Milestone: M4 Master data live · Edition: Mixed · S
 
 Model the customers the company bills with Indian tax identity, contacts, engagements and rate cards, a tax profile and a pre-client pipeline, providing everything invoicing, timesheets and projects need.
 
-Id `clients` · Milestone: M4 Master data live · Edition: Community · Status: ⏳ in progress · Depends on: `business-building-blocks`
+Id `clients` · Milestone: M4 Master data live · Edition: Community · Status: ⛔ blocked · Depends on: `business-building-blocks`
 
-- [ ] **P10.1** Client aggregate (`clients-client-aggregate`) — ⏳ in progress since 2026-12-25 <a id="clients-client-aggregate"></a>
+- [ ] **P10.1** Client aggregate (`clients-client-aggregate`) — ⛔ blocked: Built, reviewed and pushed to main as ce984c6; waits for main's checks, then for the module's flag to be switched on under both labels and version 0.4.0 to be installed on the company server, which the owner approved on 2026-12-25. <a id="clients-client-aggregate"></a>
   Create backend/Modules/Clients/Core with legal/trade name, client type (domestic B2B, domestic B2C, export, SEZ, deemed export), GSTIN with checksum and State-code validation, PAN with GSTIN consistency, TAN, CIN, MSME flag, billing/shipping addresses with PIN and State, country and currency, default payment terms, status lifecycle, tags and duplicate detection, plus CRUD endpoints in schema `clients` and tests.
   - `Clients/Core` (schema `clients_core`, routes under `/api/clients/core/clients`, flag `Erp.Modules.Clients.Core`) records a client with the fields the owner approved on 2026-12-25 and no others: kind (a business in India with a GSTIN, a client in India without one, a unit or developer of a Special Economic Zone, a client outside India), GSTIN, legal and trade name, the address for invoices (two lines, city, State, PIN or postal code, country), email for invoices, phone, currency, days until payment and TAN. PAN waits for the invoices, and a delivery address, CIN, MSME, tags and deemed exports are left out.
   - Only the fields of its kind are kept: a GSTIN is required for a registered client and an SEZ one and refused otherwise, its form, the State code of its first two digits as of today and its uniqueness among the clients are checked, and the State of the address is the GSTIN's; a client in India has a State, a six-digit PIN code and rupees as its currency; a client outside India has a country other than India and any currency, and no State or TAN.

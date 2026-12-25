@@ -1581,14 +1581,20 @@
           "id": "business-building-blocks-edition-extension-points",
           "title": "Composition open to modules from another repository",
           "scope": "Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.",
-          "status": "planned",
+          "status": "in-progress",
           "edition": "community",
           "editionConfirmedOn": "2026-11-01",
-          "acceptance": [],
+          "acceptance": [
+            "A second API program in this repository composes every Community module and one test module through the same public entry points as the Community's own program, from a module list of its own: the test module's routes, permissions, feature flag, schema, migration and OpenAPI descriptions work there as a Community module's do, and the migrator applies its migration from the same list.",
+            "The architecture rules run over a given module list, root namespace and source folder: over the Community, and over the test module's own namespace and folder beside it, where a planted breach is reported.",
+            "A second web app built from two source folders lists the test module's page in the menu, the page search and the start page, opens it behind the module's flag and permission, and shows the module's control in the shell's header, proven in a real browser; scripts/checks/feature-boundaries.ts checks that second folder by the same rules.",
+            "A module can replace the approval routing: a request then goes to whom the replacement names, while nobody decides a request of their own and a plan that breaks the building block's limits is refused."
+          ],
           "tags": [],
           "dependsOn": [
             "business-building-blocks-shared-minimal-approvals-building-block"
-          ]
+          ],
+          "startedOn": "2026-12-25"
         },
         {
           "id": "enterprise-edition-encrypted-identity-numbers",
@@ -1644,7 +1650,7 @@
           "id": "clients-client-aggregate",
           "title": "Client aggregate",
           "scope": "Create backend/Modules/Clients/Core with legal/trade name, client type (domestic B2B, domestic B2C, export, SEZ, deemed export), GSTIN with checksum and State-code validation, PAN with GSTIN consistency, TAN, CIN, MSME flag, billing/shipping addresses with PIN and State, country and currency, default payment terms, status lifecycle, tags and duplicate detection, plus CRUD endpoints in schema `clients` and tests.",
-          "status": "in-progress",
+          "status": "blocked",
           "edition": "community",
           "editionConfirmedOn": "2026-12-25",
           "acceptance": [
@@ -1657,6 +1663,7 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-25",
+          "blockedReason": "Built, reviewed and pushed to main as ce984c6; waits for main's checks, then for the module's flag to be switched on under both labels and version 0.4.0 to be installed on the company server, which the owner approved on 2026-12-25.",
           "notes": "From business-building-blocks-reference-data-module (ADR-0062): a form takes its country, State and currency from Platform/ReferenceData by wrapping itself in `ReferenceListsProvider` (from `@/features/platform/reference-data`) and using `CountryPicker`, `IndianStatePicker` (with the document's date as `on`) and `CurrencyPicker`; the API checks a GSTIN's first two digits with `IIndianStates.FindAsync(gstCode, date)` and a country with `ICountries.FindAsync(code)`."
         },
         {
