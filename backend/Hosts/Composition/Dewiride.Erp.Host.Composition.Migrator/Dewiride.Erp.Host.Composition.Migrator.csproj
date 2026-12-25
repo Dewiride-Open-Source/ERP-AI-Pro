@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dewiride.Erp.Host.Migrator.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../Dewiride.Erp.Host.Composition/Dewiride.Erp.Host.Composition.csproj" />
+  </ItemGroup>
+
+</Project>

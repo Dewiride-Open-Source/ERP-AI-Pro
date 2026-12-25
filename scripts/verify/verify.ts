@@ -9,6 +9,7 @@ const backend = join(repoRoot, "backend");
 const frontend = join(repoRoot, "frontend");
 const isWindows = process.platform === "win32";
 const backendTestVariables = ["ERP_TEST_SQL_CONNECTION", "ERP_TEST_BLOB_EMULATOR_HOST"];
+const extensionTree = ["--tree", "backend/Tests/Extension", "--startup-project", "Hosts/Api/Dewiride.Erp.Extension.Host.Api"];
 const bash = isWindows ? gitBashPath() : "bash";
 
 const { values } = parseArgs({
@@ -47,6 +48,7 @@ if (!values["skip-backend"]) {
     { name: "backend build", cwd: backend, command: "dotnet", args: ["build", "--no-restore", "-warnaserror"] },
     { name: "backend format", cwd: backend, command: "dotnet", args: ["format", "--verify-no-changes", "--no-restore"] },
     { name: "pending model changes", cwd: repoRoot, command: "node", args: ["scripts/ef/ef.ts", "pending", "--all", "--no-build"] },
+    { name: "pending model changes (extension)", cwd: repoRoot, command: "node", args: ["scripts/ef/ef.ts", "pending", "--all", "--no-build", ...extensionTree] },
     {
       name: "backend tests",
       cwd: backend,

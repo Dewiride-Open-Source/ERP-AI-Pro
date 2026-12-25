@@ -4,7 +4,11 @@ export const startupProject = "Hosts/Api/Dewiride.Erp.Host.Api";
 export const migrationsDirectory = "Persistence/Migrations";
 export const connectionStringVariable = "Erp__Platform__Database__ConnectionString";
 
-export type BuildOptions = {
+export type TargetOptions = {
+  startupProject?: string;
+};
+
+export type BuildOptions = TargetOptions & {
   noBuild?: boolean;
   configuration?: string;
 };
@@ -20,8 +24,8 @@ export type ScriptOptions = BuildOptions & {
   output?: string;
 };
 
-export function addArguments(context: DbContextEntry, name: string): string[] {
-  return ["ef", "migrations", "add", name, ...target(context), "--output-dir", migrationsDirectory];
+export function addArguments(context: DbContextEntry, name: string, options: TargetOptions = {}): string[] {
+  return ["ef", "migrations", "add", name, ...target(context, options), "--output-dir", migrationsDirectory];
 }
 
 export function updateArguments(context: DbContextEntry, options: UpdateOptions = {}): string[] {
@@ -30,7 +34,7 @@ export function updateArguments(context: DbContextEntry, options: UpdateOptions 
     "database",
     "update",
     ...(options.migration ? [options.migration] : []),
-    ...target(context),
+    ...target(context, options),
     ...build(options),
   ];
 }
@@ -42,7 +46,7 @@ export function connectionEnvironment(connection: string | undefined): Record<st
 }
 
 export function pendingArguments(context: DbContextEntry, options: BuildOptions = {}): string[] {
-  return ["ef", "migrations", "has-pending-model-changes", ...target(context), ...build(options)];
+  return ["ef", "migrations", "has-pending-model-changes", ...target(context, options), ...build(options)];
 }
 
 export function scriptArguments(context: DbContextEntry, options: ScriptOptions = {}): string[] {
@@ -52,15 +56,15 @@ export function scriptArguments(context: DbContextEntry, options: ScriptOptions 
     "script",
     ...(options.from ? [options.from] : options.to ? ["0"] : []),
     ...(options.to ? [options.to] : []),
-    ...target(context),
+    ...target(context, options),
     ...(options.idempotent ? ["--idempotent"] : []),
     ...(options.output ? ["--output", options.output] : []),
     ...build(options),
   ];
 }
 
-function target(context: DbContextEntry): string[] {
-  return ["--context", context.fullName, "--project", context.project, "--startup-project", startupProject];
+function target(context: DbContextEntry, options: TargetOptions): string[] {
+  return ["--context", context.fullName, "--project", context.project, "--startup-project", options.startupProject ?? startupProject];
 }
 
 function build(options: BuildOptions): string[] {

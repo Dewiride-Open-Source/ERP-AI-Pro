@@ -8,7 +8,9 @@ public static class SeededSchedules
 
     public const string ApprovalReminder = "0 9 * * 1-5";
 
-    public static ErpApiFactory WithSeededSchedules(this ErpApiFactory factory)
+    public static TFactory WithSeededSchedules<TEntryPoint, TFactory>(this ApiFactory<TEntryPoint, TFactory> factory)
+        where TEntryPoint : class
+        where TFactory : ApiFactory<TEntryPoint, TFactory>
     {
         ArgumentNullException.ThrowIfNull(factory);
 

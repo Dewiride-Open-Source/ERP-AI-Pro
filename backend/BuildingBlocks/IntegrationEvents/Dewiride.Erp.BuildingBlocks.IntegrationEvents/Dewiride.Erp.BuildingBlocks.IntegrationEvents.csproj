@@ -3,6 +3,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Dewiride.Erp.BuildingBlocks.UnitTests" />
     <InternalsVisibleTo Include="Dewiride.Erp.BuildingBlocks.IntegrationTests" />
+    <InternalsVisibleTo Include="Dewiride.Erp.ArchitectureRules" />
     <InternalsVisibleTo Include="Dewiride.Erp.ArchitectureTests" />
     <InternalsVisibleTo Include="Dewiride.Erp.Host.Api.IntegrationTests" />
   </ItemGroup>

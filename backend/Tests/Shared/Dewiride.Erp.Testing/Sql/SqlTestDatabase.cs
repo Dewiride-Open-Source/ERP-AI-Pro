@@ -1,11 +1,15 @@
 using System.Data;
 using System.Security.Cryptography;
+using Dewiride.Erp.BuildingBlocks.Modules;
 using Microsoft.Data.SqlClient;
 using Xunit;
+using HostModules = Dewiride.Erp.Host.Composition.Modules;
 
 namespace Dewiride.Erp.Testing.Sql;
 
-public sealed class SqlTestDatabase : IAsyncLifetime
+// The database of one test process, holding the schemas of a module list: the Community's, or the list a derived fixture hands
+// over, which a test project of modules kept elsewhere declares in place of this one.
+public class SqlTestDatabase : IAsyncLifetime
 {
     public const string ConnectionVariable = "ERP_TEST_SQL_CONNECTION";
 
@@ -22,6 +26,8 @@ public sealed class SqlTestDatabase : IAsyncLifetime
 
     private static SqlTestDatabase? _current;
 
+    private readonly IReadOnlyList<IModule> _modules;
+
     private readonly string _namePrefix;
 
     private readonly TimeSpan _leftoverAge;
@@ -31,12 +37,18 @@ public sealed class SqlTestDatabase : IAsyncLifetime
     private SqlConnection? _presence;
 
     public SqlTestDatabase()
-        : this(NamePrefix, TestProcessLeftoverAge)
+        : this(HostModules.All)
     {
     }
 
-    private SqlTestDatabase(string namePrefix, TimeSpan leftoverAge)
+    protected SqlTestDatabase(IReadOnlyList<IModule> modules)
+        : this(modules, NamePrefix, TestProcessLeftoverAge)
     {
+    }
+
+    private SqlTestDatabase(IReadOnlyList<IModule> modules, string namePrefix, TimeSpan leftoverAge)
+    {
+        _modules = modules;
         _namePrefix = namePrefix;
         _leftoverAge = leftoverAge;
     }
@@ -51,12 +63,13 @@ public sealed class SqlTestDatabase : IAsyncLifetime
 
     public string ConnectionString { get; private set; } = string.Empty;
 
-    public static SqlTestDatabase WithNamePrefix(string namePrefix, TimeSpan leftoverAge)
+    public static SqlTestDatabase WithNamePrefix(IReadOnlyList<IModule> modules, string namePrefix, TimeSpan leftoverAge)
     {
+        ArgumentNullException.ThrowIfNull(modules);
         ArgumentException.ThrowIfNullOrWhiteSpace(namePrefix);
         ArgumentOutOfRangeException.ThrowIfLessThan(leftoverAge, TimeSpan.FromMinutes(1));
 
-        return new SqlTestDatabase(namePrefix, leftoverAge);
+        return new SqlTestDatabase(modules, namePrefix, leftoverAge);
     }
 
     public static string ResolveServerConnectionString(Func<string, string?> environmentVariable)
@@ -97,12 +110,13 @@ public sealed class SqlTestDatabase : IAsyncLifetime
         }
 
         ConnectionString = new SqlConnectionStringBuilder(_serverConnectionString) { InitialCatalog = Name }.ConnectionString;
-        await TestDatabaseHost.MigrateAsync(ConnectionString);
+        await TestDatabaseHost.MigrateAsync(ConnectionString, _modules);
         _current = this;
     }
 
     public async ValueTask DisposeAsync()
     {
+        GC.SuppressFinalize(this);
         if (_serverConnectionString is null)
         {
             return;

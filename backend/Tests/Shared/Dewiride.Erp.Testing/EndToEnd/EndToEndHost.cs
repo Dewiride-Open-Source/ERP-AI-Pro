@@ -1,4 +1,5 @@
 using Dewiride.Erp.BuildingBlocks.Endpoints.RateLimiting;
+using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.Testing.Approvals;
 using Dewiride.Erp.Testing.Blob;
 using Dewiride.Erp.Testing.EndToEnd.Approvals;
@@ -10,6 +11,7 @@ using Dewiride.Erp.Testing.Numbering;
 using Dewiride.Erp.Testing.Sql;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using HostModules = Dewiride.Erp.Host.Composition.Modules;
 
 namespace Dewiride.Erp.Testing.EndToEnd;
 
@@ -36,19 +38,30 @@ public static class EndToEndHost
 
     public static TimeSpan LeftoverAge { get; } = TimeSpan.FromMinutes(10);
 
-    public static async Task RunAsync(string[] args, Func<string, string?> environmentVariable)
+    public static Task RunAsync(string[] args, Func<string, string?> environmentVariable) =>
+        RunAsync<Program, ErpApiFactory>(args, environmentVariable, HostModules.All, ErpApiFactory.ForEnvironment);
+
+    public static async Task RunAsync<TEntryPoint, TFactory>(
+        string[] args,
+        Func<string, string?> environmentVariable,
+        IReadOnlyList<IModule> modules,
+        Func<string, TFactory> factoryFor)
+        where TEntryPoint : class
+        where TFactory : ApiFactory<TEntryPoint, TFactory>
     {
+        ArgumentNullException.ThrowIfNull(factoryFor);
+
         var settings = EndToEndHostSettings.Read(args, environmentVariable);
 
         // WebApplicationFactory reads the API's content root from MvcTestingAppManifest.json in the current directory, which a
         // test runner sets to the output directory and dotnet run leaves wherever it was started.
         Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
-        await using var database = SqlTestDatabase.WithNamePrefix(DatabaseNamePrefix, LeftoverAge);
+        await using var database = SqlTestDatabase.WithNamePrefix(modules, DatabaseNamePrefix, LeftoverAge);
         await database.InitializeAsync();
         await using var container = BlobTestContainer.WithNamePrefix(ContainerNamePrefix, LeftoverAge);
         await container.InitializeAsync();
-        await using var factory = ErpApiFactory.ForEnvironment(EnvironmentName)
+        await using var factory = factoryFor(EnvironmentName)
             .WithConfiguration(ErpApiFactory.IdentityWebOriginKey, settings.WebOrigin)
             .WithConfiguration($"{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.AnonymousPermitLimit)}", AnonymousPermitLimit)
             .WithSeededSchedules()

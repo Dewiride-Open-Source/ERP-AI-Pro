@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../Hosts/Api/Dewiride.Erp.Extension.Host.Api/Dewiride.Erp.Extension.Host.Api.csproj" />
+    <ProjectReference Include="../../Shared/Dewiride.Erp.Extension.Testing/Dewiride.Erp.Extension.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

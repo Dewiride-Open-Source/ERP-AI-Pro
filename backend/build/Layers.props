@@ -3,8 +3,8 @@
   <PropertyGroup>
     <ErpIsContracts Condition="$(MSBuildProjectName.EndsWith('.Contracts'))">true</ErpIsContracts>
     <ErpIsTests Condition="$(MSBuildProjectName.EndsWith('Tests'))">true</ErpIsTests>
-    <ErpIsModule Condition="$(MSBuildProjectName.StartsWith('Dewiride.Erp.Modules.')) and '$(ErpIsContracts)' != 'true' and '$(ErpIsTests)' != 'true'">true</ErpIsModule>
-    <ErpIsHost Condition="$(MSBuildProjectName.StartsWith('Dewiride.Erp.Host.')) and '$(ErpIsTests)' != 'true'">true</ErpIsHost>
+    <ErpIsModule Condition="$(MSBuildProjectName.StartsWith('$(ErpRootNamespace).Modules.')) and '$(ErpIsContracts)' != 'true' and '$(ErpIsTests)' != 'true'">true</ErpIsModule>
+    <ErpIsHost Condition="$(MSBuildProjectName.StartsWith('$(ErpRootNamespace).Host.')) and '$(ErpIsTests)' != 'true'">true</ErpIsHost>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(ErpIsHost)' == 'true'">

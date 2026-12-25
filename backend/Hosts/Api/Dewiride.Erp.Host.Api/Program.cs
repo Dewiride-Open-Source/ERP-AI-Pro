@@ -1,31 +1,15 @@
-using Dewiride.Erp.BuildingBlocks.Authentication;
-using Dewiride.Erp.BuildingBlocks.Endpoints;
-using Dewiride.Erp.BuildingBlocks.Jobs;
-using Dewiride.Erp.BuildingBlocks.Modules;
-using Dewiride.Erp.BuildingBlocks.Observability.Health;
-using Dewiride.Erp.BuildingBlocks.Observability.Telemetry;
-using Dewiride.Erp.Host.Api.OpenApi;
-using Dewiride.Erp.Host.Api.Pipeline;
 using Dewiride.Erp.Host.Composition;
+using Dewiride.Erp.Host.Composition.Api;
+using Dewiride.Erp.Host.Composition.Api.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.AddErpPlatform(typeof(Program).Assembly);
-builder.AddErpTelemetry();
-builder.AddErpHealthChecks();
-builder.AddErpEndpoints();
-builder.AddErpAuthentication();
-builder.AddErpOpenApi();
-builder.AddRequestPipeline();
-builder.AddErpJobRunner();
+builder.Services.AddOpenApi("erp", ErpOpenApiDocument.Configure);
+builder.AddErpApi(typeof(Program).Assembly, Modules.All);
 
 var app = builder.Build();
 
-app.UseRequestPipeline();
-app.MapErpHealthChecks();
-app.MapErpOpenApi();
-app.MapErpAuthEndpoints();
-app.MapModules();
+app.UseErpApi();
 
 app.Run();
 

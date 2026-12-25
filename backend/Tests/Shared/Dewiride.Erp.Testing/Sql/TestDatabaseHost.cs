@@ -1,4 +1,5 @@
 using Dewiride.Erp.BuildingBlocks.Configuration.Sources;
+using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.BuildingBlocks.Persistence.Migrations;
 using Dewiride.Erp.BuildingBlocks.Persistence.Options;
 using Dewiride.Erp.BuildingBlocks.Persistence.Seeding;
@@ -6,12 +7,15 @@ using Dewiride.Erp.Host.Composition;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using HostModules = Dewiride.Erp.Host.Composition.Modules;
 
 namespace Dewiride.Erp.Testing.Sql;
 
 public static class TestDatabaseHost
 {
-    public static IHost Build(string connectionString, DatabaseProvider provider = DatabaseProvider.SqlServer)
+    public static IHost Build(string connectionString, DatabaseProvider provider = DatabaseProvider.SqlServer) => Build(connectionString, HostModules.All, provider);
+
+    public static IHost Build(string connectionString, IReadOnlyList<IModule> modules, DatabaseProvider provider = DatabaseProvider.SqlServer)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
@@ -26,14 +30,14 @@ public static class TestDatabaseHost
             [$"{DatabaseOptions.SectionName}:ConnectionString"] = connectionString,
             [$"{DatabaseOptions.SectionName}:Provider"] = provider.ToString(),
         });
-        builder.AddErpPlatform(typeof(Program).Assembly);
+        builder.AddErpPlatform(typeof(Program).Assembly, modules);
 
         return builder.Build();
     }
 
-    public static async Task MigrateAsync(string connectionString)
+    public static async Task MigrateAsync(string connectionString, IReadOnlyList<IModule> modules)
     {
-        using var host = Build(connectionString);
+        using var host = Build(connectionString, modules);
         await host.Services.GetRequiredService<DatabaseMigrator>().MigrateAllAsync(CancellationToken.None);
         await host.Services.GetRequiredService<SeedRunner>().RunAsync(CancellationToken.None);
     }

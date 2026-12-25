@@ -6,6 +6,7 @@ using Dewiride.Erp.Testing;
 using Dewiride.Erp.Testing.Blob;
 using Dewiride.Erp.Testing.Sql;
 using Microsoft.Extensions.Options;
+using HostModules = Dewiride.Erp.Host.Composition.Modules;
 
 namespace Dewiride.Erp.Host.Api.IntegrationTests.Configuration;
 
@@ -58,7 +59,7 @@ public sealed class AttachmentSettingsStartupTests
         }
 
         builder.Configuration.AddInMemoryCollection(settings);
-        builder.AddErpPlatform(typeof(Program).Assembly);
+        builder.AddErpPlatform(typeof(Program).Assembly, HostModules.All);
 
         return builder.Build();
     }

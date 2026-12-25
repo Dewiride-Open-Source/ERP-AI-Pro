@@ -11,7 +11,7 @@ public sealed class OpenApiSnapshotTests(ErpApiFactory factory) : IClassFixture<
         var current = await OpenApiSnapshot.SerializeAsync(factory.Services, TestContext.Current.CancellationToken);
         if (OpenApiSnapshot.UpdateRequested)
         {
-            await OpenApiSnapshot.WriteAsync(current, TestContext.Current.CancellationToken);
+            await OpenApiSnapshot.WriteAsync(OpenApiSnapshot.Path, current, TestContext.Current.CancellationToken);
         }
 
         Assert.True(File.Exists(OpenApiSnapshot.Path), $"'{OpenApiSnapshot.Path}' does not exist. Create it with: {OpenApiSnapshot.RefreshCommand}");

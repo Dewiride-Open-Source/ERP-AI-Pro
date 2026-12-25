@@ -1,17 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --coverage-settings "$(MSBuildProjectDirectory)/coverage.settings.xml"</TestingPlatformCommandLineArguments>
+    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --coverage-settings "$(ErpRepositoryRoot)Tests/Architecture/Dewiride.Erp.ArchitectureRules/coverage.settings.xml"</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../../Hosts/Api/Dewiride.Erp.Host.Api/Dewiride.Erp.Host.Api.csproj" />
     <ProjectReference Include="../../../Hosts/Migrator/Dewiride.Erp.Host.Migrator/Dewiride.Erp.Host.Migrator.csproj" />
     <ProjectReference Include="../../Shared/Dewiride.Erp.Testing/Dewiride.Erp.Testing.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="TngTech.ArchUnitNET" />
+    <ProjectReference Include="../Dewiride.Erp.ArchitectureRules/Dewiride.Erp.ArchitectureRules.csproj" />
   </ItemGroup>
 
 </Project>

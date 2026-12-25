@@ -30,6 +30,8 @@
     <!-- CS1591: the documentation file feeds OpenAPI descriptions; XML comments are never mandatory (comment policy). -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <ErpRepositoryRoot>$(MSBuildThisFileDirectory)</ErpRepositoryRoot>
+    <!-- A source tree of its own names its root in its Directory.Build.props before it imports this file. -->
+    <ErpRootNamespace Condition="'$(ErpRootNamespace)' == ''">Dewiride.Erp</ErpRootNamespace>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(ContinuousIntegrationBuild)' == '' and '$(GITHUB_ACTIONS)' == 'true'">

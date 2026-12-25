@@ -21,6 +21,8 @@
   <Folder Name="/Hosts/">
     <Project Path="Hosts/Api/Dewiride.Erp.Host.Api/Dewiride.Erp.Host.Api.csproj" />
     <Project Path="Hosts/Composition/Dewiride.Erp.Host.Composition/Dewiride.Erp.Host.Composition.csproj" />
+    <Project Path="Hosts/Composition/Dewiride.Erp.Host.Composition.Api/Dewiride.Erp.Host.Composition.Api.csproj" />
+    <Project Path="Hosts/Composition/Dewiride.Erp.Host.Composition.Migrator/Dewiride.Erp.Host.Composition.Migrator.csproj" />
     <Project Path="Hosts/HealthProbe/Dewiride.Erp.Host.HealthProbe/Dewiride.Erp.Host.HealthProbe.csproj" />
     <Project Path="Hosts/Migrator/Dewiride.Erp.Host.Migrator/Dewiride.Erp.Host.Migrator.csproj" />
   </Folder>
@@ -113,6 +115,7 @@
     <Project Path="Modules/Platform/SystemInfo/Tests/IntegrationTests/Dewiride.Erp.Modules.Platform.SystemInfo.IntegrationTests/Dewiride.Erp.Modules.Platform.SystemInfo.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/Architecture/Dewiride.Erp.ArchitectureRules/Dewiride.Erp.ArchitectureRules.csproj" />
     <Project Path="Tests/Architecture/Dewiride.Erp.ArchitectureTests/Dewiride.Erp.ArchitectureTests.csproj" />
     <Project Path="Tests/BuildingBlocks/Dewiride.Erp.BuildingBlocks.IntegrationTests/Dewiride.Erp.BuildingBlocks.IntegrationTests.csproj" />
     <Project Path="Tests/BuildingBlocks/Dewiride.Erp.BuildingBlocks.UnitTests/Dewiride.Erp.BuildingBlocks.UnitTests.csproj" />
@@ -120,5 +123,15 @@
     <Project Path="Tests/Host/Dewiride.Erp.Host.Api.IntegrationTests/Dewiride.Erp.Host.Api.IntegrationTests.csproj" />
     <Project Path="Tests/Host/Dewiride.Erp.Host.Migrator.IntegrationTests/Dewiride.Erp.Host.Migrator.IntegrationTests.csproj" />
     <Project Path="Tests/Shared/Dewiride.Erp.Testing/Dewiride.Erp.Testing.csproj" />
+  </Folder>
+  <Folder Name="/Tests/Extension/">
+    <Project Path="Tests/Extension/Hosts/Api/Dewiride.Erp.Extension.Host.Api/Dewiride.Erp.Extension.Host.Api.csproj" />
+    <Project Path="Tests/Extension/Modules/Samples/Notebook/Contracts/Dewiride.Erp.Extension.Modules.Samples.Notebook.Contracts/Dewiride.Erp.Extension.Modules.Samples.Notebook.Contracts.csproj" />
+    <Project Path="Tests/Extension/Modules/Samples/Notebook/Module/Dewiride.Erp.Extension.Modules.Samples.Notebook/Dewiride.Erp.Extension.Modules.Samples.Notebook.csproj" />
+    <Project Path="Tests/Extension/Modules/Samples/Notebook/Tests/IntegrationTests/Dewiride.Erp.Extension.Modules.Samples.Notebook.IntegrationTests/Dewiride.Erp.Extension.Modules.Samples.Notebook.IntegrationTests.csproj" />
+    <Project Path="Tests/Extension/Modules/Samples/Notebook/Tests/UnitTests/Dewiride.Erp.Extension.Modules.Samples.Notebook.UnitTests/Dewiride.Erp.Extension.Modules.Samples.Notebook.UnitTests.csproj" />
+    <Project Path="Tests/Extension/Tests/Architecture/Dewiride.Erp.Extension.ArchitectureTests/Dewiride.Erp.Extension.ArchitectureTests.csproj" />
+    <Project Path="Tests/Extension/Tests/EndToEnd/Dewiride.Erp.Extension.Testing.EndToEndHost/Dewiride.Erp.Extension.Testing.EndToEndHost.csproj" />
+    <Project Path="Tests/Extension/Tests/Shared/Dewiride.Erp.Extension.Testing/Dewiride.Erp.Extension.Testing.csproj" />
   </Folder>
 </Solution>

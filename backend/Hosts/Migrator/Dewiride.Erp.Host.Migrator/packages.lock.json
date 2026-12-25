@@ -432,6 +432,12 @@
           "Dewiride.Erp.Modules.Platform.SystemInfo": "[1.0.0, )"
         }
       },
+      "dewiride.erp.host.composition.migrator": {
+        "type": "Project",
+        "dependencies": {
+          "Dewiride.Erp.Host.Composition": "[1.0.0, )"
+        }
+      },
       "dewiride.erp.modules.clients.core": {
         "type": "Project",
         "dependencies": {

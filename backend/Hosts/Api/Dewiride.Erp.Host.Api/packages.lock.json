@@ -39,12 +39,6 @@
         "resolved": "0.20.8",
         "contentHash": "/V7Go1k3+2vcFgTnBIEiUqVPHiJivWPkDIIzpJbZ6ZbNN8iLFeDXCYwoN7fkyczNpqtyL8NKIyrmYEEdq2rO+g=="
       },
-      "Scalar.AspNetCore": {
-        "type": "Direct",
-        "requested": "[3.6.0, )",
-        "resolved": "3.6.0",
-        "contentHash": "pgxaNOG0zXCKE7JpyiIAHUkfn/azr1X8WR3dDYMacfEmQvBLoj/+TZAtp2ShiyMMXzGtpuPaRqKVvpl7wc+t5A=="
-      },
       "Apache.Arrow": {
         "type": "Transitive",
         "resolved": "22.1.0",
@@ -694,6 +688,18 @@
           "Dewiride.Erp.Modules.Platform.SystemInfo": "[1.0.0, )"
         }
       },
+      "dewiride.erp.host.composition.api": {
+        "type": "Project",
+        "dependencies": {
+          "Dewiride.Erp.BuildingBlocks.Authentication": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Endpoints": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Jobs": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Observability": "[1.0.0, )",
+          "Dewiride.Erp.Host.Composition": "[1.0.0, )",
+          "Microsoft.AspNetCore.OpenApi": "[11.0.1, )",
+          "Scalar.AspNetCore": "[3.6.0, )"
+        }
+      },
       "dewiride.erp.modules.clients.core": {
         "type": "Project",
         "dependencies": {
@@ -1224,6 +1230,12 @@
         "dependencies": {
           "Polly.Core": "8.9.1"
         }
+      },
+      "Scalar.AspNetCore": {
+        "type": "CentralTransitive",
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "pgxaNOG0zXCKE7JpyiIAHUkfn/azr1X8WR3dDYMacfEmQvBLoj/+TZAtp2ShiyMMXzGtpuPaRqKVvpl7wc+t5A=="
       },
       "System.IdentityModel.Tokens.Jwt": {
         "type": "CentralTransitive",

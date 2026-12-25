@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="../../../../../Hosts/Composition/Dewiride.Erp.Host.Composition.Api/Dewiride.Erp.Host.Composition.Api.csproj" />
+    <ProjectReference Include="../../../../../Hosts/Composition/Dewiride.Erp.Host.Composition/Dewiride.Erp.Host.Composition.csproj" />
+    <ProjectReference Include="../../../Modules/Samples/Notebook/Module/Dewiride.Erp.Extension.Modules.Samples.Notebook/Dewiride.Erp.Extension.Modules.Samples.Notebook.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

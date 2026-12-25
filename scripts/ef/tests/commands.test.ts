@@ -64,6 +64,14 @@ test("script writes the SQL between two migrations, starting from the empty data
   ]);
 });
 
-test("the API host is the startup project", () => {
+test("the contexts of another source tree are built by that tree's own API program", () => {
+  const own = { startupProject: "Hosts/Api/Acme.Erp.Host.Api" };
+  for (const args of [addArguments(sales, "AddInvoices", own), updateArguments(sales, own), pendingArguments(sales, own), scriptArguments(sales, own)]) {
+    assert.equal(args[args.indexOf("--startup-project") + 1], "Hosts/Api/Acme.Erp.Host.Api");
+    assert.ok(!args.includes(startupProject));
+  }
+});
+
+test("the Community's API host is the startup project unless a tree names its own", () => {
   assert.equal(startupProject, "Hosts/Api/Dewiride.Erp.Host.Api");
 });

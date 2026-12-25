@@ -8,11 +8,11 @@
     <AssemblyAttribute Include="Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute">
       <_Parameter1>dewiride-erp-host-api</_Parameter1>
     </AssemblyAttribute>
-    <InternalsVisibleTo Include="Dewiride.Erp.Host.Migrator.IntegrationTests" />
   </ItemGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../Composition/Dewiride.Erp.Host.Composition.Migrator/Dewiride.Erp.Host.Composition.Migrator.csproj" />
     <ProjectReference Include="../../Composition/Dewiride.Erp.Host.Composition/Dewiride.Erp.Host.Composition.csproj" />
   </ItemGroup>
 

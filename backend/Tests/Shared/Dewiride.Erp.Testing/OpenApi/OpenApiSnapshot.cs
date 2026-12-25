@@ -40,10 +40,12 @@ public static class OpenApiSnapshot
         return Format(parsed.RootElement);
     }
 
-    public static async Task WriteAsync(string document, CancellationToken cancellationToken)
+    public static async Task WriteAsync(string path, string document, CancellationToken cancellationToken)
     {
-        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-        await File.WriteAllTextAsync(Path, document, cancellationToken).ConfigureAwait(false);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+        await File.WriteAllTextAsync(path, document, cancellationToken).ConfigureAwait(false);
     }
 
     public static async Task<string> ReadAsync(CancellationToken cancellationToken)

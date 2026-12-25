@@ -6,6 +6,7 @@ using Dewiride.Erp.BuildingBlocks.Configuration.Sources;
 using Dewiride.Erp.BuildingBlocks.Persistence.Options;
 using Dewiride.Erp.BuildingBlocks.Persistence.Retention;
 using Dewiride.Erp.BuildingBlocks.Persistence.Seeding;
+using Dewiride.Erp.Host.Composition.Migrator;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Retention;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Seeding;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Validation;
@@ -15,6 +16,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using HostModules = Dewiride.Erp.Host.Composition.Modules;
 
 namespace Dewiride.Erp.Host.Migrator.IntegrationTests;
 
@@ -37,6 +39,8 @@ public sealed class MigratorApplicationTests
     private const string AccountCheckJob = "identity.users.directory-account-check";
 
     private const string UnknownJob = "test.jobs.unknown";
+
+    private static readonly Assembly MigratorHost = Assembly.Load("Dewiride.Erp.Host.Migrator");
 
     private static readonly string[] Schemas = [FilesSchema, CachingSchema, "platform_idempotency", "audit", "platform_jobs", "platform_system_info"];
 
@@ -436,20 +440,21 @@ public sealed class MigratorApplicationTests
     [InlineData("RETAIN")]
     public async Task RunAsync_UnknownCommand_ExitsWithUsage(params string[] args)
     {
-        var exitCode = await MigratorApplication.RunAsync(args, configure: null, TestContext.Current.CancellationToken);
+        var exitCode = await MigratorApplication.RunAsync(args, MigratorHost, HostModules.All);
 
         Assert.Equal(MigratorExitCodes.Usage, exitCode);
     }
 
     [Fact]
-    public void Usage_NamesEveryExitCode()
+    public void UsageOf_TheMigratorProgram_NamesItAndEveryExitCode()
     {
         var exitCodes = typeof(MigratorExitCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(field => field.IsLiteral)
             .Select(field => (int)field.GetRawConstantValue()!)
             .ToList();
-        var lines = MigratorApplication.Usage.Split(Environment.NewLine);
+        var lines = MigratorApplication.UsageOf(MigratorHost).Split(Environment.NewLine);
 
+        Assert.StartsWith("Usage: Dewiride.Erp.Host.Migrator migrate|retain|status ", lines[0], StringComparison.Ordinal);
         Assert.Contains(MigratorExitCodes.DatabaseAhead, exitCodes);
         foreach (var exitCode in exitCodes)
         {
@@ -466,7 +471,7 @@ public sealed class MigratorApplicationTests
         bool useInMemorySource = true,
         Action<IConfiguration>? inspectConfiguration = null,
         CancellationToken? cancellationToken = null) =>
-        MigratorApplication.RunAsync(args, builder =>
+        MigratorApplication.RunAsync(args, MigratorHost, HostModules.All, builder =>
         {
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>(settings ?? [], StringComparer.OrdinalIgnoreCase)
             {

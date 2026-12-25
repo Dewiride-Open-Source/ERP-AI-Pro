@@ -48,6 +48,10 @@ public sealed class BlobTestContainer : IAsyncLifetime
         _current ?? throw new InvalidOperationException(
             "No test blob container exists. Declare [assembly: AssemblyFixture(typeof(BlobTestContainer))] in the test project (docs/guides/testing.md) or configure the attachment storage with ErpApiFactory.WithConfiguration.");
 
+    // One key per test process: every factory shares the process's test database and blob container, so content one host stored
+    // must stay readable, and deduplicable, for every other, whichever program the other one starts.
+    public static string EncryptionKey { get; } = $"test:{Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))}";
+
     public string EmulatorHost { get; private set; } = string.Empty;
 
     public string ContainerName { get; private set; } = string.Empty;

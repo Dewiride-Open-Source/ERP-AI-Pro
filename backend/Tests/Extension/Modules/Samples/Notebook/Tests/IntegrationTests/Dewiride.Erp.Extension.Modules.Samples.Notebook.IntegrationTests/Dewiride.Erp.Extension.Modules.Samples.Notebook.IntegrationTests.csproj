@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="../../../Module/Dewiride.Erp.Extension.Modules.Samples.Notebook/Dewiride.Erp.Extension.Modules.Samples.Notebook.csproj" />
+    <ProjectReference Include="../../../../../../../../Hosts/Composition/Dewiride.Erp.Host.Composition.Migrator/Dewiride.Erp.Host.Composition.Migrator.csproj" />
+    <ProjectReference Include="../../../../../../Hosts/Api/Dewiride.Erp.Extension.Host.Api/Dewiride.Erp.Extension.Host.Api.csproj" />
+    <ProjectReference Include="../../../../../../Tests/Shared/Dewiride.Erp.Extension.Testing/Dewiride.Erp.Extension.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

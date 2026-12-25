@@ -17,7 +17,10 @@ Commands:
 Keys: <domain>-<module> in kebab case for a module's context (identity-users), the class name without DbContext for a
 building block's (jobs).
 
-Options: --no-build, --configuration <Debug|Release>, --connection <string> (update only; passed to dotnet ef through the environment).`;
+Options: --no-build, --configuration <Debug|Release>, --connection <string> (update only; passed to dotnet ef through the environment).
+
+Modules kept in a source tree of their own: --tree <folder that holds their Modules/> --startup-project <their API program, relative
+to that folder>. Every command then works on the contexts of that tree.`;
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -32,6 +35,8 @@ const { positionals, values } = parseArgs({
     to: { type: "string" },
     idempotent: { type: "boolean", default: false },
     output: { type: "string" },
+    tree: { type: "string" },
+    "startup-project": { type: "string" },
     help: { type: "boolean", default: false },
   },
 });
@@ -42,8 +47,15 @@ if (values.help || !command) {
   process.exit(values.help ? 0 : 64);
 }
 
-const contexts = discoverContexts();
-const build = { noBuild: values["no-build"], configuration: values.configuration };
+if ((values.tree === undefined) !== (values["startup-project"] === undefined)) {
+  fail("--tree and --startup-project go together: the contexts of a source tree of their own are built by the API program that composes them.");
+}
+
+const tree = values.tree === undefined ? backendRoot : resolve(values.tree);
+const startupProject = values["startup-project"];
+const contexts = discoverContexts(tree);
+if (contexts.length === 0) fail(`no DbContext was found in the Persistence folders under ${tree}.`);
+const build = { startupProject, noBuild: values["no-build"], configuration: values.configuration };
 
 switch (command) {
   case "list":
@@ -51,7 +63,7 @@ switch (command) {
     break;
   case "add":
     if (!name) fail("add needs a migration name, for example: node scripts/ef/ef.ts add AddInvoices --context finance-sales");
-    run(addArguments(single(), name));
+    run(addArguments(single(), name, { startupProject }));
     break;
   case "update":
     for (const context of selected()) run(updateArguments(context, { ...build, migration: values.migration }), connectionEnvironment(values.connection));
@@ -91,7 +103,7 @@ function run(args: string[], environment: Record<string, string> = {}): void {
 
 function succeeds(args: string[], environment: Record<string, string> = {}): boolean {
   console.log(`▶ dotnet ${args.join(" ")}`);
-  return spawnSync("dotnet", args, { cwd: backendRoot, stdio: "inherit", env: { ...process.env, ...environment } }).status === 0;
+  return spawnSync("dotnet", args, { cwd: tree, stdio: "inherit", env: { ...process.env, ...environment } }).status === 0;
 }
 
 function fail(message: string): never {

@@ -22,10 +22,12 @@ public static class ErpHostComposition
     public static IHostApplicationBuilder AddErpPlatform(
         this IHostApplicationBuilder builder,
         Assembly hostAssembly,
+        IReadOnlyList<IModule> modules,
         IReadOnlySet<string>? keyVaultReferences = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(hostAssembly);
+        ArgumentNullException.ThrowIfNull(modules);
 
         builder.UseOfflineConfigurationAtDesignTime();
         builder.AddErpConfiguration(hostAssembly, keyVaultReferences);
@@ -40,7 +42,7 @@ public static class ErpHostComposition
         builder.AddErpEmail();
         builder.AddErpNumbering();
         builder.AddErpApprovals();
-        builder.AddModules(Modules.All);
+        builder.AddModules(modules);
 
         return builder;
     }
