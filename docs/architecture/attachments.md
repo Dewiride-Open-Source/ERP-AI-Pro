@@ -23,7 +23,7 @@ Inside the building block:
 | `Domain` | `Attachment` (aggregate, `IAuditable`, `ISoftDeletable`), `StoredContent`, `UploadReservation`, `DownloadLink`, `DownloadRedemption`, their strongly-typed ids, `AttachmentScanStatus`, `AttachmentErrors` | `AttachmentId`, `AttachmentScanStatus` and `AttachmentErrors` public, the rest internal |
 | `Service` | `IAttachmentService`, `AttachmentService`, `AttachmentUploader`, `StoredContentVerifier`, `AttachmentUpload`, `AttachmentDetails`, `AttachmentDownload`, `DownloadLinkDetails`, `UploadPolicy` | the interface and its records public, the implementations internal |
 | `Scanning` | `IAttachmentScanner`, `IAttachmentScan`, `AttachmentScanVerdict` | public |
-| `Encryption` | `EncryptionKey`, `EncryptionKeys` (parsing), `EncryptionKeySet`, `KeyRing`, `EnvelopeHeader`, `EnvelopeWriter`, `EnvelopeReadStream`, `EnvelopeFormatException` | internal |
+| `Encryption` | `EnvelopeHeader`, `EnvelopeWriter`, `EnvelopeReadStream`, `EnvelopeFormatException`; the keys are `KeyRing<AttachmentsOptions>` and `EncryptionKey` of `BuildingBlocks.Encryption` | internal |
 | `Inspection` | `ContentTypes` (allow-list, extensions and signatures), `Utf8TextValidator` (whole-file text check), `FileNames` (sanitising), `ReplayedHeadStream` | internal |
 | `Storage`, `Storage/Blob` | `IDocumentStore`, `IDocumentUpload`, `StoredContentMissingException`; `AttachmentBlobClients`, `BlobDocumentStore`, `BlockStagingStream`, `AttachmentStorageHealthCheck` | internal; only `Storage.Blob` may use `Azure.Storage` types |
 | `Hosting` | `AttachmentStorageInitializer`, `AttachmentsSweeper` | internal |

@@ -4,7 +4,7 @@ How secrets are named, stored, refreshed, rotated and revoked. Every command run
 
 ## 1. Principles
 
-- Key Vault is the only home of a secret value. The API reads a secret only through an App Configuration Key Vault reference (`infra/appconfig/key-vault-references.json`, written by `scripts/azure/seed.sh`), the developer through `az login`, the api container through the runtime service principal's certificate, and the migrator container through the migrator service principal's, which may read only the production database's two connection strings. The server's nightly backup reads no secret: it signs in as the backup service principal, which reaches only the backup container, and seals its archives to a public certificate. The client certificates of the three service principals, and the backup encryption certificate whose private key alone opens the archives, live in `kv-erp-ai-pro-ops`, which only the operator reads ([ADR-0050](../../adr/0050-the-production-database-azure-sql-basic-with-microsoft-entra-only-users.md), [azure-bootstrap.md](../azure-bootstrap.md) section 5a). A developer machine additionally keeps copies of development values in `dotnet user-secrets` for `dotnet ef` and store-less runs (the database connection string, the development attachments keys), written without display and never committed; the sign-in certificate is never copied anywhere, because only `dotnet run` with the store signs anyone in (ADR-0031). The only secrets with no home in a vault belong to the local container stack, which cannot sign in to Azure and reads its SQL logins, its attachments encryption key and a throwaway sign-in certificate from git-ignored file secrets under `infra/compose/secrets/` (sections 5b, 5d and 5f).
+- Key Vault is the only home of a secret value. The API reads a secret only through an App Configuration Key Vault reference (`infra/appconfig/key-vault-references.json`, written by `scripts/azure/seed.sh`), the developer through `az login`, the api container through the runtime service principal's certificate, and the migrator container through the migrator service principal's, which may read only the production database's two connection strings. The server's nightly backup reads no secret: it signs in as the backup service principal, which reaches only the backup container, and seals its archives to a public certificate. The client certificates of the three service principals, and the backup encryption certificate whose private key alone opens the archives, live in `kv-erp-ai-pro-ops`, which only the operator reads ([ADR-0050](../../adr/0050-the-production-database-azure-sql-basic-with-microsoft-entra-only-users.md), [azure-bootstrap.md](../azure-bootstrap.md) section 5a). A developer machine additionally keeps copies of development values in `dotnet user-secrets` for `dotnet ef` and store-less runs (the database connection string, the development attachments keys), written without display and never committed; the sign-in certificate is never copied anywhere, because only `dotnet run` with the store signs anyone in (ADR-0031). The only secrets with no home in a vault belong to the local container stack, which cannot sign in to Azure and reads its SQL logins, its attachments and field protection keys and a throwaway sign-in certificate from git-ignored file secrets under `infra/compose/secrets/` (sections 5b, 5d and 5f).
 - Storage accounts hold no secret at all. Every account has Shared Key authorization disabled (`allowSharedKeyAccess` `false`), so no account key, connection string or key-signed shared access signature can reach its data; the API, the developers and the scripts reach Blob Storage only with an Entra ID token and a data role. Never list, rotate or copy storage account keys: they grant nothing and are not part of any procedure here.
 - Nothing secret is ever committed: not in code, compose files, workflows, `.env` files, `CLAUDE.md`, memory or documentation. Three layers enforce it: GitHub secret scanning with push protection (repository setting, [github-repository-settings.md](../github-repository-settings.md)), the in-repo check `node scripts/checks/secret-patterns.ts` (every tracked and new file that git does not ignore; runs in `node scripts/verify/verify.ts` and in the `ci-backend` workflow), and `scripts/azure/lib/seed-files.ts`, which refuses credentials and environment identifiers in the seed files.
 - A push-protection block or a check finding is fixed at the root: rotate the value in Key Vault (section 5), then remove it from the change. Never bypass the block, never rewrite pushed history to hide a value that has already left the machine.
@@ -31,6 +31,8 @@ How secrets are named, stored, refreshed, rotated and revoked. Every command run
 | `Erp--Platform--Identity--BackupClientCertificate` | `kv-erp-ai-pro-ops` | `scripts/azure/entra.sh` (self-signed, 12 months) | the Azure CLI container of the server's nightly backup and of a restore, as the compose secret file `erp-backup-client.pem` (never a reference); it signs in as the backup service principal, whose one role is Storage Blob Data Contributor on `host-backups` | section 5c |
 | `Erp--Platform--Backup--EncryptionCertificate` (certificate and its private key) | `kv-erp-ai-pro-ops` | `scripts/azure/entra.sh` (self-signed RSA 4096, key encipherment only, exportable, 12 months, a new key with every version) | its public certificate alone, `erp-backup-recipient.crt` on the server, which every archive is sealed to (no secret); its private key only by the operator, exported with `export-client-certificate.sh backup-recipient-key` for a restore ([restore runbook](restore.md)), never kept on the server | section 5g |
 | `Erp--Platform--Attachments--EncryptionKey` | `kv-erp-ai-pro-dev`, `kv-erp-ai-pro-prod`, each with its own value | the operator, once per vault and at every rotation: 32 random bytes generated inside the block of section 5f (for the development vault's first key, equally the local-development block, which generates one only when the vault holds none) and written with `az keyvault secret set --file`, never displayed; value `<key id>:<32 bytes, base64>` | the API through the reference `Erp:Platform:Attachments:EncryptionKey` (labels `local-dev` and `production`; the api container as the runtime service principal), as the key that wraps every attachment's data key; a store-less `dotnet run` reads the same value from `dotnet user-secrets` (the end-to-end API hosts Playwright starts use `ErpApiFactory`'s random key per process, never this one), copied there without display by the blocks of section 5f and [docs/guides/local-development.md](../../guides/local-development.md); the local container stack reads the file secret `infra/compose/secrets/Erp__Platform__Attachments__EncryptionKey` instead (a separate key of the same shape; the migrator never reads either) | section 5f |
+| `Erp--Platform--FieldProtection--EncryptionKey` | `kv-erp-ai-pro-dev`, `kv-erp-ai-pro-prod`, each with its own value | the operator, once per vault and at every rotation, with the block of section 5f and `area=FieldProtection`, never displayed; value `<key id>:<32 bytes, base64>` | the API through the reference `Erp:Platform:FieldProtection:EncryptionKey` (labels `local-dev` and `production`), to protect single values in the database; a store-less `dotnet run` reads the same value from `dotnet user-secrets` | section 5f |
+| `Erp--Platform--FieldProtection--RetiredEncryptionKeys` | the vault whose key was rotated; absent until the first rotation | section 5f, step 1 (the reference: step 2) | the API through the reference `Erp:Platform:FieldProtection:RetiredEncryptionKeys`, only to open values an earlier key protected | section 5f |
 | `Erp--Platform--Attachments--RetiredEncryptionKeys` | the vault whose key was rotated; absent until the first rotation | section 5f, step 1 (the reference: step 2) | the API through the reference `Erp:Platform:Attachments:RetiredEncryptionKeys`, only to read attachments wrapped by an earlier key; a store-less `dotnet run` reads the same list from `dotnet user-secrets` | section 5f |
 
 ## 4. Refresh intervals
@@ -96,7 +98,9 @@ The value differs per consumer, so rotate the one that changed:
 
 When the key ring is lost (the volume deleted, a server rebuilt without a restore, a developer's folder removed), everyone is signed out and the stored tokens become unreadable; the API reads an unreadable token cache entry as signed out, so each person simply signs in again, and nothing else is lost. Restore the volume from the nightly backup ([restore runbook](restore.md)) with the stack stopped, before the api starts and writes a new ring; every key version an archive's key files name must still be enabled (step 2). Never point a run without `Erp:Platform:DataProtection:KeyIdentifier`, a test or a tool at a real key folder: it cannot unwrap the keys there. The api container's identity needs `keys/read`, wrap and unwrap on this key only, which Key Vault Crypto Service Encryption User grants; without `keys/read` new keys would record a versionless identifier that a later rotation breaks, so the startup check refuses it.
 
-### 5f. Attachments encryption key
+### 5f. The attachments key and the field protection key
+
+The API encrypts with two keys of one shape, each made and rotated by the blocks of this section. `area` in a block says which: `Attachments` for the key that wraps the stored files' keys, `FieldProtection` for the key that protects single values in the database, such as a PAN ([field protection](../../architecture/field-protection.md)). The text speaks of the attachments; the end of the section says what differs for field protection.
 
 `Erp--Platform--Attachments--EncryptionKey` is the key-encryption key of the attachments envelope: the API wraps every attachment's random data key with it (AES-256-GCM) before the ciphertext reaches Blob Storage. Its value is `<key id>:<32 random bytes, base64>`; the key id is 1 to 32 characters from `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`, is stored in plain text in every envelope header and in `files.StoredContents.KeyId`, and must never be reused: the API refuses a configuration in which one id names two different keys. The key itself is never typed, pasted, echoed or passed as a command argument, and it has no issuer: the vault is its home (a developer machine keeps a copy of the development keys in `dotnet user-secrets` for store-less runs; production keys exist nowhere else), so losing every copy of a key makes every attachment it wrapped unreadable (soft delete and purge protection on the vault guard against that).
 
@@ -107,34 +111,35 @@ The block below creates the key once per vault (the reference in `infra/appconfi
   set -euo pipefail
   umask 077
   vault=kv-erp-ai-pro-dev
+  area=Attachments
   prefix=dev
   user_secrets=true
   key_file="$(mktemp)"
   current_file="$(mktemp)"
   retired_file="$(mktemp)"
   trap 'shred -u "$key_file" "$current_file" "$retired_file"' EXIT
-  key_count="$(az keyvault secret list --vault-name "$vault" --query "length([?name=='Erp--Platform--Attachments--EncryptionKey'])" --output tsv | tr -d '\r')"
-  retired_count="$(az keyvault secret list --vault-name "$vault" --query "length([?name=='Erp--Platform--Attachments--RetiredEncryptionKeys'])" --output tsv | tr -d '\r')"
+  key_count="$(az keyvault secret list --vault-name "$vault" --query "length([?name=='Erp--Platform--$area--EncryptionKey'])" --output tsv | tr -d '\r')"
+  retired_count="$(az keyvault secret list --vault-name "$vault" --query "length([?name=='Erp--Platform--$area--RetiredEncryptionKeys'])" --output tsv | tr -d '\r')"
   if [ "$key_count" != 0 ]; then
-    az keyvault secret show --vault-name "$vault" --name Erp--Platform--Attachments--EncryptionKey --query value --output tsv | tr -d '\r\n' > "$current_file"
+    az keyvault secret show --vault-name "$vault" --name "Erp--Platform--$area--EncryptionKey" --query value --output tsv | tr -d '\r\n' > "$current_file"
     if [ "$retired_count" = 1 ]; then
-      az keyvault secret show --vault-name "$vault" --name Erp--Platform--Attachments--RetiredEncryptionKeys --query value --output tsv | tr -d '\r\n' | tr ';' '\n' > "$retired_file"
+      az keyvault secret show --vault-name "$vault" --name "Erp--Platform--$area--RetiredEncryptionKeys" --query value --output tsv | tr -d '\r\n' | tr ';' '\n' > "$retired_file"
     fi
     if ! grep -qxFf "$current_file" "$retired_file"; then
-      echo "The current attachments key in $vault is not in Erp--Platform--Attachments--RetiredEncryptionKeys; retire it first (rotation step 1)." >&2
+      echo "The current $area key in $vault is not in Erp--Platform--$area--RetiredEncryptionKeys; retire it first (rotation step 1)." >&2
       exit 1
     fi
   fi
   material="$(openssl rand -base64 32)"
   printf '%s-%s:%s' "$prefix" "$(date -u +%Y%m%d%H%M%S)" "$material" > "$key_file"
-  az keyvault secret set --vault-name "$vault" --name Erp--Platform--Attachments--EncryptionKey --file "$key_file" --encoding utf-8 --output none
+  az keyvault secret set --vault-name "$vault" --name "Erp--Platform--$area--EncryptionKey" --file "$key_file" --encoding utf-8 --output none
   if [ "$user_secrets" = true ]; then
-    { printf '{"Erp:Platform:Attachments:EncryptionKey":"'; cat "$key_file"; printf '"}'; } | dotnet user-secrets set --project backend/Hosts/Api/Dewiride.Erp.Host.Api > /dev/null
+    { printf '{"Erp:Platform:%s:EncryptionKey":"' "$area"; cat "$key_file"; printf '"}'; } | dotnet user-secrets set --project backend/Hosts/Api/Dewiride.Erp.Host.Api > /dev/null
   fi
 )
 ```
 
-The production key comes from the same block with `vault=kv-erp-ai-pro-prod`, `prefix=prod` and `user_secrets=false`, never from the development value, and lives in `kv-erp-ai-pro-prod` alone: no user secret, file or other vault holds a copy. The local container stack uses a separate key of the same shape in the file secret `infra/compose/secrets/Erp__Platform__Attachments__EncryptionKey`, created as [docs/guides/local-development.md](../../guides/local-development.md) describes; it protects only the attachments the stack keeps in its storage emulator and never enters a vault.
+The production key comes from the same block with `vault=kv-erp-ai-pro-prod`, `prefix=prod` and `user_secrets=false`, never from the development value, and lives in `kv-erp-ai-pro-prod` alone: no user secret, file or other vault holds a copy. The local container stack uses a separate key of the same shape in the file secret `infra/compose/secrets/Erp__Platform__Attachments__EncryptionKey`, created as [docs/guides/local-development.md](../../guides/local-development.md) describes; it protects only the attachments the stack keeps in its storage emulator and never enters a vault. Its field protection key is the file secret beside it, `infra/compose/secrets/Erp__Platform__FieldProtection__EncryptionKey`.
 
 Rotation, per vault (the example rotates `kv-erp-ai-pro-dev` under `local-dev`). Attachments already stored stay wrapped by the key that wrote them, so the old key moves to `Erp--Platform--Attachments--RetiredEncryptionKeys`, a `;`-separated list of `<key id>:<key>` entries the API reads only to decrypt. The API accepts the same key in both settings (an id that names two different keys is still refused), so the current key is retired first and replaced afterwards, and every state the vault passes through is a valid configuration: a restart, a sentinel bump or the hourly secret re-read of section 4 at any moment of the rotation is harmless, and the steps need not run in one sitting. The one ordering rule is step 3: every running API must hold the retired list of step 1 before the current key changes, because an API that picks up the new current key while still holding an older retired list keeps uploading but answers 404 `attachment.not-found` for every attachment the old key wrapped until it next reloads.
 
@@ -145,18 +150,19 @@ Rotation, per vault (the example rotates `kv-erp-ai-pro-dev` under `local-dev`).
      set -euo pipefail
      umask 077
      vault=kv-erp-ai-pro-dev
+     area=Attachments
      user_secrets=true
      retired_file="$(mktemp)"
      trap 'shred -u "$retired_file"' EXIT
-     retired_count="$(az keyvault secret list --vault-name "$vault" --query "length([?name=='Erp--Platform--Attachments--RetiredEncryptionKeys'])" --output tsv | tr -d '\r')"
+     retired_count="$(az keyvault secret list --vault-name "$vault" --query "length([?name=='Erp--Platform--$area--RetiredEncryptionKeys'])" --output tsv | tr -d '\r')"
      if [ "$retired_count" = 1 ]; then
-       az keyvault secret show --vault-name "$vault" --name Erp--Platform--Attachments--RetiredEncryptionKeys --query value --output tsv | tr -d '\r\n' > "$retired_file"
+       az keyvault secret show --vault-name "$vault" --name "Erp--Platform--$area--RetiredEncryptionKeys" --query value --output tsv | tr -d '\r\n' > "$retired_file"
        printf ';' >> "$retired_file"
      fi
-     az keyvault secret show --vault-name "$vault" --name Erp--Platform--Attachments--EncryptionKey --query value --output tsv | tr -d '\r\n' >> "$retired_file"
-     az keyvault secret set --vault-name "$vault" --name Erp--Platform--Attachments--RetiredEncryptionKeys --file "$retired_file" --encoding utf-8 --output none
+     az keyvault secret show --vault-name "$vault" --name "Erp--Platform--$area--EncryptionKey" --query value --output tsv | tr -d '\r\n' >> "$retired_file"
+     az keyvault secret set --vault-name "$vault" --name "Erp--Platform--$area--RetiredEncryptionKeys" --file "$retired_file" --encoding utf-8 --output none
      if [ "$user_secrets" = true ]; then
-       { printf '{"Erp:Platform:Attachments:RetiredEncryptionKeys":"'; cat "$retired_file"; printf '"}'; } | dotnet user-secrets set --project backend/Hosts/Api/Dewiride.Erp.Host.Api > /dev/null
+       { printf '{"Erp:Platform:%s:RetiredEncryptionKeys":"' "$area"; cat "$retired_file"; printf '"}'; } | dotnet user-secrets set --project backend/Hosts/Api/Dewiride.Erp.Host.Api > /dev/null
      fi
    )
    ```
@@ -167,7 +173,14 @@ Rotation, per vault (the example rotates `kv-erp-ai-pro-dev` under `local-dev`).
 5. Bump the sentinel of the label (section 4), or restart `dotnet run` and recreate the api container, so every API encrypts with the new key; every other developer runs the local-development block again, which copies the new current key and the retired list into their user secrets.
 6. Confirm that an attachment uploaded before the rotation still downloads and that a new upload succeeds, then disable the previous version of `Erp--Platform--Attachments--EncryptionKey` (5a step 4); the retired list now holds the old key's only live copy in the vault. The ids in `files.StoredContents.KeyId` show which attachments each retired key still protects; a retired entry is removed only after no row in any database that uses the vault names its id (for the development vault that is every developer's `ErpAiPro`, so development keys stay retired).
 
-Never write a new current key with a bare `az keyvault secret set`: a key that replaces one the retired list does not hold makes every attachment the old key wrapped unreadable until the old key is taken from the secret's previous version and retired as in step 1.
+Field protection, `area=FieldProtection` in both blocks, differs in four points:
+
+- the reference of step 2 is `{ "key": "Erp:Platform:FieldProtection:RetiredEncryptionKeys", "secret": "Erp--Platform--FieldProtection--RetiredEncryptionKeys" }` with the same labels;
+- an API that holds the new key but not yet the retired list answers 500 wherever it reads a value the old key protected, and for a repeated create request;
+- no column names the key of a value: its id stands in plain text from the third byte of the stored value, and a value stays under its key until it is saved again, so a retired key is kept;
+- confirm step 6 by opening a record saved before the rotation that shows such a number and by saving one.
+
+Never write a new current key with a bare `az keyvault secret set`: a key that replaces one the retired list does not hold makes everything the old key protected unreadable until the old key is taken from the secret's previous version and retired as in step 1.
 
 After an exposure, rotate the same way and treat every attachment wrapped by the exposed key as readable by whoever holds it together with blob read access: Blob Storage never received the key, so the exposure matters only in combination with a storage role or the account itself. A copy of the development key sits in the user secrets of every developer machine that ran the local-development block, so a lost or compromised developer machine counts as an exposure of the development key.
 
