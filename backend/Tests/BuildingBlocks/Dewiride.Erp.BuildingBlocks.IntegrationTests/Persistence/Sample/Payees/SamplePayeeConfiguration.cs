@@ -19,7 +19,7 @@ public sealed class SamplePayeeConfiguration : IEntityTypeConfiguration<SamplePa
         builder.RecordChangesAs(ChangeKey);
         builder.HasKey(p => p.Id);
         builder.Property(p => p.Name).HasMaxLength(SamplePayee.NameMaxLength);
-        builder.Property(p => p.Pan).HasMaxLength(SamplePayee.PanMaxLength).IsProtected(PanPurpose);
+        builder.Property(p => p.Pan).HasMaxLength(SamplePayee.PanMaxLength).IsFixedLength().IsUnicode(false).IsProtected(PanPurpose);
         builder.Property(p => p.AccountNumber).HasMaxLength(SamplePayee.AccountNumberMaxLength).IsProtected(AccountNumberPurpose);
     }
 }

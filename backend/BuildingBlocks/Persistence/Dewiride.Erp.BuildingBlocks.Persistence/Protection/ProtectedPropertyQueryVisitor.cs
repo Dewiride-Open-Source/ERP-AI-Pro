@@ -11,7 +11,11 @@ namespace Dewiride.Erp.BuildingBlocks.Persistence.Protection;
 internal sealed class ProtectedPropertyQueryVisitor(ProtectedProperties properties) : ExpressionVisitor
 {
     private static readonly FrozenSet<string> Projecting = FrozenSet.ToFrozenSet(
-        [nameof(Queryable.Select), nameof(Queryable.SelectMany), nameof(Queryable.Join), nameof(Queryable.LeftJoin), nameof(Queryable.RightJoin)], StringComparer.Ordinal);
+        [
+            nameof(Queryable.Select), nameof(Queryable.SelectMany), nameof(Queryable.Join), nameof(Queryable.LeftJoin), nameof(Queryable.RightJoin), nameof(Queryable.FullJoin),
+            nameof(Queryable.GroupJoin),
+        ],
+        StringComparer.Ordinal);
 
     private static readonly FrozenSet<string> Counting = FrozenSet.ToFrozenSet([nameof(Queryable.Any), nameof(Queryable.Count), nameof(Queryable.LongCount)], StringComparer.Ordinal);
 
@@ -94,7 +98,7 @@ internal sealed class ProtectedPropertyQueryVisitor(ProtectedProperties properti
                 return ReadEach([.. initialised.NewExpression.Arguments, .. bindings.Cast<MemberAssignment>().Select(binding => binding.Expression)]);
             case ConditionalExpression conditional:
                 Visit(conditional.Test);
-                return ReadEach([conditional.IfTrue, conditional.IfFalse]);
+                return ReadEither(conditional.IfTrue, conditional.IfFalse);
             default:
                 Visit(value);
                 return false;
@@ -102,6 +106,20 @@ internal sealed class ProtectedPropertyQueryVisitor(ProtectedProperties properti
     }
 
     private bool ReadEach(IEnumerable<Expression> expressions) => expressions.Aggregate(false, (holds, expression) => ReadWhole(expression) | holds);
+
+    // SQL gives both branches of a condition one type, so a protected value stands beside nothing but null, while branches that
+    // create objects are read member by member.
+    private bool ReadEither(Expression ifTrue, Expression ifFalse)
+    {
+        if (IsNull(ifTrue) || IsNull(ifFalse) || !(IsText(ifTrue) || IsText(ifFalse)))
+        {
+            return ReadEach([ifTrue, ifFalse]);
+        }
+
+        Visit(ifTrue);
+        Visit(ifFalse);
+        return false;
+    }
 
     private bool ReadThrough(MethodCallExpression call)
     {
@@ -114,15 +132,16 @@ internal sealed class ProtectedPropertyQueryVisitor(ProtectedProperties properti
         var source = call.Arguments[0];
         var holds = ReadWhole(source);
         var name = call.Method.Name;
-        if (holds && (WithoutConversion(source).Type == typeof(string) || !(Passing.Contains(name) || Counting.Contains(name)) || call.Arguments.Skip(1).Any(argument => WithoutConversion(argument) is LambdaExpression)))
+        if (holds && (IsText(source) || !(Passing.Contains(name) || Counting.Contains(name)) || call.Arguments.Skip(1).Any(argument => WithoutConversion(argument) is LambdaExpression)))
         {
             throw Refused(_read!);
         }
 
         var projects = Projecting.Contains(name);
+        var parameters = call.Method.GetParameters();
         for (var index = 1; index < call.Arguments.Count; index++)
         {
-            if (projects && index == call.Arguments.Count - 1 && WithoutConversion(call.Arguments[index]) is LambdaExpression projection)
+            if (projects && parameters[index].Name is "selector" or "resultSelector" && WithoutConversion(call.Arguments[index]) is LambdaExpression projection)
             {
                 holds = ReadWhole(projection.Body);
             }
@@ -152,6 +171,8 @@ internal sealed class ProtectedPropertyQueryVisitor(ProtectedProperties properti
         call.Object is null && call.Arguments.Count > 0
         && (call.Method.DeclaringType == typeof(Queryable) || call.Method.DeclaringType == typeof(Enumerable)
             || call.Method.DeclaringType == typeof(EntityFrameworkQueryableExtensions) || call.Method.DeclaringType == typeof(RelationalQueryableExtensions));
+
+    private static bool IsText(Expression expression) => WithoutConversion(expression).Type == typeof(string);
 
     private static bool IsNull(Expression expression) => WithoutConversion(expression) is ConstantExpression { Value: null } or DefaultExpression { Type.IsValueType: false };
 

@@ -2,7 +2,6 @@ using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 
 namespace Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Sample.Payees;
 
-// Holds the numbers that identify a person and an account, as a product record that keeps them will.
 public sealed class SamplePayee : AggregateRoot<SamplePayeeId>, IAuditable
 {
     public const int NameMaxLength = 100;
@@ -37,8 +36,6 @@ public sealed class SamplePayee : AggregateRoot<SamplePayeeId>, IAuditable
     public DateTimeOffset? ModifiedAt { get; private set; }
 
     public Guid? ModifiedBy { get; private set; }
-
-    public void Rename(string name) => Name = name;
 
     public void PayInto(string? accountNumber) => AccountNumber = accountNumber;
 }

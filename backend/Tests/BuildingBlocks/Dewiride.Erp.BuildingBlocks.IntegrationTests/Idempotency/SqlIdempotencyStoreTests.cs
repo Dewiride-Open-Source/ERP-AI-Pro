@@ -79,7 +79,7 @@ public sealed class SqlIdempotencyStoreTests(SampleDatabase database) : IClassFi
     }
 
     [Fact]
-    public async Task CompleteAsync_BodyAndFingerprint_AreStoredProtectedForTheirOwnColumns()
+    public async Task CompleteAsync_BodyAndFingerprint_AreStoredProtectedForTheirOwnColumnAndRow()
     {
         var key = Guid.CreateVersion7();
         var now = database.Clock.GetUtcNow();
@@ -93,9 +93,32 @@ public sealed class SqlIdempotencyStoreTests(SampleDatabase database) : IClassFi
         var protector = scope.ServiceProvider.GetRequiredService<IFieldProtector>();
         Assert.Equal(-1, record.Body.AsSpan().IndexOf("ABCPE1234F"u8));
         Assert.Equal(-1, record.Fingerprint.AsSpan().IndexOf(Fingerprint));
-        Assert.Equal(body, protector.Unprotect(record.Body, SqlIdempotencyStore.BodyPurpose));
-        Assert.Equal(Fingerprint, protector.Unprotect(record.Fingerprint, SqlIdempotencyStore.FingerprintPurpose));
-        Assert.Throws<FieldProtectionException>(() => protector.Unprotect(record.Body, SqlIdempotencyStore.FingerprintPurpose));
+        Assert.Equal(body, protector.Unprotect(record.Body, SqlIdempotencyStore.BodyPurpose(Actor, key)));
+        Assert.Equal(Fingerprint, protector.Unprotect(record.Fingerprint, SqlIdempotencyStore.FingerprintPurpose(Actor, key)));
+        Assert.Throws<FieldProtectionException>(() => protector.Unprotect(record.Body, SqlIdempotencyStore.FingerprintPurpose(Actor, key)));
+    }
+
+    [Fact]
+    public async Task BeginAsync_ResponseCopiedFromAnotherPersonsRow_DoesNotOpen()
+    {
+        var key = Guid.CreateVersion7();
+        var another = Guid.CreateVersion7();
+        var now = database.Clock.GetUtcNow();
+        await using (var scope = database.CreateScope())
+        {
+            var store = scope.ServiceProvider.GetRequiredService<IIdempotencyStore>();
+            var records = scope.ServiceProvider.GetRequiredService<IdempotencyDbContext>().Records;
+            foreach (var actor in new[] { Actor, another })
+            {
+                await store.BeginAsync(actor, key, Fingerprint, now, now.AddDays(1), TestContext.Current.CancellationToken);
+                await store.CompleteAsync(actor, key, new StoredResponse(201, "application/json", null, Encoding.UTF8.GetBytes($"{{\"of\":\"{actor}\"}}")), now, TestContext.Current.CancellationToken);
+            }
+
+            var copied = await records.Where(r => r.ActorId == another && r.Key == key).Select(r => r.Body).SingleAsync(TestContext.Current.CancellationToken);
+            await records.Where(r => r.ActorId == Actor && r.Key == key).ExecuteUpdateAsync(setters => setters.SetProperty(r => r.Body, copied), TestContext.Current.CancellationToken);
+        }
+
+        await Assert.ThrowsAsync<FieldProtectionException>(() => BeginAsync(key, Fingerprint, now));
     }
 
     [Fact]

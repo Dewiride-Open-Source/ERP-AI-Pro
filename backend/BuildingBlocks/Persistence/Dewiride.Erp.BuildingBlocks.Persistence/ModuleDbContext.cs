@@ -53,6 +53,8 @@ public abstract class ModuleDbContext : DbContext
         {
             configurationBuilder.Properties(idType).HaveConversion(typeof(StronglyTypedIdConverter<>).MakeGenericType(idType));
         }
+
+        configurationBuilder.Conventions.Add(_ => new FieldProtectionConvention(Protector));
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -62,6 +64,6 @@ public abstract class ModuleDbContext : DbContext
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
         modelBuilder.MapChangeRecords(ownsTable: string.Equals(Schema, ChangeRecordMapping.Schema, StringComparison.Ordinal));
-        modelBuilder.ApplySoftDelete().ApplyRowVersion().ApplyFieldProtection(Protector);
+        modelBuilder.ApplySoftDelete().ApplyRowVersion();
     }
 }

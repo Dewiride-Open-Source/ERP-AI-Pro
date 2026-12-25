@@ -49,12 +49,17 @@ public sealed class ProtectedPropertyStorageTests(SampleDatabase database) : ICl
 
         var stored = await context.Payees.AsNoTracking().SingleAsync(p => p.Id == full, TestContext.Current.CancellationToken);
         var projected = await context.Payees.Where(p => p.Name == name).OrderBy(p => p.Id).Select(p => new { p.Id, p.Pan }).ToDictionaryAsync(p => p.Id, p => p.Pan, TestContext.Current.CancellationToken);
+        var chosen = await context.Payees.Where(p => p.Name == name).Select(p => new { p.Id, Pan = p.Id == full ? p.Pan : null }).ToDictionaryAsync(p => p.Id, p => p.Pan, TestContext.Current.CancellationToken);
+        var listed = await context.Payees.Where(p => p.Id == full).Select(p => new[] { p.Name, p.Pan }).SingleAsync(TestContext.Current.CancellationToken);
         var without = await context.Payees.Where(p => p.Name == name && p.AccountNumber == null).Select(p => p.Id).ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(Pan, stored.Pan);
         Assert.Equal(AccountNumber, stored.AccountNumber);
         Assert.Equal(Pan, projected[full]);
         Assert.Null(projected[empty]);
+        Assert.Equal(Pan, chosen[full]);
+        Assert.Null(chosen[empty]);
+        Assert.Equal([name, Pan], listed);
         Assert.Equal([empty], without);
     }
 

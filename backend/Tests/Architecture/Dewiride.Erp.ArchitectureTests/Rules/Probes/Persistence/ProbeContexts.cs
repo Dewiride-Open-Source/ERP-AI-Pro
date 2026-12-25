@@ -171,6 +171,20 @@ public static class ProbeContexts
 
         public string? AadhaarNumber { get; set; }
 
+        public double? AadharNumber { get; set; }
+
+        public string? EmployeePan { get; set; }
+
+        public string? PANNumber { get; set; }
+
+        public long? PayoutAccountNumber { get; set; }
+
+        public int? SalaryAccountNumber { get; set; }
+
+        public string? PanelName { get; set; }
+
+        public string? SpanName { get; set; }
+
         public string? Reference { get; set; }
 
         public string? CompanyName { get; set; }

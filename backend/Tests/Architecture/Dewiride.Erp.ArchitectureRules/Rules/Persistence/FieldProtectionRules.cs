@@ -11,6 +11,8 @@ namespace Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 // A purpose names one column, because a value opens in every column of its purpose.
 public partial class FieldProtectionRules(ArchitectureScope scope) : ScopedRules(scope)
 {
+    private static readonly Type[] TypesThatHoldAnIdentityNumber = [typeof(string), typeof(int), typeof(uint), typeof(long), typeof(ulong), typeof(decimal), typeof(double)];
+
     [Fact]
     public void Purposes_NameOnePropertyEach() => AssertNone(SharedPurposes(MappedProperties().Select(pair => pair.Property)));
 
@@ -41,9 +43,16 @@ public partial class FieldProtectionRules(ArchitectureScope scope) : ScopedRules
 
     internal static List<string> ReadableIdentityNumbers(IEnumerable<IProperty> properties) =>
         [.. properties
-            .Where(property => IdentityNumberPattern().IsMatch(property.Name) && (property.GetValueConverter()?.ProviderClrType ?? property.ClrType) == typeof(string))
-            .Select(property => $"{NameOf(property)} would be readable in the database; protect it with IsProtected")
+            .Where(property => IdentityNumberPattern().IsMatch(property.Name) && TypesThatHoldAnIdentityNumber.Contains(StoredTypeOf(property)))
+            .Select(property => $"{NameOf(property)} would be readable in the database; keep it as text protected with IsProtected")
             .Distinct(StringComparer.Ordinal)];
+
+    private static Type StoredTypeOf(IProperty property)
+    {
+        var type = property.GetValueConverter()?.ProviderClrType ?? property.ClrType;
+
+        return Nullable.GetUnderlyingType(type) ?? type;
+    }
 
     private static string NameOf(IProperty property) => $"{property.DeclaringType.ClrType.FullName}.{property.Name}";
 

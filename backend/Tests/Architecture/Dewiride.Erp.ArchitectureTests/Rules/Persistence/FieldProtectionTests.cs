@@ -28,12 +28,23 @@ public sealed class FieldProtectionTests(CommunityScope scope) : FieldProtection
     }
 
     [Fact]
-    public void ReadableIdentityNumbers_OnlyTheNumbersStoredAsText_AreReported()
+    public void ReadableIdentityNumbers_OnlyTheNumbersStoredReadably_AreReported()
     {
         using var context = new ProbeContexts.Protecting();
 
-        var readable = Assert.Single(ReadableIdentityNumbers(PropertiesOf(context)));
+        var readable = ReadableIdentityNumbers(PropertiesOf(context));
 
-        Assert.Contains($".{nameof(ProbeContexts.ProbePayee.AadhaarNumber)} would be readable", readable, StringComparison.Ordinal);
+        string[] names =
+        [
+            nameof(ProbeContexts.ProbePayee.AadhaarNumber),
+            nameof(ProbeContexts.ProbePayee.AadharNumber),
+            nameof(ProbeContexts.ProbePayee.EmployeePan),
+            nameof(ProbeContexts.ProbePayee.PANNumber),
+            nameof(ProbeContexts.ProbePayee.PayoutAccountNumber),
+            nameof(ProbeContexts.ProbePayee.SalaryAccountNumber),
+        ];
+        Assert.Equal(
+            names.Select(name => $"{typeof(ProbeContexts.ProbePayee).FullName}.{name} would be readable in the database; keep it as text protected with IsProtected"),
+            readable.Order(StringComparer.Ordinal));
     }
 }

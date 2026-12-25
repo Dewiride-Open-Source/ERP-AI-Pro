@@ -69,6 +69,7 @@ public sealed class ProtectedPropertyConventionsTests
         ["a concurrency token"] = row => row.Property(r => r.Text).IsConcurrencyToken(),
         ["needs a maximum length"] = row => row.Property(r => r.Text).Metadata.SetMaxLength(null),
         ["is not a string"] = row => row.Property(r => r.Number).IsProtected("test.rows.rows.number"),
+        ["belongs to a complex type"] = row => row.Property(r => r.Account.Number).HasMaxLength(34).IsProtected("test.rows.rows.account-number"),
         ["cannot filter"] = row => row.HasQueryFilter("Named", r => r.Text == "ABCPE1234F"),
         ["four lower-case kebab segments"] = row => row.Property(r => r.Text).IsProtected("test.rows.text"),
     };
@@ -80,6 +81,28 @@ public sealed class ProtectedPropertyConventionsTests
         var exception = Assert.ThrowsAny<Exception>(() => new RowContext(TestProtectors.Create(), MisuseConfigurations[reason]).Model);
 
         Assert.Contains(reason, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Model_PropertyMarkedAfterTheBaseCall_IsProtectedLikeTheOthers()
+    {
+        using var context = new RowContext(TestProtectors.Create(), _ => { });
+
+        var property = context.Model.FindEntityType(typeof(Row))!.FindProperty(nameof(Row.Text))!;
+
+        Assert.Equal("varbinary(92)", property.GetColumnType());
+        Assert.IsType<byte[]>(property.GetValueConverter()!.ConvertToProvider("ABCPE1234F"));
+    }
+
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, "char(10)")]
+    [InlineData(false, "binary(92)")]
+    public void Model_ProtectedTextOfAFixedLength_IsStoredWithAVaryingOne(bool isFixedLength, string? columnType)
+    {
+        using var context = new RowContext(TestProtectors.Create(), row => row.Property(r => r.Text).IsFixedLength(isFixedLength).IsUnicode(false).HasColumnType(columnType));
+
+        Assert.Equal("varbinary(92)", context.Model.FindEntityType(typeof(Row))!.FindProperty(nameof(Row.Text))!.GetColumnType());
     }
 
     [Fact]
@@ -125,12 +148,13 @@ public sealed class ProtectedPropertyConventionsTests
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<Row>(row =>
             {
+                row.ComplexProperty(r => r.Account);
                 row.Property(r => r.Text).HasMaxLength(10).IsProtected("test.rows.rows.text");
                 configure(row);
             });
-            base.OnModelCreating(modelBuilder);
         }
     }
 
@@ -141,5 +165,12 @@ public sealed class ProtectedPropertyConventionsTests
         public string Text { get; set; } = string.Empty;
 
         public int Number { get; set; }
+
+        public Account Account { get; set; } = new();
+    }
+
+    private sealed class Account
+    {
+        public string Number { get; set; } = string.Empty;
     }
 }

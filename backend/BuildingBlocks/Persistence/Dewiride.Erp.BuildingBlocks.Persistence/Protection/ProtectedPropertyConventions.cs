@@ -1,14 +1,12 @@
 using System.Text.RegularExpressions;
-using Dewiride.Erp.BuildingBlocks.Encryption.Fields;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Dewiride.Erp.BuildingBlocks.Persistence.Protection;
 
-// A purpose is part of what authenticates every stored value of its column, so it never follows a class or column name: renaming
-// one needs a data migration that protects the values again. It is four lower-case kebab segments,
-// <domain>.<module>.<feature>.<property>, the first two of a module's type being the module's permission prefix.
+// A purpose is four lower-case kebab segments, <domain>.<module>.<feature>.<property>, the first two of a module's type being the
+// module's permission prefix. It is part of what authenticates every stored value of its column, so it follows no class or column
+// name and never changes once a value is stored under it: a property opens under one purpose, and a migration has no key.
 public static partial class ProtectedPropertyConventions
 {
     internal const string PurposeAnnotation = "Erp:FieldProtection:Purpose";
@@ -19,6 +17,11 @@ public static partial class ProtectedPropertyConventions
         if (typeof(TProperty) != typeof(string))
         {
             throw new InvalidOperationException($"{NameOf(builder.Metadata)} cannot be protected because it is not a string.");
+        }
+
+        if (builder.Metadata.DeclaringType is not IReadOnlyEntityType)
+        {
+            throw new InvalidOperationException($"{NameOf(builder.Metadata)} cannot be protected because it belongs to a complex type; only a property of an entity itself can be.");
         }
 
         if (!IsWellFormedPurpose(purpose))
@@ -38,57 +41,6 @@ public static partial class ProtectedPropertyConventions
         ArgumentNullException.ThrowIfNull(property);
 
         return property.FindAnnotation(PurposeAnnotation)?.Value as string;
-    }
-
-    internal static ModelBuilder ApplyFieldProtection(this ModelBuilder modelBuilder, IFieldProtector? protector)
-    {
-        foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(entityType => entityType.GetDeclaredProperties()).ToList())
-        {
-            if (PurposeOf(property) is not { } purpose)
-            {
-                continue;
-            }
-
-            if (property.IsKey() || property.IsForeignKey() || property.IsIndex() || property.IsConcurrencyToken)
-            {
-                throw new InvalidOperationException($"{NameOf(property)} cannot be protected because it is part of a key, a foreign key or an index or is a concurrency token; the same value is stored differently every time it is protected.");
-            }
-
-            if (property.GetMaxLength() is not { } maxCharacters)
-            {
-                throw new InvalidOperationException($"{NameOf(property)} is protected and needs a maximum length, which decides the size of its column.");
-            }
-
-            if (protector is null)
-            {
-                throw new InvalidOperationException($"{NameOf(property)} is protected, so its context must pass the {nameof(IFieldProtector)} it is given to the constructor of {nameof(ModuleDbContext)}.");
-            }
-
-            property.SetValueConverter(new ProtectedTextConverter(protector, purpose));
-            property.SetMaxLength(FieldProtectorTextExtensions.MaxProtectedLength(maxCharacters));
-        }
-
-        RefuseComparingQueryFilters(modelBuilder.Model);
-
-        return modelBuilder;
-    }
-
-    // EF Core adds the query filters after the interceptors have seen a query, so ProtectedPropertyQueryGuard never meets them.
-    private static void RefuseComparingQueryFilters(IReadOnlyModel model)
-    {
-        var properties = new ProtectedProperties(model);
-        if (properties.IsEmpty)
-        {
-            return;
-        }
-
-        foreach (var filter in model.GetEntityTypes().SelectMany(entityType => entityType.GetDeclaredQueryFilters()))
-        {
-            if (filter.Expression is { } expression)
-            {
-                new ProtectedPropertyQueryVisitor(properties).Check(expression);
-            }
-        }
     }
 
     internal static string NameOf(IReadOnlyProperty property) => $"{property.DeclaringType.DisplayName()}.{property.Name}";

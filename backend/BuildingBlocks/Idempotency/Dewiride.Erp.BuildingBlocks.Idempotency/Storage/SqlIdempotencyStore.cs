@@ -7,18 +7,19 @@ using Microsoft.EntityFrameworkCore;
 namespace Dewiride.Erp.BuildingBlocks.Idempotency.Storage;
 
 // The body of a response may show what the request sent, and a fingerprint could be matched by trying every number a request
-// may hold, so the database keeps both protected.
+// may hold, so the database keeps both protected, and each for its own row, so that a response copied into another person's row
+// does not open.
 internal sealed class SqlIdempotencyStore(IdempotencyDbContext context, IFieldProtector protector) : IIdempotencyStore
 {
-    public const string FingerprintPurpose = "platform.idempotency.keys.fingerprint";
-
-    public const string BodyPurpose = "platform.idempotency.keys.body";
-
     private const int UniqueIndexViolation = 2601;
 
     private const int UniqueConstraintViolation = 2627;
 
     private const int MaxAttempts = 3;
+
+    internal static string FingerprintPurpose(Guid actorId, Guid key) => $"platform.idempotency.keys.fingerprint/{actorId:D}/{key:D}";
+
+    internal static string BodyPurpose(Guid actorId, Guid key) => $"platform.idempotency.keys.body/{actorId:D}/{key:D}";
 
     public async Task<BeginOutcome> BeginAsync(Guid actorId, Guid key, byte[] fingerprint, DateTimeOffset now, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
@@ -44,7 +45,7 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context, IFieldPr
                 continue;
             }
 
-            if (!CryptographicOperations.FixedTimeEquals(protector.Unprotect(existing.Fingerprint, FingerprintPurpose), fingerprint))
+            if (!CryptographicOperations.FixedTimeEquals(protector.Unprotect(existing.Fingerprint, FingerprintPurpose(actorId, key)), fingerprint))
             {
                 return new BeginOutcome(BeginState.FingerprintMismatch);
             }
@@ -59,7 +60,7 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context, IFieldPr
     {
         ArgumentNullException.ThrowIfNull(response);
 
-        var protectedBody = response.Body is null ? null : protector.Protect(response.Body, BodyPurpose);
+        var protectedBody = response.Body is null ? null : protector.Protect(response.Body, BodyPurpose(actorId, key));
 
         return context.Records
             .Where(r => r.ActorId == actorId && r.Key == key && r.Status == IdempotencyStatus.InProgress)
@@ -83,11 +84,11 @@ internal sealed class SqlIdempotencyStore(IdempotencyDbContext context, IFieldPr
         context.Records.Where(r => r.ExpiresAt <= now).ExecuteDeleteAsync(cancellationToken);
 
     private StoredResponse ResponseOf(IdempotencyRecord record) =>
-        new(record.StatusCode!.Value, record.ContentType, record.Location, record.Body is null ? null : protector.Unprotect(record.Body, BodyPurpose));
+        new(record.StatusCode!.Value, record.ContentType, record.Location, record.Body is null ? null : protector.Unprotect(record.Body, BodyPurpose(record.ActorId, record.Key)));
 
     private async Task<bool> TryInsertAsync(Guid actorId, Guid key, byte[] fingerprint, DateTimeOffset now, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {
-        var record = IdempotencyRecord.Start(actorId, key, protector.Protect(fingerprint, FingerprintPurpose), now, expiresAt);
+        var record = IdempotencyRecord.Start(actorId, key, protector.Protect(fingerprint, FingerprintPurpose(actorId, key)), now, expiresAt);
         context.Records.Add(record);
         try
         {
