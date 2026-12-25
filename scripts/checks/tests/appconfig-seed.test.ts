@@ -130,9 +130,11 @@ test('an encryption key or a list of retired encryption keys seeded as a plain v
   data.labelled['local-dev'].set('Erp:Platform:Attachments:EncryptionKey', 'dev-2:placeholder');
   data.defaults.set('Erp:Platform:Attachments:RetiredEncryptionKeys', 'dev-0:placeholder');
   data.defaults.set('Erp:Platform:Attachments:EncryptionKeyRotation', 'manual');
+  data.defaults.set('Erp:Platform:FieldProtection:EncryptionKey', 'dev-1:placeholder');
   assert.deepEqual(validateSeedData(data), [
     "defaults.json: key 'Erp:Platform:Attachments:EncryptionKey' names a secret; seed it as a Key Vault reference, never as a plain value",
     "defaults.json: key 'Erp:Platform:Attachments:RetiredEncryptionKeys' names a secret; seed it as a Key Vault reference, never as a plain value",
+    "defaults.json: key 'Erp:Platform:FieldProtection:EncryptionKey' names a secret; seed it as a Key Vault reference, never as a plain value",
     "local-dev.json: key 'Erp:Platform:Attachments:EncryptionKey' names a secret; seed it as a Key Vault reference, never as a plain value",
   ]);
 });
@@ -309,6 +311,7 @@ test('the command line prints tab-separated rows and validates a directory', () 
     'Erp:Platform:Database:ConnectionString\tErp--Platform--Database--ConnectionString\tlocal-dev,production',
     'Erp:Platform:Database:MigratorConnectionString\tErp--Platform--Database--MigratorConnectionString\tproduction',
     'Erp:Platform:Attachments:EncryptionKey\tErp--Platform--Attachments--EncryptionKey\tlocal-dev,production',
+    'Erp:Platform:FieldProtection:EncryptionKey\tErp--Platform--FieldProtection--EncryptionKey\tlocal-dev,production',
   ]);
   assert.equal(run('validate', seedDirectory).status, 0);
 

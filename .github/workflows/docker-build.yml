@@ -34,9 +34,11 @@ jobs:
           mkdir -p infra/compose/secrets
           printf '%s' "$CONNECTION_STRING" > infra/compose/secrets/Erp__Platform__Database__ConnectionString
           printf '%s' "$CONNECTION_STRING" > infra/compose/secrets/Erp__Platform__Database__MigratorConnectionString
-          material="$(openssl rand -base64 32)"
-          echo "::add-mask::$material"
-          printf 'ci:%s' "$material" > infra/compose/secrets/Erp__Platform__Attachments__EncryptionKey
+          for area in Attachments FieldProtection; do
+            material="$(openssl rand -base64 32)"
+            echo "::add-mask::$material"
+            printf 'ci:%s' "$material" > "infra/compose/secrets/Erp__Platform__${area}__EncryptionKey"
+          done
           signin="$(mktemp -d "$RUNNER_TEMP/signin.XXXXXX")"
           openssl req -x509 -newkey rsa:2048 -noenc -days 2 -subj "/CN=erp-compose-smoke" -keyout "$signin/key.pem" -out "$signin/certificate.pem"
           openssl pkcs12 -export -inkey "$signin/key.pem" -in "$signin/certificate.pem" -passout pass: -out "$signin/certificate.pfx"

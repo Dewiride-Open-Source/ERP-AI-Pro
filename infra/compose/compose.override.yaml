@@ -21,6 +21,7 @@ services:
     secrets:
       - Erp__Platform__Database__ConnectionString
       - Erp__Platform__Attachments__EncryptionKey
+      - Erp__Platform__FieldProtection__EncryptionKey
       - Erp__Platform__Identity__ClientCertificate
     depends_on:
       azurite:
@@ -79,5 +80,7 @@ secrets:
     file: ./secrets/Erp__Platform__Database__MigratorConnectionString
   Erp__Platform__Attachments__EncryptionKey:
     file: ./secrets/Erp__Platform__Attachments__EncryptionKey
+  Erp__Platform__FieldProtection__EncryptionKey:
+    file: ./secrets/Erp__Platform__FieldProtection__EncryptionKey
   Erp__Platform__Identity__ClientCertificate:
     file: ./secrets/Erp__Platform__Identity__ClientCertificate

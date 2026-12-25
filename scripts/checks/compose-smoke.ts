@@ -14,7 +14,7 @@ import { repoRoot } from "./lib/walk.ts";
 
 const composeDirectory = join(repoRoot, "infra", "compose");
 const composeFiles = ["-f", "compose.yaml", "-f", "compose.override.yaml"];
-const secretFiles = ["Erp__Platform__Database__ConnectionString", "Erp__Platform__Database__MigratorConnectionString", "Erp__Platform__Attachments__EncryptionKey", "Erp__Platform__Identity__ClientCertificate"];
+const secretFiles = ["Erp__Platform__Database__ConnectionString", "Erp__Platform__Database__MigratorConnectionString", "Erp__Platform__Attachments__EncryptionKey", "Erp__Platform__FieldProtection__EncryptionKey", "Erp__Platform__Identity__ClientCertificate"];
 const projectName = "erp-ai-pro-smoke";
 const imageTag = process.env.IMAGE_TAG || "local";
 const apiImage = `${imageRepository("api")}:${imageTag}`;

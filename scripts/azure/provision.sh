@@ -472,7 +472,7 @@ main() {
   log_info "next steps:"
   log_info "  1. bash scripts/azure/entra.sh          (app registrations, the runtime, migrator and backup service principals, their client certificates and the backup encryption certificate)"
   log_info "  2. bash scripts/azure/provision.sh      (grants the three service principals their roles)"
-  log_info "  3. create Erp--Platform--Attachments--EncryptionKey in $ERP_AZURE_KEYVAULT_DEV_NAME and in $ERP_AZURE_KEYVAULT_PROD_NAME once each (docs/operations/runbooks/secrets.md, section 5f)"
+  log_info "  3. create Erp--Platform--Attachments--EncryptionKey and Erp--Platform--FieldProtection--EncryptionKey in $ERP_AZURE_KEYVAULT_DEV_NAME and in $ERP_AZURE_KEYVAULT_PROD_NAME once each (docs/operations/runbooks/secrets.md, section 5f)"
   log_info "  4. bash scripts/azure/seed.sh           (configuration values and Key Vault references)"
   log_info "  5. $HOME_ADDRESS_HINT   (docs/operations/runbooks/home-address.md), then bash scripts/azure/database.sh   (docs/operations/runbooks/database.md)"
   log_info "  6. bash scripts/azure/verify.sh, then bash scripts/azure/verify.sh --entra and bash scripts/azure/verify.sh --database"

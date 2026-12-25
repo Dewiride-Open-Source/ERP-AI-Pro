@@ -236,7 +236,7 @@ run_converge() {
   log_info "AZURE_TENANT_ID, AZURE_CLIENT_ID (the runtime's), MIGRATOR_AZURE_CLIENT_ID and BACKUP_AZURE_CLIENT_ID are the values the server puts in infra/compose/.env (docs/operations/runbooks/host-setup.md)"
   log_info "next steps:"
   log_info "  1. bash scripts/azure/provision.sh   (grants the runtime, migrator and backup service principals their roles)"
-  log_info "  2. create Erp--Platform--Attachments--EncryptionKey in $ERP_AZURE_KEYVAULT_DEV_NAME and in $ERP_AZURE_KEYVAULT_PROD_NAME once each (docs/operations/runbooks/secrets.md, section 5f)"
+  log_info "  2. create Erp--Platform--Attachments--EncryptionKey and Erp--Platform--FieldProtection--EncryptionKey in $ERP_AZURE_KEYVAULT_DEV_NAME and in $ERP_AZURE_KEYVAULT_PROD_NAME once each (docs/operations/runbooks/secrets.md, section 5f)"
   log_info "  3. bash scripts/azure/seed.sh        (configuration values and Key Vault references)"
   log_info "  4. $HOME_ADDRESS_HINT   (docs/operations/runbooks/home-address.md),"
   log_info "     then bash scripts/azure/database.sh   (the database users; docs/operations/runbooks/database.md)"

@@ -15,5 +15,9 @@
   {
     "key": "Erp:Platform:Attachments:EncryptionKey",
     "secret": "Erp--Platform--Attachments--EncryptionKey"
+  },
+  {
+    "key": "Erp:Platform:FieldProtection:EncryptionKey",
+    "secret": "Erp--Platform--FieldProtection--EncryptionKey"
   }
 ]
