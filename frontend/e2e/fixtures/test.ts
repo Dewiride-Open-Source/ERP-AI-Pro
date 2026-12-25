@@ -9,7 +9,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -415,7 +415,10 @@ async function captureElement(target: Locator, file: string, name: string): Prom
 }
 
 function screenshotPath(testInfo: TestInfo, name: string, theme: Theme): string {
-  const spec = (testInfo.titlePath[0] ?? "unknown").replaceAll("\\", "/").replace(/\.spec\.ts$/, "");
+  // The title names the spec, because testInfo.file is this file for a test of forEachTheme. It does so from the run's root folder,
+  // which is not the project's folder when a configuration runs the specs of another source tree.
+  const file = resolve(testInfo.config.rootDir, testInfo.titlePath[0] ?? "unknown");
+  const spec = relative(testInfo.project.testDir, file).replace(/\.spec\.ts$/, "");
   // --repeat-each runs the copies of a test side by side, and two of them writing one file fail with EBUSY on Windows.
   const repeat = testInfo.repeatEachIndex > 0 ? `--repeat${testInfo.repeatEachIndex}` : "";
   return join(screenshotsRoot, spec, `${slug(name)}--${testInfo.project.name}--${theme}${repeat}.png`);
