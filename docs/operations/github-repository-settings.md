@@ -6,6 +6,7 @@ These settings live outside the repository, in **Settings** of `Dewiride-Open-So
 
 - **Actions → General → Workflow permissions**: *Read repository contents and packages permissions*; leave *Allow GitHub Actions to create and approve pull requests* unchecked.
 - **Actions → General → Actions permissions**: *Allow all actions*, with **Require actions to be pinned to a full-length commit SHA** (`sha_pinning_required`; every workflow already pins its actions).
+- **Actions policy** *Contributor licence agreement check* (`GET /repos/Dewiride-Open-Source/ERP-AI-Pro/actions/policies` with `X-GitHub-Api-Version: 2026-03-10`): active, for the workflow file `.github/workflows/cla.yml` alone, with one rule, `restrict_action_events`, whose `allowed_events` is `pull_request_target`. In a public repository without a policy of its own GitHub's default policy refuses that event, so every run of the check ends as a `startup_failure`; the check keeps the event, because `pull_request` would let a contributor change the check in the same pull request.
 
 ## Code security
 
