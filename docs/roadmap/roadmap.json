@@ -1550,7 +1550,7 @@
           "id": "business-building-blocks-minimal-transactional-email-sender",
           "title": "Minimal transactional email sender",
           "scope": "Add backend/BuildingBlocks/Email with Microsoft Graph sendMail from a shared mailbox, a dark-mode-safe HTML template base, attachment support, a delivery log, a local dev mail-sink compose profile and SPF/DKIM/DMARC documentation, used for invoice delivery, approval requests and reminders until `notifications` generalises it (tag bridge).",
-          "status": "in-progress",
+          "status": "blocked",
           "edition": "community",
           "editionConfirmedOn": "2026-11-01",
           "acceptance": [
@@ -1563,56 +1563,8 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-24",
+          "blockedReason": "Built and pushed; waits for release v0.3.0 on the company server and its test email.",
           "notes": "Owner decision of 2026-11-27: this item also builds the daily reminder job over the waiting approval steps' due times of `business-building-blocks-shared-minimal-approvals-building-block` and sends its emails, the SLA reminders that item's scope named. Owner decisions of 2026-12-24: the ERP sends from a free shared mailbox nobody can sign in to, and approvers are emailed at once and reminded on working mornings. Owner decision of 2026-12-25: local development sends real emails from the same mailbox too, in place of the scope's mail-sink compose profile."
-        },
-        {
-          "id": "business-building-blocks-web-shared-kit-extensions",
-          "title": "Web shared kit extensions",
-          "scope": "Extend frontend/packages/ui with advanced table features (saved views, bulk actions, CSV export, virtualised rows), list/detail/wizard page templates, entity activity timeline and document tab components, and demonstrate them on a hidden /kit route covered by e2e screenshots.",
-          "status": "planned",
-          "edition": "community",
-          "editionConfirmedOn": "2026-11-01",
-          "acceptance": [],
-          "tags": [],
-          "dependsOn": [],
-          "notes": "Builds on ADR-0026: a saved view can store a list address (shared/lists listSearch), bulk actions receive the selected row ids ListTable keeps (cleared when filters change), CSV export can send listApiParameters; virtualised rows need a client-driven variant and its own ADR, because lists read one server page at a time."
-        },
-        {
-          "id": "business-building-blocks-developer-experience",
-          "title": "Developer experience",
-          "scope": "Add a dev container, a one-command local stack (`pnpm dev:all` starting SQL Server, aspire-dashboard, API and web), a seed-data generator for realistic demo data, and a module documentation index with module SDK docs.",
-          "status": "planned",
-          "edition": "community",
-          "editionConfirmedOn": "2026-11-01",
-          "acceptance": [],
-          "tags": [],
-          "dependsOn": []
-        },
-        {
-          "id": "business-building-blocks-edition-extension-points",
-          "title": "Composition open to modules from another repository",
-          "scope": "Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.",
-          "status": "planned",
-          "edition": "community",
-          "editionConfirmedOn": "2026-11-01",
-          "acceptance": [],
-          "tags": [],
-          "dependsOn": [
-            "business-building-blocks-shared-minimal-approvals-building-block"
-          ]
-        },
-        {
-          "id": "business-building-blocks-enterprise-edition-composition",
-          "title": "Enterprise edition composition",
-          "scope": "In the private repository Dewiride-Enterprise/ERP-AI-Pro-Enterprise: pin this repository as a git submodule; add the Enterprise solution, pnpm workspace and hosts that compose the Community and Enterprise module sets through the extension points of `business-building-blocks-edition-extension-points`; run the architecture tests and the frontend structure and import checks over both trees and prove that schemas, route groups, feature flags and permissions are unique across both editions; commit the Enterprise OpenAPI snapshot and generated client; build and publish private api and web images with their licence labels and notices; and switch the production deployment to the Enterprise images.",
-          "status": "planned",
-          "edition": "enterprise",
-          "acceptance": [],
-          "tags": [],
-          "dependsOn": [
-            "business-building-blocks-edition-extension-points"
-          ],
-          "notes": "Owner decision of 2026-10-18 (ADR-0048): the owner's own server goes live on the Community images of the first deployment and switches here to the Enterprise api and web images, which the deploy script takes by name; the proxy image stays the Community one. From `first-deployment-release-and-deploy-pipeline` (ADR-0053) and the go-live (ADR-0057): the server pulls and verifies the public Community images without a credential. The Enterprise api and web images are packages of the private repository, which GitHub creates private, and GitHub Packages accepts only a personal access token (classic), whose `read:packages` scope reads every package its account may read (docs.github.com, \"About permissions for GitHub Packages\"); the server's pull and `deploy.sh`'s attestation check then need such a credential, chosen with the owner when this item starts."
         }
       ]
     },
@@ -1629,11 +1581,19 @@
           "id": "clients-client-aggregate",
           "title": "Client aggregate",
           "scope": "Create backend/Modules/Clients/Core with legal/trade name, client type (domestic B2B, domestic B2C, export, SEZ, deemed export), GSTIN with checksum and State-code validation, PAN with GSTIN consistency, TAN, CIN, MSME flag, billing/shipping addresses with PIN and State, country and currency, default payment terms, status lifecycle, tags and duplicate detection, plus CRUD endpoints in schema `clients` and tests.",
-          "status": "planned",
+          "status": "in-progress",
           "edition": "community",
-          "acceptance": [],
+          "editionConfirmedOn": "2026-12-25",
+          "acceptance": [
+            "`Clients/Core` (schema `clients_core`, routes under `/api/clients/core/clients`, flag `Erp.Modules.Clients.Core`) records a client with the fields the owner approved on 2026-12-25 and no others: kind (a business in India with a GSTIN, a client in India without one, a unit or developer of a Special Economic Zone, a client outside India), GSTIN, legal and trade name, the address for invoices (two lines, city, State, PIN or postal code, country), email for invoices, phone, currency, days until payment and TAN. PAN waits for the invoices, and a delivery address, CIN, MSME, tags and deemed exports are left out.",
+            "Only the fields of its kind are kept: a GSTIN is required for a registered client and an SEZ one and refused otherwise, its form, the State code of its first two digits as of today and its uniqueness among the clients are checked, and the State of the address is the GSTIN's; a client in India has a State, a six-digit PIN code and rupees as its currency; a client outside India has a country other than India and any currency, and no State or TAN.",
+            "Clients are listed with a search by name or GSTIN and filters by kind and status, opened, added with an idempotency key, changed and made inactive or active from the version a person read, and deleted, each change in the audit trail under `clients.core.clients`.",
+            "Finance and administrators add, change and delete clients, managers only read them, and employees and HR do neither, in the API, in every Server Function and on the pages.",
+            "The pages list, open, add, change, deactivate and delete clients on desktop and mobile in both themes, covered by Playwright with screenshots, a refused form and the pages of a person who may only read or not open them."
+          ],
           "tags": [],
           "dependsOn": [],
+          "startedOn": "2026-12-25",
           "notes": "From business-building-blocks-reference-data-module (ADR-0062): a form takes its country, State and currency from Platform/ReferenceData by wrapping itself in `ReferenceListsProvider` (from `@/features/platform/reference-data`) and using `CountryPicker`, `IndianStatePicker` (with the document's date as `on`) and `CurrencyPicker`; the API checks a GSTIN's first two digits with `IIndianStates.FindAsync(gstCode, date)` and a country with `ICountries.FindAsync(code)`."
         },
         {
@@ -1792,12 +1752,73 @@
       ]
     },
     {
+      "id": "platform-extensions",
+      "title": "Web Kit, Developer Tools and Edition Composition",
+      "goal": "Extend the shared web kit and the developer tooling and let hosts outside this repository compose the modules, once the first business modules show what they need.",
+      "milestone": "m5-ai-ready",
+      "dependsOn": [
+        "business-building-blocks"
+      ],
+      "subPhases": [
+        {
+          "id": "business-building-blocks-web-shared-kit-extensions",
+          "title": "Web shared kit extensions",
+          "scope": "Extend frontend/packages/ui with advanced table features (saved views, bulk actions, CSV export, virtualised rows), list/detail/wizard page templates, entity activity timeline and document tab components, and demonstrate them on a hidden /kit route covered by e2e screenshots.",
+          "status": "planned",
+          "edition": "community",
+          "editionConfirmedOn": "2026-11-01",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": [],
+          "notes": "Builds on ADR-0026: a saved view can store a list address (shared/lists listSearch), bulk actions receive the selected row ids ListTable keeps (cleared when filters change), CSV export can send listApiParameters; virtualised rows need a client-driven variant and its own ADR, because lists read one server page at a time."
+        },
+        {
+          "id": "business-building-blocks-developer-experience",
+          "title": "Developer experience",
+          "scope": "Add a dev container, a one-command local stack (`pnpm dev:all` starting SQL Server, aspire-dashboard, API and web), a seed-data generator for realistic demo data, and a module documentation index with module SDK docs.",
+          "status": "planned",
+          "edition": "community",
+          "editionConfirmedOn": "2026-11-01",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": []
+        },
+        {
+          "id": "business-building-blocks-edition-extension-points",
+          "title": "Composition open to modules from another repository",
+          "scope": "Let the Community hosts and web app compose a module set assembled outside this repository while Community code names no other edition: AddErpPlatform and every host take their module list as an argument (Modules.All stays the Community list), the API host pipeline and OpenAPI registration become entry points another host project calls, the web app navigation registry, gated route segments and shell slots accept feature folders supplied at build time, the architecture tests and scripts/checks/feature-boundaries.ts run over a given module set, root namespace and source root, and the minimal approvals building block routes decisions through a replaceable approval-routing contract; each extension point is exercised by a test module inside this repository.",
+          "status": "planned",
+          "edition": "community",
+          "editionConfirmedOn": "2026-11-01",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": [
+            "business-building-blocks-shared-minimal-approvals-building-block"
+          ]
+        },
+        {
+          "id": "business-building-blocks-enterprise-edition-composition",
+          "title": "Enterprise edition composition",
+          "scope": "In the private repository Dewiride-Enterprise/ERP-AI-Pro-Enterprise: pin this repository as a git submodule; add the Enterprise solution, pnpm workspace and hosts that compose the Community and Enterprise module sets through the extension points of `business-building-blocks-edition-extension-points`; run the architecture tests and the frontend structure and import checks over both trees and prove that schemas, route groups, feature flags and permissions are unique across both editions; commit the Enterprise OpenAPI snapshot and generated client; build and publish private api and web images with their licence labels and notices; and switch the production deployment to the Enterprise images.",
+          "status": "planned",
+          "edition": "enterprise",
+          "acceptance": [],
+          "tags": [],
+          "dependsOn": [
+            "business-building-blocks-edition-extension-points"
+          ],
+          "notes": "Owner decision of 2026-10-18 (ADR-0048): the owner's own server goes live on the Community images of the first deployment and switches here to the Enterprise api and web images, which the deploy script takes by name; the proxy image stays the Community one. From `first-deployment-release-and-deploy-pipeline` (ADR-0053) and the go-live (ADR-0057): the server pulls and verifies the public Community images without a credential. The Enterprise api and web images are packages of the private repository, which GitHub creates private, and GitHub Packages accepts only a personal access token (classic), whose `read:packages` scope reads every package its account may read (docs.github.com, \"About permissions for GitHub Packages\"); the server's pull and `deploy.sh`'s attestation check then need such a credential, chosen with the owner when this item starts."
+        }
+      ]
+    },
+    {
       "id": "ai-platform",
       "title": "AI platform core and first consumers",
       "goal": "Provide the single governed AI layer (IChatClient pipeline over Microsoft.Extensions.AI, prompt and tool registry, structured output, document intelligence, retrieval and semantic search, assistant UX, evaluation and safety, agent runtime) before the finance modules so that every domain ships its AI capabilities inline; closes M5 with the first consumers in user management, clients and vendors.",
       "milestone": "m5-ai-ready",
       "dependsOn": [
-        "business-building-blocks"
+        "business-building-blocks",
+        "platform-extensions"
       ],
       "subPhases": [
         {
@@ -2830,7 +2851,8 @@
       "goal": "Replace the shared minimal approvals block with a configurable, auditable workflow engine used by expenses, bills, payouts, timesheets, leave, procurement and more.",
       "milestone": "m9-operations-backbone",
       "dependsOn": [
-        "business-building-blocks"
+        "business-building-blocks",
+        "platform-extensions"
       ],
       "subPhases": [
         {
@@ -2905,7 +2927,8 @@
       "goal": "Generalise the minimal email sender into a full notification platform with in-app, email and additional channels, templates, preferences, digests and delivery tracking.",
       "milestone": "m9-operations-backbone",
       "dependsOn": [
-        "business-building-blocks"
+        "business-building-blocks",
+        "platform-extensions"
       ],
       "subPhases": [
         {
