@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { addArguments, connectionEnvironment, pendingArguments, scriptArguments, startupProject, updateArguments } from "../lib/commands.ts";
 import type { DbContextEntry } from "../lib/contexts.ts";
+
+const cli = resolve(dirname(fileURLToPath(import.meta.url)), "..", "ef.ts");
+
+const listContexts = (...args: string[]) => spawnSync(process.execPath, [cli, "list", ...args], { encoding: "utf8" });
 
 const sales: DbContextEntry = {
   key: "finance-sales",
@@ -74,4 +83,22 @@ test("the contexts of another source tree are built by that tree's own API progr
 
 test("the Community's API host is the startup project unless a tree names its own", () => {
   assert.equal(startupProject, "Hosts/Api/Dewiride.Erp.Host.Api");
+});
+
+test("the command line takes a source tree only together with its API program", () => {
+  for (const alone of ["--tree", "--startup-project"]) {
+    const { status, stderr } = listContexts(alone, "Hosts/Api/Acme.Erp.Host.Api");
+    assert.equal(status, 1, alone);
+    assert.match(stderr, /--tree and --startup-project go together/, alone);
+  }
+});
+
+test("the command line refuses a source tree that holds no DbContext", (t) => {
+  const tree = mkdtempSync(join(tmpdir(), "erp-ef-tree-"));
+  t.after(() => rmSync(tree, { recursive: true, force: true }));
+
+  const { status, stderr } = listContexts("--tree", tree, "--startup-project", "Hosts/Api/Acme.Erp.Host.Api");
+
+  assert.equal(status, 1);
+  assert.match(stderr, /no DbContext was found/);
 });

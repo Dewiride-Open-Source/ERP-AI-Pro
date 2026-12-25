@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { readWebSource } from "../lib/web-source.ts";
+
+const featureBoundaries = resolve(dirname(fileURLToPath(import.meta.url)), "..", "feature-boundaries.ts");
 
 let root = "";
 
@@ -55,4 +58,11 @@ test("readWebSource_GitIgnoredFile_IsSkipped", () => {
 
 test("readWebSource_StagedFileDeletedFromDisk_IsSkipped", () => {
   assert.ok(!readWebSource(root).some((file) => file.path === "shared/layout/removed.tsx"));
+});
+
+test("featureBoundaries_FolderWithoutASourceFile_FailsInsteadOfPassing", () => {
+  const { status, stderr } = spawnSync(process.execPath, [featureBoundaries, join(root, "shared", "layout")], { encoding: "utf8" });
+
+  assert.equal(status, 1);
+  assert.match(stderr, /holds no source file, so nothing was checked/);
 });

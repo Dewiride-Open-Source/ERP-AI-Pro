@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -118,4 +119,23 @@ test("a tree is read with posix paths and LF endings and without the kiota log",
 
 test("a folder that does not exist reads as an empty tree", () => {
   assert.equal(readTree(join(tmpdir(), "erp-api-client-absent-folder")).size, 0);
+});
+
+const generateFrom = (...args: string[]) =>
+  spawnSync(process.execPath, [join(repoRoot, "scripts", "api-client", "generate.ts"), ...args], { encoding: "utf8" });
+
+test("the command line takes the document of another program only together with a folder for its client", () => {
+  const absent = join(tmpdir(), "erp-api-client-absent-folder");
+  for (const alone of ["--document", "--package"]) {
+    const { status, stderr } = generateFrom(alone, absent);
+    assert.equal(status, 1, alone);
+    assert.match(stderr, /--document and --package go together/, alone);
+  }
+});
+
+test("the command line refuses to write the client of another program's document over the Community's", () => {
+  const { status, stderr } = generateFrom("--document", join(tmpdir(), "erp-api-client-absent-document.json"), "--package", packageRoot);
+
+  assert.equal(status, 1);
+  assert.match(stderr, /holds the Community's client/);
 });
