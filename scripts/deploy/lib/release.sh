@@ -472,8 +472,10 @@ require_clean_checkout() {
     || die "the deployment checkout has local changes, which no release carries: $(paste -sd ' ' - <<< "$changes"); put them back with git -C $REPO_ROOT checkout -- <file> and run this again"
 }
 
+# Ctrl+C and a lost terminal end every program that runs on the terminal. In a session of its own, git finishes the files it writes,
+# which would otherwise stay a mix of two releases.
 move_checkout() {
-  repo_git -c advice.detachedHead=false checkout --quiet --detach "$1"
+  setsid --wait git -C "$REPO_ROOT" -c advice.detachedHead=false checkout --quiet --detach "$1"
 }
 
 download_release_assets() {

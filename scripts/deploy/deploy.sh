@@ -51,6 +51,8 @@ declare -A OWN_IMAGES=()
 # Until .env names the release, the checkout must stay at the commit .env runs, which a start at boot reads its compose files from.
 finish() {
   local status=$?
+  # The trap of a second signal would end this function, and the way back with it.
+  trap '' HUP INT PIPE TERM
   if [[ -n "$ASSETS" ]]; then
     rm -rf -- "$ASSETS"
   fi
@@ -358,7 +360,7 @@ main() {
   (( ${#ARGS[@]} == 1 )) || die "name the one release tag to deploy, such as v0.1.0 (see --help)"
   TAG="${ARGS[0]}"
   VERSION="$(release_version_of_tag "$TAG")" || die "'$(printable "$TAG")' is not a release tag such as v0.1.0"
-  require_command git docker gh curl flock mktemp
+  require_command git docker gh curl flock mktemp setsid
   require_release_host
   acquire_release_lock
   refuse_before_the_nightly_restart

@@ -4,7 +4,7 @@ USAGE='Usage: bash scripts/deploy/tests/release-decisions.sh
 
 Runs deploy.sh and rollback.sh, and the verify_release_image function the release workflow calls, in a temporary folder
 that stands for the server'"'"'s root (ERP_DEPLOY_TEST_ROOT names it to them), with tests/stand-in.sh on PATH as docker,
-gh, curl, git, flock, wget, id, date, sleep and mv, recording every call. It checks each decision the scripts make:
+gh, curl, git, setsid, flock, wget, id, date, sleep and mv, recording every call. It checks each decision the scripts make:
   - a deployment checks the release before anything else, continues with the release'"'"'s own deploy script, which checks
     it again from the files already downloaded, then pulls, asks the migrator, migrates, writes .env and .env.previous,
     rolls out, reads the API'"'"'s readiness and removes the images of older releases, in that order;
@@ -13,8 +13,8 @@ gh, curl, git, flock, wget, id, date, sleep and mv, recording every call. It che
     checkout, another root and the half hour before a restart stop it before it changes anything, and a lock released
     while it waits lets it run;
   - a failed migration rolls nothing and puts the checkout back, and so do a release'"'"'s own deploy script that stops at a
-    check of its own and a run that is hung up on or loses its reader once the checkout has moved; a .env.previous that
-    cannot be written after the release'"'"'s migrations rolls nothing and says so;
+    check of its own and a run that is hung up on or loses its reader once the checkout has moved, also when the signal
+    comes again while it does; a .env.previous that cannot be written after the release'"'"'s migrations rolls nothing and says so;
     a failed rollout goes back to the replaced release only when no migration of the new one was applied and the
     replaced release'"'"'s migrator agrees, and a failed rollout of the release .env names already stays on it;
   - a Degraded API passes with a warning; a database of a newer release stops a deployment and a rollback; deploying the
@@ -37,7 +37,7 @@ ACCEPTS_DRY_RUN=0
 # shellcheck source=../lib/common.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
 
-readonly STAND_IN_COMMANDS=(docker gh curl git flock wget id date sleep mv)
+readonly STAND_IN_COMMANDS=(docker gh curl git setsid flock wget id date sleep mv)
 readonly IMAGES=(api web proxy)
 readonly VERSIONS=(0.0.8 0.0.9 0.1.0 0.2.0)
 readonly OWN_VERSIONS=(0.9.0 0.9.1 0.9.2)
@@ -398,8 +398,8 @@ scenario_deployment_order() {
 scenario_target_check_refuses() {
   new_world "a release's own deploy script that stops at a check of its own puts the checkout back"
   local target="$STATE/git/trees/$COMMIT_V020/scripts/deploy/deploy.sh"
-  sed -i 's/^  require_command git docker gh curl flock mktemp$/& erp-missing-command/' "$target"
-  grep -qF -- 'mktemp erp-missing-command' "$target" || fail "the release's deploy script has no require_command line to extend"
+  sed -i 's/^  require_command git docker gh curl flock mktemp setsid$/& erp-missing-command/' "$target"
+  grep -qF -- 'setsid erp-missing-command' "$target" || fail "the release's deploy script has no require_command line to extend"
   run_script deploy.sh v0.2.0
   expect_status 1
   expect_output "required command 'erp-missing-command' is not on PATH"
@@ -631,7 +631,7 @@ scenario_failed_migration() {
 }
 
 scenario_cut_off() {
-  new_world "a run that is hung up on or loses its reader before .env names the release puts the checkout back"
+  new_world "a run that is hung up on or loses its reader before .env names the release puts the checkout back, however often it is told"
   local cut
   for cut in 'HUP 129' 'PIPE 141'; do
     state git/checkout-signal "${cut% *}"
@@ -641,12 +641,14 @@ scenario_cut_off() {
     expect_no_call "target deploy.sh"
     expect_no_call "docker "
     expect_unchanged
+    [[ ! -f "$STATE/git/second-signal" ]] || fail "the second signal was never sent"
     state git/checkout-signal "${cut% *}"
     run_script rollback.sh
     expect_status "${cut#* }"
     expect_calls "git checkout --quiet --detach $COMMIT_V009" "git checkout --quiet --detach $COMMIT_V010"
     expect_no_call " up --detach "
     expect_unchanged
+    [[ ! -f "$STATE/git/second-signal" ]] || fail "the second signal was never sent"
   done
   passed
 }

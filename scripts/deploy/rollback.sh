@@ -27,6 +27,8 @@ ENV_WRITTEN=0
 # Until .env names the release, the checkout must stay at the commit .env runs, which a start at boot reads its compose files from.
 finish() {
   local status=$?
+  # The trap of a second signal would end this function, and the way back with it.
+  trap '' HUP INT PIPE TERM
   if (( status != 0 && ! ENV_WRITTEN )) && [[ -n "$RETURN_COMMIT" && "$(head_commit 2> /dev/null || true)" != "$RETURN_COMMIT" ]]; then
     if move_checkout "$RETURN_COMMIT"; then
       log_info "the checkout is back at ${RETURN_COMMIT:0:12}, the commit of the release .env names"
@@ -62,7 +64,7 @@ ask_previous_migrator() {
 main() {
   parse_args "$@"
   (( ${#ARGS[@]} == 0 )) || die "unexpected argument '$(printable "${ARGS[0]}")' (see --help)"
-  require_command git docker flock
+  require_command git docker flock setsid
   require_release_host
   trap finish EXIT
   trap 'exit 129' HUP

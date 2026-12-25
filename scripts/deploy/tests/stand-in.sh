@@ -472,6 +472,15 @@ install_tree() {
   done < <(find "$tree" -type f -print0)
 }
 
+# Sends the script the signal the setting names, once.
+signal_script() {
+  setting "$1" ''
+  if [[ -n "$REPLY" ]]; then
+    rm -f -- "$STATE/$1"
+    kill -s "$REPLY" "$ERP_DEPLOY_LOCK_PID"
+  fi
+}
+
 stand_in_git() {
   local checkout='' tag
   while (( $# > 0 )); do
@@ -494,6 +503,7 @@ stand_in_git() {
     'rev-parse HEAD')
       setting git/head ''
       printf '%s\n' "$REPLY"
+      signal_script git/second-signal
       ;;
     'rev-parse refs/tags/'*'^{commit}')
       tag="${*: -1}"
@@ -519,13 +529,13 @@ stand_in_git() {
       fi
       ;;
     'checkout '*)
+      [[ -n "${ERP_STAND_IN_SESSION:-}" ]] || unexpected "$@"
       printf '%s\n' "${*: -1}" > "$STATE/git/head"
       install_tree "${*: -1}" "$checkout"
-      setting git/checkout-signal ''
-      if [[ -n "$REPLY" ]]; then
-        rm -f -- "$STATE/git/checkout-signal"
-        kill -s "$REPLY" "$ERP_DEPLOY_LOCK_PID"
+      if [[ -f "$STATE/git/checkout-signal" ]]; then
+        cp -- "$STATE/git/checkout-signal" "$STATE/git/second-signal"
       fi
+      signal_script git/checkout-signal
       ;;
     *) unexpected "$@" ;;
   esac
@@ -547,6 +557,11 @@ case "$COMMAND" in
   curl) stand_in_curl "$@" ;;
   git) stand_in_git "$@" ;;
   mv) stand_in_mv "$@" ;;
+  setsid)
+    [[ "${1:-}" == --wait ]] || unexpected "$@"
+    export ERP_STAND_IN_SESSION=own
+    exec "${@:2}"
+    ;;
   flock)
     record "flock $*"
     [[ ! -f "$STATE/flock-held" || ( "$1" == --wait && -f "$STATE/flock-released" ) ]]
