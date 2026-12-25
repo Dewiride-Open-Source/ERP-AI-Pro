@@ -80,7 +80,7 @@ internal static class MessageEndpoints
         var result = await handler.HandleAsync(new GetEmailDeliveryQuery(), cancellationToken);
 
         return result.IsSuccess
-            ? TypedResults.Ok(new EmailDeliveryResponse(result.Value.Delivery, result.Value.SenderAddress, result.Value.SenderName, result.Value.Folder))
+            ? TypedResults.Ok(new EmailDeliveryResponse(result.Value.Delivery, result.Value.SenderAddress, result.Value.SenderName))
             : result.Error!.ToProblem();
     }
 

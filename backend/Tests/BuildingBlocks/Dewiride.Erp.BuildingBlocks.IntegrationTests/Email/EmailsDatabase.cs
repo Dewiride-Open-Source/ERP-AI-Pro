@@ -83,7 +83,7 @@ internal sealed class EmailsDatabase : IAsyncDisposable
     public static string NewKey() => $"test:{Guid.CreateVersion7()}";
 
     public static EmailDraft Draft(string? key = null) =>
-        new(Kind, key ?? NewKey(), [Asha], "A sample needs you", new EmailContent("A sample needs you", [new EmailParagraph("Please look at it."), new EmailButton("Open the sample", "/samples/7")]));
+        new(Kind, key ?? NewKey(), [Asha], "A sample needs you", new EmailContent("Samples", "A sample needs you", [new EmailParagraph("Please look at it."), new EmailButton("Open the sample", "/samples/7")]));
 
     public async Task<Result<TResult>> RunUnitAsync<TResult>(Func<SampleDbContext, IEmails, CancellationToken, Task<Result<TResult>>> body)
     {

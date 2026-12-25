@@ -34,7 +34,7 @@ public sealed class EmailFeatureGateTests(EmailFeatureGateTests.Fixture fixture)
     {
         var recipient = EmailHost.NewRecipient();
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
-        var draft = new EmailDraft("test.emails.sample", $"gated:{Guid.CreateVersion7()}", [recipient], "A sample needs you", new EmailContent("A sample needs you", [new EmailParagraph(EmailHost.Text)]));
+        var draft = new EmailDraft("test.emails.sample", $"gated:{Guid.CreateVersion7()}", [recipient], "A sample needs you", new EmailContent("Samples", "A sample needs you", [new EmailParagraph(EmailHost.Text)]));
         var id = (await scope.ServiceProvider.GetRequiredService<IEmails>().QueueAsync(draft, TestContext.Current.CancellationToken)).Value;
 
         var outcome = await new EmailDriver(fixture.Factory.Services).SendAsync(id, TestContext.Current.CancellationToken);

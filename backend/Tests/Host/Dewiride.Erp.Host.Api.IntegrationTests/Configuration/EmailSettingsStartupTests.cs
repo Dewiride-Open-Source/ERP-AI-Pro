@@ -19,15 +19,4 @@ public sealed class EmailSettingsStartupTests
         Assert.Equal(typeof(EmailOptions), failure.OptionsType);
         Assert.Contains($"{key} {rule}", failure.Message, StringComparison.Ordinal);
     }
-
-    [Fact]
-    public void Start_WithTheFolderDeliveryInProduction_FailsNamingTheSetting()
-    {
-        using var factory = ErpApiFactory.ForEnvironment(Environments.Production).WithConfiguration(ErpApiFactory.EmailDeliveryKey, nameof(EmailDelivery.Folder));
-
-        var failure = Assert.IsType<OptionsValidationException>(factory.StartFailure());
-
-        Assert.Equal(typeof(EmailOptions), failure.OptionsType);
-        Assert.Contains($"{ErpApiFactory.EmailDeliveryKey} must not be folder in Production", failure.Message, StringComparison.Ordinal);
-    }
 }

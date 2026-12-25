@@ -33,7 +33,7 @@ internal sealed class SendTestEmailHandler(IEmails emails, IEmailLog log, IPeopl
             Guid.CreateVersion7().ToString(),
             [new EmailRecipient(caller.DisplayName, caller.WorkEmail)],
             $"Test email from {log.GetDelivery().SenderName}",
-            new EmailContent("This is a test email", [new EmailParagraph("Emails from the ERP reach you.")]));
+            new EmailContent("Emails", "This is a test email", [new EmailParagraph("Emails from the ERP reach you.")]));
         var queued = await emails.QueueAsync(draft, cancellationToken).ConfigureAwait(false);
 
         return queued.IsSuccess ? await log.GetAsync(queued.Value, cancellationToken).ConfigureAwait(false) : queued.Error!;

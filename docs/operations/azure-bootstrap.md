@@ -142,7 +142,7 @@ Sign-in each script needs:
 | `entra.sh` | the same sign-in as Application Administrator or Cloud Application Administrator (Privileged Role Administrator or Global Administrator for the grant of the application permission `User.Read.All`, Global Administrator otherwise only for the admin-consent fallback in section 5a), plus the operator's Key Vault Certificates Officer role on the three vaults and App Configuration Data Owner on the store |
 | `export-client-certificate.sh` | the operator's Key Vault Secrets Officer role on the operations vault, and for `backup-recipient`, which downloads the public certificate alone, the operator's Key Vault Certificates Officer role there |
 | `seed.sh` | the operator's roles on the store and the development and production vaults |
-| `email.sh` | App Configuration Data Owner on the store and, for `production`, directory read access to find the mailbox's account |
+| `email.sh` | App Configuration Data Owner on the store and directory read access to find the mailbox's account |
 | `home-address.sh` | the operator with the subscription rights above, which change the SQL server's firewall rule and the network rules of the production and backup storage accounts; being the database's Microsoft Entra admin is not needed |
 | `database.sh` | the operator as the SQL server's Microsoft Entra admin, on a computer whose public address the firewall admits |
 | `verify.sh` | read access to the subscription's role assignments and the resource group, App Configuration Data Reader or Owner on the store, key read rights on the development and production vaults and a blob data role on the development `attachments` container for the listing (the operator's roles cover this); `--entra` additionally needs directory read access and certificate read rights on the three vaults; `--labels` directory read access once the production emails are on; `--database` the secret read right on the production vault and the sign-in of `database.sh` |
@@ -314,11 +314,11 @@ The server's own files (the Data Protection key ring, the proxy's certificate au
 
 | Key | Label | Value |
 |---|---|---|
-| `Erp:Platform:Email:SenderAddress` | the label of the run | `--address`: under `production` the address of the shared mailbox, under `local-dev` the sender the files show |
-| `Erp:Platform:Email:SenderName` | the label of the run | `--name`: under `production` the mailbox's own display name |
-| `Erp:Platform:Email:Delivery` | the label of the run | `microsoft365` under `production`, `folder` under `local-dev`, and `none` with `--off`, which changes nothing else |
+| `Erp:Platform:Email:SenderAddress` | the label of the run | `--address`: the address of the shared mailbox |
+| `Erp:Platform:Email:SenderName` | the label of the run | `--name`: the mailbox's own display name |
+| `Erp:Platform:Email:Delivery` | the label of the run | `microsoft365`, and `none` with `--off`, which changes nothing else |
 
-A run writes one label, each key only when its value differs, and `Delivery` last, so an API that starts in between still sends none instead of refusing to start. It bumps no sentinel: the API reads the three only when it starts, so a change reaches a running API through a restart alone ([runbooks/secrets.md](runbooks/secrets.md), section 4). For `production` it writes nothing while no account of the tenant has the address, the account is called otherwise than `--name` or the account accepts sign-ins. The mailbox, its right to send and the domain's records are made by hand before it ([runbooks/email.md](runbooks/email.md)), and `seed-files.ts` refuses the three keys in a seed file.
+A run writes one label, each key only when its value differs, and `Delivery` last, so an API that starts in between still sends none instead of refusing to start. It bumps no sentinel: the API reads the three only when it starts, so a change reaches a running API through a restart alone ([runbooks/secrets.md](runbooks/secrets.md), section 4). It writes nothing while no account of the tenant has the address, the account is called otherwise than `--name` or the account accepts sign-ins. The mailbox, its right to send and the domain's records are made by hand before it ([runbooks/email.md](runbooks/email.md)), and `seed-files.ts` refuses the three keys in a seed file.
 
 ## 6. Developer onboarding
 

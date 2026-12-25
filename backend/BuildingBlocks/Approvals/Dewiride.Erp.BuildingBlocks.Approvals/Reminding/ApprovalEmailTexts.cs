@@ -19,6 +19,8 @@ internal static class ApprovalEmailTexts
 
     public const int MaxListed = 20;
 
+    private const string Area = "Approvals";
+
     private const string ApprovalsPage = "/platform/approvals";
 
     public static EmailDraft Notice(WaitingStep step, ApprovalRecipient recipient, ApprovalKindCatalog kinds, ApprovalNames names)
@@ -51,6 +53,7 @@ internal static class ApprovalEmailTexts
             [new EmailRecipient(recipient.Contact.DisplayName, recipient.Contact.WorkEmail)],
             record is null ? $"Approval needed: {title}" : $"Approval needed: {title} ({record})",
             new EmailContent(
+                Area,
                 "A request is waiting for your approval",
                 [new EmailFacts(facts), new EmailButton("Open the request", PageOf(step)), new EmailNote(ReasonOf(step, recipient.Reason, names))]));
     }
@@ -84,7 +87,7 @@ internal static class ApprovalEmailTexts
             string.Create(CultureInfo.InvariantCulture, $"{today:yyyy-MM-dd}:{person.ObjectId:D}"),
             [new EmailRecipient(person.DisplayName, person.WorkEmail)],
             subject,
-            new EmailContent(subject, blocks));
+            new EmailContent(Area, subject, blocks));
     }
 
     private static EmailListItem LineOf(WaitingStep step, DateOnly today, ApprovalKindCatalog kinds, ApprovalNames names)

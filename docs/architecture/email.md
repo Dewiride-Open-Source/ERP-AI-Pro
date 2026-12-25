@@ -1,10 +1,10 @@
 # Emails
 
-In one paragraph: a module describes an email (whom it goes to, its subject and its content in blocks) and queues it last in the command that makes the change it tells about, so the email is saved with the change or not at all; after the commit the job `platform.email.send` sends it, tries again for about six hours while the mail service cannot take it, and gives up with a reason otherwise; production sends through Microsoft Graph from one shared mailbox, local development writes each email as a file; administrators see every email, without its text, on `/platform/email`, where they send themselves a test and send again an email that could not be sent ([ADR-0070](../adr/0070-emails-queued-in-the-senders-transaction-sent-by-one-job-through-microsoft-graph-from-one-shared-mailbox.md)). The mailbox, the right to send from it, the domain's records and what to do when an email does not arrive are in the [email runbook](../operations/runbooks/email.md).
+In one paragraph: a module describes an email (whom it goes to, its subject and its content in blocks) and queues it last in the command that makes the change it tells about, so the email is saved with the change or not at all; after the commit the job `platform.email.send` sends it, tries again for about six hours while the mail service cannot take it, and gives up with a reason otherwise; the ERP sends through Microsoft Graph from one shared mailbox, in local development as in production; administrators see every email, without its text, on `/platform/email`, where they send themselves a test and send again an email that could not be sent ([ADR-0070](../adr/0070-emails-queued-in-the-senders-transaction-sent-by-one-job-through-microsoft-graph-from-one-shared-mailbox.md)). The mailbox, the right to send from it, the domain's records and what to do when an email does not arrive are in the [email runbook](../operations/runbooks/email.md).
 
 | Part | Where | What it does |
 |---|---|---|
-| Building block | `backend/BuildingBlocks/Email` (`AddErpEmail()`, called by `AddErpPlatform` after `AddErpIntegrationEvents()` for every host) | `IEmails` (queue an email), `IEmailLog` (the list, how emails are delivered, sending again), the content blocks and the template, the relay, the job, the retention, the port `IEmailTransport` with the folder transport, `EmailDbContext` (schema `platform_email`, one table, `EmailMessages`) |
+| Building block | `backend/BuildingBlocks/Email` (`AddErpEmail()`, called by `AddErpPlatform` after `AddErpIntegrationEvents()` for every host) | `IEmails` (queue an email), `IEmailLog` (the list, how emails are delivered, sending again), the content blocks and the template, the relay, the job, the retention, the port `IEmailTransport`, `EmailDbContext` (schema `platform_email`, one table, `EmailMessages`) |
 | Graph transport | `backend/BuildingBlocks/Authentication`, `Graph/GraphEmailTransport`, registered in the API alone | sends one email through Microsoft Graph with the application's token |
 | Module | `backend/Modules/Platform/Email` (schema `null`, flag `Erp.Modules.Platform.Email`) | the four routes under `/api/platform/email` and their handlers |
 | First consumer | `backend/BuildingBlocks/Approvals`, `Reminding/` | the notice of a step that starts to wait and the morning's reminder ([approvals](approvals.md), section "Emails to approvers") |
@@ -30,7 +30,7 @@ var queued = await emails.QueueAsync(
         $"{invoice.Id.Value:D}",                        // the occasion, built from ids and dates
         [new EmailRecipient(client.Name, client.Email)],
         $"Invoice {invoice.Number}",
-        new EmailContent("Your invoice", [new EmailFacts(facts), new EmailButton("Open the invoice", $"/finance/sales/invoices/{invoice.Id.Value:D}")]))
+        new EmailContent("Invoices", "Your invoice", [new EmailFacts(facts), new EmailButton("Open the invoice", $"/finance/sales/invoices/{invoice.Id.Value:D}")]))
     {
         Attachments = [invoice.PdfId],
     },
@@ -45,11 +45,13 @@ var queued = await emails.QueueAsync(
 
 ## Content and look
 
-A module never writes HTML. `EmailContent` is a heading and blocks: `EmailParagraph`, `EmailFacts` (labels with their values), `EmailList` (items with a detail and a link), `EmailButton` and `EmailNote`. `EmailTemplate` renders them in one look:
+A module never writes HTML. `EmailContent` is the area of the ERP the email comes from, by the name the menu gives it, a heading and blocks: `EmailParagraph`, `EmailFacts` (labels with their values), `EmailList` (items with a detail and a link), `EmailButton` and `EmailNote`. `EmailTemplate` renders them in one look:
 
 - Every value is encoded, and a link is built only from a path of the ERP (`/platform/approvals`) on `Erp:Platform:Identity:WebOrigin`; a path that could lead to another site throws.
-- The layout is tables with inline styles, 600 pixels wide, because mail programs differ in what they keep of a message. The style block, which some drop, only adds the dark palette, through `prefers-color-scheme` and the attributes Outlook on the web uses. Neither palette holds pure black or white, which mail programs recolour, and `EmailPaletteTests` hold every pair of text and background at a contrast of at least 4.5 to 1.
-- The foot says who sent it, by `Erp:Platform:Email:SenderName`, and that replies are not read.
+- The layout is tables with a style on every element, one column at most 600 pixels wide, because mail programs differ in what they keep of a message. The style block, which some drop, only narrows the margins on a phone. Classic Outlook lays a message out with Word, which knows no maximum width and no padding on a link ([what Word reads](https://learn.microsoft.com/previous-versions/office/developer/office-2007/aa338201%28v=office.12%29)) and falls back to a font of its own ([rendering issues](https://learn.microsoft.com/troubleshoot/dynamics-365/customer-insights/journeys/email/email-troubleshoot-rendering)), so conditional comments give it a table of fixed width, a button whose cell is padded and Segoe UI.
+- An email brings one palette, a light one, and no rule for dark mode. A mail program in dark mode changes a message's colours itself: Outlook turns the lightness of each around and keeps its tint ([Microsoft's code](https://github.com/microsoft/roosterjs/blob/master/packages/roosterjs-color-utils/lib/utils/getDarkColor.ts)), so a light page comes out dark and dark words light. Outlook for Mac makes the same mid-grey of every tinted background, light or dark, so text stands on the page or on the brand's colour alone, and an email and the details in it are outlined, not filled. `EmailPaletteTests` recolour the palette as Outlook on the web and Outlook for Mac do and hold every pair of text and background at a contrast of at least 4.5 to 1 there and as written. No colour is pure black or white, which mail programs invert first ([light and dark modes](https://learn.microsoft.com/dynamics365/customer-insights/journeys/email-dark-mode)), and a border is a cell of the line's colour around one of the page's, because a border of its own keeps its light colour in the dark.
+- The inbox shows the start of a message beside its subject, so a hidden first line holds what the first block says: its text, the values of its facts or the items of its list.
+- The head shows the sender's name, `Erp:Platform:Email:SenderName`, with its first letter as a mark, and the area above the heading. The foot says who sent it and that replies are not read.
 
 ## From the queue to the mail service
 
@@ -60,8 +62,7 @@ A module never writes HTML. `EmailContent` is a heading and blocks: `EmailParagr
 | Delivery | Transport | Where it is allowed |
 |---|---|---|
 | `none` | none; `QueueAsync` refuses | everywhere; the default, and what the local containers and `dotnet ef` run with |
-| `folder` | `FolderEmailTransport`: an `.eml` file a mail program opens, in `<LocalApplicationData>/ERP-AI-Pro/Emails` | refused in Production; what `scripts/azure/email.sh` writes for `local-dev` |
-| `microsoft365` | `GraphEmailTransport`: `POST /users/{SenderAddress}/sendMail` with the application's token, the text as HTML, the files inline, `saveToSentItems` false, so the mailbox keeps no copy of a text the ERP deletes | everywhere; the API alone holds the sign-in it needs |
+| `microsoft365` | `GraphEmailTransport`: `POST /users/{SenderAddress}/sendMail` with the application's token, the text as HTML, the files inline, `saveToSentItems` false, so the mailbox keeps no copy of a text the ERP deletes | everywhere, `local-dev` included; the API alone holds the sign-in it needs |
 
 How Graph's answers are read:
 
@@ -90,7 +91,7 @@ The row lives as long as a finished job run (`Erp:Platform:Jobs:FinishedRunReten
 
 | Where | What |
 |---|---|
-| `Tests/BuildingBlocks/…UnitTests/Email` | addresses, keys, kinds, subjects and drafts; the settings and their check; the palettes' contrast and the template (encoding, links, both palettes); the folder transport's files; the job's outcomes |
+| `Tests/BuildingBlocks/…UnitTests/Email` | addresses, keys, kinds, subjects and drafts; the settings and their check; the palette's contrast, as written and as Outlook recolours it in dark mode; the template (encoding, links, the inbox line, HTML every mail program can read); the job's outcomes |
 | `Tests/BuildingBlocks/…UnitTests/Authentication/Graph` | the request Graph receives and how each of its answers is read |
 | `Tests/BuildingBlocks/…IntegrationTests/Email` | an email that commits or rolls back with its change, one kind and key asked for at once, the relay's passes, attempts through the real job, the list and the states, the retention |
 | `Modules/Platform/Email/Tests` | the handlers (unit); every route's permission, the feature gate, the list, the test email and sending again (integration) |

@@ -1,4 +1,3 @@
-using Dewiride.Erp.BuildingBlocks.Email.Delivery;
 using Dewiride.Erp.BuildingBlocks.Email.Hosting;
 using Dewiride.Erp.BuildingBlocks.Email.Log;
 using Dewiride.Erp.BuildingBlocks.Email.Options;
@@ -17,7 +16,7 @@ using Microsoft.Extensions.Options;
 
 namespace Dewiride.Erp.BuildingBlocks.Email;
 
-// The transport that sends through Microsoft Graph needs the API's own sign-in to Entra, so the authentication building block
+// The transport sends through Microsoft Graph with the API's own sign-in to Entra, so the authentication building block
 // registers it, in the API alone.
 public static class EmailRegistration
 {
@@ -31,9 +30,7 @@ public static class EmailRegistration
         builder.Services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.SectionName);
         builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>());
         builder.AddModuleDbContext<EmailDbContext>(EmailDbContext.SchemaName);
-        builder.Services.TryAddSingleton(_ => EmailFolder.OfThisComputer());
         builder.Services.TryAddSingleton<EmailTemplate>();
-        builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IEmailTransport, FolderEmailTransport>());
         builder.Services.TryAddScoped<IEmails, EmailQueue>();
         builder.Services.TryAddScoped<IEmailLog, EmailLog>();
         builder.Services.AddJob<SendEmailJob, EmailToSend>(SendEmailJob.Definition);

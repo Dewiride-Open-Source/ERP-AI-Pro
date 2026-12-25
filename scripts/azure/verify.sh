@@ -1161,17 +1161,16 @@ verify_email_sender_account() {
 
 verify_email_settings() {
   local label="$1"
-  local expected delivery address name
-  expected="$(email_delivery "$label")"
+  local delivery address name
   if ! delivery="$(appconfig_kv_get "$EMAIL_DELIVERY_KEY" "$label" 2>&1)"; then
-    fail "$EMAIL_DELIVERY_KEY [$label] is $expected (query failed: $(query_error_summary "$delivery"))"
+    fail "$EMAIL_DELIVERY_KEY [$label] is $EMAIL_DELIVERY_MICROSOFT365 (query failed: $(query_error_summary "$delivery"))"
     return 0
   fi
   if [[ -z "$delivery" || "$delivery" == "$EMAIL_DELIVERY_NONE" ]]; then
     skip "$EMAIL_DELIVERY_KEY [$label] is not set: the ERP of this label sends no email ($EMAIL_RUNBOOK)"
     return 0
   fi
-  assert_equals_exact "$EMAIL_DELIVERY_KEY [$label] is $expected" "$expected" "$delivery"
+  assert_equals_exact "$EMAIL_DELIVERY_KEY [$label] is $EMAIL_DELIVERY_MICROSOFT365" "$EMAIL_DELIVERY_MICROSOFT365" "$delivery"
   address="$(appconfig_kv_get "$EMAIL_SENDER_ADDRESS_KEY" "$label")" || address=''
   name="$(appconfig_kv_get "$EMAIL_SENDER_NAME_KEY" "$label")" || name=''
   if [[ -z "$address" || -z "$name" ]]; then
@@ -1179,7 +1178,7 @@ verify_email_settings() {
     return 0
   fi
   pass "$EMAIL_SENDER_ADDRESS_KEY and $EMAIL_SENDER_NAME_KEY [$label] are set ($name <$address>)"
-  [[ "$label" != production ]] || verify_email_sender_account "$address" "$name"
+  verify_email_sender_account "$address" "$name"
 }
 
 verify_labels() {

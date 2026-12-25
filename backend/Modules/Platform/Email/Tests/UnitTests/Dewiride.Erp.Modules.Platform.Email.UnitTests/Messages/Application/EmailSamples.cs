@@ -6,7 +6,7 @@ namespace Dewiride.Erp.Modules.Platform.Email.UnitTests.Messages.Application;
 
 internal static class EmailSamples
 {
-    public static readonly EmailDeliveryDetails Delivery = new(EmailDelivery.Microsoft365, "erp@example.com", "Example ERP", null);
+    public static readonly EmailDeliveryDetails Delivery = new(EmailDelivery.Microsoft365, "erp@example.com", "Example ERP");
 
     public static EmailDetails Email(EmailState state) =>
         new(

@@ -7,11 +7,10 @@ Writes how the ERP of a label sends its emails: Erp:Platform:Email:SenderAddress
 and SenderName first and Erp:Platform:Email:Delivery last, so an API that starts
 in between still sends none. With --off only Delivery changes, to none.
 
-production sends through Microsoft 365. The mailbox --address names must exist,
+The ERP sends through Microsoft 365. The mailbox --address names must exist,
 carry --name as its display name, because people see the name of the mailbox,
 and refuse sign-ins; docs/operations/runbooks/email.md creates it and gives the
-ERP the right to send from it. local-dev writes every email as a file, so its
-address and name are only what the files show and need no mailbox.
+ERP of each label the right to send from it.
 
 The API reads the three settings when it starts, so a change reaches a running
 API through a restart alone. Safe to run repeatedly; writes only what differs.
@@ -104,11 +103,11 @@ main() {
     log_step "Label $LABEL: no emails"
     ensure_kv "$EMAIL_DELIVERY_KEY" "$LABEL" "$EMAIL_DELIVERY_NONE"
   else
-    [[ "$LABEL" != production ]] || check_mailbox
+    check_mailbox
     log_step "Label $LABEL: emails from $SENDER_NAME <$ADDRESS>"
     ensure_kv "$EMAIL_SENDER_ADDRESS_KEY" "$LABEL" "$ADDRESS"
     ensure_kv "$EMAIL_SENDER_NAME_KEY" "$LABEL" "$SENDER_NAME"
-    ensure_kv "$EMAIL_DELIVERY_KEY" "$LABEL" "$(email_delivery "$LABEL")"
+    ensure_kv "$EMAIL_DELIVERY_KEY" "$LABEL" "$EMAIL_DELIVERY_MICROSOFT365"
   fi
 
   log_step "Summary"

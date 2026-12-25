@@ -26,10 +26,6 @@ test("deliveryDescription_EachWayOfSending_SaysWhatHappensToAnEmail", () => {
     deliveryDescription("microsoft365"),
     "Microsoft 365 sends the ERP's emails. Replies to them are not read.",
   );
-  assert.equal(
-    deliveryDescription("folder"),
-    "This ERP sends no email. It writes each one as a file into the folder below, and a mail program opens the file.",
-  );
   assert.equal(deliveryDescription("none"), "This ERP is not set up to send emails, so nobody gets one.");
 });
 

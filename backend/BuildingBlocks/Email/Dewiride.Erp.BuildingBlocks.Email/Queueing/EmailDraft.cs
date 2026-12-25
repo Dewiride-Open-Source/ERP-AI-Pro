@@ -35,6 +35,7 @@ public sealed record EmailDraft(string Kind, string Key, IReadOnlyList<EmailReci
 
         ArgumentException.ThrowIfNullOrWhiteSpace(Subject);
         ArgumentNullException.ThrowIfNull(Content);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Content.Area);
         ArgumentException.ThrowIfNullOrWhiteSpace(Content.Heading);
         ArgumentNullException.ThrowIfNull(Attachments);
     }

@@ -2153,7 +2153,6 @@ export function deserializeIntoEarlierApprovalRequestResponse(earlierApprovalReq
 export function deserializeIntoEmailDeliveryResponse(emailDeliveryResponse: Partial<EmailDeliveryResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "delivery": n => { emailDeliveryResponse.delivery = n.getEnumValue<EmailDelivery>(EmailDeliveryObject); },
-        "folder": n => { emailDeliveryResponse.folder = n.getStringValue(); },
         "senderAddress": n => { emailDeliveryResponse.senderAddress = n.getStringValue(); },
         "senderName": n => { emailDeliveryResponse.senderName = n.getStringValue(); },
     }
@@ -3339,10 +3338,6 @@ export interface EmailDeliveryResponse extends AdditionalDataHolder, Parsable {
      * The delivery property
      */
     delivery?: EmailDelivery | null;
-    /**
-     * The folder property
-     */
-    folder?: string | null;
     /**
      * The senderAddress property
      */
@@ -5309,7 +5304,6 @@ export function serializeEarlierApprovalRequestResponse(writer: SerializationWri
 export function serializeEmailDeliveryResponse(writer: SerializationWriter, emailDeliveryResponse: Partial<EmailDeliveryResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
     if (!emailDeliveryResponse || isSerializingDerivedType) { return; }
     writer.writeEnumValue<EmailDelivery>("delivery", emailDeliveryResponse.delivery);
-    writer.writeStringValue("folder", emailDeliveryResponse.folder);
     writer.writeStringValue("senderAddress", emailDeliveryResponse.senderAddress);
     writer.writeStringValue("senderName", emailDeliveryResponse.senderName);
     writer.writeAdditionalData(emailDeliveryResponse.additionalData);
@@ -6715,7 +6709,6 @@ export const ChangeValueKindObject = {
 } as const;
 export const EmailDeliveryObject = {
     None: "none",
-    Folder: "folder",
     Microsoft365: "microsoft365",
 } as const;
 export const EmailStateObject = {

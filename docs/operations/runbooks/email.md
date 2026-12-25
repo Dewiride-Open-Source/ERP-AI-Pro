@@ -1,6 +1,6 @@
 # Runbook: the ERP's emails
 
-Production sends every email from one shared mailbox through Microsoft Graph. This runbook creates the mailbox, gives the ERP the right to send from it and from no other, sets the domain's records, turns the emails on, and says what to do when an email does not arrive. Design: [ADR-0070](../../adr/0070-emails-queued-in-the-senders-transaction-sent-by-one-job-through-microsoft-graph-from-one-shared-mailbox.md); how the ERP queues and sends: [emails](../../architecture/email.md).
+The ERP sends every email from one shared mailbox through Microsoft Graph, in local development as in production. This runbook creates the mailbox, gives the ERP the right to send from it and from no other, sets the domain's records, turns the emails on, and says what to do when an email does not arrive. Design: [ADR-0070](../../adr/0070-emails-queued-in-the-senders-transaction-sent-by-one-job-through-microsoft-graph-from-one-shared-mailbox.md); how the ERP queues and sends: [emails](../../architecture/email.md).
 
 The address below is `erp@example.com` and the name `ERP`; use the company's own. Neither belongs in the repository.
 
@@ -9,8 +9,8 @@ The address below is `erp@example.com` and the name `ERP`; use the company's own
 | Part | What it is |
 |---|---|
 | The mailbox | a shared mailbox of Exchange Online: free up to 50 GB in a tenant that has Exchange Online, and closed to sign-ins. The name people see as the sender is the mailbox's display name. It keeps no copy of what the ERP sends; its Inbox receives the reports of emails that could not be delivered, which can quote the email, and the replies people write although the email says nobody reads them |
-| The right to send | the Exchange role `Application Mail.Send`, given to the enterprise application of the production sign-in registration (`ERP-AI-Pro Web (production)`) over a scope that holds this one mailbox. Never the permission `Mail.Send` in Microsoft Entra ID: the two add up, and that one covers every mailbox of the company |
-| The settings | `Erp:Platform:Email:Delivery`, `SenderAddress` and `SenderName` under the label `production`, written together by `scripts/azure/email.sh` |
+| The right to send | the Exchange role `Application Mail.Send`, given to the enterprise application of each sign-in registration (`ERP-AI-Pro Web (production)` and `ERP-AI-Pro Web (local-dev)`) over a scope that holds this one mailbox. Never the permission `Mail.Send` in Microsoft Entra ID: the two add up, and that one covers every mailbox of the company |
+| The settings | `Erp:Platform:Email:Delivery`, `SenderAddress` and `SenderName` under the labels `production` and `local-dev`, written together by `scripts/azure/email.sh`, one label a run |
 | The domain's records | SPF, DKIM and DMARC in the domain's DNS, by which other mail services recognise the company's emails |
 
 ## Set it up
@@ -39,7 +39,7 @@ Add-MailboxPermission erp@example.com -User <their address> -AccessRights FullAc
 
 ### 2. Give the ERP the right to send from it
 
-Both ids are the enterprise application's; the object id shown on the app registration's page is another one and does not work here. `<client id>` is `Erp:Platform:Identity:ClientId` under the label `production`, which `entra.sh` prints as `PRODUCTION_CLIENT_ID`: look the application up by it and never by its name, which a second one can carry.
+Both ids are the enterprise application's; the object id shown on the app registration's page is another one and does not work here. `<client id>` is `Erp:Platform:Identity:ClientId` under the label `production`, which `entra.sh` prints as `PRODUCTION_CLIENT_ID`, and under `local-dev`, printed as `LOCAL_DEV_CLIENT_ID`: look each application up by it and never by its name, which a second one can carry.
 
 ```powershell
 $app = az ad sp show --id <client id> --query "{appId: appId, id: id}" --output json | ConvertFrom-Json
@@ -49,7 +49,14 @@ New-ManagementScope -Name "ERP-AI-Pro sender" -RecipientRestrictionFilter "Email
 New-ManagementRoleAssignment -Name "ERP-AI-Pro sends from its mailbox" -App $app.appId -Role "Application Mail.Send" -CustomResourceScope "ERP-AI-Pro sender"
 ```
 
-`Get-Recipient` shows what the scope will hold and must list the one mailbox. Then prove the right, and that it ends there:
+For local development, `$app` is read again with the client id of `local-dev`, and the same scope is given to it:
+
+```powershell
+New-ServicePrincipal -AppId $app.appId -ObjectId $app.id -DisplayName "ERP-AI-Pro Web (local-dev)"
+New-ManagementRoleAssignment -Name "ERP-AI-Pro (local-dev) sends from its mailbox" -App $app.appId -Role "Application Mail.Send" -CustomResourceScope "ERP-AI-Pro sender"
+```
+
+`Get-Recipient` shows what the scope will hold and must list the one mailbox. Then prove the right of each application, and that it ends there:
 
 ```powershell
 Test-ServicePrincipalAuthorization -Identity $app.appId -Resource erp@example.com | Format-Table RoleName, GrantedPermissions, AllowedResourceScope, InScope
@@ -84,11 +91,11 @@ bash scripts/azure/email.sh --label production --address erp@example.com --name 
 bash scripts/azure/verify.sh --labels
 ```
 
-The script refuses an address no account of the tenant has, a name that is not the mailbox's own and a mailbox that accepts sign-ins. The API reads the three settings when it starts, so recreate the server's api container as the [secrets runbook](secrets.md), section 4, shows. Then open **Emails** in the ERP as an administrator, send yourself a test email, and check in the message that arrived that the sender's name is right and that its headers say `spf=pass`, `dkim=pass` and `dmarc=pass`.
+The same with `--label local-dev` turns them on for `dotnet run`. The script refuses an address no account of the tenant has, a name that is not the mailbox's own and a mailbox that accepts sign-ins. The API reads the three settings when it starts, so recreate the server's api container as the [secrets runbook](secrets.md), section 4, shows, or start `dotnet run` again. Then open **Emails** in the ERP as an administrator, send yourself a test email, and check in the message that arrived that the sender's name is right and that its headers say `spf=pass`, `dkim=pass` and `dmarc=pass`.
 
 ## Local development
 
-`bash scripts/azure/email.sh --label local-dev --address erp@example.com --name "ERP-AI-Pro (local-dev)"` has every email written as a file into `<LocalApplicationData>/ERP-AI-Pro/Emails` (`%LOCALAPPDATA%\ERP-AI-Pro\Emails` on Windows), which a mail program opens; nothing leaves the computer. The files stay until someone deletes them.
+An ERP on a developer's computer sends real emails from the same mailbox, to whoever its own database names: an approval asked for there reaches the approver at their work address. Its links lead to `http://localhost:3000`, which opens only on that computer. `bash scripts/azure/email.sh --label local-dev --off` and a restart of `dotnet run` stop them.
 
 ## When an email does not arrive
 
@@ -114,7 +121,7 @@ An Exchange Online mailbox sends at most 30 messages a minute and to 10,000 reci
 ## Changes
 
 - **Another name**: `Set-Mailbox erp@example.com -DisplayName "<name>"`, then `email.sh` with the same name, then the restart.
-- **Another address**: a new mailbox through sections 1 and 2, `email.sh`, the restart, and the old scope and assignment removed with `Remove-ManagementRoleAssignment` and `Remove-ManagementScope`.
+- **Another address**: a new mailbox through sections 1 and 2, `email.sh` for both labels, the restarts, and the old scope and assignments removed with `Remove-ManagementRoleAssignment` and `Remove-ManagementScope`.
 - **No emails for a while**: `bash scripts/azure/email.sh --label production --off` and the restart. An email still on its way then is given up as "not set up to send emails". **Send again** answers the same while they are off, and sends it once they are on again. Nothing is queued meanwhile: afterwards only the approvers of a request that started to wait in between and still waits get their email after all.
 - **A new sign-in certificate** changes nothing here. A sign-in registration made anew does: its enterprise application has other ids, so section 2 is done again.
 

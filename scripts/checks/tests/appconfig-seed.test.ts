@@ -170,7 +170,7 @@ test('provision.sh-owned keys are never seeded, neither as a value nor as a refe
 test('email.sh-owned keys are never seeded', () => {
   const data = wellFormed();
   data.defaults.set('Erp:Platform:Email:Delivery', 'none');
-  data.labelled['local-dev'].set('Erp:Platform:Email:Delivery', 'folder');
+  data.labelled['local-dev'].set('Erp:Platform:Email:Delivery', 'microsoft365');
   data.defaults.set('Erp:Platform:Email:SenderAddress', 'erp@example.test');
   data.defaults.set('Erp:Platform:Email:SenderName', 'ERP');
   assert.deepEqual(validateSeedData(data), [

@@ -1,7 +1,7 @@
 {
   "$schema": "./roadmap.schema.json",
   "version": 1,
-  "updatedOn": "2026-12-24",
+  "updatedOn": "2026-12-25",
   "milestones": [
     {
       "id": "m0-repository-ready",
@@ -1555,7 +1555,7 @@
           "editionConfirmedOn": "2026-11-01",
           "acceptance": [
             "A module queues an email inside the command that changes its record, so the email and the change commit together or neither, and one kind and key is one email; after the commit the job `platform.email.send` sends it, tries again while the failure can heal and gives up with its reason otherwise; proven against SQL Server.",
-            "Production sends through Microsoft Graph from one shared mailbox, the only mailbox the ERP may send from (`Test-ServicePrincipalAuthorization` answers true for it and false for another), `dotnet run` writes each email as a file a mail program opens, a run without settings sends none and says so, and no test reaches Microsoft; `docs/operations/runbooks/email.md` covers the mailbox, its right to send, SPF, DKIM and DMARC, the limits and an email that does not arrive.",
+            "The ERP sends through Microsoft Graph from one shared mailbox, in local development as in production, the only mailbox it may send from (`Test-ServicePrincipalAuthorization` answers true for it and false for another), a run without settings sends none and says so, and no test reaches Microsoft; `docs/operations/runbooks/email.md` covers the mailbox, its right to send, SPF, DKIM and DMARC, the limits and an email that does not arrive.",
             "One template renders every email from structured content: it escapes every value, links only to the ERP's own pages, loads nothing from anywhere, reads in light and dark with a contrast of at least 4.5:1, and carries stored files of up to 3,000,000 bytes together.",
             "Administrators see every email at `/platform/email` (whom it goes to, its subject, when it was queued and sent, its state, its next try and the reason it could not be sent), never what it says, send themselves a test email and send a failed one again, under `platform.email.messages.read` and `.send` with the sentences the owner approved on 2026-12-24; an email's text is deleted once it is sent and its row after 400 days; a Playwright spec on every project in light and dark covers the page with one validation failure, the module switched off and the API unavailable.",
             "An approver gets an email when a request starts to wait for them, and one reminder at 9:00 India time from Monday to Friday while a request that waits for them is due that day or late, with the texts the owner approved on 2026-12-24; administrators get the notice in place of an approver the ERP cannot write to, and nobody gets an email about a request they asked for or submitted."
@@ -1563,7 +1563,7 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-24",
-          "notes": "Owner decision of 2026-11-27: this item also builds the daily reminder job over the waiting approval steps' due times of `business-building-blocks-shared-minimal-approvals-building-block` and sends its emails, the SLA reminders that item's scope named. Owner decisions of 2026-12-24: the ERP sends from a free shared mailbox nobody can sign in to, local development writes each email as a file into a folder in place of the scope's mail-sink compose profile, and approvers are emailed at once and reminded on working mornings."
+          "notes": "Owner decision of 2026-11-27: this item also builds the daily reminder job over the waiting approval steps' due times of `business-building-blocks-shared-minimal-approvals-building-block` and sends its emails, the SLA reminders that item's scope named. Owner decisions of 2026-12-24: the ERP sends from a free shared mailbox nobody can sign in to, and approvers are emailed at once and reminded on working mornings. Owner decision of 2026-12-25: local development sends real emails from the same mailbox too, in place of the scope's mail-sink compose profile."
         },
         {
           "id": "business-building-blocks-web-shared-kit-extensions",

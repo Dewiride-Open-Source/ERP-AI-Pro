@@ -36,7 +36,7 @@ public sealed class DailyReminderTests
         var reminder = Assert.Single(await emails.RemindersOfAsync(manager.ObjectId));
         Assert.Equal(("2 requests need your decision today", $"2026-12-02:{manager.ObjectId}"), (reminder.Subject, reminder.Key));
         Assert.Equal([new EmailRecipient(manager.DisplayName, manager.WorkEmail)], reminder.Recipients);
-        var html = reminder.Html!;
+        var html = reminder.Html![reminder.Html!.IndexOf("</h1>", StringComparison.Ordinal)..];
         var shown = new[]
         {
             "Claim approval: Train to Pune",

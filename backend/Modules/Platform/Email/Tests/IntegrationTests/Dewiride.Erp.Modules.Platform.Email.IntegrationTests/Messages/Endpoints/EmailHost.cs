@@ -42,7 +42,7 @@ public sealed class EmailHost : IAsyncDisposable
     public async Task<EmailMessageId> QueueAsync(EmailRecipient recipient, string subject = "A sample needs you", params AttachmentId[] attachments)
     {
         await using var scope = Factory.Services.CreateAsyncScope();
-        var draft = new EmailDraft("test.emails.sample", $"api:{Guid.CreateVersion7()}", [recipient], subject, new EmailContent(subject, [new EmailParagraph(Text)])) { Attachments = attachments };
+        var draft = new EmailDraft("test.emails.sample", $"api:{Guid.CreateVersion7()}", [recipient], subject, new EmailContent("Samples", subject, [new EmailParagraph(Text)])) { Attachments = attachments };
         var queued = await scope.ServiceProvider.GetRequiredService<IEmails>().QueueAsync(draft, TestContext.Current.CancellationToken);
         Assert.True(queued.IsSuccess, queued.Error?.Message);
 

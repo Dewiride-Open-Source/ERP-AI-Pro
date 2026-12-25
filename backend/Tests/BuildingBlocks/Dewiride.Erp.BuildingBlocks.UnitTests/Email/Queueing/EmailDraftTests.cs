@@ -11,7 +11,7 @@ public sealed class EmailDraftTests
         "2026-12-24:7",
         [new EmailRecipient("Asha Rao", "asha@example.com")],
         "A request waits for you",
-        new EmailContent("A request waits for you", [new EmailParagraph("Please decide it.")]));
+        new EmailContent("Approvals", "A request waits for you", [new EmailParagraph("Please decide it.")]));
 
     public static TheoryData<string, string> WrongDrafts { get; } = new()
     {
@@ -47,11 +47,12 @@ public sealed class EmailDraftTests
     }
 
     [Theory]
-    [InlineData(" ", "Heading")]
-    [InlineData("Subject", " ")]
-    public void EnsureWellFormed_NothingToRead_Throws(string subject, string heading)
+    [InlineData(" ", "Area", "Heading")]
+    [InlineData("Subject", " ", "Heading")]
+    [InlineData("Subject", "Area", " ")]
+    public void EnsureWellFormed_NothingToRead_Throws(string subject, string area, string heading)
     {
-        var draft = WellFormed with { Subject = subject, Content = new EmailContent(heading, []) };
+        var draft = WellFormed with { Subject = subject, Content = new EmailContent(area, heading, []) };
 
         Assert.Throws<ArgumentException>(draft.EnsureWellFormed);
     }

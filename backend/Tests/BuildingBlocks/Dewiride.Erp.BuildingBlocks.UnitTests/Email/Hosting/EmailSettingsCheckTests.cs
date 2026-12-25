@@ -11,7 +11,6 @@ public sealed class EmailSettingsCheckTests
 
     [Theory]
     [InlineData(EmailDelivery.None, "Emails are not set up, so the ERP sends none")]
-    [InlineData(EmailDelivery.Folder, "Emails are delivered by Folder")]
     [InlineData(EmailDelivery.Microsoft365, "Emails are delivered by Microsoft365")]
     public async Task StartAsync_ValidSettings_SaysHowEmailsAreDelivered(EmailDelivery delivery, string expected)
     {

@@ -121,7 +121,7 @@ public sealed class EmailDeliveryTests(EmailDeliveryTests.Fixture fixture) : ICl
     private async Task<EmailMessageId> QueueAsync(EmailRecipient recipient, params AttachmentId[] attachments)
     {
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
-        var content = new EmailContent("A sample needs you", [new EmailParagraph("Please look at it.")]);
+        var content = new EmailContent("Samples", "A sample needs you", [new EmailParagraph("Please look at it.")]);
         var draft = new EmailDraft("test.emails.sample", $"delivery:{Guid.CreateVersion7()}", [recipient], "A sample needs you", content) { Attachments = attachments };
         var queued = await scope.ServiceProvider.GetRequiredService<IEmails>().QueueAsync(draft, TestContext.Current.CancellationToken);
         Assert.True(queued.IsSuccess);

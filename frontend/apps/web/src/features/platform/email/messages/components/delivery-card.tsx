@@ -6,7 +6,6 @@ import {
   CardTitle,
 } from "@dewiride/erp-ui/components/ui/card";
 import { SendIcon } from "lucide-react";
-import type { ReactNode } from "react";
 
 import type { DeliveryDetails } from "./email-rows";
 import { deliveryDescription } from "./email-text";
@@ -52,32 +51,19 @@ function DeliveryContent({ read, maySend }: { read: DeliveryRead; maySend: boole
     );
   }
 
-  const { delivery, sender, folder } = read.details;
+  const { delivery, sender } = read.details;
   if (delivery === "none") return null;
   return (
     <CardContent className="grid gap-4">
-      <dl className="grid items-start gap-x-6 gap-y-3 sm:grid-cols-2">
-        {sender === undefined ? null : (
-          <Detail label="Sender" testId="email-sender">
+      {sender === undefined ? null : (
+        <dl className="grid min-w-0 gap-0.5">
+          <dt className="text-sm text-muted-foreground">Sender</dt>
+          <dd className="min-w-0 wrap-anywhere">
             <MailboxText mailbox={sender} />
-          </Detail>
-        )}
-        {folder === undefined ? null : (
-          <Detail label="Folder" testId="email-folder">
-            <span className="font-mono text-sm break-all">{folder}</span>
-          </Detail>
-        )}
-      </dl>
+          </dd>
+        </dl>
+      )}
       {maySend ? <SendTestEmail /> : null}
     </CardContent>
-  );
-}
-
-function Detail({ label, testId, children }: { label: string; testId: string; children: ReactNode }) {
-  return (
-    <div className="grid min-w-0 gap-0.5" data-testid={testId}>
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 wrap-anywhere">{children}</dd>
-    </div>
   );
 }

@@ -75,7 +75,7 @@ public static class EmailRoutes
             Guid.CreateVersion7().ToString(),
             [new EmailRecipient(seed.RecipientName!, seed.RecipientAddress!)],
             seed.Subject!,
-            new EmailContent(seed.Subject!, [new EmailParagraph(Text)]));
+            new EmailContent("Samples", seed.Subject!, [new EmailParagraph(Text)]));
         var queued = await emails.QueueAsync(draft, cancellationToken).ConfigureAwait(false);
 
         return queued.IsSuccess ? TypedResults.Ok(new EmailSeedResponse(queued.Value.Value)) : queued.Error!.ToProblem();

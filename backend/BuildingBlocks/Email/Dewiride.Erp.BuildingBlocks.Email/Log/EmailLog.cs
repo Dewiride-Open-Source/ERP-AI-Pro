@@ -1,7 +1,6 @@
 using Dewiride.Erp.BuildingBlocks.Application.Queries.Filtering;
 using Dewiride.Erp.BuildingBlocks.Application.Queries.Paging;
 using Dewiride.Erp.BuildingBlocks.Application.Queries.Sorting;
-using Dewiride.Erp.BuildingBlocks.Email.Delivery;
 using Dewiride.Erp.BuildingBlocks.Email.Domain;
 using Dewiride.Erp.BuildingBlocks.Email.Persistence;
 using Dewiride.Erp.BuildingBlocks.Jobs.Administration;
@@ -16,7 +15,7 @@ namespace Dewiride.Erp.BuildingBlocks.Email.Log;
 
 // An email not yet sent stands where its job run stands: it waits until the run gives up or someone stops the run. Sending it
 // again puts that same run back, so the email keeps the run it names.
-internal sealed class EmailLog(EmailDbContext context, IJobRunStates runs, IJobAdministration jobs, IOptions<EmailOptions> options, EmailFolder folder) : IEmailLog
+internal sealed class EmailLog(EmailDbContext context, IJobRunStates runs, IJobAdministration jobs, IOptions<EmailOptions> options) : IEmailLog
 {
     private static readonly SortableFields<EmailMessage> Sortable = new SortableFields<EmailMessage>()
         .Add("queuedAt", m => m.QueuedAt)
@@ -34,8 +33,8 @@ internal sealed class EmailLog(EmailDbContext context, IJobRunStates runs, IJobA
         var settings = options.Value;
 
         return settings.Delivery == EmailDelivery.None
-            ? new EmailDeliveryDetails(EmailDelivery.None, null, null, null)
-            : new EmailDeliveryDetails(settings.Delivery, settings.SenderAddress, settings.SenderName, settings.Delivery == EmailDelivery.Folder ? folder.Path : null);
+            ? new EmailDeliveryDetails(EmailDelivery.None, null, null)
+            : new EmailDeliveryDetails(settings.Delivery, settings.SenderAddress, settings.SenderName);
     }
 
     public async Task<Result<PagedResult<EmailDetails>>> ListAsync(ListRequest request, CancellationToken cancellationToken)

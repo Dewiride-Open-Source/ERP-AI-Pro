@@ -15,7 +15,6 @@ export interface Mailbox {
 export interface DeliveryDetails {
   readonly delivery: EmailDelivery;
   readonly sender: Mailbox | undefined;
-  readonly folder: string | undefined;
 }
 
 // A row crosses from the server to the browser, so it holds plain values only, and the words the page shows for why the
@@ -35,11 +34,7 @@ export interface EmailRow {
 export function deliveryDetails(answer: EmailDeliveryResponse): DeliveryDetails | undefined {
   const { delivery } = answer;
   if (!delivery) return undefined;
-  return {
-    delivery,
-    sender: mailbox(answer.senderName, answer.senderAddress),
-    folder: nonEmpty(answer.folder),
-  };
+  return { delivery, sender: mailbox(answer.senderName, answer.senderAddress) };
 }
 
 export function emailRow(email: EmailResponse): EmailRow | undefined {

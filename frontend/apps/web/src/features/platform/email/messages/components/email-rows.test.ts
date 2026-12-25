@@ -193,26 +193,17 @@ test("emailNews_RowsThatOnlyCameOrWent_AreNoNews", () => {
 });
 
 test("deliveryDetails_ByMicrosoft365_NamesTheSender", () => {
-  assert.deepEqual(deliveryDetails({ delivery: "microsoft365", ...sender, folder: null }), {
+  assert.deepEqual(deliveryDetails({ delivery: "microsoft365", ...sender }), {
     delivery: "microsoft365",
     sender: { name: "Example ERP", address: "erp@example.com" },
-    folder: undefined,
   });
 });
 
-test("deliveryDetails_AsFiles_NamesTheSenderAndTheFolder", () => {
-  assert.deepEqual(deliveryDetails({ delivery: "folder", ...sender, folder: "/var/erp/emails" }), {
-    delivery: "folder",
-    sender: { name: "Example ERP", address: "erp@example.com" },
-    folder: "/var/erp/emails",
+test("deliveryDetails_NotSetUp_HasNoSender", () => {
+  assert.deepEqual(deliveryDetails({ delivery: "none", senderName: null, senderAddress: null }), {
+    delivery: "none",
+    sender: undefined,
   });
-});
-
-test("deliveryDetails_NotSetUp_HasNoSenderAndNoFolder", () => {
-  assert.deepEqual(
-    deliveryDetails({ delivery: "none", senderName: null, senderAddress: null, folder: null }),
-    { delivery: "none", sender: undefined, folder: undefined },
-  );
 });
 
 test("deliveryDetails_AnAnswerThatDoesNotSayHow_CannotBeRead", () => {

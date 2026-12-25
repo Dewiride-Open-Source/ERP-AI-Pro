@@ -1,10 +1,9 @@
 using Dewiride.Erp.BuildingBlocks.Email.Domain;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace Dewiride.Erp.BuildingBlocks.Email.Options;
 
-internal sealed class EmailOptionsValidator(IHostEnvironment environment, IOptions<WebOriginOptions> web) : IValidateOptions<EmailOptions>
+internal sealed class EmailOptionsValidator(IOptions<WebOriginOptions> web) : IValidateOptions<EmailOptions>
 {
     private const string Section = EmailOptions.SectionName;
 
@@ -14,7 +13,7 @@ internal sealed class EmailOptionsValidator(IHostEnvironment environment, IOptio
 
         if (!Enum.IsDefined(options.Delivery))
         {
-            return ValidateOptionsResult.Fail($"{Section}:Delivery must be none, folder or microsoft365.");
+            return ValidateOptionsResult.Fail($"{Section}:Delivery must be none or microsoft365.");
         }
 
         if (options.Delivery == EmailDelivery.None)
@@ -23,11 +22,6 @@ internal sealed class EmailOptionsValidator(IHostEnvironment environment, IOptio
         }
 
         var failures = new List<string>();
-        if (options.Delivery == EmailDelivery.Folder && environment.IsProduction())
-        {
-            failures.Add($"{Section}:Delivery must not be folder in Production, where nobody would open the files.");
-        }
-
         if (!EmailAddresses.IsWellFormed(options.SenderAddress))
         {
             failures.Add($"{Section}:SenderAddress must be the address of the mailbox the ERP sends from, such as erp@example.com.");

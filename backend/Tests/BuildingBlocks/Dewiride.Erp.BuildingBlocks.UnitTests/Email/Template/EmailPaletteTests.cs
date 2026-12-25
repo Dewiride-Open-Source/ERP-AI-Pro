@@ -1,41 +1,63 @@
-using System.Globalization;
 using Dewiride.Erp.BuildingBlocks.Email.Template;
 
 namespace Dewiride.Erp.BuildingBlocks.UnitTests.Email.Template;
 
-// WCAG 2.2 success criterion 1.4.3 asks 4.5:1 of text, and mail programs recolour a message that uses pure black or white.
+// WCAG 2.2 success criterion 1.4.3 asks 4.5:1 of text, whoever chooses the colours it is finally shown in.
 public sealed class EmailPaletteTests
 {
     private const double MinimumContrast = 4.5;
 
-    public static TheoryData<string> Palettes { get; } = new() { "light", "dark" };
+    private static readonly (string Text, string Background)[] Pairs =
+    [
+        (EmailPalette.Text, EmailPalette.Page),
+        (EmailPalette.Muted, EmailPalette.Page),
+        (EmailPalette.Brand, EmailPalette.Page),
+        (EmailPalette.OnBrand, EmailPalette.Brand),
+    ];
 
-    [Theory]
-    [MemberData(nameof(Palettes))]
-    public void Colours_TextOnEveryBackgroundItIsReadOn_IsReadable(string name)
+    [Fact]
+    public void Colours_AsWritten_AreReadable()
     {
-        var palette = Of(name);
+        Assert.All(Pairs, pair => AssertReadable(pair.Text, pair.Background));
+    }
 
-        Assert.All(
-            new (string Text, string Background)[]
-            {
-                (palette.Text, palette.Card),
-                (palette.Muted, palette.Card),
-                (palette.Muted, palette.Page),
-                (palette.Accent, palette.Card),
-                (palette.OnAccent, palette.Accent),
-            },
-            pair => Assert.True(Contrast(pair.Text, pair.Background) >= MinimumContrast, $"{pair.Text} on {pair.Background} is {Contrast(pair.Text, pair.Background):0.00}:1."));
+    [Fact]
+    public void Colours_OutlookOnTheWebInDarkMode_StayReadable()
+    {
+        Assert.All(Pairs, pair => AssertReadable(DarkMode.OnTheWeb(pair.Text, pair.Background)));
+    }
+
+    [Fact]
+    public void Colours_OutlookForMacInDarkMode_StayReadable()
+    {
+        Assert.All(Pairs, pair => AssertReadable(DarkMode.OnTheMac(pair.Text, pair.Background)));
     }
 
     [Theory]
-    [MemberData(nameof(Palettes))]
-    public void Colours_PureBlackOrWhite_AreNotUsed(string name)
+    [InlineData("#1A1D27", "#FEFEFE", "#E2E6F5", "#1F1F1F")]
+    [InlineData("#313543", "#F1F3FE", "#C9CDDF", "#4F515A")]
+    [InlineData("#413DD2", "#DDE2F1", "#B297FF", "#4D515E")]
+    [InlineData("#FEFEFE", "#413DD2", "#FEFEFE", "#3A39CD")]
+    [InlineData("#989FAB", "#121620", "#989FAB", "#4D515D")]
+    public void Colours_OutlookForMacInDarkMode_AreTheOnesItWasSeenToShow(string text, string background, string shownText, string shownBackground)
     {
-        var palette = Of(name);
+        var (foreground, ground) = DarkMode.OnTheMac(text, background);
 
+        Assert.InRange(LabColour.Of(foreground).DistanceTo(LabColour.Of(shownText)), 0, 1);
+        Assert.InRange(LabColour.Of(ground).DistanceTo(LabColour.Of(shownBackground)), 0, 1);
+    }
+
+    [Fact]
+    public void Page_OutlookForMacInDarkMode_IsAsDarkAsItsOwnPane()
+    {
+        Assert.InRange(LabColour.Of(DarkMode.OnTheMac(EmailPalette.Text, EmailPalette.Page).Background).Lightness, 0, 15);
+    }
+
+    [Fact]
+    public void Colours_PureBlackOrWhite_AreNotUsed()
+    {
         Assert.All(
-            [palette.Page, palette.Card, palette.Text, palette.Muted, palette.Line, palette.Accent, palette.OnAccent],
+            [EmailPalette.Page, EmailPalette.Line, EmailPalette.Text, EmailPalette.Muted, EmailPalette.Brand, EmailPalette.OnBrand],
             colour =>
             {
                 Assert.Matches("^#[0-9A-F]{6}$", colour);
@@ -44,21 +66,8 @@ public sealed class EmailPaletteTests
             });
     }
 
-    private static EmailPalette Of(string name) => name == "light" ? EmailPalette.Light : EmailPalette.Dark;
+    private static void AssertReadable((string Text, string Background) shown) => AssertReadable(shown.Text, shown.Background);
 
-    private static double Contrast(string one, string other)
-    {
-        var (first, second) = (Luminance(one), Luminance(other));
-
-        return (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
-    }
-
-    private static double Luminance(string colour) => (0.2126 * Channel(colour, 1)) + (0.7152 * Channel(colour, 3)) + (0.0722 * Channel(colour, 5));
-
-    private static double Channel(string colour, int start)
-    {
-        var value = int.Parse(colour.AsSpan(start, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
-
-        return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);
-    }
+    private static void AssertReadable(string text, string background) =>
+        Assert.True(LabColour.Contrast(text, background) >= MinimumContrast, $"{text} on {background} is {LabColour.Contrast(text, background):0.00}:1.");
 }

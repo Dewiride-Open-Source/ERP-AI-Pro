@@ -31,7 +31,7 @@ public sealed class ApprovalEmailTextsTests
         notice.EnsureWellFormed();
         Assert.Equal(("platform.approvals.step-waiting", $"{step.Id.Value}:{Meera.ObjectId}", "Approval needed: Bill approval (BL-0042 from Acme)"), (notice.Kind, notice.Key, notice.Subject));
         Assert.Equal([new EmailRecipient("Meera Nair", "meera@example.com")], notice.Recipients);
-        Assert.Equal("A request is waiting for your approval", notice.Content.Heading);
+        Assert.Equal(("Approvals", "A request is waiting for your approval"), (notice.Content.Area, notice.Content.Heading));
         Assert.Collection(
             notice.Content.Blocks,
             facts => Assert.Equal(
@@ -111,7 +111,7 @@ public sealed class ApprovalEmailTextsTests
         reminder.EnsureWellFormed();
         Assert.Equal(("platform.approvals.daily-reminder", $"2026-12-30:{Meera.ObjectId}", "2 requests need your decision today"), (reminder.Kind, reminder.Key, reminder.Subject));
         Assert.Equal([new EmailRecipient("Meera Nair", "meera@example.com")], reminder.Recipients);
-        Assert.Equal("2 requests need your decision today", reminder.Content.Heading);
+        Assert.Equal(("Approvals", "2 requests need your decision today"), (reminder.Content.Area, reminder.Content.Heading));
         Assert.Collection(
             reminder.Content.Blocks,
             list => Assert.Equal(

@@ -205,7 +205,6 @@ public sealed class EmailStateTests
 
     [Theory]
     [InlineData(EmailDelivery.None)]
-    [InlineData(EmailDelivery.Folder)]
     [InlineData(EmailDelivery.Microsoft365)]
     public async Task GetDelivery_EachWayToDeliver_SaysWhatAnAdministratorNeedsToKnow(EmailDelivery delivery)
     {
@@ -216,7 +215,6 @@ public sealed class EmailStateTests
         Assert.Equal(delivery, details.Delivery);
         Assert.Equal(delivery == EmailDelivery.None ? null : EmailsDatabase.Sender.Address, details.SenderAddress);
         Assert.Equal(delivery == EmailDelivery.None ? null : EmailsDatabase.Sender.Name, details.SenderName);
-        Assert.Equal(delivery == EmailDelivery.Folder, details.Folder is not null);
     }
 
     private static async Task<EmailDetails> GetAsync(EmailsDatabase emails, EmailMessageId id) => (await emails.LogAsync((log, token) => log.GetAsync(id, token))).Value;

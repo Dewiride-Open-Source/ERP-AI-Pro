@@ -29,7 +29,7 @@ public sealed class SendTestEmailHandlerTests
         Assert.Equal(SendTestEmailHandler.Kind, draft.Kind);
         Assert.Equal([new EmailRecipient("Asha Rao", "asha@example.com")], draft.Recipients);
         Assert.Equal("Test email from Example ERP", draft.Subject);
-        Assert.Equal("This is a test email", draft.Content.Heading);
+        Assert.Equal(("Emails", "This is a test email"), (draft.Content.Area, draft.Content.Heading));
         Assert.Equal([new EmailParagraph("Emails from the ERP reach you.")], draft.Content.Blocks);
         Assert.Empty(draft.Attachments);
     }
@@ -50,7 +50,7 @@ public sealed class SendTestEmailHandlerTests
     public async Task HandleAsync_ErpNotSetUpToSendEmails_SaysSoAndQueuesNothing()
     {
         var emails = new RecordingEmails { IsSetUp = false };
-        var log = new RecordingEmailLog { Delivery = new EmailDeliveryDetails(EmailDelivery.None, null, null, null) };
+        var log = new RecordingEmailLog { Delivery = new EmailDeliveryDetails(EmailDelivery.None, null, null) };
 
         var result = await Handler(emails, log).HandleAsync(new SendTestEmailCommand(), TestContext.Current.CancellationToken);
 

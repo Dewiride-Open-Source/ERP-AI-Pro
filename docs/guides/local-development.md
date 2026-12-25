@@ -117,7 +117,7 @@ The image reference is the one in `infra/compose/compose.override.yaml`, which D
 
 ## Emails
 
-`dotnet run` with the store sends no email: it writes each one as a file into `%LOCALAPPDATA%\ERP-AI-Pro\Emails` (`~/.local/share/ERP-AI-Pro/Emails` on Linux), which Outlook or another mail program opens, once `scripts/azure/email.sh` has set the `local-dev` label so ([email runbook](../operations/runbooks/email.md), section "Local development"). The page `/platform/email` names the folder, lists the emails and sends a test email. Nothing deletes the files. A store-less run and the local containers have no email settings, so they queue no email, and the page says so ([configuration](../configuration.md), section "Email settings by process").
+`dotnet run` with the store sends real emails through Microsoft 365 from the company's shared mailbox, as production does, once `scripts/azure/email.sh` has written the `local-dev` label ([email runbook](../operations/runbooks/email.md), section "Local development"). They reach whoever your `ErpAiPro` database names, so ask for approvals and add people there as you would in the company's ERP. The page `/platform/email` lists the emails and sends a test email to your own address. A store-less run and the local containers have no email settings, so they queue no email, and the page says so ([configuration](../configuration.md), section "Email settings by process").
 
 ## Sign-in
 
