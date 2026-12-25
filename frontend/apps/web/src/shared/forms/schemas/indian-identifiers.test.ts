@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { z } from "zod";
 
-import { gstinSchema, identifierLengths, ifscSchema, panSchema } from "./indian-identifiers.ts";
+import { gstinSchema, identifierLengths, ifscSchema, panSchema, tanSchema } from "./indian-identifiers.ts";
 
 function messages(schema: z.ZodType, value: unknown): string[] {
   const result = schema.safeParse(value);
@@ -66,6 +66,22 @@ test("panSchema_WrongShape_DescribesTheShape", () => {
   assert.deepEqual(messages(panSchema, ""), ["Enter the PAN."]);
 });
 
+test("tanSchema_TypedInLowerCase_IsTheCanonicalTan", () => {
+  assert.equal(tanSchema.parse("mumd12345e"), "MUMD12345E");
+  assert.equal(tanSchema.parse("MUMD 12345 E"), "MUMD12345E");
+});
+
+test("tanSchema_WrongShape_DescribesTheShape", () => {
+  for (const tan of ["MUM123456E", "MUMD1234E", "MUMD123456", "12345MUMDE", "MUMD12345EF"]) {
+    assert.deepEqual(
+      messages(tanSchema, tan),
+      ["Enter a 10-character TAN: four letters, five digits, then a letter."],
+      tan,
+    );
+  }
+  assert.deepEqual(messages(tanSchema, ""), ["Enter the TAN."]);
+});
+
 test("ifscSchema_TypedInLowerCase_IsTheCanonicalIfsc", () => {
   assert.equal(ifscSchema.parse("sbin0001234"), "SBIN0001234");
   assert.equal(ifscSchema.parse("HDFC0ABC123"), "HDFC0ABC123");
@@ -85,5 +101,6 @@ test("ifscSchema_WrongShape_DescribesTheShape", () => {
 test("identifierLengths_EachIdentifier_MatchesItsShape", () => {
   assert.equal(gstinSchema.parse("29AAAAA1303P1ZV").length, identifierLengths.gstin);
   assert.equal(panSchema.parse("ABCDE1234F").length, identifierLengths.pan);
+  assert.equal(tanSchema.parse("MUMD12345E").length, identifierLengths.tan);
   assert.equal(ifscSchema.parse("SBIN0001234").length, identifierLengths.ifsc);
 });

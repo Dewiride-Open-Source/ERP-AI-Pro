@@ -30,6 +30,8 @@
 | Soft-delete query filter | the constant `SoftDeleteFilter.Name` (`Dewiride.Erp.BuildingBlocks.Persistence.Conventions`) | `"SoftDelete"`; `query.IncludeDeleted()` |
 | Money primitives | `Dewiride.Erp.BuildingBlocks.Kernel.Monetary` | `Money`, `Currency`, `Percentage` and their `[JsonConverter]`-attached `MoneyJsonConverter`, `CurrencyJsonConverter`, `PercentageJsonConverter` |
 | Time primitives | `Dewiride.Erp.BuildingBlocks.Kernel.Time` | `FinancialYear`, `FinancialQuarter`, `FinancialPeriod`, `IndianStandardTime`, `FinancialYearJsonConverter` |
+| Tax identifiers | `Dewiride.Erp.BuildingBlocks.Kernel.Taxation`; a static class per number that tidies what was typed and checks its form | `Gstins.TryNormalise`, `Tans.TryNormalise` |
+| Contact details | `Dewiride.Erp.BuildingBlocks.Kernel.Contact` | `EmailAddresses.IsWellFormed`, `PhoneNumbers.TryNormalise` |
 | Actor | `IActorContext`, `ActorIds`, `SystemActorContext` in `Dewiride.Erp.BuildingBlocks.Application.Actors`; `HttpActorContext` in `Dewiride.Erp.BuildingBlocks.Endpoints.Actors` | `ActorIds.System`, `ActorIds.Anonymous` |
 | Error code | `<area>.<kebab-case-problem>` in ProblemDetails `code` | `request.invalid`, `query.invalid-field`, `concurrency.conflict`, `idempotency.key-reused` |
 | Permission | `<domain>.<module>.<feature>.<action>` | `finance.sales.invoices.issue` |

@@ -5,6 +5,7 @@ using Dewiride.Erp.BuildingBlocks.Email.Domain;
 using Dewiride.Erp.BuildingBlocks.Email.Log;
 using Dewiride.Erp.BuildingBlocks.Email.Queueing;
 using Dewiride.Erp.BuildingBlocks.Endpoints.Results;
+using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 using Dewiride.Erp.Testing.Email;
 using Dewiride.Erp.Testing.Graph;
 using Microsoft.AspNetCore.Builder;

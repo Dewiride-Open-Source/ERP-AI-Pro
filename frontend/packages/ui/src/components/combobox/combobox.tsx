@@ -22,6 +22,7 @@ import {
 } from "@dewiride/erp-ui/components/ui/input-group";
 import { Popover, PopoverAnchor, PopoverContent } from "@dewiride/erp-ui/components/ui/popover";
 import { followPointer, type PointerRest } from "@dewiride/erp-ui/lib/pointer/pointer-rest";
+import { cn } from "@dewiride/erp-ui/lib/utils";
 
 import { ComboboxList } from "./combobox-list";
 import {
@@ -280,7 +281,7 @@ export function Combobox({
       }}
     >
       <PopoverAnchor asChild>
-        <InputGroup ref={anchorRef} className={className}>
+        <InputGroup ref={anchorRef} className={cn(readOnly && "bg-muted dark:bg-muted", className)}>
           <InputGroupInput
             {...inputProps}
             ref={inputRef}
@@ -302,33 +303,35 @@ export function Combobox({
             onClick={handleClick}
             onBlur={handleBlur}
           />
-          <InputGroupAddon align="inline-end">
-            {!locked && (value !== null || text !== "") ? (
+          {readOnly ? null : (
+            <InputGroupAddon align="inline-end">
+              {!disabled && (value !== null || text !== "") ? (
+                <InputGroupButton
+                  id={clearButtonId}
+                  {...fieldButtonName(clearButtonId, clearLabel, fieldLabelId, ariaLabel)}
+                  size="icon-xs"
+                  tabIndex={-1}
+                  onMouseDown={keepFocusOnTheInput}
+                  onClick={clear}
+                >
+                  <XIcon aria-hidden="true" />
+                </InputGroupButton>
+              ) : null}
               <InputGroupButton
-                id={clearButtonId}
-                {...fieldButtonName(clearButtonId, clearLabel, fieldLabelId, ariaLabel)}
+                id={toggleButtonId}
+                {...fieldButtonName(toggleButtonId, toggleLabel, fieldLabelId, ariaLabel)}
                 size="icon-xs"
                 tabIndex={-1}
+                aria-expanded={listed}
+                aria-controls={listed ? listboxId : undefined}
+                disabled={disabled}
                 onMouseDown={keepFocusOnTheInput}
-                onClick={clear}
+                onClick={toggle}
               >
-                <XIcon aria-hidden="true" />
+                <ChevronDownIcon aria-hidden="true" />
               </InputGroupButton>
-            ) : null}
-            <InputGroupButton
-              id={toggleButtonId}
-              {...fieldButtonName(toggleButtonId, toggleLabel, fieldLabelId, ariaLabel)}
-              size="icon-xs"
-              tabIndex={-1}
-              aria-expanded={listed}
-              aria-controls={listed ? listboxId : undefined}
-              disabled={locked}
-              onMouseDown={keepFocusOnTheInput}
-              onClick={toggle}
-            >
-              <ChevronDownIcon aria-hidden="true" />
-            </InputGroupButton>
-          </InputGroupAddon>
+            </InputGroupAddon>
+          )}
           <span role="status" className="sr-only">
             {status}
           </span>

@@ -55,6 +55,7 @@ test("recordTypeLabel_EveryChangeKeyTheHistoryRecords_HasAName", () => {
     "Parameter set version",
   );
   assert.equal(recordTypeLabel("compliance.statutory-parameters.parameter-rows"), "Parameter set entry");
+  assert.equal(recordTypeLabel("clients.core.clients"), "Client");
 });
 
 test("recordTypeLabel_AChangeKeyItDoesNotKnow_IsTheKeyItself", () => {
@@ -256,6 +257,11 @@ test("propertyLabel_ACamelCasePath_ReadsAsWords", () => {
   assert.equal(propertyLabel("fileURL"), "File url");
   assert.equal(propertyLabel("addressLine2"), "Address line 2");
   assert.equal(propertyLabel("status"), "Status");
+});
+
+test("propertyLabel_AnAbbreviation_KeepsItsCapitals", () => {
+  assert.equal(propertyLabel("gstin"), "GSTIN");
+  assert.equal(propertyLabel("tan"), "TAN");
 });
 
 test("propertyLabel_AReference_DropsTheIdOfItsName", () => {

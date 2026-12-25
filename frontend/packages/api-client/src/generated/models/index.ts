@@ -431,6 +431,82 @@ export interface ChangeApprovalKindSettingRequest extends AdditionalDataHolder, 
      */
     workingDaysToDecide?: number | null;
 }
+export interface ChangeClientRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * First line of the address its invoices print.
+     */
+    addressLine1?: string | null;
+    /**
+     * Second line of that address.
+     */
+    addressLine2?: string | null;
+    /**
+     * City of that address.
+     */
+    city?: string | null;
+    /**
+     * ISO 3166-1 code of the country of a client outside India, such as US; India when absent for the other kinds.
+     */
+    countryCode?: string | null;
+    /**
+     * ISO 4217 code of the currency the invoices of a client outside India are in, such as USD; rupees when absent for the other kinds.
+     */
+    currency?: string | null;
+    /**
+     * GSTIN of a registered client or one in a Special Economic Zone, unique among the clients; absent for the other kinds.
+     */
+    gstin?: string | null;
+    /**
+     * Email address the client takes invoices at.
+     */
+    invoiceEmail?: string | null;
+    /**
+     * Kind of client: registered for a business in India with a GSTIN, unregistered for a client in India without one, specialEconomicZone for a unit or developer of a Special Economic Zone, overseas for a client outside India.
+     */
+    kind?: ClientKind | null;
+    /**
+     * Legal name of the client, as its invoices print it.
+     */
+    legalName?: string | null;
+    /**
+     * Days after the date of an invoice its payment is due.
+     */
+    paymentDays?: number | null;
+    /**
+     * Phone number: an international number starting with + and its country code, or an Indian number of ten digits with its area code.
+     */
+    phoneNumber?: string | null;
+    /**
+     * PIN code of a client in India, six digits, or the postal code of one outside India, which may be absent.
+     */
+    postalCode?: string | null;
+    /**
+     * GST code of the State or Union Territory of a client in India, two digits; a client with a GSTIN takes the State of its first two digits when it is absent. Absent for a client outside India.
+     */
+    stateCode?: string | null;
+    /**
+     * TAN of a client in India, which deducts tax from what it pays.
+     */
+    tan?: string | null;
+    /**
+     * Name the client trades under, when it is another one.
+     */
+    tradeName?: string | null;
+    /**
+     * Version of the client the change was made from, as the API last returned it.
+     */
+    version?: string | null;
+}
+export interface ChangeClientStatusRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * Status the client takes: active, or inactive for one the company does no more work for.
+     */
+    status?: ClientStatus | null;
+    /**
+     * Version of the client the change was made from, as the API last returned it.
+     */
+    version?: string | null;
+}
 export interface ChangedValueResponse extends AdditionalDataHolder, Parsable {
     /**
      * The after property
@@ -555,6 +631,90 @@ export interface ChooseOwnThemeRequest extends AdditionalDataHolder, Parsable {
      */
     theme?: ThemePreference | null;
 }
+export type ClientKind = (typeof ClientKindObject)[keyof typeof ClientKindObject];
+export interface ClientResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The addressLine1 property
+     */
+    addressLine1?: string | null;
+    /**
+     * The addressLine2 property
+     */
+    addressLine2?: string | null;
+    /**
+     * The city property
+     */
+    city?: string | null;
+    /**
+     * The countryCode property
+     */
+    countryCode?: string | null;
+    /**
+     * The countryName property
+     */
+    countryName?: string | null;
+    /**
+     * The currency property
+     */
+    currency?: string | null;
+    /**
+     * The gstin property
+     */
+    gstin?: string | null;
+    /**
+     * The id property
+     */
+    id?: Guid | null;
+    /**
+     * The invoiceEmail property
+     */
+    invoiceEmail?: string | null;
+    /**
+     * The kind property
+     */
+    kind?: ClientKind | null;
+    /**
+     * The legalName property
+     */
+    legalName?: string | null;
+    /**
+     * The paymentDays property
+     */
+    paymentDays?: number | null;
+    /**
+     * The phoneNumber property
+     */
+    phoneNumber?: string | null;
+    /**
+     * The postalCode property
+     */
+    postalCode?: string | null;
+    /**
+     * The stateCode property
+     */
+    stateCode?: string | null;
+    /**
+     * The stateName property
+     */
+    stateName?: string | null;
+    /**
+     * The status property
+     */
+    status?: ClientStatus | null;
+    /**
+     * The tan property
+     */
+    tan?: string | null;
+    /**
+     * The tradeName property
+     */
+    tradeName?: string | null;
+    /**
+     * The version property
+     */
+    version?: string | null;
+}
+export type ClientStatus = (typeof ClientStatusObject)[keyof typeof ClientStatusObject];
 export interface CorrectExchangeRateRequest extends AdditionalDataHolder, Parsable {
     /**
      * Rupees for the unit of the currency, more than 0 and at most 1,000,000, with at most four decimal places.
@@ -700,6 +860,24 @@ export function createChangeApprovalKindSettingRequestFromDiscriminatorValue(par
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ChangeClientRequest}
+ */
+// @ts-ignore
+export function createChangeClientRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoChangeClientRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ChangeClientStatusRequest}
+ */
+// @ts-ignore
+export function createChangeClientStatusRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoChangeClientStatusRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ChangedValueResponse}
  */
 // @ts-ignore
@@ -742,6 +920,77 @@ export function createChangeRecordResponseFromDiscriminatorValue(parseNode: Pars
 export function createChooseOwnThemeRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoChooseOwnThemeRequest;
 }
+export interface CreateClientRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * First line of the address its invoices print.
+     */
+    addressLine1?: string | null;
+    /**
+     * Second line of that address.
+     */
+    addressLine2?: string | null;
+    /**
+     * City of that address.
+     */
+    city?: string | null;
+    /**
+     * ISO 3166-1 code of the country of a client outside India, such as US; India when absent for the other kinds.
+     */
+    countryCode?: string | null;
+    /**
+     * ISO 4217 code of the currency the invoices of a client outside India are in, such as USD; rupees when absent for the other kinds.
+     */
+    currency?: string | null;
+    /**
+     * GSTIN of a registered client or one in a Special Economic Zone, unique among the clients; absent for the other kinds.
+     */
+    gstin?: string | null;
+    /**
+     * Email address the client takes invoices at.
+     */
+    invoiceEmail?: string | null;
+    /**
+     * Kind of client: registered for a business in India with a GSTIN, unregistered for a client in India without one, specialEconomicZone for a unit or developer of a Special Economic Zone, overseas for a client outside India.
+     */
+    kind?: ClientKind | null;
+    /**
+     * Legal name of the client, as its invoices print it.
+     */
+    legalName?: string | null;
+    /**
+     * Days after the date of an invoice its payment is due.
+     */
+    paymentDays?: number | null;
+    /**
+     * Phone number: an international number starting with + and its country code, or an Indian number of ten digits with its area code.
+     */
+    phoneNumber?: string | null;
+    /**
+     * PIN code of a client in India, six digits, or the postal code of one outside India, which may be absent.
+     */
+    postalCode?: string | null;
+    /**
+     * GST code of the State or Union Territory of a client in India, two digits; a client with a GSTIN takes the State of its first two digits when it is absent. Absent for a client outside India.
+     */
+    stateCode?: string | null;
+    /**
+     * TAN of a client in India, which deducts tax from what it pays.
+     */
+    tan?: string | null;
+    /**
+     * Name the client trades under, when it is another one.
+     */
+    tradeName?: string | null;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ClientResponse}
+ */
+// @ts-ignore
+export function createClientResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoClientResponse;
+}
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
@@ -768,6 +1017,15 @@ export function createCountriesResponseFromDiscriminatorValue(parseNode: ParseNo
 // @ts-ignore
 export function createCountryResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoCountryResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {CreateClientRequest}
+ */
+// @ts-ignore
+export function createCreateClientRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoCreateClientRequest;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -1198,6 +1456,15 @@ export function createPagedResponseOfAttachmentResponseFromDiscriminatorValue(pa
 // @ts-ignore
 export function createPagedResponseOfChangeRecordResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoPagedResponseOfChangeRecordResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {PagedResponseOfClientResponse}
+ */
+// @ts-ignore
+export function createPagedResponseOfClientResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPagedResponseOfClientResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -1863,6 +2130,44 @@ export function deserializeIntoChangeApprovalKindSettingRequest(changeApprovalKi
 }
 /**
  * The deserialization information for the current model
+ * @param ChangeClientRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoChangeClientRequest(changeClientRequest: Partial<ChangeClientRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "addressLine1": n => { changeClientRequest.addressLine1 = n.getStringValue(); },
+        "addressLine2": n => { changeClientRequest.addressLine2 = n.getStringValue(); },
+        "city": n => { changeClientRequest.city = n.getStringValue(); },
+        "countryCode": n => { changeClientRequest.countryCode = n.getStringValue(); },
+        "currency": n => { changeClientRequest.currency = n.getStringValue(); },
+        "gstin": n => { changeClientRequest.gstin = n.getStringValue(); },
+        "invoiceEmail": n => { changeClientRequest.invoiceEmail = n.getStringValue(); },
+        "kind": n => { changeClientRequest.kind = n.getEnumValue<ClientKind>(ClientKindObject); },
+        "legalName": n => { changeClientRequest.legalName = n.getStringValue(); },
+        "paymentDays": n => { changeClientRequest.paymentDays = n.getNumberValue(); },
+        "phoneNumber": n => { changeClientRequest.phoneNumber = n.getStringValue(); },
+        "postalCode": n => { changeClientRequest.postalCode = n.getStringValue(); },
+        "stateCode": n => { changeClientRequest.stateCode = n.getStringValue(); },
+        "tan": n => { changeClientRequest.tan = n.getStringValue(); },
+        "tradeName": n => { changeClientRequest.tradeName = n.getStringValue(); },
+        "version": n => { changeClientRequest.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param ChangeClientStatusRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoChangeClientStatusRequest(changeClientStatusRequest: Partial<ChangeClientStatusRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "status": n => { changeClientStatusRequest.status = n.getEnumValue<ClientStatus>(ClientStatusObject); },
+        "version": n => { changeClientStatusRequest.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ChangedValueResponse The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -1941,6 +2246,36 @@ export function deserializeIntoChooseOwnThemeRequest(chooseOwnThemeRequest: Part
 }
 /**
  * The deserialization information for the current model
+ * @param ClientResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoClientResponse(clientResponse: Partial<ClientResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "addressLine1": n => { clientResponse.addressLine1 = n.getStringValue(); },
+        "addressLine2": n => { clientResponse.addressLine2 = n.getStringValue(); },
+        "city": n => { clientResponse.city = n.getStringValue(); },
+        "countryCode": n => { clientResponse.countryCode = n.getStringValue(); },
+        "countryName": n => { clientResponse.countryName = n.getStringValue(); },
+        "currency": n => { clientResponse.currency = n.getStringValue(); },
+        "gstin": n => { clientResponse.gstin = n.getStringValue(); },
+        "id": n => { clientResponse.id = n.getGuidValue(); },
+        "invoiceEmail": n => { clientResponse.invoiceEmail = n.getStringValue(); },
+        "kind": n => { clientResponse.kind = n.getEnumValue<ClientKind>(ClientKindObject); },
+        "legalName": n => { clientResponse.legalName = n.getStringValue(); },
+        "paymentDays": n => { clientResponse.paymentDays = n.getNumberValue(); },
+        "phoneNumber": n => { clientResponse.phoneNumber = n.getStringValue(); },
+        "postalCode": n => { clientResponse.postalCode = n.getStringValue(); },
+        "stateCode": n => { clientResponse.stateCode = n.getStringValue(); },
+        "stateName": n => { clientResponse.stateName = n.getStringValue(); },
+        "status": n => { clientResponse.status = n.getEnumValue<ClientStatus>(ClientStatusObject); },
+        "tan": n => { clientResponse.tan = n.getStringValue(); },
+        "tradeName": n => { clientResponse.tradeName = n.getStringValue(); },
+        "version": n => { clientResponse.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param CorrectExchangeRateRequest The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -1974,6 +2309,31 @@ export function deserializeIntoCountryResponse(countryResponse: Partial<CountryR
     return {
         "code": n => { countryResponse.code = n.getStringValue(); },
         "name": n => { countryResponse.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param CreateClientRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoCreateClientRequest(createClientRequest: Partial<CreateClientRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "addressLine1": n => { createClientRequest.addressLine1 = n.getStringValue(); },
+        "addressLine2": n => { createClientRequest.addressLine2 = n.getStringValue(); },
+        "city": n => { createClientRequest.city = n.getStringValue(); },
+        "countryCode": n => { createClientRequest.countryCode = n.getStringValue(); },
+        "currency": n => { createClientRequest.currency = n.getStringValue(); },
+        "gstin": n => { createClientRequest.gstin = n.getStringValue(); },
+        "invoiceEmail": n => { createClientRequest.invoiceEmail = n.getStringValue(); },
+        "kind": n => { createClientRequest.kind = n.getEnumValue<ClientKind>(ClientKindObject); },
+        "legalName": n => { createClientRequest.legalName = n.getStringValue(); },
+        "paymentDays": n => { createClientRequest.paymentDays = n.getNumberValue(); },
+        "phoneNumber": n => { createClientRequest.phoneNumber = n.getStringValue(); },
+        "postalCode": n => { createClientRequest.postalCode = n.getStringValue(); },
+        "stateCode": n => { createClientRequest.stateCode = n.getStringValue(); },
+        "tan": n => { createClientRequest.tan = n.getStringValue(); },
+        "tradeName": n => { createClientRequest.tradeName = n.getStringValue(); },
     }
 }
 /**
@@ -2634,6 +2994,21 @@ export function deserializeIntoPagedResponseOfChangeRecordResponse(pagedResponse
         "pageSize": n => { pagedResponseOfChangeRecordResponse.pageSize = n.getNumberValue(); },
         "totalCount": n => { pagedResponseOfChangeRecordResponse.totalCount = n.getNumberValue(); },
         "totalPages": n => { pagedResponseOfChangeRecordResponse.totalPages = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param PagedResponseOfClientResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPagedResponseOfClientResponse(pagedResponseOfClientResponse: Partial<PagedResponseOfClientResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "items": n => { pagedResponseOfClientResponse.items = n.getCollectionOfObjectValues<ClientResponse>(createClientResponseFromDiscriminatorValue); },
+        "page": n => { pagedResponseOfClientResponse.page = n.getNumberValue(); },
+        "pageSize": n => { pagedResponseOfClientResponse.pageSize = n.getNumberValue(); },
+        "totalCount": n => { pagedResponseOfClientResponse.totalCount = n.getNumberValue(); },
+        "totalPages": n => { pagedResponseOfClientResponse.totalPages = n.getNumberValue(); },
     }
 }
 /**
@@ -4054,6 +4429,28 @@ export interface PagedResponseOfChangeRecordResponse extends AdditionalDataHolde
      */
     totalPages?: number | null;
 }
+export interface PagedResponseOfClientResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The items property
+     */
+    items?: ClientResponse[] | null;
+    /**
+     * The page property
+     */
+    page?: number | null;
+    /**
+     * The pageSize property
+     */
+    pageSize?: number | null;
+    /**
+     * The totalCount property
+     */
+    totalCount?: number | null;
+    /**
+     * The totalPages property
+     */
+    totalPages?: number | null;
+}
 export interface PagedResponseOfDepartmentResponse extends AdditionalDataHolder, Parsable {
     /**
      * The items property
@@ -4991,6 +5388,46 @@ export function serializeChangeApprovalKindSettingRequest(writer: SerializationW
 }
 /**
  * Serializes information the current object
+ * @param ChangeClientRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeChangeClientRequest(writer: SerializationWriter, changeClientRequest: Partial<ChangeClientRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!changeClientRequest || isSerializingDerivedType) { return; }
+    writer.writeStringValue("addressLine1", changeClientRequest.addressLine1);
+    writer.writeStringValue("addressLine2", changeClientRequest.addressLine2);
+    writer.writeStringValue("city", changeClientRequest.city);
+    writer.writeStringValue("countryCode", changeClientRequest.countryCode);
+    writer.writeStringValue("currency", changeClientRequest.currency);
+    writer.writeStringValue("gstin", changeClientRequest.gstin);
+    writer.writeStringValue("invoiceEmail", changeClientRequest.invoiceEmail);
+    writer.writeEnumValue<ClientKind>("kind", changeClientRequest.kind);
+    writer.writeStringValue("legalName", changeClientRequest.legalName);
+    writer.writeNumberValue("paymentDays", changeClientRequest.paymentDays);
+    writer.writeStringValue("phoneNumber", changeClientRequest.phoneNumber);
+    writer.writeStringValue("postalCode", changeClientRequest.postalCode);
+    writer.writeStringValue("stateCode", changeClientRequest.stateCode);
+    writer.writeStringValue("tan", changeClientRequest.tan);
+    writer.writeStringValue("tradeName", changeClientRequest.tradeName);
+    writer.writeStringValue("version", changeClientRequest.version);
+    writer.writeAdditionalData(changeClientRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ChangeClientStatusRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeChangeClientStatusRequest(writer: SerializationWriter, changeClientStatusRequest: Partial<ChangeClientStatusRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!changeClientStatusRequest || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<ClientStatus>("status", changeClientStatusRequest.status);
+    writer.writeStringValue("version", changeClientStatusRequest.version);
+    writer.writeAdditionalData(changeClientStatusRequest.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ChangedValueResponse The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -5074,6 +5511,37 @@ export function serializeChooseOwnThemeRequest(writer: SerializationWriter, choo
 }
 /**
  * Serializes information the current object
+ * @param ClientResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeClientResponse(writer: SerializationWriter, clientResponse: Partial<ClientResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!clientResponse || isSerializingDerivedType) { return; }
+    writer.writeStringValue("addressLine1", clientResponse.addressLine1);
+    writer.writeStringValue("addressLine2", clientResponse.addressLine2);
+    writer.writeStringValue("city", clientResponse.city);
+    writer.writeStringValue("countryCode", clientResponse.countryCode);
+    writer.writeStringValue("countryName", clientResponse.countryName);
+    writer.writeStringValue("currency", clientResponse.currency);
+    writer.writeStringValue("gstin", clientResponse.gstin);
+    writer.writeGuidValue("id", clientResponse.id);
+    writer.writeStringValue("invoiceEmail", clientResponse.invoiceEmail);
+    writer.writeEnumValue<ClientKind>("kind", clientResponse.kind);
+    writer.writeStringValue("legalName", clientResponse.legalName);
+    writer.writeNumberValue("paymentDays", clientResponse.paymentDays);
+    writer.writeStringValue("phoneNumber", clientResponse.phoneNumber);
+    writer.writeStringValue("postalCode", clientResponse.postalCode);
+    writer.writeStringValue("stateCode", clientResponse.stateCode);
+    writer.writeStringValue("stateName", clientResponse.stateName);
+    writer.writeEnumValue<ClientStatus>("status", clientResponse.status);
+    writer.writeStringValue("tan", clientResponse.tan);
+    writer.writeStringValue("tradeName", clientResponse.tradeName);
+    writer.writeStringValue("version", clientResponse.version);
+    writer.writeAdditionalData(clientResponse.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param CorrectExchangeRateRequest The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -5111,6 +5579,32 @@ export function serializeCountryResponse(writer: SerializationWriter, countryRes
     writer.writeStringValue("code", countryResponse.code);
     writer.writeStringValue("name", countryResponse.name);
     writer.writeAdditionalData(countryResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param CreateClientRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeCreateClientRequest(writer: SerializationWriter, createClientRequest: Partial<CreateClientRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!createClientRequest || isSerializingDerivedType) { return; }
+    writer.writeStringValue("addressLine1", createClientRequest.addressLine1);
+    writer.writeStringValue("addressLine2", createClientRequest.addressLine2);
+    writer.writeStringValue("city", createClientRequest.city);
+    writer.writeStringValue("countryCode", createClientRequest.countryCode);
+    writer.writeStringValue("currency", createClientRequest.currency);
+    writer.writeStringValue("gstin", createClientRequest.gstin);
+    writer.writeStringValue("invoiceEmail", createClientRequest.invoiceEmail);
+    writer.writeEnumValue<ClientKind>("kind", createClientRequest.kind);
+    writer.writeStringValue("legalName", createClientRequest.legalName);
+    writer.writeNumberValue("paymentDays", createClientRequest.paymentDays);
+    writer.writeStringValue("phoneNumber", createClientRequest.phoneNumber);
+    writer.writeStringValue("postalCode", createClientRequest.postalCode);
+    writer.writeStringValue("stateCode", createClientRequest.stateCode);
+    writer.writeStringValue("tan", createClientRequest.tan);
+    writer.writeStringValue("tradeName", createClientRequest.tradeName);
+    writer.writeAdditionalData(createClientRequest.additionalData);
 }
 /**
  * Serializes information the current object
@@ -5819,6 +6313,22 @@ export function serializePagedResponseOfChangeRecordResponse(writer: Serializati
     writer.writeNumberValue("totalCount", pagedResponseOfChangeRecordResponse.totalCount);
     writer.writeNumberValue("totalPages", pagedResponseOfChangeRecordResponse.totalPages);
     writer.writeAdditionalData(pagedResponseOfChangeRecordResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param PagedResponseOfClientResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePagedResponseOfClientResponse(writer: SerializationWriter, pagedResponseOfClientResponse: Partial<PagedResponseOfClientResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!pagedResponseOfClientResponse || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<ClientResponse>("items", pagedResponseOfClientResponse.items, serializeClientResponse);
+    writer.writeNumberValue("page", pagedResponseOfClientResponse.page);
+    writer.writeNumberValue("pageSize", pagedResponseOfClientResponse.pageSize);
+    writer.writeNumberValue("totalCount", pagedResponseOfClientResponse.totalCount);
+    writer.writeNumberValue("totalPages", pagedResponseOfClientResponse.totalPages);
+    writer.writeAdditionalData(pagedResponseOfClientResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -6707,6 +7217,16 @@ export const ChangeValueKindObject = {
     Id: "id",
     Binary: "binary",
 } as const;
+export const ClientKindObject = {
+    Registered: "registered",
+    Unregistered: "unregistered",
+    SpecialEconomicZone: "specialEconomicZone",
+    Overseas: "overseas",
+} as const;
+export const ClientStatusObject = {
+    Active: "active",
+    Inactive: "inactive",
+} as const;
 export const EmailDeliveryObject = {
     None: "none",
     Microsoft365: "microsoft365",
@@ -6785,6 +7305,9 @@ export const ParameterSetBasisObject = {
     Interpretation: "interpretation",
 } as const;
 export const PermissionObject = {
+    ClientsCoreClientsChange: "clients.core.clients.change",
+    ClientsCoreClientsCreate: "clients.core.clients.create",
+    ClientsCoreClientsRead: "clients.core.clients.read",
     ComplianceStatutoryParametersParameterSetsRead: "compliance.statutory-parameters.parameter-sets.read",
     IdentityUsersDepartmentsCreate: "identity.users.departments.create",
     IdentityUsersDepartmentsDelete: "identity.users.departments.delete",

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../../Module/Dewiride.Erp.Modules.Clients.Core/Dewiride.Erp.Modules.Clients.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,3 +1,4 @@
+import { clientsNavigation } from "@/features/clients/core";
 import { parameterSetsNavigation } from "@/features/compliance/statutory-parameters";
 import {
   departmentsNavigation,
@@ -30,4 +31,5 @@ export const navigation: readonly NavigationEntry[] = [
   departmentsNavigation,
   designationsNavigation,
   parameterSetsNavigation,
+  clientsNavigation,
 ];

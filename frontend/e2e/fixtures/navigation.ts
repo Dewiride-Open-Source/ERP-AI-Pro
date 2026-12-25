@@ -121,6 +121,13 @@ export const registeredNavigation: readonly RegisteredNavigation[] = [
       "See the government rates, codes and due dates the ERP uses, with the date each applies from and what changed.",
     employees: false,
   },
+  {
+    area: "Clients",
+    title: "Clients",
+    href: "/clients/core/clients",
+    description: "Record the company's clients with their GST numbers, addresses and payment terms.",
+    employees: false,
+  },
 ];
 
 export const employeeNavigation: readonly RegisteredNavigation[] = registeredNavigation.filter(

@@ -69,7 +69,8 @@ internal static class ExchangeRateEndpoints
         routes.MapDelete("/{id:guid}", RemoveAsync)
             .WithName("Platform.ReferenceData.RemoveExchangeRate")
             .WithSummary("Removes an exchange rate recorded by mistake; its currency and day can then be recorded again.")
-            .RequirePermission(ReferenceDataPermissions.CorrectExchangeRates);
+            .RequirePermission(ReferenceDataPermissions.CorrectExchangeRates)
+            .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
     private static ExchangeRateResponse ToResponse(ExchangeRateDetails details) =>

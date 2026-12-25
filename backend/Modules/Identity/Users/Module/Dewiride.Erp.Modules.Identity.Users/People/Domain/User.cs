@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using Dewiride.Erp.BuildingBlocks.Kernel.Access;
+using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 
@@ -21,10 +22,7 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
 
     public const int EmployeeCodeMaxLength = 32;
 
-    // ITU-T Recommendation E.164 allows at most 15 digits after the plus sign.
-    public const int PhoneNumberMaxLength = 16;
-
-    private const string IndianCountryCode = "91";
+    public const int PhoneNumberMaxLength = PhoneNumbers.MaxLength;
 
     private List<ErpRole> _roles = [];
 
@@ -138,7 +136,7 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
         }
 
         string? phone = null;
-        if (Blank(phoneNumber) is { } number && !TryNormalisePhoneNumber(number, out phone))
+        if (Blank(phoneNumber) is { } number && !PhoneNumbers.TryNormalise(number, landlines: false, out phone))
         {
             return UserErrors.PhoneNumberInvalid;
         }
@@ -215,43 +213,6 @@ internal sealed class User : AggregateRoot<UserId>, IAuditable, ISoftDeletable, 
         code.Length <= EmployeeCodeMaxLength
         && char.IsAsciiLetterOrDigit(code[0])
         && code.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '/' or '_');
-
-    // A number written without its country code is read as an Indian mobile number: ten digits starting with 6, 7, 8 or 9,
-    // with or without a leading 0, as the national numbering plan of India writes them.
-    private static bool TryNormalisePhoneNumber(string value, out string? normalised)
-    {
-        normalised = null;
-        var international = value.StartsWith('+');
-        var digits = new string([.. value.Where(char.IsAsciiDigit)]);
-        if (value.Any(c => !char.IsAsciiDigit(c) && c is not (' ' or '-' or '(' or ')') && !(c == '+' && international)) || value.Count(c => c == '+') > 1)
-        {
-            return false;
-        }
-
-        if (!international)
-        {
-            if (digits.Length == 11 && digits[0] == '0')
-            {
-                digits = digits[1..];
-            }
-
-            if (digits.Length != 10 || digits[0] is < '6' or > '9')
-            {
-                return false;
-            }
-
-            digits = IndianCountryCode + digits;
-        }
-
-        if (digits.Length is < 8 or > PhoneNumberMaxLength - 1 || digits[0] == '0')
-        {
-            return false;
-        }
-
-        normalised = "+" + digits;
-
-        return true;
-    }
 
     private Result Name(string displayName, string workEmail)
     {

@@ -45,6 +45,7 @@ const recordTypes = new Map<string, RecordType>([
   ["compliance.statutory-parameters.parameter-sets", { label: "Parameter set", noun: "parameter set" }],
   ["compliance.statutory-parameters.parameter-versions", { label: "Parameter set version", noun: "version" }],
   ["compliance.statutory-parameters.parameter-rows", { label: "Parameter set entry", noun: "entry" }],
+  ["clients.core.clients", { label: "Client", noun: "client" }],
 ]);
 
 const operationLabels: Readonly<Record<ChangeOperation, string>> = {
@@ -60,6 +61,11 @@ const operationVerbs: Readonly<Record<ChangeOperation, string>> = {
   deleted: "deleted",
   restored: "restored",
 };
+
+const abbreviations: ReadonlyMap<string, string> = new Map([
+  ["gstin", "GSTIN"],
+  ["tan", "TAN"],
+]);
 
 const wordPattern = /[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g;
 
@@ -183,7 +189,9 @@ export function propertyLabel(property: string, reference?: string | null): stri
     .flatMap((segment) => segment.match(wordPattern) ?? [])
     .map((word) => word.toLowerCase());
   if (nonEmpty(reference) !== undefined && words.length > 1 && words.at(-1) === "id") words.pop();
-  return words.length === 0 ? property : sentenceCase(words.join(" "));
+  return words.length === 0
+    ? property
+    : sentenceCase(words.map((word) => abbreviations.get(word) ?? word).join(" "));
 }
 
 // Each value is read by the kind the API recorded for its field, never by its look: "true" is Yes only in a yes-or-no field.

@@ -4,6 +4,7 @@ using Dewiride.Erp.BuildingBlocks.Email.Domain;
 using Dewiride.Erp.BuildingBlocks.Email.Persistence;
 using Dewiride.Erp.BuildingBlocks.Email.Sending;
 using Dewiride.Erp.BuildingBlocks.Email.Template;
+using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.UnitOfWork;

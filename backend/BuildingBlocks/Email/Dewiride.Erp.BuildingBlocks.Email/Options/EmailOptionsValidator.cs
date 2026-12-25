@@ -1,4 +1,4 @@
-using Dewiride.Erp.BuildingBlocks.Email.Domain;
+using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 using Microsoft.Extensions.Options;
 
 namespace Dewiride.Erp.BuildingBlocks.Email.Options;

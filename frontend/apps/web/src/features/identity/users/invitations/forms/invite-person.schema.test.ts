@@ -3,11 +3,11 @@ import { test } from "node:test";
 
 import { ApiError } from "@/shared/api/problem-details";
 import { problemToFormState } from "@/shared/forms/errors/problem-to-form-state";
+import { mobileNumberMalformed } from "@/shared/forms/schemas/contact-details";
 
 import {
   employeeCodeMalformed,
   employeeCodeMaxLength,
-  phoneNumberMalformed,
 } from "../../registration/forms/register-person.schema.ts";
 
 import {
@@ -80,7 +80,7 @@ const refusals: readonly {
     expected: `employeeCode: Use ${employeeCodeMaxLength} characters or fewer.`,
   },
   { change: { employeeCode: "-0042" }, expected: `employeeCode: ${employeeCodeMalformed}` },
-  { change: { phoneNumber: "12345" }, expected: `phoneNumber: ${phoneNumberMalformed}` },
+  { change: { phoneNumber: "12345" }, expected: `phoneNumber: ${mobileNumberMalformed}` },
   {
     change: { dateOfJoining: "31-02-2026" },
     expected: "dateOfJoining: Enter a real date as day-month-year, for example 31-03-2026.",

@@ -4,6 +4,8 @@
 // @ts-ignore
 import { AuthRequestBuilderNavigationMetadata, type AuthRequestBuilder } from './auth/index.js';
 // @ts-ignore
+import { ClientsRequestBuilderNavigationMetadata, type ClientsRequestBuilder } from './clients/index.js';
+// @ts-ignore
 import { ComplianceRequestBuilderNavigationMetadata, type ComplianceRequestBuilder } from './compliance/index.js';
 // @ts-ignore
 import { IdentityRequestBuilderNavigationMetadata, type IdentityRequestBuilder } from './identity/index.js';
@@ -20,6 +22,10 @@ export interface ApiRequestBuilder extends BaseRequestBuilder<ApiRequestBuilder>
      * The auth property
      */
     get auth(): AuthRequestBuilder;
+    /**
+     * The clients property
+     */
+    get clients(): ClientsRequestBuilder;
     /**
      * The compliance property
      */
@@ -43,6 +49,9 @@ export const ApiRequestBuilderUriTemplate = "{+baseurl}/api";
 export const ApiRequestBuilderNavigationMetadata: Record<Exclude<keyof ApiRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
     auth: {
         navigationMetadata: AuthRequestBuilderNavigationMetadata,
+    },
+    clients: {
+        navigationMetadata: ClientsRequestBuilderNavigationMetadata,
     },
     compliance: {
         navigationMetadata: ComplianceRequestBuilderNavigationMetadata,

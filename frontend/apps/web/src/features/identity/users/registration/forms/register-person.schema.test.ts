@@ -3,15 +3,13 @@ import { test } from "node:test";
 
 import { ApiError } from "@/shared/api/problem-details";
 import { problemToFormState } from "@/shared/forms/errors/problem-to-form-state";
+import { mobileNumberMalformed, phoneNumberMaxLength } from "@/shared/forms/schemas/contact-details";
 
 import {
   defaultRegisterPersonValues,
   displayNameMaxLength,
   employeeCodeMalformed,
   employeeCodeMaxLength,
-  isPhoneNumber,
-  phoneNumberMalformed,
-  phoneNumberMaxLength,
   recordVersionSchema,
   registerPersonProblemMessages,
   registerPersonSchema,
@@ -85,7 +83,7 @@ const refusals: readonly {
   },
   { change: { employeeCode: "-0042" }, expected: `employeeCode: ${employeeCodeMalformed}` },
   { change: { employeeCode: "DW 0042" }, expected: `employeeCode: ${employeeCodeMalformed}` },
-  { change: { phoneNumber: "12345" }, expected: `phoneNumber: ${phoneNumberMalformed}` },
+  { change: { phoneNumber: "12345" }, expected: `phoneNumber: ${mobileNumberMalformed}` },
   {
     change: { phoneNumber: "9".repeat(phoneNumberMaxLength + 1) },
     expected: `phoneNumber: Use ${phoneNumberMaxLength} characters or fewer.`,
@@ -100,40 +98,6 @@ const refusals: readonly {
 test("registerPersonSchema_OneFieldRefused_ReportsOnlyThatField", () => {
   for (const { change, expected } of refusals) {
     assert.deepEqual(reported({ ...complete, ...change }), [expected], JSON.stringify(change));
-  }
-});
-
-test("isPhoneNumber_NumbersTheApiAccepts_AreAccepted", () => {
-  for (const number of [
-    "9876543210",
-    "09876543210",
-    "98765 43210",
-    "(98765) 43-210",
-    "+91 98765 43210",
-    "+44 20 7946 0958",
-    "+1 (415) 555-0100",
-    "+12345678",
-    "+123456789012345",
-  ]) {
-    assert.equal(isPhoneNumber(number), true, number);
-  }
-});
-
-test("isPhoneNumber_NumbersTheApiRefuses_AreRefused", () => {
-  for (const number of [
-    "5876543210",
-    "987654321",
-    "98765432101",
-    "9876543210 ext 2",
-    "98765+43210",
-    "++919876543210",
-    "+91+9876543210",
-    "+1234567",
-    "+1234567890123456",
-    "+0123456789",
-    "",
-  ]) {
-    assert.equal(isPhoneNumber(number), false, number);
   }
 });
 

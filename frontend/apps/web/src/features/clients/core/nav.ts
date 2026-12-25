@@ -1,0 +1,14 @@
+import { HandshakeIcon } from "lucide-react";
+
+import { clientsArea } from "../_shared/clients-area";
+
+export const clientsNavigation = {
+  id: "clients-core-clients",
+  title: "Clients",
+  description: "Record the company's clients with their GST numbers, addresses and payment terms.",
+  basePath: "/clients/core/clients",
+  featureFlag: "Erp.Modules.Clients.Core",
+  permission: "clients.core.clients.read",
+  area: clientsArea,
+  icon: HandshakeIcon,
+} as const;

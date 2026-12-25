@@ -1,6 +1,6 @@
-using Dewiride.Erp.BuildingBlocks.Email.Domain;
+using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 
-namespace Dewiride.Erp.BuildingBlocks.UnitTests.Email.Domain;
+namespace Dewiride.Erp.BuildingBlocks.UnitTests.Kernel.Contact;
 
 public sealed class EmailAddressesTests
 {
@@ -41,8 +41,8 @@ public sealed class EmailAddressesTests
     }
 
     [Theory]
-    [InlineData(EmailRecipient.AddressMaxLength, true)]
-    [InlineData(EmailRecipient.AddressMaxLength + 1, false)]
+    [InlineData(EmailAddresses.MaxLength, true)]
+    [InlineData(EmailAddresses.MaxLength + 1, false)]
     public void IsWellFormed_LongAddress_IsJudgedByItsLength(int length, bool expected)
     {
         const string domain = "@example.com";

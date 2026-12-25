@@ -24,6 +24,14 @@
     <Project Path="Hosts/HealthProbe/Dewiride.Erp.Host.HealthProbe/Dewiride.Erp.Host.HealthProbe.csproj" />
     <Project Path="Hosts/Migrator/Dewiride.Erp.Host.Migrator/Dewiride.Erp.Host.Migrator.csproj" />
   </Folder>
+  <Folder Name="/Modules/Clients/Core/">
+    <Project Path="Modules/Clients/Core/Contracts/Dewiride.Erp.Modules.Clients.Core.Contracts/Dewiride.Erp.Modules.Clients.Core.Contracts.csproj" />
+    <Project Path="Modules/Clients/Core/Module/Dewiride.Erp.Modules.Clients.Core/Dewiride.Erp.Modules.Clients.Core.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Clients/Core/Tests/">
+    <Project Path="Modules/Clients/Core/Tests/UnitTests/Dewiride.Erp.Modules.Clients.Core.UnitTests/Dewiride.Erp.Modules.Clients.Core.UnitTests.csproj" />
+    <Project Path="Modules/Clients/Core/Tests/IntegrationTests/Dewiride.Erp.Modules.Clients.Core.IntegrationTests/Dewiride.Erp.Modules.Clients.Core.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/Modules/Compliance/StatutoryParameters/">
     <Project Path="Modules/Compliance/StatutoryParameters/Contracts/Dewiride.Erp.Modules.Compliance.StatutoryParameters.Contracts/Dewiride.Erp.Modules.Compliance.StatutoryParameters.Contracts.csproj" />
     <Project Path="Modules/Compliance/StatutoryParameters/Module/Dewiride.Erp.Modules.Compliance.StatutoryParameters/Dewiride.Erp.Modules.Compliance.StatutoryParameters.csproj" />

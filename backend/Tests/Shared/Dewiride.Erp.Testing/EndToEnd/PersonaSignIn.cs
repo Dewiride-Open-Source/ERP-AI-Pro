@@ -1,4 +1,4 @@
-using Dewiride.Erp.BuildingBlocks.Email.Domain;
+using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 using Dewiride.Erp.Testing.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
