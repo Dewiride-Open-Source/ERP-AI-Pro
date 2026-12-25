@@ -3,9 +3,9 @@
 USAGE='Usage: bash scripts/deploy/rollback.sh [--dry-run]
 
 Puts this server back on the release that ran before the current one: the release infra/compose/.env.previous names, which
-deploy.sh keeps. It runs as the deploy account erp-ai-pro in the deployment checkout /srv/erp-ai-pro/ERP-AI-Pro and holds
-the lock that deploy.sh and the systemd units share; it refuses to start in the half hour before a restart that an
-installed update waits for.
+deploy.sh keeps, with the images of this server'"'"'s own that ran with it. It runs as the deploy account erp-ai-pro in the
+deployment checkout /srv/erp-ai-pro/ERP-AI-Pro and holds the lock that deploy.sh and the systemd units share; it refuses to
+start in the half hour before a restart that an installed update waits for.
 
 It goes back only when that release'"'"'s images are still on this server and its migrator finds every migration it knows
 applied and no other, because an older API against a newer database is not supported. Then it moves the checkout to the
@@ -44,7 +44,7 @@ read_releases() {
     || die "fix or remove $PREVIOUS_ENV_FILE first, which only deploy.sh and rollback.sh write; nothing was changed"
   [[ -n "$PREVIOUS" ]] || die "no earlier release is kept here ($PREVIOUS_ENV_FILE is missing); deploy one with deploy.sh instead"
   [[ "$PREVIOUS" != "$CURRENT" ]] \
-    || die ".env.previous names the running release v${CURRENT%% *}, so there is no other release to go back to"
+    || die ".env.previous names the running release $(release_name "$CURRENT"), so there is no other release to go back to"
 }
 
 ask_previous_migrator() {
@@ -71,18 +71,20 @@ main() {
   refuse_before_the_nightly_restart
   read_releases
 
-  local version="${PREVIOUS%% *}" commit head
+  local version="${PREVIOUS%% *}" commit head running earlier
   local -a missing=()
-  log_step "Going back from v${CURRENT%% *} to v$version"
+  running="$(release_name "$CURRENT")"
+  earlier="$(release_name "$PREVIOUS")"
+  log_step "Going back from $running to $earlier"
   commit="$(release_commit "v$version")" || die "this checkout knows no tag v$version, so the commit to go back to is unknown; nothing was changed"
   require_on_main "$commit" "v$version"
   require_clean_checkout
   mapfile -t missing < <(missing_release_images "$PREVIOUS")
   (( ${#missing[@]} == 0 )) \
-    || die "the ${missing[*]} image(s) of v$version are no longer on this server; deploy v$version with deploy.sh instead, which checks and pulls them"
+    || die "the ${missing[*]} image(s) of $earlier are no longer on this server; deploy v$version with deploy.sh instead, which checks and pulls the release's and needs this server's own to be here first"
   ask_previous_migrator "$version"
   if (( DRY_RUN )); then
-    printf 'dry run: the server can go back to v%s (commit %s); .env and the checkout are unchanged\n' "$version" "${commit:0:12}"
+    printf 'dry run: the server can go back to %s (commit %s); .env and the checkout are unchanged\n' "$earlier" "${commit:0:12}"
     exit 0
   fi
 
@@ -93,19 +95,19 @@ main() {
   write_env_release "$ENV_FILE" "$PREVIOUS" || die "cannot write v$version into $ENV_FILE; the containers were not changed"
   ENV_WRITTEN=1
   if write_release_file "$PREVIOUS_ENV_FILE" "$CURRENT"; then
-    log_info ".env names v$version, and .env.previous v${CURRENT%% *}"
+    log_info ".env names $earlier, and .env.previous $running"
   else
-    log_error "cannot keep v${CURRENT%% *} in $PREVIOUS_ENV_FILE; to go forward again later, run deploy.sh v${CURRENT%% *}"
+    log_error "cannot keep $running in $PREVIOUS_ENV_FILE; to go forward again later, deploy it with deploy.sh v${CURRENT%% *}"
   fi
 
-  log_step "Rolling the api, web and proxy containers back to v$version"
+  log_step "Rolling the api, web and proxy containers back to $earlier"
   if ! roll_out; then
-    die "v$version did not become ready either (see the errors above); run deploy.sh v${CURRENT%% *} to go forward again, or see docs/operations/runbooks/deploy.md, section When a rollout fails"
+    die "$earlier did not become ready either (see the errors above); deploy $running again to go forward, or see docs/operations/runbooks/deploy.md, section When a rollout fails"
   fi
   if [[ "$READINESS_STATE" == Degraded ]]; then
     log_warn "the API answers Degraded: it serves, but a dependency that only degrades it, App Configuration or the attachments storage, does not answer; see docker compose -f compose.yaml -f compose.production.yaml logs api"
   fi
-  printf 'rolled back to v%s (commit %s): the API answers %s\n' "$version" "${commit:0:12}" "$READINESS_STATE"
+  printf 'rolled back to %s (commit %s): the API answers %s\n' "$earlier" "${commit:0:12}" "$READINESS_STATE"
 }
 
 main "$@"

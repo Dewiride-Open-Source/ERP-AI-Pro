@@ -160,4 +160,4 @@ Route strings are also checked by the compiler: the web app's `pnpm typecheck` r
 
 ### Generated client
 
-`packages/api-client/src/generated` is written only by `scripts/api-client/generate.ts`; `scripts/api-client/drift.ts` fails when it differs from what `docs/openapi/erp.json` generates. A web app of another program is served a client of that program's own document, written by the same script with `--document` and `--package` ([composing more modules](composing-more-modules.md#the-api-client)).
+`packages/api-client/src/generated` is written only by `scripts/api-client/generate.ts`; `scripts/api-client/drift.ts` fails when it differs from what `docs/openapi/erp.json` generates. A web app of another program is served a client of that program's own document, written and compared by the same two scripts with `--document` and `--package` ([composing more modules](composing-more-modules.md#the-api-client)).

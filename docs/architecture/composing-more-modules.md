@@ -13,6 +13,7 @@ The tree that does this in this repository, [`backend/Tests/Extension`](../../ba
 | Architecture rules | `Tests/Architecture/Dewiride.Erp.ArchitectureTests` over `CommunityScope` | the same rules over a scope of its own |
 | Web app | `frontend/apps/web` | an app folder with a `src/` of its own, composed by `scripts/web/compose.ts` |
 | API client | `frontend/packages/api-client`, generated from `docs/openapi/erp.json` | a client generated from its own program's document |
+| Images | `api`, `web` and `proxy`, described by `infra/docker/images.json` | an api and a web image of its own, described by a file of the same shape, beside the Community's proxy |
 
 Nothing of the Community is published as a package. A tree references the Community's projects and source files by path, so it keeps a checkout of this repository at the release it chose, for example as a git submodule.
 
@@ -39,7 +40,7 @@ Nothing of the Community is published as a package. A tree references the Commun
 - it gives its meters and activity sources a name that does, because the telemetry exports only `Dewiride.Erp.*` beside those of the framework and its libraries ([observability](../guides/observability.md));
 - it names `StronglyTypedIdConverter<TId>` in the entity configuration of a property whose id type another of its assemblies declares, because the convention finds the id types of the context's own assembly and of the `Dewiride.Erp.*` assemblies it references ([persistence](persistence.md)).
 
-A tree inside `backend/`, as this one, also finds `Directory.Build.targets`, `Directory.Packages.props`, `global.json`, `nuget.config` and `.editorconfig` in the folders above it. A tree anywhere else brings those files itself and imports the Community's; nothing in this repository proves such a place.
+A tree inside `backend/`, as this one, also finds `Directory.Build.targets`, `Directory.Packages.props`, `global.json`, `nuget.config` and `.editorconfig` in the folders above it. A tree anywhere else brings those files itself: `Directory.Build.props`, `Directory.Build.targets` and `Directory.Packages.props` import the Community's, while `global.json`, `nuget.config`, `.editorconfig` and `.config/dotnet-tools.json` import nothing and are copies. The build output of both trees then lies in the Community's `backend/artifacts`, where the imported file puts it. Nothing in this repository proves such a place.
 
 ### The modules
 
@@ -82,7 +83,24 @@ return await MigratorApplication.RunAsync(args, typeof(Program).Assembly, <the l
 
 ### An image
 
-This repository builds images of the Community's programs only. An image leaves out `Microsoft.Identity.Client.NativeInterop`, which SqlClient asks for on Windows alone: the Community's two programs reference that package with `ExcludeAssets` `all` ([ADR-0069](../adr/0069-net-11-for-the-backend-and-node-26-for-the-web.md)), `scripts/checks/image-contents.ts` refuses an image that holds it, and a program of another tree does the same before it goes into one. The example's program does not, because it is part of no image.
+A server runs an api image, a web image or both of a tree's own in place of the release's ([deploy runbook](../operations/runbooks/deploy.md#images-of-the-servers-own), [ADR-0073](../adr/0073-a-servers-own-api-and-web-images-over-a-release-and-the-facts-of-an-image-described-by-its-source-tree.md)). This repository builds images of the Community's programs only; their Dockerfiles, `infra/docker/api.Dockerfile` and `web.Dockerfile`, are the pattern, because the stack finds the same things at the same paths in either:
+
+| Image | What the stack finds in it |
+|---|---|
+| api | the API program as its entry point, listening on 8080 as the user `app` (1654); the migrator program as `/app/migrator/Dewiride.Erp.Host.Migrator.dll`, which the `migrator` service starts, so the project of a tree's own sets `AssemblyName` to that name; the Community's health probe under `/app/probe/`, run by the image's health check; the folder `/home/app/.local/share/ERP-AI-Pro/DataProtection-Keys`, owned by `app` with mode 0700 |
+| web | the composed app under `/app/apps/web`, whose `.next/cache` the production stack replaces with a temporary folder; `node apps/web/server.js` as its command, listening on 3000 as the user `node`; a health check on `/healthz` |
+| both | the licence files and the third-party notices in `/usr/share/doc/erp-ai-pro/`; the labels of `images.json`, and in `org.opencontainers.image.version` the version the image is named by, such as `1.2.3` |
+
+`infra/docker/images.json` of the tree describes its images, and every script that checks them reads it from the folder `--root` names:
+
+| Command | What it does |
+|---|---|
+| `node scripts/notices/generate.ts --root <tree>` | writes the third-party notices of the described images into the tree's `infra/docker/notices/<image>/`; `drift.ts` compares them |
+| `node scripts/checks/image-contents.ts <image> --image api --root <tree>` | checks every layer of a built image, its labels and its licence files |
+| `node scripts/checks/compose-smoke.ts --root <tree>` | runs the local stack with the tree's images, tagged `IMAGE_TAG`, beside the Community's proxy of the same tag |
+| `node scripts/notices/sbom.ts <image> --image api --version <version> --output <file>` | writes the SBOM of a built image from what the image itself holds |
+
+An image leaves out `Microsoft.Identity.Client.NativeInterop`, which SqlClient asks for on Windows alone: the Community's two programs reference that package with `ExcludeAssets` `all` ([ADR-0069](../adr/0069-net-11-for-the-backend-and-node-26-for-the-web.md)), `scripts/checks/image-contents.ts` refuses an image that holds it, and a program of another tree does the same before it goes into one. The example's program does not, because it is part of no image.
 
 ## Migrations
 
@@ -98,7 +116,7 @@ node scripts/ef/ef.ts pending --all --tree backend/Tests/Extension --startup-pro
 - **The API.** `ExtensionApiFactory : ApiFactory<ExtensionApi, ExtensionApiFactory>` starts the program as `ErpApiFactory` starts the Community's, with the same methods (`WithFeature`, `WithConfiguration`, `WithKestrel` and the rest, [testing](../guides/testing.md)).
 - **The database.** `ExtensionTestDatabase() : SqlTestDatabase(ExtensionApi.Modules)` holds the schemas of the whole list. Every test project that starts the program declares it and `BlobTestContainer` as assembly fixtures.
 - **The end-to-end host.** `EndToEndHost.RunAsync<ExtensionApi, ExtensionApiFactory>(args, Environment.GetEnvironmentVariable, ExtensionApi.Modules, ExtensionApiFactory.ForEnvironment)` is the whole program Playwright starts, with the sign-in and seeding routes of the Community's end-to-end host.
-- **The architecture rules.** `ExtensionScope : ArchitectureScope` names the root namespace, the tree's folder, the module list and a running host, and `RuleTests.cs` declares one class per rule set, such as `public sealed class LayerTests(ExtensionScope scope) : LayerRules(scope), IClassFixture<ExtensionScope>;`. A rule set without a class runs nowhere, so `RuleSetTests` fails while the project lacks a class for one, also for a rule set that an update of the Community brings. The rules look at the tree's own assemblies, modules and files; the routes, jobs and tables of the host they look at whole.
+- **The architecture rules.** `ExtensionScope : ArchitectureScope` names the root namespace, the tree's folder, the module list and a running host, and `RuleTests.cs` declares one class per rule set, such as `public sealed class LayerTests(ExtensionScope scope) : LayerRules(scope), IClassFixture<ExtensionScope>;`. A rule set without a class runs nowhere, so `RuleSetTests` fails while the project lacks a class for one, also for a rule set that an update of the Community brings. The rules look at the tree's own assemblies, modules and files; the routes, jobs and tables of the host they look at whole. They hold for a tree without a module too.
 
 ## Replacing who an approval request goes to
 
@@ -146,11 +164,13 @@ cd backend && ERP_OPENAPI_SNAPSHOT=update dotnet test --project Tests/Extension/
 cd .. && node scripts/api-client/generate.ts --document backend/artifacts/openapi/extension.json --package frontend/tests/extension/api-client
 ```
 
-The example's document and client are git-ignored and written again by every run of `scripts/web/prove.ts`. A tree whose contract others rely on commits its document, as the Community commits `docs/openapi/erp.json`.
+The example's document and client are git-ignored and written again by every run of `scripts/web/prove.ts`. A tree whose contract others rely on commits both, as the Community does, and `node scripts/api-client/drift.ts --document <document> --package <folder>` fails when the client is not the one its document gives.
 
 ### The checks
 
 `node scripts/checks/feature-boundaries.ts frontend/tests/extension/src` holds the second source folder to the rules of the first, `pnpm lint` covers the package with the workspace, and `next build` checks its types. `pnpm test:unit` runs the tests of its pure modules (`src/**/*.test.ts`), whose `@/` imports resolve through the `@/*` path of its `tsconfig.json`, in both source folders.
+
+Of the repository checks, `folder-size.ts`, `comment-policy.ts`, `secret-patterns.ts`, `licences.ts` and `advisories.ts` (`scripts/checks`) read another checkout than this one with `--root <folder>`.
 
 ### What the audit trail shows
 
@@ -166,4 +186,7 @@ A change of a record of another tree is recorded, listed and exported like every
 | What composing writes and refuses | `scripts/web/tests/*.test.ts` | ci-frontend and `verify.ts` |
 | The second source folder keeps the structure and import rules | `scripts/checks/feature-boundaries.ts frontend/tests/extension/src` | the same |
 | A unit test of the app loads what its subject imports by `@/` from the first source folder that holds it | `packages/config/cli/resolve-source-alias.test.mjs` and the example's `notes.list.test.ts`, run by `pnpm test:unit` | the same |
+| The client of the example is the one its document gives | `scripts/api-client/drift.ts`, run by `node scripts/web/prove.ts` | the job "Web app of two source folders" of the e2e workflow and `verify.ts` |
+| What a described image must hold, state and carry in its notices and its SBOM, for the Community's tree and another | `scripts/checks/tests/image-contents.test.ts` and `compose-smoke.test.ts`, `scripts/notices/tests/*.test.ts` | ci-backend, docker-build and `verify.ts` |
+| How a server deploys, replaces, refuses and leaves images of its own | `scripts/deploy/tests/release-decisions.sh`, against stand-ins | docker-build and `verify.ts` |
 | The page is in the menu, the page search and on the start page, opens behind its flag and permission, and its control stands in the header and is missing alone while its API does not answer | `frontend/e2e/extension`, run by `node scripts/web/prove.ts --e2e` | the job "Web app of two source folders" of the e2e workflow; `verify.ts` builds the app, and runs the specs with `--e2e` |

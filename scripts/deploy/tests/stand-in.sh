@@ -8,6 +8,7 @@ CALLS="$STATE/calls"
 REGISTRY='ghcr.io/dewiride-open-source/erp-ai-pro'
 DOWNLOADS='https://github.com/Dewiride-Open-Source/ERP-AI-Pro/releases/download/'
 RELEASE='none'
+declare -A OWN_IMAGES=()
 
 record() {
   printf '%s\n' "$*" >> "$CALLS"
@@ -26,31 +27,44 @@ setting() {
   fi
 }
 
+# As in Docker Compose, a variable of the environment wins over every file, an empty one included.
 read_release() {
   local file line
   for file in "$@"; do
     while IFS= read -r line || [[ -n "$line" ]]; do
-      if [[ "$line" == IMAGE_TAG=* ]]; then
-        RELEASE="${line#IMAGE_TAG=}"
-      fi
+      case "$line" in
+        IMAGE_TAG=*) RELEASE="${line#IMAGE_TAG=}" ;;
+        API_IMAGE=* | WEB_IMAGE=*) OWN_IMAGES["${line%%=*}"]="${line#*=}" ;;
+      esac
     done < "$file"
   done
+  OWN_IMAGES[API_IMAGE]="${API_IMAGE-${OWN_IMAGES[API_IMAGE]:-}}"
+  OWN_IMAGES[WEB_IMAGE]="${WEB_IMAGE-${OWN_IMAGES[WEB_IMAGE]:-}}"
 }
 
 docker_image() {
   record "docker image $*"
-  local reference="${*: -1}" image
+  local reference="${*: -1}" repository list
+  repository="${reference%@*}"
+  if [[ "${repository##*/}" == *:* ]]; then
+    repository="${repository%:*}"
+  fi
+  list="$STATE/docker/images/${repository#"$REGISTRY/"}"
   case "${1:-}" in
     ls)
-      image="${reference##*/}"
-      if [[ -f "$STATE/docker/images/$image" ]]; then
-        cat -- "$STATE/docker/images/$image"
+      if [[ -f "$list" ]]; then
+        cat -- "$list"
       fi
       ;;
     inspect)
-      image="${reference%@*}"
-      image="${image##*/}"
-      [[ -f "$STATE/docker/images/$image" ]] && grep -qxF -- "${reference##*@}" "$STATE/docker/images/$image"
+      if [[ ! -f "$list" ]] || ! grep -qxF -- "${reference##*@}" "$list"; then
+        printf 'Error response from daemon: No such image: %s\n' "$reference" >&2
+        return 1
+      fi
+      if [[ "$*" == *org.opencontainers.image.version* ]]; then
+        setting "docker/versions/${reference##*@sha256:}" ''
+        printf '%s\n' "$REPLY"
+      fi
       ;;
     rm) ;;
     *) unexpected image "$@" ;;
@@ -293,8 +307,9 @@ docker_compose() {
     return
   fi
   read_release "${env_files[@]}"
-  record "${shown[*]} $* # $RELEASE"
-  local folder="docker/$RELEASE" status
+  local api="${OWN_IMAGES[API_IMAGE]}" web="${OWN_IMAGES[WEB_IMAGE]}" folder status
+  record "${shown[*]} $* # $RELEASE${api:+ api=$api}${web:+ web=$web}"
+  folder="docker/$RELEASE${api:+-own}"
   case "${1:-} ${*: -1}" in
     'pull proxy')
       setting "$folder/pull-exit" 0

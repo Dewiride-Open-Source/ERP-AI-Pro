@@ -14,7 +14,9 @@ readonly RELEASE_REPOSITORY_ID='1377214678'
 readonly RELEASE_REGISTRY='ghcr.io/dewiride-open-source/erp-ai-pro'
 readonly RELEASE_IMAGES=(api web proxy)
 readonly RELEASE_KEYS=(IMAGE_TAG API_IMAGE_DIGEST WEB_IMAGE_DIGEST PROXY_IMAGE_DIGEST)
-readonly RELEASE_KEY_LINE='^[[:space:]]*(export[[:space:]]+)?(IMAGE_TAG|API_IMAGE_DIGEST|WEB_IMAGE_DIGEST|PROXY_IMAGE_DIGEST)[[:space:]]*[=:]'
+# A server may run images of its own in place of these two, each named whole under the key API_IMAGE or WEB_IMAGE.
+readonly REPLACEABLE_IMAGES=(api web)
+readonly RELEASE_KEY_LINE='^[[:space:]]*(export[[:space:]]+)?(IMAGE_TAG|API_IMAGE_DIGEST|WEB_IMAGE_DIGEST|PROXY_IMAGE_DIGEST|API_IMAGE|WEB_IMAGE)[[:space:]]*[=:]'
 readonly RELEASE_IMAGES_ASSET='release-images.env'
 readonly RELEASE_ASSETS=(
   "$RELEASE_IMAGES_ASSET"
@@ -27,6 +29,8 @@ readonly SBOM_PREDICATE='https://spdx.dev/Document/v2.3'
 readonly TAG_PATTERN='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 readonly VERSION_PATTERN='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 readonly DIGEST_PATTERN='^sha256:[0-9a-f]{64}$'
+readonly OWN_IMAGE_PATTERN='^[a-z0-9]+([.-][a-z0-9]+)*(:[0-9]{1,5})?(/[a-z0-9]+((\.|__?|-+)[a-z0-9]+)*)+:(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)@sha256:[0-9a-f]{64}$'
+readonly MAX_OWN_IMAGE_LENGTH=255
 readonly COMMIT_PATTERN='^[0-9a-f]{40}$'
 readonly MAX_RELEASE_FILE_BYTES=1024
 readonly MAX_ASSET_BYTES=67108864
@@ -76,37 +80,103 @@ release_version_of_tag() {
 
 release_value_valid() {
   local key="$1" value="$2"
-  if [[ "$key" == IMAGE_TAG ]]; then
-    (( ${#value} <= 31 )) && [[ "$value" =~ $VERSION_PATTERN ]]
-  else
-    [[ "$value" =~ $DIGEST_PATTERN ]]
-  fi
+  case "$key" in
+    IMAGE_TAG) (( ${#value} <= 31 )) && [[ "$value" =~ $VERSION_PATTERN ]] ;;
+    API_IMAGE | WEB_IMAGE) (( ${#value} <= MAX_OWN_IMAGE_LENGTH )) && [[ "$value" =~ $OWN_IMAGE_PATTERN ]] ;;
+    *) [[ "$value" =~ $DIGEST_PATTERN ]] ;;
+  esac
 }
 
 release_value_shape() {
-  if [[ "$1" == IMAGE_TAG ]]; then
-    printf 'a version such as 0.1.0'
-  else
-    printf 'sha256: followed by 64 lower-case hexadecimal digits'
-  fi
+  case "$1" in
+    IMAGE_TAG) printf 'a version such as 0.1.0' ;;
+    API_IMAGE | WEB_IMAGE) printf 'an image named by its version and its digest, <repository>:1.2.3@sha256:<64 lower-case hexadecimal digits>, in at most %s characters' "$MAX_OWN_IMAGE_LENGTH" ;;
+    *) printf 'sha256: followed by 64 lower-case hexadecimal digits' ;;
+  esac
 }
 
 release_lines() {
-  local version api web proxy
-  read -r version api web proxy <<< "$1"
-  printf 'IMAGE_TAG=%s\nAPI_IMAGE_DIGEST=%s\nWEB_IMAGE_DIGEST=%s\nPROXY_IMAGE_DIGEST=%s\n' "$version" "$api" "$web" "$proxy"
+  local -a values=()
+  read -r -a values <<< "$1"
+  printf 'IMAGE_TAG=%s\nAPI_IMAGE_DIGEST=%s\nWEB_IMAGE_DIGEST=%s\nPROXY_IMAGE_DIGEST=%s\n' "${values[@]:0:4}"
+  if (( ${#values[@]} > 4 )); then
+    printf '%s\n' "${values[@]:4}"
+  fi
 }
 
 release_digests() {
-  local api web proxy
-  read -r _ api web proxy <<< "$1"
-  printf '%s\n' "$api" "$web" "$proxy"
+  local -a values=()
+  read -r -a values <<< "$1"
+  printf '%s\n' "${values[@]:1:3}"
 }
 
-# A release travels as one line, "<version> <api digest> <web digest> <proxy digest>", made only of values that matched their
-# patterns, so it reaches no URL, path or command line unchecked. Files are read as data and never sourced.
+own_image_of() {
+  local value
+  local -a values=()
+  read -r -a values <<< "$1"
+  for value in "${values[@]:4}"; do
+    if [[ "$value" == "${2^^}_IMAGE="* ]]; then
+      printf '%s' "${value#*=}"
+    fi
+  done
+}
+
+own_image_repository() {
+  local named="${1%@*}"
+  printf '%s' "${named%:*}"
+}
+
+image_run_by() {
+  local release="$1" image="$2" own index
+  local -a digests=()
+  own="$(own_image_of "$release" "$image")"
+  if [[ -n "$own" ]]; then
+    printf '%s@%s' "$(own_image_repository "$own")" "${own##*@}"
+    return 0
+  fi
+  mapfile -t digests < <(release_digests "$release")
+  for index in "${!RELEASE_IMAGES[@]}"; do
+    if [[ "${RELEASE_IMAGES[$index]}" == "$image" ]]; then
+      printf '%s/%s@%s' "$RELEASE_REGISTRY" "$image" "${digests[$index]}"
+    fi
+  done
+}
+
+release_name() {
+  local image own names=''
+  for image in "${REPLACEABLE_IMAGES[@]}"; do
+    own="$(own_image_of "$1" "$image")"
+    if [[ -n "$own" ]]; then
+      own="${own%@*}"
+      names+="${names:+ and }$image ${own##*:}"
+    fi
+  done
+  printf 'v%s' "${1%% *}"
+  if [[ -n "$names" ]]; then
+    printf " with this server's own %s" "$names"
+  fi
+}
+
+print_release() {
+  local -n named="$1"
+  local image key
+  printf '%s %s %s %s' "${named[IMAGE_TAG]}" "${named[API_IMAGE_DIGEST]}" "${named[WEB_IMAGE_DIGEST]}" "${named[PROXY_IMAGE_DIGEST]}"
+  for image in "${REPLACEABLE_IMAGES[@]}"; do
+    key="${image^^}_IMAGE"
+    if [[ -n "${named[$key]:-}" ]]; then
+      printf ' %s=%s' "$key" "${named[$key]}"
+    fi
+  done
+  printf '\n'
+}
+
+# A release travels as one line, "<version> <api digest> <web digest> <proxy digest>" and, behind them, API_IMAGE=<image> and
+# WEB_IMAGE=<image> where a server runs its own. It is made only of values that matched their patterns, so it reaches no URL, path
+# or command line unchecked. Files are read as data and never sourced; one sets the four values of a release and may set the keys
+# named after it.
 release_of_file() {
   local file="$1" line key value number=0 size
+  local -a keys=("${RELEASE_KEYS[@]}" "${@:2}")
   local -A values=()
   if [[ ! -f "$file" ]]; then
     log_error "$file is missing"
@@ -114,21 +184,17 @@ release_of_file() {
   fi
   size="$(wc -c < "$file")"
   if (( size > MAX_RELEASE_FILE_BYTES )); then
-    log_error "$file holds $size bytes, more than the four release values ever take"
+    log_error "$file holds $size bytes, more than the values of a release ever take"
     return 1
   fi
   while IFS= read -r line || [[ -n "$line" ]]; do
     number=$(( number + 1 ))
-    if (( number > ${#RELEASE_KEYS[@]} )); then
-      log_error "$file holds more lines than the four ${RELEASE_KEYS[*]}"
+    key="${line%%=*}"
+    value="${line#*=}"
+    if [[ "$line" != *=* ]] || ! is_one_of "$key" "${keys[@]}"; then
+      log_error "line $number of $file is not KEY=value for one of ${keys[*]}"
       return 1
     fi
-    if [[ ! "$line" =~ ^(IMAGE_TAG|API_IMAGE_DIGEST|WEB_IMAGE_DIGEST|PROXY_IMAGE_DIGEST)=(.*)$ ]]; then
-      log_error "line $number of $file is not KEY=value for one of ${RELEASE_KEYS[*]}"
-      return 1
-    fi
-    key="${BASH_REMATCH[1]}"
-    value="${BASH_REMATCH[2]}"
     if [[ -n "${values[$key]+set}" ]]; then
       log_error "$file sets $key twice"
       return 1
@@ -139,22 +205,30 @@ release_of_file() {
     fi
     values[$key]="$value"
   done < "$file"
-  if (( number != ${#RELEASE_KEYS[@]} )); then
-    log_error "$file holds $number line(s), not the four ${RELEASE_KEYS[*]}"
-    return 1
-  fi
-  printf '%s %s %s %s\n' "${values[IMAGE_TAG]}" "${values[API_IMAGE_DIGEST]}" "${values[WEB_IMAGE_DIGEST]}" "${values[PROXY_IMAGE_DIGEST]}"
+  for key in "${RELEASE_KEYS[@]}"; do
+    if [[ -z "${values[$key]+set}" ]]; then
+      log_error "$file lacks $key, one of the four values of a release (${RELEASE_KEYS[*]})"
+      return 1
+    fi
+  done
+  print_release values
 }
 
 saved_release() {
-  if [[ -e "$1" ]]; then
-    release_of_file "$1"
+  local image
+  local -a own_keys=()
+  if [[ ! -e "$1" ]]; then
+    return 0
   fi
+  for image in "${REPLACEABLE_IMAGES[@]}"; do
+    own_keys+=("${image^^}_IMAGE")
+  done
+  release_of_file "$1" "${own_keys[@]}"
 }
 
-# .env holds the stack's other values too; of the four release values, IMAGE_TAG=local or empty with no digests names no release.
+# .env holds the stack's other values too; IMAGE_TAG=local or empty, with no digest and no image of the server's own, names no release.
 release_of_env_file() {
-  local file="$1" line key value number=0 tag digests
+  local file="$1" line key value number=0 tag image named=''
   local -A values=()
   if [[ ! -f "$file" ]]; then
     log_error "$file is missing; bootstrap.sh writes it from .env.example"
@@ -178,8 +252,12 @@ release_of_env_file() {
     values[$key]="$value"
   done < "$file"
   tag="${values[IMAGE_TAG]:-}"
-  digests="${values[API_IMAGE_DIGEST]:-}${values[WEB_IMAGE_DIGEST]:-}${values[PROXY_IMAGE_DIGEST]:-}"
-  if [[ ( -z "$tag" || "$tag" == local ) && -z "$digests" ]]; then
+  for key in "${!values[@]}"; do
+    if [[ "$key" != IMAGE_TAG ]]; then
+      named+="${values[$key]}"
+    fi
+  done
+  if [[ ( -z "$tag" || "$tag" == local ) && -z "$named" ]]; then
     return 0
   fi
   for key in "${RELEASE_KEYS[@]}"; do
@@ -188,7 +266,14 @@ release_of_env_file() {
       return 1
     fi
   done
-  printf '%s %s %s %s\n' "${values[IMAGE_TAG]}" "${values[API_IMAGE_DIGEST]}" "${values[WEB_IMAGE_DIGEST]}" "${values[PROXY_IMAGE_DIGEST]}"
+  for image in "${REPLACEABLE_IMAGES[@]}"; do
+    key="${image^^}_IMAGE"
+    if [[ -n "${values[$key]:-}" ]] && ! release_value_valid "$key" "${values[$key]}"; then
+      log_error "$file sets $key to a value that is not $(release_value_shape "$key")"
+      return 1
+    fi
+  done
+  print_release values
 }
 
 # The staged file takes the target's place in one rename, so a crash leaves one whole file or the other, never part of one.
@@ -224,7 +309,7 @@ write_env_release() {
   while IFS= read -r line || [[ -n "$line" ]]; do
     if [[ "$line" =~ $RELEASE_KEY_LINE ]]; then
       key="${BASH_REMATCH[2]}"
-      if [[ -z "${written[$key]+set}" ]]; then
+      if [[ -n "${wanted[$key]+set}" && -z "${written[$key]+set}" ]]; then
         lines+=("${wanted[$key]}")
         written[$key]=1
       fi
@@ -232,9 +317,9 @@ write_env_release() {
       lines+=("$line")
     fi
   done < "$file"
-  for key in "${RELEASE_KEYS[@]}"; do
-    if [[ -z "${written[$key]+set}" ]]; then
-      lines+=("${wanted[$key]}")
+  for line in "${release[@]}"; do
+    if [[ -z "${written[${line%%=*}]+set}" ]]; then
+      lines+=("$line")
     fi
   done
   write_lines_atomically "$file" "${lines[@]}"
@@ -252,14 +337,20 @@ host_gh() {
   env -i HOME="$HOME" PATH="$PATH" GH_NO_UPDATE_NOTIFIER=1 gh "$@"
 }
 
+# A release file without images of the server's own would leave the ones .env names in force, so the environment, which wins over
+# both files, states them, empty for the release's own.
 release_compose() {
-  local release_file="$1"
+  local release_file="$1" image key
   shift
-  local -a env_files=(--env-file .env)
+  local -a env_files=(--env-file .env) own_images=()
   if [[ -n "$release_file" ]]; then
     env_files+=(--env-file "$release_file")
+    for image in "${REPLACEABLE_IMAGES[@]}"; do
+      key="${image^^}_IMAGE"
+      own_images+=("$key=$(sed -n "s/^$key=//p" "$release_file")")
+    done
   fi
-  (cd -- "$COMPOSE_DIR" && host_docker compose -f compose.yaml -f compose.production.yaml "${env_files[@]}" "$@")
+  (cd -- "$COMPOSE_DIR" && env -i HOME="$HOME" PATH="$PATH" "${own_images[@]}" docker compose -f compose.yaml -f compose.production.yaml "${env_files[@]}" "$@")
 }
 
 migrator_status_meaning() {
@@ -496,30 +587,46 @@ verify_release_images() {
 }
 
 missing_release_images() {
-  local index image
-  local -a digests=()
-  mapfile -t digests < <(release_digests "$1")
-  for index in "${!RELEASE_IMAGES[@]}"; do
-    image="${RELEASE_IMAGES[$index]}"
-    if ! host_docker image inspect --format '{{.Id}}' "$RELEASE_REGISTRY/$image@${digests[$index]}" > /dev/null 2>&1; then
+  local image
+  for image in "${RELEASE_IMAGES[@]}"; do
+    if ! host_docker image inspect --format '{{.Id}}' "$(image_run_by "$1" "$image")" > /dev/null 2>&1; then
       printf '%s\n' "$image"
     fi
   done
 }
 
+# Keeps the images that the first two releases run. Of every other image, only the repositories of the releases' own images and
+# of the server's own images that any of the given releases names are looked at.
 prune_release_images() {
-  local image digest
-  local -a keep=("$@")
+  local release image own repository digest
+  local -a keep=() repositories=()
   for image in "${RELEASE_IMAGES[@]}"; do
+    repositories+=("$RELEASE_REGISTRY/$image")
+    for release in "${@:1:2}"; do
+      if [[ -n "$release" ]]; then
+        keep+=("$(image_run_by "$release" "$image")")
+      fi
+    done
+  done
+  for release in "$@"; do
+    for image in "${REPLACEABLE_IMAGES[@]}"; do
+      own="$(own_image_of "$release" "$image")"
+      repository="$(own_image_repository "$own")"
+      if [[ -n "$own" ]] && ! is_one_of "$repository" "${repositories[@]}"; then
+        repositories+=("$repository")
+      fi
+    done
+  done
+  for repository in "${repositories[@]}"; do
     while IFS= read -r digest; do
-      if [[ ! "$digest" =~ $DIGEST_PATTERN ]] || is_one_of "$digest" "${keep[@]}"; then
+      if [[ ! "$digest" =~ $DIGEST_PATTERN ]] || is_one_of "$repository@$digest" "${keep[@]}"; then
         continue
       fi
-      if host_docker image rm "$RELEASE_REGISTRY/$image@$digest" > /dev/null; then
-        log_info "removed the $image image $digest"
+      if host_docker image rm "$repository@$digest" > /dev/null; then
+        log_info "removed $repository@$digest"
       else
-        log_warn "kept the $image image $digest, which Docker would not remove (see its error above)"
+        log_warn "kept $repository@$digest, which Docker would not remove (see its error above)"
       fi
-    done < <(host_docker image ls --digests --format '{{.Digest}}' "$RELEASE_REGISTRY/$image" | sort -u)
+    done < <(host_docker image ls --digests --format '{{.Digest}}' "$repository" | sort -u)
   done
 }

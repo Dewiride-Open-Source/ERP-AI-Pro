@@ -11,8 +11,8 @@ failed start again, that the nightly unit runs retain alone, that the heal unit 
 deployment checkout every minute and starts no other unit, that the backup unit runs backup.sh of the
 deployment checkout every night in India time, in a private runtime folder, once .env and the backup'"'"'s
 two certificates exist, that the backups'"'"' write-once period agrees with scripts/azure, that
-infra/compose/compose.production.yaml runs every image by the digest deploy.sh writes into .env and logs
-every service to the journal under a tag of its own, that infra/compose/compose.backup.yaml runs only
+infra/compose/compose.production.yaml runs every image by the digest deploy.sh writes into .env, the api and
+web images of the server'"'"'s own where .env names them, and logs every service to the journal under a tag of its own, that infra/compose/compose.backup.yaml runs only
 Microsoft images by digest, each container with a read-only root, no capability but the two its owner
 services need, no privilege escalation, and no network but the Azure CLI'"'"'s, that
 infra/host/docker/daemon.json is JSON that turns on live restore and the journald log driver, that
@@ -49,6 +49,8 @@ readonly PRODUCTION_COMPOSE='infra/compose/compose.production.yaml'
 readonly BACKUP_COMPOSE="infra/compose/$BACKUP_COMPOSE_FILE"
 readonly MICROSOFT_IMAGE_LINE='^    image: mcr\.microsoft\.com/[a-z0-9./-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}$'
 SHELL_SCRIPT_COUNT=0
+DECISIONS_LOGS=''
+declare -A DECISIONS_RUNS=()
 declare -A SERVICE_BLOCKS=()
 declare -A VOLUME_KEYS=()
 
@@ -336,11 +338,15 @@ check_backup_period() {
 }
 
 check_release_pins() {
-  log_step "$PRODUCTION_COMPOSE runs the images by the digests deploy.sh writes"
+  log_step "$PRODUCTION_COMPOSE runs the images by the digests deploy.sh writes, or the server's own that it writes in their place"
   local image line setting base_count production_count
   local -a pinned=()
   for image in "${RELEASE_IMAGES[@]}"; do
-    line="image: $RELEASE_REGISTRY/$image:\${IMAGE_TAG:?set by deploy.sh}@\${${image^^}_IMAGE_DIGEST:?set by deploy.sh}"
+    line="$RELEASE_REGISTRY/$image:\${IMAGE_TAG:?set by deploy.sh}@\${${image^^}_IMAGE_DIGEST:?set by deploy.sh}"
+    if is_one_of "$image" "${REPLACEABLE_IMAGES[@]}"; then
+      line="\${${image^^}_IMAGE:-$line}"
+    fi
+    line="image: $line"
     grep -qF -- "$line" "$PRODUCTION_COMPOSE" || die "$PRODUCTION_COMPOSE does not run the $image image as '$line'"
     pinned+=("$line")
   done
@@ -352,7 +358,7 @@ check_release_pins() {
   production_count="$(grep -cE '^[[:space:]]+image:' "$PRODUCTION_COMPOSE")"
   (( base_count == production_count )) \
     || die "$BASE_COMPOSE names $base_count image(s) and $PRODUCTION_COMPOSE pins $production_count, so a service would run an unpinned tag"
-  log_info "all $production_count services run their image by the digest deploy.sh writes"
+  log_info "all $production_count services run their image by the digest deploy.sh writes, and ${REPLACEABLE_IMAGES[*]} the server's own where it names one"
 }
 
 check_production_logging() {
@@ -370,19 +376,36 @@ check_production_logging() {
   log_info "${services[*]} log with the journald driver, tagged erp-ai-pro-<service>"
 }
 
-check_release_decisions() {
-  log_step "deploy.sh and rollback.sh against stand-ins (tests/release-decisions.sh)"
-  bash scripts/deploy/tests/release-decisions.sh
+# Each of the test scripts works in a temporary folder of its own, so they run side by side.
+check_decisions() {
+  local name
+  local -a failed=()
+  local -A covers=(
+    [release]='deploy.sh and rollback.sh against stand-ins'
+    [heal]='heal.sh against stand-ins'
+    [backup]='backup.sh and restore.sh against stand-ins and the real OpenSSL'
+  )
+  DECISIONS_LOGS="$(mktemp -d)" || die "cannot create a folder for the output of the test scripts"
+  trap stop_decisions EXIT
+  for name in release heal backup; do
+    bash "scripts/deploy/tests/$name-decisions.sh" > "$DECISIONS_LOGS/$name" 2>&1 &
+    DECISIONS_RUNS[$name]=$!
+  done
+  for name in release heal backup; do
+    log_step "${covers[$name]} (tests/$name-decisions.sh)"
+    wait "${DECISIONS_RUNS[$name]}" || failed+=("$name-decisions.sh")
+    unset "DECISIONS_RUNS[$name]"
+    cat -- "$DECISIONS_LOGS/$name"
+  done
+  (( ${#failed[@]} == 0 )) || die "${failed[*]} failed (see the output above)"
 }
 
-check_heal_decisions() {
-  log_step "heal.sh against stand-ins (tests/heal-decisions.sh)"
-  bash scripts/deploy/tests/heal-decisions.sh
-}
-
-check_backup_decisions() {
-  log_step "backup.sh and restore.sh against stand-ins and the real OpenSSL (tests/backup-decisions.sh)"
-  bash scripts/deploy/tests/backup-decisions.sh
+stop_decisions() {
+  if (( ${#DECISIONS_RUNS[@]} > 0 )); then
+    kill "${DECISIONS_RUNS[@]}" 2> /dev/null || true
+    wait "${DECISIONS_RUNS[@]}" 2> /dev/null || true
+  fi
+  rm -rf -- "$DECISIONS_LOGS"
 }
 
 check_daemon_config() {
@@ -486,9 +509,7 @@ main() {
   check_docker_log_limit
   check_units_with_systemd
   check_apt_settings
-  check_release_decisions
-  check_heal_decisions
-  check_backup_decisions
+  check_decisions
   printf 'deploy scripts check ok: %s shell script(s) parse, the host configuration is consistent and the release, heal and backup decisions hold\n' "$SHELL_SCRIPT_COUNT"
 }
 

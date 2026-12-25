@@ -160,6 +160,7 @@ The private key that opens the archives never stays on the server: the operator 
 |---|---|---|
 | `ERP_SITE_ADDRESS` | the server's fixed address | the bootstrap; it changes only together with the production sign-in settings ([proxy runbook](proxy.md), "The address") |
 | `IMAGE_TAG`, `API_IMAGE_DIGEST`, `WEB_IMAGE_DIGEST`, `PROXY_IMAGE_DIGEST` | the release that runs: its version without the `v`, and the digest of each of its images, which `compose.production.yaml` runs them by | `deploy.sh` and `rollback.sh`, never by hand |
+| `API_IMAGE`, `WEB_IMAGE` | the api or web image of the server's own that runs in place of the release's; no line when the release's runs ([deploy runbook](deploy.md#images-of-the-servers-own)) | `deploy.sh` and `rollback.sh`, never by hand |
 | `APPCONFIG_ENDPOINT` | `https://<store>.azconfig.io`, the one App Configuration store | the go-live |
 | `AZURE_TENANT_ID` | the Entra tenant id, which the backup signs in to as well | the go-live |
 | `AZURE_CLIENT_ID` | the runtime service principal's application id | the go-live |

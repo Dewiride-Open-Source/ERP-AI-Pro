@@ -88,5 +88,6 @@
 | [0070](adr/0070-emails-queued-in-the-senders-transaction-sent-by-one-job-through-microsoft-graph-from-one-shared-mailbox.md) | Emails: queued in the sender's transaction, sent by one job, through Microsoft Graph from one shared mailbox |
 | [0071](adr/0071-modules-of-another-source-tree-public-entry-points-rules-over-a-scope-a-web-app-of-two-source-folders-and-a-replaceable-approval-routing.md) | Modules of another source tree: public entry points, rules over a scope, a web app of two source folders and a replaceable approval routing |
 | [0072](adr/0072-field-protection-identity-numbers-encrypted-by-the-erp-under-a-purpose-per-column.md) | Field protection: identity numbers encrypted by the ERP under a purpose per column |
+| [0073](adr/0073-a-servers-own-api-and-web-images-over-a-release-and-the-facts-of-an-image-described-by-its-source-tree.md) | A server's own api and web images over a release, and the facts of an image described by its source tree |
 
 New decisions use [0000-template.md](adr/0000-template.md).

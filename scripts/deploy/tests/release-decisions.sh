@@ -19,7 +19,11 @@ gh, curl, git, flock, wget, id, date, sleep and mv, recording every call. It che
   - a Degraded API passes with a warning; a database of a newer release stops a deployment and a rollback; deploying the
     release .env names keeps .env.previous; the first deployment adds the digest lines .env lacks; a dry run changes
     neither .env nor the checkout; a rollback goes back only when the replaced release'"'"'s migrator finds every migration
-    it knows applied and no other, and swaps the two.
+    it knows applied and no other, and swaps the two;
+  - an api and a web image of the server'"'"'s own run in place of the release'"'"'s, which is checked all the same, and are written
+    beside its values; one that is not here, states another version or is named in another form stops the deployment before it
+    fetches, and so does a deployment that names fewer of them than run here, unless it asks for the release'"'"'s; going back from
+    them runs the release'"'"'s own images again, and the older ones are removed.
 It needs bash with the usual command-line tools (coreutils, grep, sed, find) and nothing else, so it runs on any machine
 with them, Git Bash included; check.sh runs it.
 
@@ -34,11 +38,14 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
 readonly STAND_IN_COMMANDS=(docker gh curl git flock wget id date sleep mv)
 readonly IMAGES=(api web proxy)
 readonly VERSIONS=(0.0.8 0.0.9 0.1.0 0.2.0)
+readonly OWN_VERSIONS=(0.9.0 0.9.1 0.9.2)
 readonly COMMIT_V009='0909090909090909090909090909090909090909'
 readonly COMMIT_V010='1010101010101010101010101010101010101010'
 readonly COMMIT_V020='2020202020202020202020202020202020202020'
 readonly COMMIT_V030='3030303030303030303030303030303030303030'
 readonly REGISTRY='ghcr.io/dewiride-open-source/erp-ai-pro'
+readonly OWN_REGISTRY='registry.example.com/erp'
+readonly STATED_VERSION='docker image inspect --format {{index .Config.Labels "org.opencontainers.image.version"}}'
 readonly COMPOSE='docker compose -f compose.yaml -f compose.production.yaml --env-file .env'
 readonly HOST_PATHS=(infra/host scripts/deploy/bootstrap.sh scripts/deploy/lib/common.sh)
 readonly TARGET_MARKER='printf '\''target deploy.sh %s\n'\'' "$*" >> "$RELEASE_DECISIONS_CALLS"'
@@ -71,28 +78,48 @@ fail() {
   exit 1
 }
 
-make_digests() {
-  local image version unit text index
-  for image in "${IMAGES[@]}"; do
-    for version in "${VERSIONS[@]}"; do
-      case "$image" in
-        api) unit=a ;;
-        web) unit=b ;;
-        proxy) unit=c ;;
-      esac
-      unit="$unit${version//./}"
-      text=''
-      for (( index = 0; index < 16; index++ )); do
-        text+="$unit"
-      done
-      DIGESTS["$image $version"]="sha256:$text"
-    done
+make_digest() {
+  local image="$1" version="$2" unit="$3${2//./}" text='' index
+  for (( index = 0; index < 16; index++ )); do
+    text+="$unit"
   done
+  DIGESTS["$image $version"]="sha256:$text"
+}
+
+make_digests() {
+  local version
+  for version in "${VERSIONS[@]}"; do
+    make_digest api "$version" a
+    make_digest web "$version" b
+    make_digest proxy "$version" c
+  done
+  for version in "${OWN_VERSIONS[@]}"; do
+    make_digest own-api "$version" d
+    make_digest own-web "$version" e
+  done
+}
+
+own_image() {
+  printf -v TEXT '%s/%s:%s@%s' "$OWN_REGISTRY" "$1" "$2" "${DIGESTS[own-$1 $2]}"
+}
+
+add_own_images() {
+  local text="$TEXT"
+  if [[ -n "${1:-}" ]]; then
+    own_image api "$1"
+    text+=$'\n'"API_IMAGE=$TEXT"
+  fi
+  if [[ -n "${2:-}" ]]; then
+    own_image web "$2"
+    text+=$'\n'"WEB_IMAGE=$TEXT"
+  fi
+  TEXT="$text"
 }
 
 release_text() {
   printf -v TEXT 'IMAGE_TAG=%s\nAPI_IMAGE_DIGEST=%s\nWEB_IMAGE_DIGEST=%s\nPROXY_IMAGE_DIGEST=%s' \
     "$1" "${DIGESTS[api $1]}" "${DIGESTS[web $1]}" "${DIGESTS[proxy $1]}"
+  add_own_images "${@:2}"
 }
 
 env_text() {
@@ -102,6 +129,7 @@ env_text() {
 
 release_env_text() {
   env_text "$1" "${DIGESTS[api $1]}" "${DIGESTS[web $1]}" "${DIGESTS[proxy $1]}"
+  add_own_images "${@:2}"
 }
 
 write_text() {
@@ -150,11 +178,30 @@ prepare_work() {
   make_digests
 }
 
+publish_release() {
+  local version="$1" image kind
+  mkdir -p -- "$STATE/release/v$version"
+  release_text "$version"
+  write_text "$STATE/release/v$version/release-images.env"
+  for image in "${IMAGES[@]}"; do
+    for kind in provenance sbom; do
+      printf '%s %s v%s\n' "$image" "$kind" "$version" > "$STATE/release/v$version/$image.$kind.sigstore.json"
+    done
+  done
+}
+
+load_own_image() {
+  local image="$1" version="$2" digest="${DIGESTS[own-$1 $2]}"
+  mkdir -p -- "$STATE/docker/images/$OWN_REGISTRY"
+  printf '%s\n' "$digest" >> "$STATE/docker/images/$OWN_REGISTRY/$image"
+  state "docker/versions/${digest#sha256:}" "${3:-$version}"
+}
+
 new_world() {
   SCENARIO="$1"
   OUTPUT=''
   rm -rf -- "$ROOT" "$STATE" "$WORK/tmp"
-  mkdir -p -- "$COMPOSE_FOLDER" "$ROOT/var/run" "$WORK/tmp" "$STATE/git/tags" "$STATE/docker/images" "$STATE/release/v0.2.0"
+  mkdir -p -- "$COMPOSE_FOLDER" "$ROOT/var/run" "$WORK/tmp" "$STATE/git/tags" "$STATE/docker/images"
   cp -R -- "$WORK/trees" "$STATE/git/trees"
   cp -R -- "$WORK/trees/$COMMIT_V010/." "$CHECKOUT/"
   printf '%s\n' "$COMMIT_V010" > "$STATE/git/head"
@@ -168,13 +215,9 @@ new_world() {
   write_text "$COMPOSE_FOLDER/.env"
   release_text 0.0.9
   write_text "$COMPOSE_FOLDER/.env.previous"
-  release_text 0.2.0
-  write_text "$STATE/release/v0.2.0/release-images.env"
-  local image kind version
+  publish_release 0.2.0
+  local image version
   for image in "${IMAGES[@]}"; do
-    for kind in provenance sbom; do
-      printf '%s %s v0.2.0\n' "$image" "$kind" > "$STATE/release/v0.2.0/$image.$kind.sigstore.json"
-    done
     for version in "${VERSIONS[@]}"; do
       printf '%s\n' "${DIGESTS[$image $version]}"
     done > "$STATE/docker/images/$image"
@@ -384,10 +427,11 @@ scenario_malformed_tags() {
 scenario_malformed_release_files() {
   new_world "a release file that is not exactly the four values stops the deployment before any check"
   local asset="$STATE/release/v0.2.0/release-images.env" variant
-  for variant in extra crlf version digest duplicate missing; do
+  for variant in extra own crlf version digest duplicate missing; do
     release_text 0.2.0
     case "$variant" in
       extra) TEXT+=$'\nAPPCONFIG_ENDPOINT=https://elsewhere.example' ;;
+      own) add_own_images 0.9.0 0.9.0 ;;
       crlf) TEXT="${TEXT//$'\n'/$'\r\n'}" ;;
       version) TEXT="${TEXT/IMAGE_TAG=0.2.0/IMAGE_TAG=0.2.1}" ;;
       digest) TEXT="${TEXT/${DIGESTS[web 0.2.0]}/sha256:B020}" ;;
@@ -844,6 +888,243 @@ scenario_failed_rollout_after_earlier_migrations() {
   passed
 }
 
+scenario_own_images() {
+  new_world "a server's own api and web images run in place of the release's, whose images are checked all the same"
+  local api web own version
+  for version in 0.9.0 0.9.1 0.9.2; do
+    load_own_image api "$version"
+    load_own_image web "$version"
+  done
+  own_image api 0.9.0
+  api="$TEXT"
+  own_image web 0.9.1
+  web="$TEXT"
+  own=" api=$api web=$web"
+  release_checks v0.2.0 "$COMMIT_V020"
+  run_script deploy.sh v0.2.0 --api-image "$api" "--web-image=$web"
+  expect_status 0
+  expect_calls \
+    "id -un" "flock --nonblock 9" "$STATED_VERSION $api" "$STATED_VERSION $web" "gh --version" "git fetch --quiet --tags origin" \
+    "${CHECKS[@]}" \
+    "git checkout --quiet --detach $COMMIT_V020" \
+    "target deploy.sh v0.2.0 --api-image $api --web-image=$web" \
+    "$STATED_VERSION $api" "$STATED_VERSION $web" \
+    "${CHECKS[@]}" \
+    "$COMPOSE --env-file candidate.env pull proxy # 0.2.0$own" \
+    "$COMPOSE --env-file candidate.env run --rm -T migrator status # 0.2.0$own" \
+    "$COMPOSE --env-file candidate.env run --rm -T migrator migrate # 0.2.0$own" \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.2.0$own" \
+    "$COMPOSE exec -T proxy wget -qO- -T 5 http://api:8080/healthz/ready # 0.2.0$own"
+  expect_call_count 1 " pull "
+  release_env_text 0.2.0 0.9.0 0.9.1
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  release_text 0.1.0
+  expect_file "$COMPOSE_FOLDER/.env.previous" "$TEXT"
+  expect_output "kept the running release v0.1.0 in .env.previous"
+  expect_output "deployed v0.2.0 with this server's own api 0.9.0 and web 0.9.1 (commit 202020202020): the API answers Healthy"
+
+  local newer="$OWN_REGISTRY/api@${DIGESTS[own-api 0.9.2]}"
+  own_image api 0.9.2
+  own=" api=$TEXT web=$web"
+  run_script deploy.sh v0.2.0 --api-image "$TEXT" --web-image "$web"
+  expect_status 0
+  expect_calls "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.2.0$own" \
+    "docker image rm $REGISTRY/api@${DIGESTS[api 0.2.0]}" "docker image rm $REGISTRY/web@${DIGESTS[web 0.2.0]}" \
+    "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/api" "docker image rm $OWN_REGISTRY/api@${DIGESTS[own-api 0.9.1]}" \
+    "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/web"
+  expect_no_call "docker image rm $newer"
+  expect_no_call "docker image rm $OWN_REGISTRY/api@${DIGESTS[own-api 0.9.0]}"
+  expect_no_call "docker image rm $OWN_REGISTRY/web@${DIGESTS[own-web 0.9.1]}"
+  expect_no_call "docker image rm $REGISTRY/proxy@${DIGESTS[proxy 0.2.0]}"
+  release_env_text 0.2.0 0.9.2 0.9.1
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  release_text 0.2.0 0.9.0 0.9.1
+  expect_file "$COMPOSE_FOLDER/.env.previous" "$TEXT"
+  passed
+}
+
+scenario_own_images_left_out() {
+  new_world "a server that runs images of its own goes back to the release's only when the deployment asks for them"
+  local api web
+  load_own_image api 0.9.0
+  load_own_image web 0.9.0
+  own_image api 0.9.0
+  api="$TEXT"
+  own_image web 0.9.0
+  web="$TEXT"
+  release_env_text 0.1.0 0.9.0 0.9.0
+  write_text "$COMPOSE_FOLDER/.env"
+  run_script deploy.sh v0.2.0
+  expect_status 1
+  expect_output "this server runs an own api image, $api, and this deployment names none; name the one built over v0.2.0 with --api-image, or add --release-images"
+  expect_only_calls "id -un" "flock --nonblock 9"
+  run_script deploy.sh v0.2.0 --api-image "$api"
+  expect_status 1
+  expect_output "this server runs an own web image, $web, and this deployment names none"
+  expect_only_calls "id -un" "flock --nonblock 9" "$STATED_VERSION $api"
+  run_script deploy.sh --dry-run v0.2.0 --release-images --api-image "$api"
+  expect_status 0
+  expect_calls "$COMPOSE --env-file candidate.env pull web proxy # 0.2.0 api=$api"
+  expect_output "dry run: v0.2.0 with this server's own api 0.9.0 (commit 202020202020) is verified and its images are pulled"
+  release_env_text 0.1.0 0.9.0 0.9.0
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  expect_head "$COMMIT_V010"
+
+  run_script deploy.sh v0.2.0 --release-images
+  expect_status 0
+  expect_calls \
+    "$COMPOSE --env-file candidate.env pull api web proxy # 0.2.0" \
+    "$COMPOSE --env-file candidate.env run --rm -T migrator migrate # 0.2.0" \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.2.0"
+  expect_no_call "docker image rm $OWN_REGISTRY/"
+  release_env_text 0.2.0
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  release_text 0.1.0 0.9.0 0.9.0
+  expect_file "$COMPOSE_FOLDER/.env.previous" "$TEXT"
+  expect_output "kept the running release v0.1.0 with this server's own api 0.9.0 and web 0.9.0 in .env.previous"
+  passed
+}
+
+scenario_own_images_refused() {
+  new_world "an own image that is not here, states another version or is named in another form stops the deployment before it fetches"
+  local api
+  own_image api 0.9.0
+  api="$TEXT"
+  run_script deploy.sh v0.2.0 --api-image "${api%@*}"
+  expect_status 1
+  expect_output "is not an image named by its version and its digest"
+  expect_only_calls
+  run_script deploy.sh v0.2.0 --api-image
+  expect_status 1
+  expect_output "--api-image requires a value"
+  expect_only_calls
+  run_script deploy.sh v0.2.0 --api-image "$api" "--api-image=$api"
+  expect_status 1
+  expect_output "--api-image names an image twice"
+  expect_only_calls
+  run_script deploy.sh v0.2.0 --api-image "$api"
+  expect_status 1
+  expect_output "Error response from daemon: No such image: $api"
+  expect_output "Docker finds no api image $api here"
+  expect_only_calls "id -un" "flock --nonblock 9" "$STATED_VERSION $api"
+  load_own_image api 0.9.0 0.9.1
+  run_script deploy.sh v0.2.0 --api-image "$api"
+  expect_status 1
+  expect_output "the api image with the digest ${DIGESTS[own-api 0.9.0]} states the version '0.9.1', not 0.9.0"
+  expect_only_calls "id -un" "flock --nonblock 9" "$STATED_VERSION $api"
+  expect_unchanged
+
+  release_env_text 0.1.0
+  TEXT+=$'\n'"WEB_IMAGE=registry.example.com/erp/web:latest"
+  write_text "$COMPOSE_FOLDER/.env"
+  run_script deploy.sh v0.2.0 --release-images
+  expect_status 1
+  expect_output ".env sets WEB_IMAGE to a value that is not an image named by its version and its digest"
+  expect_only_calls "id -un" "flock --nonblock 9"
+  env_text local '' '' ''
+  TEXT+=$'\n'"API_IMAGE=$api"
+  write_text "$COMPOSE_FOLDER/.env"
+  run_script deploy.sh v0.2.0 --release-images
+  expect_status 1
+  expect_output ".env names no whole release: IMAGE_TAG is not a version such as 0.1.0"
+  expect_only_calls "id -un" "flock --nonblock 9"
+  passed
+}
+
+scenario_own_image_names() {
+  new_world "an own image is named by its repository, its version and its digest"
+  local digest="${DIGESTS[own-api 0.9.0]}" segment
+  segment="$(printf 'a%.0s' {1..180})"
+  local -a accepted=(
+    "registry.example.com/erp/api:0.9.0@$digest"
+    "registry.example.com:5000/api:10.20.30@$digest"
+    "ghcr.io/some-org/some_erp/api.server__x--y:0.0.0@$digest"
+    "localhost/api:1.2.3@$digest"
+  )
+  local -a refused=(
+    "api:0.9.0@$digest" "registry.example.com/erp/api@$digest" "registry.example.com/erp/api:0.9.0" "registry.example.com/erp/api:latest@$digest"
+    "registry.example.com/erp/api:v0.9.0@$digest" "registry.example.com/erp/api:0.9.0@${digest%?}" "registry.example.com/Erp/api:0.9.0@$digest"
+    "https://registry.example.com/erp/api:0.9.0@$digest" "registry.example.com/erp//api:0.9.0@$digest" "registry.example.com/../api:0.9.0@$digest"
+    "registry.example.com/erp/api:0.9.0@$digest " "-registry.example.com/erp/api:0.9.0@$digest" "registry.example.com/$segment:0.9.0@$digest" ""
+  )
+  STATUS=0
+  OUTPUT="$(cd -- "$WORK" && env PATH="$BIN:$PATH" bash -c 'source "$1"; for value in "${@:2}"; do if release_value_valid WEB_IMAGE "$value"; then printf "%s\n" "$value"; fi; done' \
+    release "$CHECKOUT/scripts/deploy/lib/release.sh" "${accepted[@]}" "${refused[@]}" 2>&1)" || STATUS=$?
+  expect_status 0
+  [[ "$OUTPUT" == "$(printf '%s\n' "${accepted[@]}")" ]] || fail "accepted other names than the ${#accepted[@]} well-formed ones"
+  expect_only_calls
+  passed
+}
+
+scenario_own_images_rolled_back() {
+  new_world "a rollback from the server's own images runs the release's again, and a second one goes forward to them"
+  local api web own
+  load_own_image api 0.9.0
+  load_own_image web 0.9.0
+  own_image api 0.9.0
+  api="$TEXT"
+  own_image web 0.9.0
+  web="$TEXT"
+  own=" api=$api web=$web"
+  move_head_to "$COMMIT_V020"
+  release_env_text 0.2.0 0.9.0 0.9.0
+  write_text "$COMPOSE_FOLDER/.env"
+  release_text 0.1.0
+  write_text "$COMPOSE_FOLDER/.env.previous"
+  run_script rollback.sh
+  expect_status 0
+  expect_calls \
+    "docker image inspect --format {{.Id}} $REGISTRY/api@${DIGESTS[api 0.1.0]}" \
+    "$COMPOSE --env-file .env.previous run --rm -T migrator status # 0.1.0" \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.1.0" \
+    "$COMPOSE exec -T proxy wget -qO- -T 5 http://api:8080/healthz/ready # 0.1.0"
+  release_env_text 0.1.0
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  release_text 0.2.0 0.9.0 0.9.0
+  expect_file "$COMPOSE_FOLDER/.env.previous" "$TEXT"
+  expect_output "rolled back to v0.1.0 (commit 101010101010): the API answers Healthy"
+
+  run_script rollback.sh
+  expect_status 0
+  expect_calls \
+    "docker image inspect --format {{.Id}} $OWN_REGISTRY/api@${DIGESTS[own-api 0.9.0]}" \
+    "docker image inspect --format {{.Id}} $OWN_REGISTRY/web@${DIGESTS[own-web 0.9.0]}" \
+    "docker image inspect --format {{.Id}} $REGISTRY/proxy@${DIGESTS[proxy 0.2.0]}" \
+    "$COMPOSE --env-file .env.previous run --rm -T migrator status # 0.2.0$own" \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.2.0$own"
+  release_env_text 0.2.0 0.9.0 0.9.0
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  release_text 0.1.0
+  expect_file "$COMPOSE_FOLDER/.env.previous" "$TEXT"
+  expect_output "rolled back to v0.2.0 with this server's own api 0.9.0 and web 0.9.0 (commit 202020202020): the API answers Healthy"
+  passed
+}
+
+scenario_own_images_failed_rollout() {
+  new_world "a failed rollout of the server's own images over the running release goes back to that release's"
+  local api web own
+  publish_release 0.1.0
+  load_own_image api 0.9.0
+  load_own_image web 0.9.0
+  own_image api 0.9.0
+  api="$TEXT"
+  own_image web 0.9.0
+  web="$TEXT"
+  own=" api=$api web=$web"
+  state docker/0.1.0-own/up-exit 1
+  run_script deploy.sh v0.1.0 --api-image "$api" --web-image "$web"
+  expect_status 1
+  expect_calls \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.1.0$own" \
+    "$COMPOSE --env-file .env.previous run --rm -T migrator status # 0.1.0" \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.1.0" \
+    "$COMPOSE exec -T proxy wget -qO- -T 5 http://api:8080/healthz/ready # 0.1.0"
+  expect_output "so the server went back to v0.1.0, whose API answers Healthy"
+  expect_no_call "docker image rm "
+  expect_unchanged
+  passed
+}
+
 scenario_verify_release_image() {
   new_world "verify_release_image, which the release workflow calls, refuses malformed input before gh"
   local bundle="$STATE/release/v0.2.0/api.provenance.sigstore.json"
@@ -911,6 +1192,12 @@ main() {
   scenario_rollback_refused_by_migrator
   scenario_first_deployment
   scenario_failed_rollout_after_earlier_migrations
+  scenario_own_images
+  scenario_own_images_left_out
+  scenario_own_images_refused
+  scenario_own_image_names
+  scenario_own_images_rolled_back
+  scenario_own_images_failed_rollout
   scenario_verify_release_image
   printf 'release decisions ok: %s scenarios\n' "$PASSED"
 }

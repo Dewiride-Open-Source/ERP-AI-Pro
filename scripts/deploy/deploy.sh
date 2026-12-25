@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-USAGE='Usage: bash scripts/deploy/deploy.sh <tag> [--dry-run]
+USAGE='Usage: bash scripts/deploy/deploy.sh <tag> [--api-image <image>] [--web-image <image>] [--release-images] [--dry-run]
 
 Deploys the release <tag> of ERP-AI-Pro, such as v0.1.0, to this server. It runs as the deploy account erp-ai-pro in the
 deployment checkout /srv/erp-ai-pro/ERP-AI-Pro and holds the lock /srv/erp-ai-pro/deploy.lock, which rollback.sh and the
@@ -14,11 +14,21 @@ the migrations, writes the release into infra/compose/.env and the one it replac
 and proxy containers and waits until the API answers ready. A rollout that fails before any migration of the release was
 applied goes back to the replaced release, and one that fails after them stays on the new release for a fix; a rollout of
 the release .env already names stays on it.
+
+A server may run an api image, a web image or both of its own in place of the release'"'"'s: images built over this very
+release and already on this server (docker load, docker pull), which hold what the release'"'"'s hold at the same paths. This
+script finds them by digest and compares the version they state; it never pulls them and cannot tell who built them, so
+whoever puts them here checks that first. It writes them into .env as API_IMAGE and WEB_IMAGE, beside the release'"'"'s values.
 Runbook: docs/operations/runbooks/deploy.md
 
 Options:
-  --dry-run   Check the release and pull its images, changing neither .env nor the checkout.
-  --help      Show this help.'
+  --api-image <image>   Run this image of the server'"'"'s own as the api and the migrator, named by its version and its digest:
+                        <repository>:1.2.3@sha256:<digest>.
+  --web-image <image>   Run this image of the server'"'"'s own as the web app, named the same way.
+  --release-images      Run the release'"'"'s own image wherever no option names another. A server that runs images of its own
+                        refuses a deployment that names fewer of them without this option.
+  --dry-run             Check the release and pull its images, changing neither .env nor the checkout.
+  --help                Show this help.'
 
 # shellcheck source=lib/release.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/release.sh"
@@ -34,6 +44,8 @@ RETURN_COMMIT=''
 CONTINUED=0
 MIGRATIONS_PENDING=0
 ENV_WRITTEN=0
+RELEASE_IMAGES_WANTED=0
+declare -A OWN_IMAGES=()
 
 # Until .env names the release, the checkout must stay at the commit .env runs, which a start at boot reads its compose files from.
 finish() {
@@ -49,6 +61,32 @@ finish() {
     rm -rf -- "$ASSETS"
   fi
   exit "$status"
+}
+
+set_own_image() {
+  local option="$1" value="$2" image="${1#--}"
+  image="${image%-image}"
+  [[ -n "$value" ]] || die "$option requires a value"
+  [[ -z "${OWN_IMAGES[$image]:-}" ]] || die "$option names an image twice"
+  release_value_valid "${image^^}_IMAGE" "$value" || die "$option: '$(printable "$value")' is not $(release_value_shape "${image^^}_IMAGE")"
+  OWN_IMAGES["$image"]="$value"
+}
+
+parse_deploy_args() {
+  local -a rest=()
+  while (( $# > 0 )); do
+    case "$1" in
+      --api-image | --web-image)
+        set_own_image "$1" "${2:-}"
+        shift
+        ;;
+      --api-image=* | --web-image=*) set_own_image "${1%%=*}" "${1#*=}" ;;
+      --release-images) RELEASE_IMAGES_WANTED=1 ;;
+      *) rest+=("$1") ;;
+    esac
+    shift
+  done
+  parse_args "${rest[@]}"
 }
 
 read_continuation() {
@@ -73,6 +111,27 @@ read_release_files() {
   fi
 }
 
+# Docker finds an image by its digest whatever version is named before it, so the version is compared with the one the image states.
+require_own_images() {
+  local image own named stated
+  for image in "${REPLACEABLE_IMAGES[@]}"; do
+    named="${OWN_IMAGES[$image]:-}"
+    if [[ -z "$named" ]]; then
+      own="$(own_image_of "$CURRENT" "$image")"
+      if [[ -n "$own" ]] && (( ! RELEASE_IMAGES_WANTED )); then
+        die "this server runs an own $image image, $own, and this deployment names none; name the one built over $TAG with --$image-image, or add --release-images to run the release's own $image image again; nothing was changed"
+      fi
+      continue
+    fi
+    stated="$(host_docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$named")" \
+      || die "Docker finds no $image image $named here (see its error above); put it on this server first (docker load or docker pull); nothing was changed"
+    own="${named%@*}"
+    [[ "$stated" == "${own##*:}" ]] \
+      || die "the $image image with the digest ${named##*@} states the version '$(printable "$stated")', not ${own##*:}; nothing was changed"
+    log_info "this server's own $image image: $named"
+  done
+}
+
 find_release() {
   log_step "Release $TAG"
   if (( ! CONTINUED )); then
@@ -84,6 +143,7 @@ find_release() {
 }
 
 verify_release() {
+  local image
   if (( ! CONTINUED )); then
     ASSETS="$(mktemp -d -t erp-ai-pro-release.XXXXXXXX)" || die "cannot create a private folder for the release's files"
     log_step "Downloading the release files of $TAG"
@@ -95,6 +155,11 @@ verify_release() {
     || die "$RELEASE_IMAGES_ASSET of $TAG names the version ${TARGET%% *}, not $VERSION; nothing was changed"
   log_step "Verifying the images of $TAG"
   verify_release_images "$TAG" "$COMMIT" "$ASSETS" "$TARGET" || die "the images of $TAG are not the ones its release workflow built; nothing was pulled or changed"
+  for image in "${REPLACEABLE_IMAGES[@]}"; do
+    if [[ -n "${OWN_IMAGES[$image]:-}" ]]; then
+      TARGET+=" ${image^^}_IMAGE=${OWN_IMAGES[$image]}"
+    fi
+  done
 }
 
 warn_about_host_changes() {
@@ -128,9 +193,16 @@ continue_with_release_script() {
 }
 
 pull_release_images() {
-  log_step "Pulling the images of $TAG by digest"
+  local image
+  local -a services=()
+  for image in "${RELEASE_IMAGES[@]}"; do
+    if [[ -z "${OWN_IMAGES[$image]:-}" ]]; then
+      services+=("$image")
+    fi
+  done
+  log_step "Pulling the ${services[*]} image(s) of $TAG by digest"
   write_release_file "$ASSETS/candidate.env" "$TARGET" || die "cannot stage the values of $TAG; nothing was changed"
-  release_compose "$ASSETS/candidate.env" pull api web proxy || die "cannot pull the images of $TAG; nothing else was changed"
+  release_compose "$ASSETS/candidate.env" pull "${services[@]}" || die "cannot pull the images of $TAG; nothing else was changed"
 }
 
 ask_migrator() {
@@ -212,7 +284,7 @@ record_release() {
     if [[ -n "$CURRENT" ]]; then
       write_release_file "$PREVIOUS_ENV_FILE" "$CURRENT" \
         || stop_recording "cannot keep the running release in $PREVIOUS_ENV_FILE; .env and the containers were not changed"
-      log_info "kept the running release v${CURRENT%% *} in .env.previous for rollback.sh"
+      log_info "kept the running release $(release_name "$CURRENT") in .env.previous for rollback.sh"
     fi
     if ! write_env_release "$ENV_FILE" "$TARGET"; then
       restore_previous_file || log_error "cannot put $PREVIOUS_ENV_FILE back as it was"
@@ -232,7 +304,7 @@ go_back() {
   fi
   restore_previous_file || log_error "cannot put $PREVIOUS_ENV_FILE back as it was before this run"
   if roll_out; then
-    die "$TAG did not become ready (see the errors above), so the server went back to v$version, whose API answers $READINESS_STATE"
+    die "$TAG did not become ready (see the errors above), so the server went back to $(release_name "$previous"), whose API answers $READINESS_STATE"
   fi
   die "$TAG did not become ready, and going back to v$version failed too; see docs/operations/runbooks/deploy.md, section When a rollout fails"
 }
@@ -249,7 +321,7 @@ failed_rollout() {
   if [[ -z "$previous" || "$previous" == "$TARGET" ]]; then
     die "$TAG did not become ready, and no other release ran here to go back to; its containers stay for diagnosis: docker compose -f compose.yaml -f compose.production.yaml logs api web proxy"
   fi
-  log_step "Going back to v${previous%% *}"
+  log_step "Going back to $(release_name "$previous")"
   release_compose "$PREVIOUS_ENV_FILE" run --rm -T migrator status || status=$?
   if (( status != 0 )); then
     die "$TAG did not become ready, and the migrator of v${previous%% *} $(migrator_status_meaning "$status"), so the server stays on $TAG; see docs/operations/runbooks/deploy.md, section When a rollout fails"
@@ -259,18 +331,13 @@ failed_rollout() {
 
 succeeded() {
   local previous
-  local -a keep=()
-  mapfile -t keep < <(release_digests "$TARGET")
   previous="$(saved_release "$PREVIOUS_ENV_FILE" 2> /dev/null || true)"
-  if [[ -n "$previous" ]]; then
-    mapfile -t -O "${#keep[@]}" keep < <(release_digests "$previous")
-  fi
   if [[ "$READINESS_STATE" == Degraded ]]; then
     log_warn "the API answers Degraded: it serves, but a dependency that only degrades it, App Configuration or the attachments storage, does not answer; see docker compose -f compose.yaml -f compose.production.yaml logs api"
   fi
   log_step "Removing the images of older releases"
-  prune_release_images "${keep[@]}"
-  printf 'deployed %s (commit %s): the API answers %s\n' "$TAG" "${COMMIT:0:12}" "$READINESS_STATE"
+  prune_release_images "$TARGET" "$previous" "$CURRENT" "$PREVIOUS_BEFORE"
+  printf 'deployed %s (commit %s): the API answers %s\n' "$(release_name "$TARGET")" "${COMMIT:0:12}" "$READINESS_STATE"
   exit 0
 }
 
@@ -280,7 +347,7 @@ main() {
   trap 'exit 143' TERM
   read_continuation
   local -a arguments=("$@")
-  parse_args "$@"
+  parse_deploy_args "$@"
   (( ${#ARGS[@]} == 1 )) || die "name the one release tag to deploy, such as v0.1.0 (see --help)"
   TAG="${ARGS[0]}"
   VERSION="$(release_version_of_tag "$TAG")" || die "'$(printable "$TAG")' is not a release tag such as v0.1.0"
@@ -289,6 +356,7 @@ main() {
   acquire_release_lock
   refuse_before_the_nightly_restart
   read_release_files
+  require_own_images
   require_gh_version || die "nothing was changed"
   find_release
   require_clean_checkout
@@ -309,13 +377,13 @@ main() {
 
   pull_release_images
   if (( DRY_RUN )); then
-    printf 'dry run: %s (commit %s) is verified and its images are pulled; .env and the checkout are unchanged\n' "$TAG" "${COMMIT:0:12}"
+    printf 'dry run: %s (commit %s) is verified and its images are pulled; .env and the checkout are unchanged\n' "$(release_name "$TARGET")" "${COMMIT:0:12}"
     exit 0
   fi
   ask_migrator
   migrate_database
   record_release
-  log_step "Rolling the api, web and proxy containers to $TAG"
+  log_step "Rolling the api, web and proxy containers to $(release_name "$TARGET")"
   if roll_out; then
     succeeded
   fi

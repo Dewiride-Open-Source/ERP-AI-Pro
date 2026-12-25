@@ -49,17 +49,17 @@ bash /srv/erp-ai-pro/ERP-AI-Pro/scripts/deploy/deploy.sh v0.1.0
 The dry run checks the release and pulls its images, then stops, changing neither `.env` nor the checkout. A deployment does this, in order, and stops at the first step that fails:
 
 1. It takes the lock `/srv/erp-ai-pro/deploy.lock`, waiting up to 14 minutes while another holder ends. `rollback.sh` and `restore.sh` take the same lock, and so do `erp-ai-pro.service` and `erp-ai-pro-retain.service`, which wait for it, `erp-ai-pro-backup.service`, which waits for it and holds it only while it copies the server's files, and `erp-ai-pro-heal.service`, which holds it for seconds each minute and never waits for it; the stack's start at boot holds it for each attempt, at most 13 minutes, and tries again a minute after a failed one, so a script that waits takes the lock between two attempts.
-2. It reads `.env` and `.env.previous`, fetches main and the tags from origin, and requires the tag's commit on `main` and no local change to a tracked file of the checkout.
+2. It reads `.env` and `.env.previous`, looks for the images of the server's own that the deployment names ("Images of the server's own" below), fetches main and the tags from origin, and requires the tag's commit on `main` and no local change to a tracked file of the checkout.
 3. It downloads `release-images.env` and the six bundles, without credentials, and reads `release-images.env` as data: exactly the four lines, the version equal to the tag's.
 4. It verifies each image's provenance and SBOM bundle with the GitHub CLI against the downloaded bundles; the CLI still reads each image's manifest from ghcr.io, without credentials, which the public packages allow. Each must be signed by `release.yml` at that tag, on a GitHub-hosted runner, for that tag's commit, in the repository `Dewiride-Open-Source/ERP-AI-Pro`, whose id `1377214678` it compares as well.
 5. It moves the checkout to the tag's commit and continues with that commit's own `deploy.sh`, which verifies the release again. A release that changes how it is deployed is thus deployed its own way.
-6. It pulls the three images by digest.
+6. It pulls the three images by digest, but for those that images of the server's own replace.
 7. It asks the release's migrator for the database's status (`migrator status`). Exit 4, a database that holds migrations this release does not know, stops the deployment.
 8. It runs the release's migrator (`migrate`). When the migrator fails, the running containers are left untouched and the checkout goes back.
-9. It writes the release's four values into `.env` and keeps the replaced release's in `.env.previous`. When either file cannot be written, nothing is rolled out and the checkout goes back; when the release's migrations were applied already, it asks the running release's migrator, as after a failed migration, and the fix is to free what stopped the write, such as disk space, and deploy the release again at once.
+9. It writes the release's four values into `.env`, with the images of the server's own, and keeps those of the release it replaces in `.env.previous`. When either file cannot be written, nothing is rolled out and the checkout goes back; when the release's migrations were applied already, it asks the running release's migrator, as after a failed migration, and the fix is to free what stopped the write, such as disk space, and deploy the release again at once.
 10. It rolls `api`, `web` and `proxy` with `docker compose up --detach --wait --no-deps --no-build --pull never`, so the migrator never runs a second time.
 11. It reads the API's readiness through the proxy container (`http://api:8080/healthz/ready`), up to 24 times 5 seconds apart. `Healthy` succeeds. `Degraded` succeeds with a warning: the API serves, but App Configuration or the attachments storage does not answer.
-12. It removes the images of the three repositories that belong to neither the new release nor the one in `.env.previous`.
+12. It removes the images that run neither in the new release nor in the one in `.env.previous`, from the three repositories and from those of the server's own images.
 
 It ends with `deployed v0.1.0 (commit <commit>): the API answers Healthy`, and exits 1 after any refusal or failure, naming what happened. A release that changes `infra/host`, `scripts/deploy/bootstrap.sh` or `scripts/deploy/lib/common.sh` makes it warn: once the deployment has run, the administrator runs the bootstrap again from a clone of the tag ([host setup runbook](host-setup.md), "Upkeep", "Re-running the bootstrap").
 
@@ -76,6 +76,23 @@ bash /srv/erp-ai-pro/ERP-AI-Pro/scripts/deploy/deploy.sh v0.1.0
 
 Every later deployment starts from the checkout the previous one left.
 
+### Images of the server's own
+
+A server may run an api image, a web image or both of its own in place of the release's, such as those of a program with more modules ([composing more modules](../../architecture/composing-more-modules.md#an-image), [ADR-0073](../../adr/0073-a-servers-own-api-and-web-images-over-a-release-and-the-facts-of-an-image-described-by-its-source-tree.md)). They are built over the release they are deployed with, whose proxy, compose files and scripts stay in force.
+
+1. Put the images on the server as `erp-ai-pro`: `docker load --input <archive>`, or `docker pull <image>` from a registry the server may read. Check who built them before, because `deploy.sh` cannot. `docker image ls --digests` shows the digest of each.
+2. Deploy the release with them, each named by its version and its digest, first with `--dry-run` as ever:
+
+   ```bash
+   bash /srv/erp-ai-pro/ERP-AI-Pro/scripts/deploy/deploy.sh v0.5.0 \
+     --api-image registry.example.com/erp/api:0.5.0@sha256:<digest> \
+     --web-image registry.example.com/erp/web:0.5.0@sha256:<digest>
+   ```
+
+The script never pulls an own image. It finds each by its digest and compares the version the image states with the one in its name, because Docker ignores the version of a name that holds a digest. The migrator it asks and runs is the own api image's. `.env` then names the images as `API_IMAGE` and `WEB_IMAGE`, `.env.previous` keeps those of the release before, and `rollback.sh` goes back from them and forward to them.
+
+Every later deployment names the server's own images again, built over the release it deploys. One that names fewer than run is refused, because the release's programs know nothing of what the own ones brought into the database; `--release-images` runs the release's again. The release v0.4.0 and those before it know none of these options, so their script stops and the checkout goes back.
+
 ## Rolling back
 
 ```bash
@@ -87,7 +104,7 @@ bash /srv/erp-ai-pro/ERP-AI-Pro/scripts/deploy/rollback.sh
 
 - that release is not the one running;
 - its tag's commit is on `main`, and the checkout has no local change;
-- its three images are still on the server (a deployment keeps them);
+- its images, those of the server's own that ran with it included, are still on the server (a deployment keeps them);
 - its migrator answers `status` with 0, every migration it knows applied and no other.
 
 An older API against a newer database is not supported, so a rollback never crosses a migration. To return to a release older than the database, deploy a release that knows its migrations, or restore the database ([migrations runbook](migrations.md), "Recovering from a bad migration"). Then `rollback.sh` moves the checkout, swaps `.env` and `.env.previous`, rolls the three containers and reads the readiness as `deploy.sh` does. Running it again goes forward to the release it left.
@@ -127,15 +144,18 @@ A failed migration, which `deploy.sh` reports before any container changes, is i
 | gh … is older than 2.102.0, or gh does not run | the GitHub CLI is missing or old | run the bootstrap again ([host setup runbook](host-setup.md)) |
 | cannot download … of v0.1.0 | the release is not published, or one of its files is missing | wait for the release workflow, or re-run it |
 | the images of v0.1.0 are not the ones its release workflow built | a bundle does not verify | deploy nothing; find out why before anything else, because a verified release never fails here |
-| fix … .env first, or fix or remove … .env.previous | a release value in the file is not in its exact form | put the four lines back as `deploy.sh` wrote them, or remove `.env.previous` when no release ran before |
+| fix … .env first, or fix or remove … .env.previous | a release value in the file is not in its exact form | put the lines back as `deploy.sh` wrote them, or remove `.env.previous` when no release ran before |
+| this server runs an own api image …, and this deployment names none | the deployment names fewer images of the server's own than run | name the image built over this release with `--api-image` or `--web-image`, or run the release's again with `--release-images` |
+| Docker finds no api image … here | the image is not on this server under that digest | load or pull it as `erp-ai-pro`, and take the digest from `docker image ls --digests` |
+| the api image with the digest … states the version … | the name and the digest belong to two versions | name the image by the version it states |
 | the migrator of v0.1.0 finds migrations it does not know applied (exit 4) | the database belongs to a newer release | deploy that release or a later one |
 
 ## Files the scripts keep
 
 | File | Content |
 |---|---|
-| `/srv/erp-ai-pro/ERP-AI-Pro/infra/compose/.env` | the stack's values; `deploy.sh` and `rollback.sh` write its four release lines, `IMAGE_TAG`, `API_IMAGE_DIGEST`, `WEB_IMAGE_DIGEST` and `PROXY_IMAGE_DIGEST`, and nobody edits them by hand. `compose.production.yaml` refuses to start without them |
-| `/srv/erp-ai-pro/ERP-AI-Pro/infra/compose/.env.previous` | the four values of the release before, 0600, read by `rollback.sh` and by a failed rollout going back |
+| `/srv/erp-ai-pro/ERP-AI-Pro/infra/compose/.env` | the stack's values; `deploy.sh` and `rollback.sh` write its four release lines, `IMAGE_TAG`, `API_IMAGE_DIGEST`, `WEB_IMAGE_DIGEST` and `PROXY_IMAGE_DIGEST`, and, for images of the server's own, `API_IMAGE` and `WEB_IMAGE`; nobody edits them by hand. `compose.production.yaml` refuses to start without the four |
+| `/srv/erp-ai-pro/ERP-AI-Pro/infra/compose/.env.previous` | the same lines for the release before, 0600, read by `rollback.sh` and by a failed rollout going back |
 | `/srv/erp-ai-pro/deploy.lock` | the lock the two scripts and the two units share; its content is empty |
 
 Both files are written through a staged copy and one rename, so an interruption leaves each either as it was or complete.
