@@ -72,6 +72,7 @@ Attachments live in Azure Blob Storage, encrypted by the API with its own key be
   umask 077
   vault=kv-erp-ai-pro-dev
   area=Attachments
+  case "$area" in Attachments | FieldProtection) ;; *) echo "area must be Attachments or FieldProtection" >&2; exit 1 ;; esac
   key_file="$(mktemp)"
   retired_file="$(mktemp)"
   trap 'shred -u "$key_file" "$retired_file"' EXIT

@@ -22,7 +22,7 @@ From the repository root on the operator's computer, on the home connection with
 3. `bash scripts/azure/provision.sh` again grants the migrator its role on the store and its roles on the two connection strings, now that both exist.
 4. `bash scripts/azure/home-address.sh` creates the firewall rule for the address Azure sees this computer connect from and points the rules of the production and backup storage accounts at the same address ([home address runbook](home-address.md)). The database's rule takes up to five minutes to apply; step 7 waits for it.
 5. Create `Erp--Platform--Attachments--EncryptionKey` in `kv-erp-ai-pro-prod` once, with the block of the [secrets runbook](secrets.md) section 5f (`vault=kv-erp-ai-pro-prod`, `area=Attachments`, `prefix=prod`, `user_secrets=false`), never from the development value, and `Erp--Platform--FieldProtection--EncryptionKey` with the same block and `area=FieldProtection`: the next step stops while either is missing.
-6. `bash scripts/azure/seed.sh --label production` writes the production Key Vault references: the sign-in certificate, both connection strings and the attachments key.
+6. `bash scripts/azure/seed.sh --label production` writes the production Key Vault references: the sign-in certificate, both connection strings, the attachments key and the field protection key.
 7. `bash scripts/azure/database.sh` creates both users and the migrator's roles. It reports that the migrations have not run yet, and gives the runtime's user no role until they have.
 8. Run the first migration (next section).
 9. `bash scripts/azure/database.sh` again adds the runtime's user to `erp_audit_append_only`, then to the data roles, and proves the rights of both users.

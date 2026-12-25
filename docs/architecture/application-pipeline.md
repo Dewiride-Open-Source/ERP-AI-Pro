@@ -64,7 +64,7 @@ Values are percent-encoded, so a value may itself contain `;`, `:` or `|`. A fie
 
 ## Idempotency
 
-A POST endpoint marked `.RequireIdempotencyKey()` demands an `Idempotency-Key` header carrying a UUID; every route that creates something is marked, except the attachments upload and `download-links` (ADR-0022: the middleware would buffer a whole upload and store a link's token in plain text). `IdempotencyMiddleware` (after the feature gate, before the endpoint) fingerprints the request with SHA-256 over method, path, query, actor id and body, and claims the key in `platform_idempotency.IdempotencyKeys` keyed by (actor, key). The fingerprint and the body of the stored response are protected with the field protection key, so a number a response shows is not readable there ([field protection](field-protection.md)):
+A POST endpoint marked `.RequireIdempotencyKey()` demands an `Idempotency-Key` header carrying a UUID; every route that creates something is marked, except the attachments upload, which the middleware would buffer whole, and `download-links`, where a repeat only creates a second short-lived link. `IdempotencyMiddleware` (after the feature gate, before the endpoint) fingerprints the request with SHA-256 over method, path, query, actor id and body, and claims the key in `platform_idempotency.IdempotencyKeys` keyed by (actor, key). The fingerprint and the body of the stored response are protected with the field protection key, each for its own row, so a number a response shows is not readable there and a response copied into another person's row does not open ([field protection](field-protection.md)):
 
 | Situation | Answer |
 |---|---|

@@ -4,7 +4,7 @@ How secrets are named, stored, refreshed, rotated and revoked. Every command run
 
 ## 1. Principles
 
-- Key Vault is the only home of a secret value. The API reads a secret only through an App Configuration Key Vault reference (`infra/appconfig/key-vault-references.json`, written by `scripts/azure/seed.sh`), the developer through `az login`, the api container through the runtime service principal's certificate, and the migrator container through the migrator service principal's, which may read only the production database's two connection strings. The server's nightly backup reads no secret: it signs in as the backup service principal, which reaches only the backup container, and seals its archives to a public certificate. The client certificates of the three service principals, and the backup encryption certificate whose private key alone opens the archives, live in `kv-erp-ai-pro-ops`, which only the operator reads ([ADR-0050](../../adr/0050-the-production-database-azure-sql-basic-with-microsoft-entra-only-users.md), [azure-bootstrap.md](../azure-bootstrap.md) section 5a). A developer machine additionally keeps copies of development values in `dotnet user-secrets` for `dotnet ef` and store-less runs (the database connection string, the development attachments keys), written without display and never committed; the sign-in certificate is never copied anywhere, because only `dotnet run` with the store signs anyone in (ADR-0031). The only secrets with no home in a vault belong to the local container stack, which cannot sign in to Azure and reads its SQL logins, its attachments and field protection keys and a throwaway sign-in certificate from git-ignored file secrets under `infra/compose/secrets/` (sections 5b, 5d and 5f).
+- Key Vault is the only home of a secret value. The API reads a secret only through an App Configuration Key Vault reference (`infra/appconfig/key-vault-references.json`, written by `scripts/azure/seed.sh`), the developer through `az login`, the api container through the runtime service principal's certificate, and the migrator container through the migrator service principal's, which may read only the production database's two connection strings. The server's nightly backup reads no secret: it signs in as the backup service principal, which reaches only the backup container, and seals its archives to a public certificate. The client certificates of the three service principals, and the backup encryption certificate whose private key alone opens the archives, live in `kv-erp-ai-pro-ops`, which only the operator reads ([ADR-0050](../../adr/0050-the-production-database-azure-sql-basic-with-microsoft-entra-only-users.md), [azure-bootstrap.md](../azure-bootstrap.md) section 5a). A developer machine additionally keeps copies of development values in `dotnet user-secrets` for `dotnet ef` and store-less runs (the database connection string, the development attachments and field protection keys), written without display and never committed; the sign-in certificate is never copied anywhere, because only `dotnet run` with the store signs anyone in (ADR-0031). The only secrets with no home in a vault belong to the local container stack, which cannot sign in to Azure and reads its SQL logins, its attachments and field protection keys and a throwaway sign-in certificate from git-ignored file secrets under `infra/compose/secrets/` (sections 5b, 5d and 5f).
 - Storage accounts hold no secret at all. Every account has Shared Key authorization disabled (`allowSharedKeyAccess` `false`), so no account key, connection string or key-signed shared access signature can reach its data; the API, the developers and the scripts reach Blob Storage only with an Entra ID token and a data role. Never list, rotate or copy storage account keys: they grant nothing and are not part of any procedure here.
 - Nothing secret is ever committed: not in code, compose files, workflows, `.env` files, `CLAUDE.md`, memory or documentation. Three layers enforce it: GitHub secret scanning with push protection (repository setting, [github-repository-settings.md](../github-repository-settings.md)), the in-repo check `node scripts/checks/secret-patterns.ts` (every tracked and new file that git does not ignore; runs in `node scripts/verify/verify.ts` and in the `ci-backend` workflow), and `scripts/azure/lib/seed-files.ts`, which refuses credentials and environment identifiers in the seed files.
 - A push-protection block or a check finding is fixed at the root: rotate the value in Key Vault (section 5), then remove it from the change. Never bypass the block, never rewrite pushed history to hide a value that has already left the machine.
@@ -114,6 +114,7 @@ The block below creates the key once per vault (the reference in `infra/appconfi
   area=Attachments
   prefix=dev
   user_secrets=true
+  case "$area" in Attachments | FieldProtection) ;; *) echo "area must be Attachments or FieldProtection" >&2; exit 1 ;; esac
   key_file="$(mktemp)"
   current_file="$(mktemp)"
   retired_file="$(mktemp)"
@@ -152,6 +153,7 @@ Rotation, per vault (the example rotates `kv-erp-ai-pro-dev` under `local-dev`).
      vault=kv-erp-ai-pro-dev
      area=Attachments
      user_secrets=true
+     case "$area" in Attachments | FieldProtection) ;; *) echo "area must be Attachments or FieldProtection" >&2; exit 1 ;; esac
      retired_file="$(mktemp)"
      trap 'shred -u "$retired_file"' EXIT
      retired_count="$(az keyvault secret list --vault-name "$vault" --query "length([?name=='Erp--Platform--$area--RetiredEncryptionKeys'])" --output tsv | tr -d '\r')"
@@ -177,12 +179,14 @@ Field protection, `area=FieldProtection` in both blocks, differs in four points:
 
 - the reference of step 2 is `{ "key": "Erp:Platform:FieldProtection:RetiredEncryptionKeys", "secret": "Erp--Platform--FieldProtection--RetiredEncryptionKeys" }` with the same labels;
 - an API that holds the new key but not yet the retired list answers 500 wherever it reads a value the old key protected, and for a repeated create request;
-- no column names the key of a value: its id stands in plain text from the third byte of the stored value, and a value stays under its key until it is saved again, so a retired key is kept;
+- no column names the key of a value: its id stands in plain text from the third byte of the stored value, and a value stays under its key until the value itself changes, because saving a record writes only what changed, so a retired key is kept;
 - confirm step 6 by opening a record saved before the rotation that shows such a number and by saving one.
 
 Never write a new current key with a bare `az keyvault secret set`: a key that replaces one the retired list does not hold makes everything the old key protected unreadable until the old key is taken from the secret's previous version and retired as in step 1.
 
-After an exposure, rotate the same way and treat every attachment wrapped by the exposed key as readable by whoever holds it together with blob read access: Blob Storage never received the key, so the exposure matters only in combination with a storage role or the account itself. A copy of the development key sits in the user secrets of every developer machine that ran the local-development block, so a lost or compromised developer machine counts as an exposure of the development key.
+After an exposure, rotate the same way and treat every attachment wrapped by the exposed key as readable by whoever holds it together with blob read access: Blob Storage never received the key, so the exposure matters only in combination with a storage role or the account itself. A copy of the development key sits in the user secrets of every developer machine that ran the local-development block, so a lost or compromised developer machine counts as an exposure of the development key, and of the development field protection key that the same block copied there.
+
+After an exposure of a field protection key, rotate it the same way and treat every value saved under it as readable by whoever holds the key together with any copy of the database, a backup included. Such a person who can also write to the database can make values the ERP accepts, for as long as the key is in the retired list. A rotation alone does not end that, because it protects nothing again.
 
 ### 5g. Backup encryption certificate
 
