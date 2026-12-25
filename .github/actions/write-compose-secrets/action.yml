@@ -1,0 +1,33 @@
+name: Write the compose secrets
+description: >-
+  Writes the five file secrets the local compose stack needs into infra/compose/secrets of the checkout this action lies in: the
+  connection string of the api and of the migrator, an attachments and a field protection encryption key and a throwaway sign-in
+  certificate, the last three generated at run time and masked.
+inputs:
+  connection-string:
+    description: Connection string to the stack's database for containers, the container-connection-string output of start-sql-server.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Write the files
+      shell: bash
+      env:
+        CONNECTION_STRING: ${{ inputs.connection-string }}
+      run: |
+        secrets="$GITHUB_ACTION_PATH/../../../infra/compose/secrets"
+        mkdir -p "$secrets"
+        printf '%s' "$CONNECTION_STRING" > "$secrets/Erp__Platform__Database__ConnectionString"
+        printf '%s' "$CONNECTION_STRING" > "$secrets/Erp__Platform__Database__MigratorConnectionString"
+        for area in Attachments FieldProtection; do
+          material="$(openssl rand -base64 32)"
+          echo "::add-mask::$material"
+          printf 'ci:%s' "$material" > "$secrets/Erp__Platform__${area}__EncryptionKey"
+        done
+        signin="$(mktemp -d "$RUNNER_TEMP/signin.XXXXXX")"
+        openssl req -x509 -newkey rsa:2048 -noenc -days 2 -subj "/CN=erp-compose-smoke" -keyout "$signin/key.pem" -out "$signin/certificate.pem"
+        openssl pkcs12 -export -inkey "$signin/key.pem" -in "$signin/certificate.pem" -passout pass: -out "$signin/certificate.pfx"
+        certificate="$(base64 -w 0 "$signin/certificate.pfx")"
+        rm -rf -- "$signin"
+        echo "::add-mask::$certificate"
+        printf '%s' "$certificate" > "$secrets/Erp__Platform__Identity__ClientCertificate"

@@ -170,7 +170,9 @@ The example's document and client are git-ignored and written again by every run
 
 `node scripts/checks/feature-boundaries.ts frontend/tests/extension/src` holds the second source folder to the rules of the first, `pnpm lint` covers the package with the workspace, and `next build` checks its types. `pnpm test:unit` runs the tests of its pure modules (`src/**/*.test.ts`), whose `@/` imports resolve through the `@/*` path of its `tsconfig.json`, in both source folders.
 
-Of the repository checks, `folder-size.ts`, `comment-policy.ts`, `secret-patterns.ts`, `licences.ts` and `advisories.ts` (`scripts/checks`) read another checkout than this one with `--root <folder>`.
+Of the repository checks, `folder-size.ts`, `comment-policy.ts`, `secret-patterns.ts`, `licences.ts` and `advisories.ts` (`scripts/checks`) read another checkout than this one with `--root <folder>`, and the last two another pnpm workspace with `--workspace <folder>`.
+
+A workflow of another repository that has this one checked out below it uses the composite actions of `.github/actions` by their path: `setup-backend` restores the `backend` folder of the repository the workflow runs for, `setup-frontend` installs the pnpm workspace of its `directory`, `start-sql-server` and `start-azurite` start what the tests need, and `write-compose-secrets` writes the secrets of the local stack beside the compose files the action lies with.
 
 ### What the audit trail shows
 

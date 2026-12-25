@@ -12,12 +12,14 @@ const usage = `Usage: node scripts/checks/advisories.ts [options]
   that scripts/checks/lib/advisory-policy.ts has not reviewed, and on a reviewed one that a published version fixes, that
   is reached through a dependency its review does not name, or that is no longer reported.
 
-Options: --root <dir> (repository root), --from <file> (a saved pnpm audit --json report).`;
+Options: --root <dir> (repository root), --workspace <dir> (the pnpm workspace, "frontend" of the repository unless given),
+--from <file> (a saved pnpm audit --json report).`;
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     root: { type: "string" },
+    workspace: { type: "string" },
     from: { type: "string" },
     help: { type: "boolean", default: false },
   },
@@ -29,6 +31,7 @@ if (values.help || positionals.length > 0) {
 }
 
 const root = values.root === undefined ? repoRoot : resolve(values.root);
+const workspace = values.workspace === undefined ? join(root, "frontend") : resolve(values.workspace);
 
 function fail(message: string): never {
   console.error(message);
@@ -37,7 +40,7 @@ function fail(message: string): never {
 
 function auditOutput(): { stdout: string; stderr: string } {
   if (values.from !== undefined) return { stdout: readFileSync(resolve(values.from), "utf8"), stderr: "" };
-  const result = spawnSync("pnpm audit --json", { cwd: join(root, "frontend"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024, shell: true });
+  const result = spawnSync("pnpm audit --json", { cwd: workspace, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, shell: true });
   if (result.error !== undefined) fail(`pnpm audit could not start: ${result.error.message}`);
   return { stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }

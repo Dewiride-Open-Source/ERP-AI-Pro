@@ -28,24 +28,9 @@ jobs:
         id: sql
         uses: ./.github/actions/start-sql-server
       - name: Write the compose secrets
-        env:
-          CONNECTION_STRING: ${{ steps.sql.outputs.container-connection-string }}
-        run: |
-          mkdir -p infra/compose/secrets
-          printf '%s' "$CONNECTION_STRING" > infra/compose/secrets/Erp__Platform__Database__ConnectionString
-          printf '%s' "$CONNECTION_STRING" > infra/compose/secrets/Erp__Platform__Database__MigratorConnectionString
-          for area in Attachments FieldProtection; do
-            material="$(openssl rand -base64 32)"
-            echo "::add-mask::$material"
-            printf 'ci:%s' "$material" > "infra/compose/secrets/Erp__Platform__${area}__EncryptionKey"
-          done
-          signin="$(mktemp -d "$RUNNER_TEMP/signin.XXXXXX")"
-          openssl req -x509 -newkey rsa:2048 -noenc -days 2 -subj "/CN=erp-compose-smoke" -keyout "$signin/key.pem" -out "$signin/certificate.pem"
-          openssl pkcs12 -export -inkey "$signin/key.pem" -in "$signin/certificate.pem" -passout pass: -out "$signin/certificate.pfx"
-          certificate="$(base64 -w 0 "$signin/certificate.pfx")"
-          rm -rf -- "$signin"
-          echo "::add-mask::$certificate"
-          printf '%s' "$certificate" > infra/compose/secrets/Erp__Platform__Identity__ClientCertificate
+        uses: ./.github/actions/write-compose-secrets
+        with:
+          connection-string: ${{ steps.sql.outputs.container-connection-string }}
       - name: Set up the backend for the notices
         uses: ./.github/actions/setup-backend
       - name: Set up the frontend for the notices

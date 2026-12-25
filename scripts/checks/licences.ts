@@ -22,12 +22,14 @@ const usage = `Usage: node scripts/checks/licences.ts <npm|nuget> [options]
   nuget    every package restored for any backend project (backend/artifacts/obj/*/project.assets.json) and every
            local tool in backend/.config/dotnet-tools.json, read from its .nuspec
 
-Options: --root <dir> (repository root), --from <file> (a saved pnpm licences listing), --packages <dir> (NuGet global packages folder).`;
+Options: --root <dir> (repository root), --workspace <dir> (the pnpm workspace, "frontend" of the repository unless given),
+--from <file> (a saved pnpm licences listing), --packages <dir> (NuGet global packages folder).`;
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     root: { type: "string" },
+    workspace: { type: "string" },
     from: { type: "string" },
     packages: { type: "string" },
     help: { type: "boolean", default: false },
@@ -41,6 +43,7 @@ if (values.help || (ecosystem !== "npm" && ecosystem !== "nuget") || positionals
 }
 
 const root = values.root === undefined ? repoRoot : resolve(values.root);
+const workspace = values.workspace === undefined ? join(root, "frontend") : resolve(values.workspace);
 
 function fail(message: string): never {
   console.error(message);
@@ -49,8 +52,8 @@ function fail(message: string): never {
 
 function npmLicences(): PackageLicence[] {
   if (values.from !== undefined) return pnpmPackageLicences(readFileSync(resolve(values.from), "utf8"));
-  const result = spawnSync("pnpm licenses list --json --recursive", { cwd: join(root, "frontend"), encoding: "utf8", maxBuffer: 64 * 1024 * 1024, shell: true });
-  if (result.status !== 0) fail(`pnpm licenses list failed; run "pnpm install --frozen-lockfile" in frontend first\n${result.stderr ?? ""}`);
+  const result = spawnSync("pnpm licenses list --json --recursive", { cwd: workspace, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, shell: true });
+  if (result.status !== 0) fail(`pnpm licenses list failed; run "pnpm install --frozen-lockfile" in ${workspace} first\n${result.stderr ?? ""}`);
   return pnpmPackageLicences(result.stdout);
 }
 
