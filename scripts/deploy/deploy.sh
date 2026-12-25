@@ -17,8 +17,9 @@ the release .env already names stays on it.
 
 A server may run an api image, a web image or both of its own in place of the release'"'"'s: images built over this very
 release and already on this server (docker load, docker pull), which hold what the release'"'"'s hold at the same paths. This
-script finds them by digest and compares the version they state; it never pulls them and cannot tell who built them, so
-whoever puts them here checks that first. It writes them into .env as API_IMAGE and WEB_IMAGE, beside the release'"'"'s values.
+script finds them by digest, compares the version they state and refuses another image under the version that runs; it never
+pulls them and cannot tell who built them, so whoever puts them here checks that first. It writes them into .env as API_IMAGE
+and WEB_IMAGE, beside the release'"'"'s values.
 Runbook: docs/operations/runbooks/deploy.md
 
 Options:
@@ -50,15 +51,15 @@ declare -A OWN_IMAGES=()
 # Until .env names the release, the checkout must stay at the commit .env runs, which a start at boot reads its compose files from.
 finish() {
   local status=$?
+  if [[ -n "$ASSETS" ]]; then
+    rm -rf -- "$ASSETS"
+  fi
   if (( status != 0 && ! ENV_WRITTEN )) && [[ -n "$RETURN_COMMIT" && "$(head_commit 2> /dev/null || true)" != "$RETURN_COMMIT" ]]; then
     if move_checkout "$RETURN_COMMIT"; then
       log_info "the checkout is back at ${RETURN_COMMIT:0:12}, the commit of the release .env names"
     else
       log_error "cannot move the checkout back to $RETURN_COMMIT; do it before the server restarts: git -C $REPO_ROOT checkout --detach $RETURN_COMMIT"
     fi
-  fi
-  if [[ -n "$ASSETS" ]]; then
-    rm -rf -- "$ASSETS"
   fi
   exit "$status"
 }
@@ -112,22 +113,26 @@ read_release_files() {
 }
 
 # Docker finds an image by its digest whatever version is named before it, so the version is compared with the one the image states.
+# It keeps one image under a name, so another image under the version that runs has taken the name, and with it the way back, from it.
 require_own_images() {
-  local image own named stated
+  local image running named stated version
   for image in "${REPLACEABLE_IMAGES[@]}"; do
     named="${OWN_IMAGES[$image]:-}"
+    running="$(own_image_of "$CURRENT" "$image")"
     if [[ -z "$named" ]]; then
-      own="$(own_image_of "$CURRENT" "$image")"
-      if [[ -n "$own" ]] && (( ! RELEASE_IMAGES_WANTED )); then
-        die "this server runs an own $image image, $own, and this deployment names none; name the one built over $TAG with --$image-image, or add --release-images to run the release's own $image image again; nothing was changed"
+      if [[ -n "$running" ]] && (( ! RELEASE_IMAGES_WANTED )); then
+        die "this server runs an own $image image, $running, and this deployment names none; name the one built over $TAG with --$image-image, or add --release-images to run the release's own $image image again; nothing was changed"
       fi
       continue
     fi
     stated="$(host_docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$named")" \
       || die "Docker finds no $image image $named here (see its error above); put it on this server first (docker load or docker pull); nothing was changed"
-    own="${named%@*}"
-    [[ "$stated" == "${own##*:}" ]] \
-      || die "the $image image with the digest ${named##*@} states the version '$(printable "$stated")', not ${own##*:}; nothing was changed"
+    version="${named%@*}"
+    [[ "$stated" == "${version##*:}" ]] \
+      || die "the $image image with the digest ${named##*@} states the version '$(printable "$stated")', not ${version##*:}; nothing was changed"
+    if [[ "$version" == "${running%@*}" && "$named" != "$running" ]]; then
+      die "the $image image $version runs here with the digest ${running##*@}, and this deployment names another image of that version; build it under a version of its own, and load the running one again, which the way back needs; nothing was changed"
+    fi
     log_info "this server's own $image image: $named"
   done
 }
@@ -343,7 +348,9 @@ succeeded() {
 
 main() {
   trap finish EXIT
+  trap 'exit 129' HUP
   trap 'exit 130' INT
+  trap 'exit 141' PIPE
   trap 'exit 143' TERM
   read_continuation
   local -a arguments=("$@")

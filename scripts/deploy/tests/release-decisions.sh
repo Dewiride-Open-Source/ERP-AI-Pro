@@ -12,8 +12,9 @@ gh, curl, git, flock, wget, id, date, sleep and mv, recording every call. It che
     2.102.0, local changes in the checkout, a lock held past the wait, another account, a copy outside the deployment
     checkout, another root and the half hour before a restart stop it before it changes anything, and a lock released
     while it waits lets it run;
-  - a failed migration rolls nothing and puts the checkout back, and so does a release'"'"'s own deploy script that stops at
-    a check of its own; a .env.previous that cannot be written after the release'"'"'s migrations rolls nothing and says so;
+  - a failed migration rolls nothing and puts the checkout back, and so do a release'"'"'s own deploy script that stops at a
+    check of its own and a run that is hung up on or loses its reader once the checkout has moved; a .env.previous that
+    cannot be written after the release'"'"'s migrations rolls nothing and says so;
     a failed rollout goes back to the replaced release only when no migration of the new one was applied and the
     replaced release'"'"'s migrator agrees, and a failed rollout of the release .env names already stays on it;
   - a Degraded API passes with a warning; a database of a newer release stops a deployment and a rollback; deploying the
@@ -21,9 +22,10 @@ gh, curl, git, flock, wget, id, date, sleep and mv, recording every call. It che
     neither .env nor the checkout; a rollback goes back only when the replaced release'"'"'s migrator finds every migration
     it knows applied and no other, and swaps the two;
   - an api and a web image of the server'"'"'s own run in place of the release'"'"'s, which is checked all the same, and are written
-    beside its values; one that is not here, states another version or is named in another form stops the deployment before it
-    fetches, and so does a deployment that names fewer of them than run here, unless it asks for the release'"'"'s; going back from
-    them runs the release'"'"'s own images again, and the older ones are removed.
+    beside its values; one that is not here, states another version, bears the version that runs under another digest or is
+    named in another form stops the deployment before it fetches, and so does a deployment that names fewer of them than run
+    here, unless it asks for the release'"'"'s; going back from them runs the release'"'"'s own images again, going back to them runs
+    them, once more after a failed rollout and never once one is gone, and the older ones are removed.
 It needs bash with the usual command-line tools (coreutils, grep, sed, find) and nothing else, so it runs on any machine
 with them, Git Bash included; check.sh runs it.
 
@@ -628,6 +630,27 @@ scenario_failed_migration() {
   passed
 }
 
+scenario_cut_off() {
+  new_world "a run that is hung up on or loses its reader before .env names the release puts the checkout back"
+  local cut
+  for cut in 'HUP 129' 'PIPE 141'; do
+    state git/checkout-signal "${cut% *}"
+    run_script deploy.sh v0.2.0
+    expect_status "${cut#* }"
+    expect_calls "git checkout --quiet --detach $COMMIT_V020" "git checkout --quiet --detach $COMMIT_V010"
+    expect_no_call "target deploy.sh"
+    expect_no_call "docker "
+    expect_unchanged
+    state git/checkout-signal "${cut% *}"
+    run_script rollback.sh
+    expect_status "${cut#* }"
+    expect_calls "git checkout --quiet --detach $COMMIT_V009" "git checkout --quiet --detach $COMMIT_V010"
+    expect_no_call " up --detach "
+    expect_unchanged
+  done
+  passed
+}
+
 scenario_record_failure_after_migrations() {
   new_world "a .env.previous that cannot be written after the release's migrations rolls nothing and says the database moved"
   state docker/0.2.0/status-exit 3
@@ -891,7 +914,7 @@ scenario_failed_rollout_after_earlier_migrations() {
 scenario_own_images() {
   new_world "a server's own api and web images run in place of the release's, whose images are checked all the same"
   local api web own version
-  for version in 0.9.0 0.9.1 0.9.2; do
+  for version in 0.9.0 0.9.1; do
     load_own_image api "$version"
     load_own_image web "$version"
   done
@@ -914,7 +937,10 @@ scenario_own_images() {
     "$COMPOSE --env-file candidate.env run --rm -T migrator status # 0.2.0$own" \
     "$COMPOSE --env-file candidate.env run --rm -T migrator migrate # 0.2.0$own" \
     "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.2.0$own" \
-    "$COMPOSE exec -T proxy wget -qO- -T 5 http://api:8080/healthz/ready # 0.2.0$own"
+    "$COMPOSE exec -T proxy wget -qO- -T 5 http://api:8080/healthz/ready # 0.2.0$own" \
+    "docker image rm $REGISTRY/api@${DIGESTS[api 0.2.0]}" "docker image rm $REGISTRY/web@${DIGESTS[web 0.2.0]}" \
+    "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/api" "docker image rm $OWN_REGISTRY/api@${DIGESTS[own-api 0.9.1]}" \
+    "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/web" "docker image rm $OWN_REGISTRY/web@${DIGESTS[own-web 0.9.0]}"
   expect_call_count 1 " pull "
   release_env_text 0.2.0 0.9.0 0.9.1
   expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
@@ -923,19 +949,16 @@ scenario_own_images() {
   expect_output "kept the running release v0.1.0 in .env.previous"
   expect_output "deployed v0.2.0 with this server's own api 0.9.0 and web 0.9.1 (commit 202020202020): the API answers Healthy"
 
-  local newer="$OWN_REGISTRY/api@${DIGESTS[own-api 0.9.2]}"
+  load_own_image api 0.9.2
   own_image api 0.9.2
   own=" api=$TEXT web=$web"
   run_script deploy.sh v0.2.0 --api-image "$TEXT" --web-image "$web"
   expect_status 0
   expect_calls "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.2.0$own" \
-    "docker image rm $REGISTRY/api@${DIGESTS[api 0.2.0]}" "docker image rm $REGISTRY/web@${DIGESTS[web 0.2.0]}" \
-    "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/api" "docker image rm $OWN_REGISTRY/api@${DIGESTS[own-api 0.9.1]}" \
-    "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/web"
-  expect_no_call "docker image rm $newer"
-  expect_no_call "docker image rm $OWN_REGISTRY/api@${DIGESTS[own-api 0.9.0]}"
-  expect_no_call "docker image rm $OWN_REGISTRY/web@${DIGESTS[own-web 0.9.1]}"
-  expect_no_call "docker image rm $REGISTRY/proxy@${DIGESTS[proxy 0.2.0]}"
+    "docker image rm $REGISTRY/api@${DIGESTS[api 0.1.0]}" "docker image rm $REGISTRY/web@${DIGESTS[web 0.1.0]}" \
+    "docker image rm $REGISTRY/proxy@${DIGESTS[proxy 0.1.0]}" \
+    "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/api" "docker image ls --digests --format {{.Digest}} $OWN_REGISTRY/web"
+  expect_call_count 3 "docker image rm "
   release_env_text 0.2.0 0.9.2 0.9.1
   expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
   release_text 0.2.0 0.9.0 0.9.1
@@ -1013,6 +1036,17 @@ scenario_own_images_refused() {
   expect_output "the api image with the digest ${DIGESTS[own-api 0.9.0]} states the version '0.9.1', not 0.9.0"
   expect_only_calls "id -un" "flock --nonblock 9" "$STATED_VERSION $api"
   expect_unchanged
+
+  release_env_text 0.1.0 0.9.0
+  write_text "$COMPOSE_FOLDER/.env"
+  load_own_image api 0.9.1 0.9.0
+  api="${api%@*}@${DIGESTS[own-api 0.9.1]}"
+  run_script deploy.sh v0.2.0 --api-image "$api"
+  expect_status 1
+  expect_output "the api image ${api%@*} runs here with the digest ${DIGESTS[own-api 0.9.0]}, and this deployment names another image of that version"
+  expect_only_calls "id -un" "flock --nonblock 9" "$STATED_VERSION $api"
+  release_env_text 0.1.0 0.9.0
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
 
   release_env_text 0.1.0
   TEXT+=$'\n'"WEB_IMAGE=registry.example.com/erp/web:latest"
@@ -1125,6 +1159,63 @@ scenario_own_images_failed_rollout() {
   passed
 }
 
+scenario_failed_rollout_returns_to_own_images() {
+  new_world "a failed rollout goes back to the server's own images that ran before it"
+  local api web own newer version
+  for version in 0.9.0 0.9.1; do
+    load_own_image api "$version"
+    load_own_image web "$version"
+  done
+  own_image api 0.9.0
+  own=" api=$TEXT"
+  own_image web 0.9.0
+  own+=" web=$TEXT"
+  own_image api 0.9.1
+  api="$TEXT"
+  own_image web 0.9.1
+  web="$TEXT"
+  newer=" api=$api web=$web"
+  release_env_text 0.1.0 0.9.0 0.9.0
+  write_text "$COMPOSE_FOLDER/.env"
+  state docker/0.2.0-own/up-exit 1
+  run_script deploy.sh v0.2.0 --api-image "$api" --web-image "$web"
+  expect_status 1
+  expect_calls \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.2.0$newer" \
+    "$COMPOSE --env-file .env.previous run --rm -T migrator status # 0.1.0$own" \
+    "git checkout --quiet --detach $COMMIT_V010" \
+    "$COMPOSE up --detach --wait --wait-timeout 300 --no-deps --no-build --pull never api web proxy # 0.1.0$own" \
+    "$COMPOSE exec -T proxy wget -qO- -T 5 http://api:8080/healthz/ready # 0.1.0$own"
+  expect_output "so the server went back to v0.1.0 with this server's own api 0.9.0 and web 0.9.0, whose API answers Healthy"
+  expect_no_call "docker image rm "
+  release_env_text 0.1.0 0.9.0 0.9.0
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  release_text 0.0.9
+  expect_file "$COMPOSE_FOLDER/.env.previous" "$TEXT"
+  expect_head "$COMMIT_V010"
+  passed
+}
+
+scenario_rollback_without_own_images() {
+  new_world "a rollback to the server's own images changes nothing once one of them is gone"
+  load_own_image api 0.9.0
+  move_head_to "$COMMIT_V020"
+  release_env_text 0.2.0
+  write_text "$COMPOSE_FOLDER/.env"
+  release_text 0.1.0 0.9.0 0.9.0
+  write_text "$COMPOSE_FOLDER/.env.previous"
+  run_script rollback.sh
+  expect_status 1
+  expect_output "the web image(s) of v0.1.0 with this server's own api 0.9.0 and web 0.9.0 are no longer on this server"
+  expect_no_call " run --rm "
+  release_env_text 0.2.0
+  expect_file "$COMPOSE_FOLDER/.env" "$TEXT"
+  release_text 0.1.0 0.9.0 0.9.0
+  expect_file "$COMPOSE_FOLDER/.env.previous" "$TEXT"
+  expect_head "$COMMIT_V020"
+  passed
+}
+
 scenario_verify_release_image() {
   new_world "verify_release_image, which the release workflow calls, refuses malformed input before gh"
   local bundle="$STATE/release/v0.2.0/api.provenance.sigstore.json"
@@ -1179,6 +1270,7 @@ main() {
   scenario_other_folder
   scenario_restart_window
   scenario_failed_migration
+  scenario_cut_off
   scenario_record_failure_after_migrations
   scenario_failed_rollout_goes_back
   scenario_failed_rollout_after_migrations
@@ -1198,6 +1290,8 @@ main() {
   scenario_own_image_names
   scenario_own_images_rolled_back
   scenario_own_images_failed_rollout
+  scenario_failed_rollout_returns_to_own_images
+  scenario_rollback_without_own_images
   scenario_verify_release_image
   printf 'release decisions ok: %s scenarios\n' "$PASSED"
 }

@@ -65,7 +65,9 @@ main() {
   require_command git docker flock
   require_release_host
   trap finish EXIT
+  trap 'exit 129' HUP
   trap 'exit 130' INT
+  trap 'exit 141' PIPE
   trap 'exit 143' TERM
   acquire_release_lock
   refuse_before_the_nightly_restart

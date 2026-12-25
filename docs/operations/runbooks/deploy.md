@@ -61,7 +61,7 @@ The dry run checks the release and pulls its images, then stops, changing neithe
 11. It reads the API's readiness through the proxy container (`http://api:8080/healthz/ready`), up to 24 times 5 seconds apart. `Healthy` succeeds. `Degraded` succeeds with a warning: the API serves, but App Configuration or the attachments storage does not answer.
 12. It removes the images that run neither in the new release nor in the one in `.env.previous`, from the three repositories and from those of the server's own images.
 
-It ends with `deployed v0.1.0 (commit <commit>): the API answers Healthy`, and exits 1 after any refusal or failure, naming what happened. A release that changes `infra/host`, `scripts/deploy/bootstrap.sh` or `scripts/deploy/lib/common.sh` makes it warn: once the deployment has run, the administrator runs the bootstrap again from a clone of the tag ([host setup runbook](host-setup.md), "Upkeep", "Re-running the bootstrap").
+It ends with `deployed v0.1.0 (commit <commit>): the API answers Healthy`, and exits 1 after any refusal or failure, naming what happened. A run that was cut off, by a lost connection for example, is finished by the same command. A release that changes `infra/host`, `scripts/deploy/bootstrap.sh` or `scripts/deploy/lib/common.sh` makes it warn: once the deployment has run, the administrator runs the bootstrap again from a clone of the tag ([host setup runbook](host-setup.md), "Upkeep", "Re-running the bootstrap").
 
 ### The first deployment
 
@@ -80,7 +80,7 @@ Every later deployment starts from the checkout the previous one left.
 
 A server may run an api image, a web image or both of its own in place of the release's, such as those of a program with more modules ([composing more modules](../../architecture/composing-more-modules.md#an-image), [ADR-0073](../../adr/0073-a-servers-own-api-and-web-images-over-a-release-and-the-facts-of-an-image-described-by-its-source-tree.md)). They are built over the release they are deployed with, whose proxy, compose files and scripts stay in force.
 
-1. Put the images on the server as `erp-ai-pro`: `docker load --input <archive>`, or `docker pull <image>` from a registry the server may read. Check who built them before, because `deploy.sh` cannot. `docker image ls --digests` shows the digest of each.
+1. Put the images on the server as `erp-ai-pro`: `docker load --input <archive>`, or `docker pull <image>` from a registry the server may read. Check who built them before, because `deploy.sh` cannot. `docker image ls --digests` shows the digest of each. Docker finds a loaded image by its digest only with its containerd image store, which a fresh installation has from version 29 on and one upgraded from an earlier version does not: `docker info --format '{{.DriverStatus}}'` names `io.containerd.snapshotter.v1`. A server without that store pulls its images from a registry.
 2. Deploy the release with them, each named by its version and its digest, first with `--dry-run` as ever:
 
    ```bash
@@ -90,6 +90,8 @@ A server may run an api image, a web image or both of its own in place of the re
    ```
 
 The script never pulls an own image. It finds each by its digest and compares the version the image states with the one in its name, because Docker ignores the version of a name that holds a digest. The migrator it asks and runs is the own api image's. `.env` then names the images as `API_IMAGE` and `WEB_IMAGE`, `.env.previous` keeps those of the release before, and `rollback.sh` goes back from them and forward to them.
+
+An image that is built again gets a version of its own. Docker keeps one image under a name, so loading another one under the version that runs takes the name from it, and nothing can go back to it. The script refuses such an image.
 
 Every later deployment names the server's own images again, built over the release it deploys. One that names fewer than run is refused, because the release's programs know nothing of what the own ones brought into the database; `--release-images` runs the release's again. The release v0.4.0 and those before it know none of these options, so their script stops and the checkout goes back.
 
@@ -146,8 +148,9 @@ A failed migration, which `deploy.sh` reports before any container changes, is i
 | the images of v0.1.0 are not the ones its release workflow built | a bundle does not verify | deploy nothing; find out why before anything else, because a verified release never fails here |
 | fix … .env first, or fix or remove … .env.previous | a release value in the file is not in its exact form | put the lines back as `deploy.sh` wrote them, or remove `.env.previous` when no release ran before |
 | this server runs an own api image …, and this deployment names none | the deployment names fewer images of the server's own than run | name the image built over this release with `--api-image` or `--web-image`, or run the release's again with `--release-images` |
-| Docker finds no api image … here | the image is not on this server under that digest | load or pull it as `erp-ai-pro`, and take the digest from `docker image ls --digests` |
+| Docker finds no api image … here | the image is not on this server under that digest, or it was loaded where Docker finds no loaded image by its digest | load or pull it as `erp-ai-pro` ("Images of the server's own"), and take the digest from `docker image ls --digests` |
 | the api image with the digest … states the version … | the name and the digest belong to two versions | name the image by the version it states |
+| the api image … runs here with the digest …, and this deployment names another image of that version | the image was built again under the version that runs | build it under a version of its own, and load the running one again, which the way back needs |
 | the migrator of v0.1.0 finds migrations it does not know applied (exit 4) | the database belongs to a newer release | deploy that release or a later one |
 
 ## Files the scripts keep

@@ -66,7 +66,13 @@ docker_image() {
         printf '%s\n' "$REPLY"
       fi
       ;;
-    rm) ;;
+    rm)
+      if [[ ! -f "$list" ]] || ! grep -qxF -- "${reference##*@}" "$list"; then
+        printf 'Error response from daemon: No such image: %s\n' "$reference" >&2
+        return 1
+      fi
+      sed -i "/^${reference##*@}$/d" "$list"
+      ;;
     *) unexpected image "$@" ;;
   esac
 }
@@ -515,6 +521,11 @@ stand_in_git() {
     'checkout '*)
       printf '%s\n' "${*: -1}" > "$STATE/git/head"
       install_tree "${*: -1}" "$checkout"
+      setting git/checkout-signal ''
+      if [[ -n "$REPLY" ]]; then
+        rm -f -- "$STATE/git/checkout-signal"
+        kill -s "$REPLY" "$ERP_DEPLOY_LOCK_PID"
+      fi
       ;;
     *) unexpected "$@" ;;
   esac
