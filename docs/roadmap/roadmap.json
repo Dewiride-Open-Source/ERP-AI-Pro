@@ -1765,7 +1765,8 @@
           "edition": "community",
           "acceptance": [],
           "tags": [],
-          "dependsOn": []
+          "dependsOn": [],
+          "notes": "Keeps the first PAN and bank account numbers, so it is the first to mark properties with `IsProtected` (ADR-0072). It also brings the step that opens every stored number and saves it again under the current key, run by the API because the migrator reads no key: a rotation protects nothing again by itself, and an exposed key needs it. Ask the owner then about GST numbers, whose characters 3 to 12 are the holder's PAN, or the TAN of one registered by it, and which stay readable in the Community edition."
         },
         {
           "id": "vendors-vendor-tax-profile",
