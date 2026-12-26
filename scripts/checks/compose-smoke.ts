@@ -110,14 +110,15 @@ const checks: Check[] = [
 ];
 
 // Each runs to the proxy's local address without a server name, as a browser that opens an IP address does, and over https
-// trusts only the proxy's own root.
+// trusts only the proxy's own root. The body over the web limit goes to the upload route, which takes one of that size: the
+// api closes the connection at once on a body its route refuses for its size, and the proxy, still sending, may answer 502.
 const proxyChecks: ProxyCheck[] = [
   { name: "login page through the proxy", path: "/login", status: 200, header: ["content-security-policy", "'nonce-"] },
   { name: "anonymous api through the proxy", path: "/api/platform/system-info", status: 401, header: ["x-content-type-options", "nosniff"], body: '"request.unauthenticated"' },
   { name: "sign-in refuses a return address on another site through the proxy", path: "/api/auth/login?returnUrl=https%3A%2F%2Fexample.com", status: 400, header: ["content-type", "application/problem+json"], body: '"request.invalid"' },
   { name: "a made-up answer from Microsoft through the proxy", path: "/api/auth/signin-oidc", method: "POST", form: () => formBody({ code: "made-up", state: "made-up" }), status: 302, redirect: "/login?error=sign-in-failed" },
   { name: "front-channel sign-out through the proxy", path: `/api/auth/signout-oidc?${unknownEntraSession}`, status: 200 },
-  { name: "a body over the web limit reaches the api through the proxy", path: "/api/auth/signin-oidc", method: "POST", form: () => formBody({ code: "a".repeat(overWebLimitBytes), state: "made-up" }), status: 302, redirect: "/login?error=sign-in-failed" },
+  { name: "a body over the web limit reaches the api through the proxy", path: "/api/platform/attachments", method: "POST", form: () => formBody({ field: "a".repeat(overWebLimitBytes) }), status: 401, header: ["content-type", "application/problem+json"], body: '"request.unauthenticated"' },
   { name: "the proxy refuses a body over the web limit", path: "/login", method: "POST", form: () => formBody({ field: "a".repeat(overWebLimitBytes) }), continueFirst: true, status: 413 },
   { name: "a directory search through the proxy", path: `/api/identity/users/directory?search=${queryMarkers.search}`, status: 401, body: '"request.unauthenticated"' },
   { name: "a download link through the proxy", path: `/api/platform/attachments/00000000-0000-0000-0000-000000000000/content?link=${queryMarkers.link}`, status: 401, body: '"request.unauthenticated"' },
