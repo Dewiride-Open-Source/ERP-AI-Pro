@@ -1,7 +1,7 @@
 {
   "$schema": "./roadmap.schema.json",
   "version": 1,
-  "updatedOn": "2026-12-25",
+  "updatedOn": "2026-12-26",
   "milestones": [
     {
       "id": "m0-repository-ready",
@@ -1622,7 +1622,7 @@
           "id": "business-building-blocks-enterprise-edition-composition",
           "title": "Enterprise edition composition",
           "scope": "In the private repository Dewiride-Enterprise/ERP-AI-Pro-Enterprise: pin this repository as a git submodule; add the Enterprise solution, pnpm workspace and hosts that compose the Community and Enterprise module sets through the extension points of `business-building-blocks-edition-extension-points`; run the architecture tests and the frontend structure and import checks over both trees and prove that schemas, route groups, feature flags and permissions are unique across both editions; commit the Enterprise OpenAPI snapshot and generated client; build and publish private api and web images with their licence labels and notices; and switch the production deployment to the Enterprise images.",
-          "status": "in-progress",
+          "status": "blocked",
           "edition": "enterprise",
           "editionConfirmedOn": "2026-12-25",
           "acceptance": [
@@ -1637,22 +1637,30 @@
             "business-building-blocks-edition-extension-points"
           ],
           "startedOn": "2026-12-25",
+          "blockedReason": "waits for the checks of main, then for the release v0.5.0 of both editions, its installation on the company's server and the rollback there",
           "notes": "Owner decision of 2026-10-18 (ADR-0048): the owner's own server goes live on the Community images of the first deployment and switches here to the Enterprise api and web images, which the deploy script takes by name; the proxy image stays the Community one. From `first-deployment-release-and-deploy-pipeline` (ADR-0053) and the go-live (ADR-0057): the server pulls and verifies the public Community images without a credential. The Enterprise api and web images are packages of the private repository, which GitHub creates private, and GitHub Packages accepts only a personal access token (classic), whose `read:packages` scope reads every package its account may read (docs.github.com, \"About permissions for GitHub Packages\"); the server's pull and `deploy.sh`'s attestation check then need such a credential, chosen with the owner when this item starts. From `business-building-blocks-edition-extension-points` (ADR-0071): the audit trail page names the Community's kinds of record alone (`changeKeys` and `recordTypes` of the web feature `platform/audit/changes`), so a change of a record of another tree shows under its change key and the filter by kind of record does not offer it. Before the first Enterprise module records a change, the registry of a web app has to carry the names of its kinds of record too."
         },
         {
           "id": "enterprise-edition-encrypted-identifying-details",
           "title": "Encrypted identifying details",
           "scope": "In the private repository: encrypt every detail that says who a client, a vendor or a person is, their names, addresses, GST numbers, TAN, emails and phone numbers, in the records, the change history, the stored replies and the backups, with search and the check for duplicates still working in the ERP, and convert the rows a Community database already holds when it moves to the Enterprise edition; then switch the company's own server to it.",
-          "status": "planned",
+          "status": "in-progress",
           "edition": "enterprise",
           "editionConfirmedOn": "2026-12-25",
-          "acceptance": [],
+          "acceptance": [
+            "Whoever reads the database of the Enterprise edition finds none of these readable, in the records, the change records, the stored replies or the emails' table: a client's GST number, legal and trade name, address lines, city, postal code, email, phone number and TAN; a person's name, work email and phone number; the recipients and the subject of an email. A test fails when one of these columns is readable.",
+            "The lists of clients and people are searched, filtered, sorted and paged by the encrypted details as in the Community edition, and a GST number or a work email taken twice is refused, also when two people save at the same moment; the pages, the audit trail page included, show what they show in the Community edition.",
+            "The first start of the Enterprise edition over a database the Community edition filled encrypts every row it holds, the change records included, exactly once, goes on where it was cut off, and changes nothing the ERP shows.",
+            "The Community edition refuses a database that holds encrypted details before it changes anything, and names the reason; the extension points this needs in this repository have a Community use and test and name no Enterprise feature.",
+            "The company's server runs it, and a look into its database shows none of the details above."
+          ],
           "tags": [],
           "dependsOn": [
             "business-building-blocks-enterprise-edition-composition",
             "enterprise-edition-encrypted-identity-numbers",
             "clients-client-aggregate"
-          ]
+          ],
+          "startedOn": "2026-12-26"
         }
       ]
     },
