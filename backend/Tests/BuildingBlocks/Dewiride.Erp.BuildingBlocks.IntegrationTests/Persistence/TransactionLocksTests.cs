@@ -1,5 +1,6 @@
 using Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence.Sample;
 using Dewiride.Erp.BuildingBlocks.Persistence.UnitOfWork;
+using Microsoft.EntityFrameworkCore;
 
 namespace Dewiride.Erp.BuildingBlocks.IntegrationTests.Persistence;
 
@@ -39,6 +40,24 @@ public sealed class TransactionLocksTests(SampleDatabase database) : IClassFixtu
         await held.RollbackAsync(TestContext.Current.CancellationToken);
 
         Assert.True(await TransactionLocks.TryAcquireExclusiveAsync(contender, resource, TimeSpan.Zero, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task TryAcquireExclusiveAsync_WaitLongerThanTheCommandTimeoutOfTheContext_RefusesTheResourceOnceItHasWaited()
+    {
+        var resource = UniqueResource();
+        await using var first = database.CreateScope();
+        await using var second = database.CreateScope();
+        var holder = first.ServiceProvider.GetRequiredService<SampleDbContext>();
+        var contender = second.ServiceProvider.GetRequiredService<SampleDbContext>();
+        await using var held = await holder.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using var waiting = await contender.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        contender.Database.SetCommandTimeout(1);
+        Assert.True(await TransactionLocks.TryAcquireExclusiveAsync(holder, resource, TimeSpan.Zero, TestContext.Current.CancellationToken));
+
+        Assert.False(await TransactionLocks.TryAcquireExclusiveAsync(contender, resource, TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken));
+
+        Assert.Equal(1, contender.Database.GetCommandTimeout());
     }
 
     [Fact]
