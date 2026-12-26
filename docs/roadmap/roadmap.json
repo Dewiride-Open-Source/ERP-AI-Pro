@@ -1644,7 +1644,7 @@
           "id": "enterprise-edition-encrypted-identifying-details",
           "title": "Encrypted identifying details",
           "scope": "In the private repository: encrypt every detail that says who a client, a vendor or a person is, their names, addresses, GST numbers, TAN, emails and phone numbers, in the records, the change history, the stored replies and the backups, with search and the check for duplicates still working in the ERP, and convert the rows a Community database already holds when it moves to the Enterprise edition; then switch the company's own server to it.",
-          "status": "blocked",
+          "status": "done",
           "edition": "enterprise",
           "editionConfirmedOn": "2026-12-25",
           "acceptance": [
@@ -1661,7 +1661,8 @@
             "clients-client-aggregate"
           ],
           "startedOn": "2026-12-26",
-          "blockedReason": "Built, checked and pushed in both repositories; waits for version 0.6.0 of both editions on the company's server and the look into its database."
+          "completedOn": "2026-12-26",
+          "notes": "Both editions were released as v0.6.0 on 2026-12-26. The Enterprise module `Platform/Encryption` names the 17 columns that are encrypted (ten of `clients_core.Clients`, three of `identity_users.Users`, the changes of `audit.ChangeRecords` and the recipients, the subject and the text of `platform_email.EmailMessages`), and the building block `EncryptedDetails` of the private repository stores them as `varbinary` under the field protection key in every context that maps them, searches, sorts and pages the lists over them in the program, and converts a database of the Community edition once, as the code migration `20261226074500_EncryptIdentifyingDetails` (ADR-0074 here, ADR-0001 there), after which the Community edition refuses that database before it changes anything. The server of the company went from 0.5.0 to 0.6.0 on 2026-12-26: its migrator may read the key since then (`ERP_AZURE_MIGRATOR_FURTHER_SECRETS`), 1,682 change records and the other rows were converted in 6 steps, and the whole installation took three minutes. A look into all 116 text and binary columns of its database, into the queries and the plans that its Query Store keeps and into the log of the API found none of 14 details of a made-up client, of the one person and of the one email, while the pages showed, searched and changed them as before and refused a GST number taken twice. Left for later: a detail that a later module adds needs a conversion of its own (the contact people of a client are the first), nothing seals the stored values anew after a rotation of the key, and no page tells an administrator what is encrypted."
         }
       ]
     },
