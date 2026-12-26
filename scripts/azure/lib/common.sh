@@ -137,11 +137,11 @@ parse_args() {
 }
 
 read_migrator_further_secrets() {
-  local -a names=()
+  local -a entries=()
   local name position=0
-  IFS=, read -r -a names <<< "$ERP_AZURE_MIGRATOR_FURTHER_SECRETS"
+  IFS=, read -r -a entries <<< "$ERP_AZURE_MIGRATOR_FURTHER_SECRETS"
   ERP_AZURE_MIGRATOR_SECRETS=("${ERP_AZURE_MIGRATOR_CONNECTION_STRINGS[@]}")
-  for name in ${names[@]+"${names[@]}"}; do
+  for name in ${entries[@]+"${entries[@]}"}; do
     position=$((position + 1))
     name="${name//[[:space:]]/}"
     [[ "$name" =~ ^[0-9a-zA-Z-]{1,127}$ ]] \
