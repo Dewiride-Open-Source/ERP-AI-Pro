@@ -1,7 +1,7 @@
 {
   "$schema": "./roadmap.schema.json",
   "version": 1,
-  "updatedOn": "2026-12-26",
+  "updatedOn": "2026-12-27",
   "milestones": [
     {
       "id": "m0-repository-ready",
@@ -1718,7 +1718,7 @@
           "id": "clients-engagements-and-rate-cards",
           "title": "Engagements and rate cards",
           "scope": "Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.",
-          "status": "in-progress",
+          "status": "blocked",
           "edition": "community",
           "editionConfirmedOn": "2026-12-26",
           "acceptance": [
@@ -1730,17 +1730,25 @@
           ],
           "tags": [],
           "dependsOn": [],
-          "startedOn": "2026-12-26"
+          "startedOn": "2026-12-26",
+          "blockedReason": "Built, checked and pushed as b31a563; waits for the checks on GitHub and for version 0.8.0 on the company server."
         },
         {
           "id": "clients-client-tax-profile",
           "title": "Client tax profile",
           "scope": "Implement a tax-profile service returning the GST treatment for a client (intra-State CGST+SGST, inter-State IGST, export/SEZ zero-rated with LUT), expected client-side TDS section/rate and foreign-exchange settings from the statutory store, with a golden-value test table covering every client type.",
-          "status": "planned",
+          "status": "in-progress",
           "edition": "community",
-          "acceptance": [],
+          "editionConfirmedOn": "2026-12-27",
+          "acceptance": [
+            "Finance and administrators keep the GST number of the company, which gives its State, and one LUT for each financial year on a page of their own; managers read that page, and nobody else reaches it.",
+            "The page of a client says which GST an invoice to that client carries on a date: CGST with SGST or UTGST in the State of the company, IGST in another one, and none for a unit in an SEZ or a client outside India while the financial year has a LUT, otherwise IGST with a warning that the LUT is missing; a table of golden values covers every kind of client.",
+            "Finance and administrators choose what a client in India holds back when paying: technical services, professional services, work under a contract or nothing. The page shows the rate, its provision and the limit below which nothing is held back, read from the statutory store for the date.",
+            "Another module reads the same answer for a client and a date through the contract of the clients module, and both pages work on every browser project in both themes for every role."
+          ],
           "tags": [],
           "dependsOn": [],
+          "startedOn": "2026-12-27",
           "notes": "From business-building-blocks-statutory-datasets-direct-tax-and-labour (ADR-0064): the entries under which a client deducts tax from the company's invoices from 1 April 2026 are rows of income-tax.tds-entries (keyed in the Act's notation, such as 393(1)-6(iii) for fees for professional or technical services, with the payer and payee as printed), read as of the deduction date (ParameterAsOf.DeductionDate), and income-tax.tds-crosswalk, the ERP's reading, pairs the 41 sections the Finance Act, 2025 lists and section 197 with the provisions of the 2025 Act that govern the same payments (194J with 393(1)-6(iii)) and 194LD with none, for documents that still name the old sections; section 195(6), 197A, 206AA and the first proviso to section 194N are not paired, because no instrument read holds their 1961 side."
         },
         {
