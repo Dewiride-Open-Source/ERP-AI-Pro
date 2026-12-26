@@ -8,6 +8,8 @@ import { ClientsRequestBuilderNavigationMetadata, type ClientsRequestBuilder } f
 // @ts-ignore
 import { ComplianceRequestBuilderNavigationMetadata, type ComplianceRequestBuilder } from './compliance/index.js';
 // @ts-ignore
+import { FinanceRequestBuilderNavigationMetadata, type FinanceRequestBuilder } from './finance/index.js';
+// @ts-ignore
 import { IdentityRequestBuilderNavigationMetadata, type IdentityRequestBuilder } from './identity/index.js';
 // @ts-ignore
 import { PlatformRequestBuilderNavigationMetadata, type PlatformRequestBuilder } from './platform/index.js';
@@ -30,6 +32,10 @@ export interface ApiRequestBuilder extends BaseRequestBuilder<ApiRequestBuilder>
      * The compliance property
      */
     get compliance(): ComplianceRequestBuilder;
+    /**
+     * The finance property
+     */
+    get finance(): FinanceRequestBuilder;
     /**
      * The identity property
      */
@@ -55,6 +61,9 @@ export const ApiRequestBuilderNavigationMetadata: Record<Exclude<keyof ApiReques
     },
     compliance: {
         navigationMetadata: ComplianceRequestBuilderNavigationMetadata,
+    },
+    finance: {
+        navigationMetadata: FinanceRequestBuilderNavigationMetadata,
     },
     identity: {
         navigationMetadata: IdentityRequestBuilderNavigationMetadata,

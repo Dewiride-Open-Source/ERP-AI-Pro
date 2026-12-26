@@ -3,7 +3,9 @@ import { randomInt, randomUUID } from "node:crypto";
 
 import type { SignedInApi } from "../test";
 
-export const clientsApi = "/api/clients/core/clients";
+export const clientsCoreApi = "/api/clients/core";
+
+export const clientsApi = `${clientsCoreApi}/clients`;
 
 export type ClientKind = "registered" | "unregistered" | "specialEconomicZone" | "overseas";
 

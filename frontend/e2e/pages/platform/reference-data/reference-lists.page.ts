@@ -31,7 +31,7 @@ export type CountryEntry = { readonly code: string; readonly name: string };
 export type IndianStateEntry = {
   readonly gstCode: string;
   readonly name: string;
-  readonly kind: "state" | "unionTerritory" | "otherTerritory";
+  readonly kind: "state" | "unionTerritory" | "unionTerritoryWithLegislature" | "otherTerritory";
   readonly validFrom: string;
   readonly validUntil: string | null;
 };
@@ -92,6 +92,7 @@ export const currenciesList: ReferenceList = {
 const territoryKinds: Readonly<Record<IndianStateEntry["kind"], string>> = {
   state: "State",
   unionTerritory: "Union territory",
+  unionTerritoryWithLegislature: "Union territory with a legislature",
   otherTerritory: "Other territory",
 };
 

@@ -49,6 +49,7 @@ internal sealed class IndianStateDirectory(ReferenceDataDbContext context) : IIn
         TerritoryKind.State => IndianStateKind.State,
         TerritoryKind.UnionTerritory => IndianStateKind.UnionTerritory,
         TerritoryKind.OtherTerritory => IndianStateKind.OtherTerritory,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A State code is a State, a Union Territory or the Other Territory."),
+        TerritoryKind.UnionTerritoryWithLegislature => IndianStateKind.UnionTerritoryWithLegislature,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "A State code is a State, a Union Territory with or without a Legislature, or the Other Territory."),
     };
 }

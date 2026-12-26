@@ -60,7 +60,9 @@ test("indianStateRow_SameCodeFromAnotherDay_IsARowOfItsOwn", () => {
 
 test("kindLabel_EveryKind_IsNamedInPlainWords", () => {
   assert.deepEqual(
-    (["state", "unionTerritory", "otherTerritory"] as const).map((kind) => kindLabel(kind)),
-    ["State", "Union territory", "Other territory"],
+    (["state", "unionTerritory", "unionTerritoryWithLegislature", "otherTerritory"] as const).map((kind) =>
+      kindLabel(kind),
+    ),
+    ["State", "Union territory", "Union territory with a legislature", "Other territory"],
   );
 });

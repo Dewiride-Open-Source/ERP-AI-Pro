@@ -91,5 +91,6 @@
 | [0073](adr/0073-a-servers-own-api-and-web-images-over-a-release-and-the-facts-of-an-image-described-by-its-source-tree.md) | A server's own api and web images over a release, and the facts of an image described by its source tree |
 | [0074](adr/0074-changes-of-the-database-that-need-the-program-code-migrations-kept-in-the-migrations-history.md) | Changes of the database that need the program: code migrations, kept in the migrations history |
 | [0075](adr/0075-files-of-a-record-kept-once-reached-by-the-rights-its-module-gives-and-filed-under-it-in-the-history.md) | Files of a record: kept once, reached by the rights its module gives, and filed under it in the history |
+| [0076](adr/0076-taxes-of-a-client-worked-out-on-each-reading-from-the-companys-gst-registration-the-clients-place-and-the-statutory-store.md) | Taxes of a client: worked out on each reading, from the company's GST registration, the client's place and the statutory store |
 
 New decisions use [0000-template.md](adr/0000-template.md).

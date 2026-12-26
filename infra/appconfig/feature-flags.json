@@ -78,6 +78,13 @@
       }
     },
     {
+      "id": "Erp.Modules.Finance.Core",
+      "enabled": {
+        "local-dev": true,
+        "production": true
+      }
+    },
+    {
       "id": "Erp.Platform.Identity.BearerTokens",
       "enabled": {
         "local-dev": false,

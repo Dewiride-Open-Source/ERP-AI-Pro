@@ -613,6 +613,26 @@ export interface ChangeEngagementRequest extends AdditionalDataHolder, Parsable 
      */
     version?: string | null;
 }
+export interface ChangeGstRegistrationRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * GSTIN of the company, whose first two digits name its State.
+     */
+    gstin?: string | null;
+    /**
+     * Version of the registration the change was made from, as the API last returned it.
+     */
+    version?: string | null;
+}
+export interface ChangeLetterOfUndertakingRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * Number of the letter of undertaking: the reference number (ARN) the GST portal gave it. Spaces are left out and letters are kept as capitals.
+     */
+    number?: string | null;
+    /**
+     * Version of the letter the change was made from, as the API last returned it.
+     */
+    version?: string | null;
+}
 export interface ChangeNumberSeriesRequest extends AdditionalDataHolder, Parsable {
     /**
      * How the numbers look: from the current financial year while it has given no number, otherwise from the next.
@@ -704,12 +724,48 @@ export interface ChangeRecordResponse extends AdditionalDataHolder, Parsable {
      */
     subjectType?: string | null;
 }
+export interface ChangeTaxDeductionRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * What the client takes the company's work for when it deducts income tax at source (TDS) from a payment: technicalServices, professionalServices, contractWork, or nothing when it deducts none.
+     */
+    taxDeduction?: ClientTaxDeduction | null;
+    /**
+     * Version of the client the change was made from, as the API last returned it.
+     */
+    version?: string | null;
+}
 export type ChangeValueKind = (typeof ChangeValueKindObject)[keyof typeof ChangeValueKindObject];
 export interface ChooseOwnThemeRequest extends AdditionalDataHolder, Parsable {
     /**
      * Colour theme the signed-in person chose for the web app: system follows the theme of their device.
      */
     theme?: ThemePreference | null;
+}
+export interface ClientGstResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The companyStateCode property
+     */
+    companyStateCode?: string | null;
+    /**
+     * The companyStateName property
+     */
+    companyStateName?: string | null;
+    /**
+     * The financialYear property
+     */
+    financialYear?: string | null;
+    /**
+     * The letterOfUndertaking property
+     */
+    letterOfUndertaking?: string | null;
+    /**
+     * The letterOfUndertakingMissing property
+     */
+    letterOfUndertakingMissing?: boolean | null;
+    /**
+     * The treatment property
+     */
+    treatment?: GstTreatment | null;
 }
 export type ClientKind = (typeof ClientKindObject)[keyof typeof ClientKindObject];
 export interface ClientResponse extends AdditionalDataHolder, Parsable {
@@ -786,6 +842,10 @@ export interface ClientResponse extends AdditionalDataHolder, Parsable {
      */
     tan?: string | null;
     /**
+     * The taxDeduction property
+     */
+    taxDeduction?: ClientTaxDeduction | null;
+    /**
      * The tradeName property
      */
     tradeName?: string | null;
@@ -795,6 +855,21 @@ export interface ClientResponse extends AdditionalDataHolder, Parsable {
     version?: string | null;
 }
 export type ClientStatus = (typeof ClientStatusObject)[keyof typeof ClientStatusObject];
+export type ClientTaxDeduction = (typeof ClientTaxDeductionObject)[keyof typeof ClientTaxDeductionObject];
+export interface ClientTaxesResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The deduction property
+     */
+    deduction?: TaxDeductionResponse | null;
+    /**
+     * The gst property
+     */
+    gst?: ClientGstResponse | null;
+    /**
+     * The on property
+     */
+    on?: DateOnly | null;
+}
 export type ContactPurpose = (typeof ContactPurposeObject)[keyof typeof ContactPurposeObject];
 export interface ContactResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -1016,6 +1091,24 @@ export function createChangeEngagementRequestFromDiscriminatorValue(parseNode: P
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ChangeGstRegistrationRequest}
+ */
+// @ts-ignore
+export function createChangeGstRegistrationRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoChangeGstRegistrationRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ChangeLetterOfUndertakingRequest}
+ */
+// @ts-ignore
+export function createChangeLetterOfUndertakingRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoChangeLetterOfUndertakingRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ChangeNumberSeriesRequest}
  */
 // @ts-ignore
@@ -1043,11 +1136,29 @@ export function createChangeRecordResponseFromDiscriminatorValue(parseNode: Pars
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ChangeTaxDeductionRequest}
+ */
+// @ts-ignore
+export function createChangeTaxDeductionRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoChangeTaxDeductionRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ChooseOwnThemeRequest}
  */
 // @ts-ignore
 export function createChooseOwnThemeRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoChooseOwnThemeRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ClientGstResponse}
+ */
+// @ts-ignore
+export function createClientGstResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoClientGstResponse;
 }
 export interface CreateClientRequest extends AdditionalDataHolder, Parsable {
     /**
@@ -1119,6 +1230,15 @@ export interface CreateClientRequest extends AdditionalDataHolder, Parsable {
 // @ts-ignore
 export function createClientResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoClientResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ClientTaxesResponse}
+ */
+// @ts-ignore
+export function createClientTaxesResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoClientTaxesResponse;
 }
 export interface CreateContactRequest extends AdditionalDataHolder, Parsable {
     /**
@@ -1468,6 +1588,24 @@ export function createEngagementSummaryResponseFromDiscriminatorValue(parseNode:
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EnterGstRegistrationRequest}
+ */
+// @ts-ignore
+export function createEnterGstRegistrationRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEnterGstRegistrationRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EnterLetterOfUndertakingRequest}
+ */
+// @ts-ignore
+export function createEnterLetterOfUndertakingRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEnterLetterOfUndertakingRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ExchangeRateResponse}
  */
 // @ts-ignore
@@ -1527,6 +1665,15 @@ export function createFinancialYearResponseFromDiscriminatorValue(parseNode: Par
 // @ts-ignore
 export function createFinancialYearsResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoFinancialYearsResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {GstRegistrationResponse}
+ */
+// @ts-ignore
+export function createGstRegistrationResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoGstRegistrationResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -1653,6 +1800,15 @@ export function createJobRunResponseFromDiscriminatorValue(parseNode: ParseNode 
 // @ts-ignore
 export function createJobScheduleResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoJobScheduleResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {LetterOfUndertakingResponse}
+ */
+// @ts-ignore
+export function createLetterOfUndertakingResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoLetterOfUndertakingResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -2067,6 +2223,33 @@ export function createStartupResponseFromDiscriminatorValue(parseNode: ParseNode
 // @ts-ignore
 export function createSystemInfoResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoSystemInfoResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {TaxDeductionLimitResponse}
+ */
+// @ts-ignore
+export function createTaxDeductionLimitResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoTaxDeductionLimitResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {TaxDeductionResponse}
+ */
+// @ts-ignore
+export function createTaxDeductionResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoTaxDeductionResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {TaxDeductionsResponse}
+ */
+// @ts-ignore
+export function createTaxDeductionsResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoTaxDeductionsResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -2519,6 +2702,30 @@ export function deserializeIntoChangeEngagementRequest(changeEngagementRequest: 
 }
 /**
  * The deserialization information for the current model
+ * @param ChangeGstRegistrationRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoChangeGstRegistrationRequest(changeGstRegistrationRequest: Partial<ChangeGstRegistrationRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "gstin": n => { changeGstRegistrationRequest.gstin = n.getStringValue(); },
+        "version": n => { changeGstRegistrationRequest.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param ChangeLetterOfUndertakingRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoChangeLetterOfUndertakingRequest(changeLetterOfUndertakingRequest: Partial<ChangeLetterOfUndertakingRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "number": n => { changeLetterOfUndertakingRequest.number = n.getStringValue(); },
+        "version": n => { changeLetterOfUndertakingRequest.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ChangeNumberSeriesRequest The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -2570,6 +2777,18 @@ export function deserializeIntoChangeRecordResponse(changeRecordResponse: Partia
 }
 /**
  * The deserialization information for the current model
+ * @param ChangeTaxDeductionRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoChangeTaxDeductionRequest(changeTaxDeductionRequest: Partial<ChangeTaxDeductionRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "taxDeduction": n => { changeTaxDeductionRequest.taxDeduction = n.getEnumValue<ClientTaxDeduction>(ClientTaxDeductionObject); },
+        "version": n => { changeTaxDeductionRequest.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ChooseOwnThemeRequest The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -2577,6 +2796,22 @@ export function deserializeIntoChangeRecordResponse(changeRecordResponse: Partia
 export function deserializeIntoChooseOwnThemeRequest(chooseOwnThemeRequest: Partial<ChooseOwnThemeRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "theme": n => { chooseOwnThemeRequest.theme = n.getEnumValue<ThemePreference>(ThemePreferenceObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param ClientGstResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoClientGstResponse(clientGstResponse: Partial<ClientGstResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "companyStateCode": n => { clientGstResponse.companyStateCode = n.getStringValue(); },
+        "companyStateName": n => { clientGstResponse.companyStateName = n.getStringValue(); },
+        "financialYear": n => { clientGstResponse.financialYear = n.getStringValue(); },
+        "letterOfUndertaking": n => { clientGstResponse.letterOfUndertaking = n.getStringValue(); },
+        "letterOfUndertakingMissing": n => { clientGstResponse.letterOfUndertakingMissing = n.getBooleanValue(); },
+        "treatment": n => { clientGstResponse.treatment = n.getEnumValue<GstTreatment>(GstTreatmentObject); },
     }
 }
 /**
@@ -2605,8 +2840,22 @@ export function deserializeIntoClientResponse(clientResponse: Partial<ClientResp
         "stateName": n => { clientResponse.stateName = n.getStringValue(); },
         "status": n => { clientResponse.status = n.getEnumValue<ClientStatus>(ClientStatusObject); },
         "tan": n => { clientResponse.tan = n.getStringValue(); },
+        "taxDeduction": n => { clientResponse.taxDeduction = n.getEnumValue<ClientTaxDeduction>(ClientTaxDeductionObject); },
         "tradeName": n => { clientResponse.tradeName = n.getStringValue(); },
         "version": n => { clientResponse.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param ClientTaxesResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoClientTaxesResponse(clientTaxesResponse: Partial<ClientTaxesResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "deduction": n => { clientTaxesResponse.deduction = n.getObjectValue<TaxDeductionResponse>(createTaxDeductionResponseFromDiscriminatorValue); },
+        "gst": n => { clientTaxesResponse.gst = n.getObjectValue<ClientGstResponse>(createClientGstResponseFromDiscriminatorValue); },
+        "on": n => { clientTaxesResponse.on = n.getDateOnlyValue(); },
     }
 }
 /**
@@ -3043,6 +3292,29 @@ export function deserializeIntoEngagementSummaryResponse(engagementSummaryRespon
 }
 /**
  * The deserialization information for the current model
+ * @param EnterGstRegistrationRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEnterGstRegistrationRequest(enterGstRegistrationRequest: Partial<EnterGstRegistrationRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "gstin": n => { enterGstRegistrationRequest.gstin = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EnterLetterOfUndertakingRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEnterLetterOfUndertakingRequest(enterLetterOfUndertakingRequest: Partial<EnterLetterOfUndertakingRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "financialYear": n => { enterLetterOfUndertakingRequest.financialYear = n.getStringValue(); },
+        "number": n => { enterLetterOfUndertakingRequest.number = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ExchangeRateResponse The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -3134,6 +3406,22 @@ export function deserializeIntoFinancialYearResponse(financialYearResponse: Part
 export function deserializeIntoFinancialYearsResponse(financialYearsResponse: Partial<FinancialYearsResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
     return {
         "years": n => { financialYearsResponse.years = n.getCollectionOfObjectValues<FinancialYearResponse>(createFinancialYearResponseFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param GstRegistrationResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoGstRegistrationResponse(gstRegistrationResponse: Partial<GstRegistrationResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "currentFinancialYear": n => { gstRegistrationResponse.currentFinancialYear = n.getStringValue(); },
+        "gstin": n => { gstRegistrationResponse.gstin = n.getStringValue(); },
+        "lettersOfUndertaking": n => { gstRegistrationResponse.lettersOfUndertaking = n.getCollectionOfObjectValues<LetterOfUndertakingResponse>(createLetterOfUndertakingResponseFromDiscriminatorValue); },
+        "stateCode": n => { gstRegistrationResponse.stateCode = n.getStringValue(); },
+        "stateName": n => { gstRegistrationResponse.stateName = n.getStringValue(); },
+        "version": n => { gstRegistrationResponse.version = n.getStringValue(); },
     }
 }
 /**
@@ -3343,6 +3631,19 @@ export function deserializeIntoJobScheduleResponse(jobScheduleResponse: Partial<
         "lastRunStatus": n => { jobScheduleResponse.lastRunStatus = n.getEnumValue<JobRunStatus>(JobRunStatusObject); },
         "nextOccurrenceAt": n => { jobScheduleResponse.nextOccurrenceAt = n.getDateValue(); },
         "problem": n => { jobScheduleResponse.problem = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param LetterOfUndertakingResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoLetterOfUndertakingResponse(letterOfUndertakingResponse: Partial<LetterOfUndertakingResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "financialYear": n => { letterOfUndertakingResponse.financialYear = n.getStringValue(); },
+        "number": n => { letterOfUndertakingResponse.number = n.getStringValue(); },
+        "version": n => { letterOfUndertakingResponse.version = n.getStringValue(); },
     }
 }
 /**
@@ -4056,6 +4357,44 @@ export function deserializeIntoSystemInfoResponse(systemInfoResponse: Partial<Sy
 }
 /**
  * The deserialization information for the current model
+ * @param TaxDeductionLimitResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoTaxDeductionLimitResponse(taxDeductionLimitResponse: Partial<TaxDeductionLimitResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { taxDeductionLimitResponse.amount = n.getNumberValue(); },
+        "measure": n => { taxDeductionLimitResponse.measure = n.getEnumValue<TaxDeductionLimitMeasure>(TaxDeductionLimitMeasureObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param TaxDeductionResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoTaxDeductionResponse(taxDeductionResponse: Partial<TaxDeductionResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "limits": n => { taxDeductionResponse.limits = n.getCollectionOfObjectValues<TaxDeductionLimitResponse>(createTaxDeductionLimitResponseFromDiscriminatorValue); },
+        "provision": n => { taxDeductionResponse.provision = n.getStringValue(); },
+        "rate": n => { taxDeductionResponse.rate = n.getNumberValue(); },
+        "taxDeduction": n => { taxDeductionResponse.taxDeduction = n.getEnumValue<ClientTaxDeduction>(ClientTaxDeductionObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param TaxDeductionsResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoTaxDeductionsResponse(taxDeductionsResponse: Partial<TaxDeductionsResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "deductions": n => { taxDeductionsResponse.deductions = n.getCollectionOfObjectValues<TaxDeductionResponse>(createTaxDeductionResponseFromDiscriminatorValue); },
+        "on": n => { taxDeductionsResponse.on = n.getDateOnlyValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param TeamHandoverRequest The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -4487,6 +4826,22 @@ export interface EngagementSummaryResponse extends AdditionalDataHolder, Parsabl
      */
     state?: EngagementState | null;
 }
+export interface EnterGstRegistrationRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * GSTIN of the company, whose first two digits name its State.
+     */
+    gstin?: string | null;
+}
+export interface EnterLetterOfUndertakingRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * Financial year the letter is for, written like 2026-27.
+     */
+    financialYear?: string | null;
+    /**
+     * Number of the letter of undertaking: the reference number (ARN) the GST portal gave it. Spaces are left out and letters are kept as capitals.
+     */
+    number?: string | null;
+}
 export type ErpRole = (typeof ErpRoleObject)[keyof typeof ErpRoleObject];
 export interface ExchangeRateResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -4602,6 +4957,33 @@ export interface FinancialYearsResponse extends AdditionalDataHolder, Parsable {
      */
     years?: FinancialYearResponse[] | null;
 }
+export interface GstRegistrationResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The currentFinancialYear property
+     */
+    currentFinancialYear?: string | null;
+    /**
+     * The gstin property
+     */
+    gstin?: string | null;
+    /**
+     * The lettersOfUndertaking property
+     */
+    lettersOfUndertaking?: LetterOfUndertakingResponse[] | null;
+    /**
+     * The stateCode property
+     */
+    stateCode?: string | null;
+    /**
+     * The stateName property
+     */
+    stateName?: string | null;
+    /**
+     * The version property
+     */
+    version?: string | null;
+}
+export type GstTreatment = (typeof GstTreatmentObject)[keyof typeof GstTreatmentObject];
 export interface HttpValidationProblemDetails extends AdditionalDataHolder, ApiError, Parsable {
     /**
      * Stable machine-readable error code; the type member is this code under /problems/.
@@ -4909,6 +5291,20 @@ export interface JobScheduleResponse extends AdditionalDataHolder, Parsable {
      * The problem property
      */
     problem?: string | null;
+}
+export interface LetterOfUndertakingResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The financialYear property
+     */
+    financialYear?: string | null;
+    /**
+     * The number property
+     */
+    number?: string | null;
+    /**
+     * The version property
+     */
+    version?: string | null;
 }
 export interface NumberedDocumentResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -6239,6 +6635,32 @@ export function serializeChangeEngagementRequest(writer: SerializationWriter, ch
 }
 /**
  * Serializes information the current object
+ * @param ChangeGstRegistrationRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeChangeGstRegistrationRequest(writer: SerializationWriter, changeGstRegistrationRequest: Partial<ChangeGstRegistrationRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!changeGstRegistrationRequest || isSerializingDerivedType) { return; }
+    writer.writeStringValue("gstin", changeGstRegistrationRequest.gstin);
+    writer.writeStringValue("version", changeGstRegistrationRequest.version);
+    writer.writeAdditionalData(changeGstRegistrationRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ChangeLetterOfUndertakingRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeChangeLetterOfUndertakingRequest(writer: SerializationWriter, changeLetterOfUndertakingRequest: Partial<ChangeLetterOfUndertakingRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!changeLetterOfUndertakingRequest || isSerializingDerivedType) { return; }
+    writer.writeStringValue("number", changeLetterOfUndertakingRequest.number);
+    writer.writeStringValue("version", changeLetterOfUndertakingRequest.version);
+    writer.writeAdditionalData(changeLetterOfUndertakingRequest.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ChangeNumberSeriesRequest The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -6293,6 +6715,19 @@ export function serializeChangeRecordResponse(writer: SerializationWriter, chang
 }
 /**
  * Serializes information the current object
+ * @param ChangeTaxDeductionRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeChangeTaxDeductionRequest(writer: SerializationWriter, changeTaxDeductionRequest: Partial<ChangeTaxDeductionRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!changeTaxDeductionRequest || isSerializingDerivedType) { return; }
+    writer.writeEnumValue<ClientTaxDeduction>("taxDeduction", changeTaxDeductionRequest.taxDeduction);
+    writer.writeStringValue("version", changeTaxDeductionRequest.version);
+    writer.writeAdditionalData(changeTaxDeductionRequest.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ChooseOwnThemeRequest The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -6302,6 +6737,23 @@ export function serializeChooseOwnThemeRequest(writer: SerializationWriter, choo
     if (!chooseOwnThemeRequest || isSerializingDerivedType) { return; }
     writer.writeEnumValue<ThemePreference>("theme", chooseOwnThemeRequest.theme);
     writer.writeAdditionalData(chooseOwnThemeRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ClientGstResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeClientGstResponse(writer: SerializationWriter, clientGstResponse: Partial<ClientGstResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!clientGstResponse || isSerializingDerivedType) { return; }
+    writer.writeStringValue("companyStateCode", clientGstResponse.companyStateCode);
+    writer.writeStringValue("companyStateName", clientGstResponse.companyStateName);
+    writer.writeStringValue("financialYear", clientGstResponse.financialYear);
+    writer.writeStringValue("letterOfUndertaking", clientGstResponse.letterOfUndertaking);
+    writer.writeBooleanValue("letterOfUndertakingMissing", clientGstResponse.letterOfUndertakingMissing);
+    writer.writeEnumValue<GstTreatment>("treatment", clientGstResponse.treatment);
+    writer.writeAdditionalData(clientGstResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -6330,9 +6782,24 @@ export function serializeClientResponse(writer: SerializationWriter, clientRespo
     writer.writeStringValue("stateName", clientResponse.stateName);
     writer.writeEnumValue<ClientStatus>("status", clientResponse.status);
     writer.writeStringValue("tan", clientResponse.tan);
+    writer.writeEnumValue<ClientTaxDeduction>("taxDeduction", clientResponse.taxDeduction);
     writer.writeStringValue("tradeName", clientResponse.tradeName);
     writer.writeStringValue("version", clientResponse.version);
     writer.writeAdditionalData(clientResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ClientTaxesResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeClientTaxesResponse(writer: SerializationWriter, clientTaxesResponse: Partial<ClientTaxesResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!clientTaxesResponse || isSerializingDerivedType) { return; }
+    writer.writeObjectValue<TaxDeductionResponse>("deduction", clientTaxesResponse.deduction, serializeTaxDeductionResponse);
+    writer.writeObjectValue<ClientGstResponse>("gst", clientTaxesResponse.gst, serializeClientGstResponse);
+    writer.writeDateOnlyValue("on", clientTaxesResponse.on);
+    writer.writeAdditionalData(clientTaxesResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -6800,6 +7267,31 @@ export function serializeEngagementSummaryResponse(writer: SerializationWriter, 
 }
 /**
  * Serializes information the current object
+ * @param EnterGstRegistrationRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEnterGstRegistrationRequest(writer: SerializationWriter, enterGstRegistrationRequest: Partial<EnterGstRegistrationRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!enterGstRegistrationRequest || isSerializingDerivedType) { return; }
+    writer.writeStringValue("gstin", enterGstRegistrationRequest.gstin);
+    writer.writeAdditionalData(enterGstRegistrationRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EnterLetterOfUndertakingRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEnterLetterOfUndertakingRequest(writer: SerializationWriter, enterLetterOfUndertakingRequest: Partial<EnterLetterOfUndertakingRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!enterLetterOfUndertakingRequest || isSerializingDerivedType) { return; }
+    writer.writeStringValue("financialYear", enterLetterOfUndertakingRequest.financialYear);
+    writer.writeStringValue("number", enterLetterOfUndertakingRequest.number);
+    writer.writeAdditionalData(enterLetterOfUndertakingRequest.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ExchangeRateResponse The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -6899,6 +7391,23 @@ export function serializeFinancialYearsResponse(writer: SerializationWriter, fin
     if (!financialYearsResponse || isSerializingDerivedType) { return; }
     writer.writeCollectionOfObjectValues<FinancialYearResponse>("years", financialYearsResponse.years, serializeFinancialYearResponse);
     writer.writeAdditionalData(financialYearsResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param GstRegistrationResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeGstRegistrationResponse(writer: SerializationWriter, gstRegistrationResponse: Partial<GstRegistrationResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!gstRegistrationResponse || isSerializingDerivedType) { return; }
+    writer.writeStringValue("currentFinancialYear", gstRegistrationResponse.currentFinancialYear);
+    writer.writeStringValue("gstin", gstRegistrationResponse.gstin);
+    writer.writeCollectionOfObjectValues<LetterOfUndertakingResponse>("lettersOfUndertaking", gstRegistrationResponse.lettersOfUndertaking, serializeLetterOfUndertakingResponse);
+    writer.writeStringValue("stateCode", gstRegistrationResponse.stateCode);
+    writer.writeStringValue("stateName", gstRegistrationResponse.stateName);
+    writer.writeStringValue("version", gstRegistrationResponse.version);
+    writer.writeAdditionalData(gstRegistrationResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -7123,6 +7632,20 @@ export function serializeJobScheduleResponse(writer: SerializationWriter, jobSch
     writer.writeDateValue("nextOccurrenceAt", jobScheduleResponse.nextOccurrenceAt);
     writer.writeStringValue("problem", jobScheduleResponse.problem);
     writer.writeAdditionalData(jobScheduleResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param LetterOfUndertakingResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeLetterOfUndertakingResponse(writer: SerializationWriter, letterOfUndertakingResponse: Partial<LetterOfUndertakingResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!letterOfUndertakingResponse || isSerializingDerivedType) { return; }
+    writer.writeStringValue("financialYear", letterOfUndertakingResponse.financialYear);
+    writer.writeStringValue("number", letterOfUndertakingResponse.number);
+    writer.writeStringValue("version", letterOfUndertakingResponse.version);
+    writer.writeAdditionalData(letterOfUndertakingResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -7887,6 +8410,47 @@ export function serializeSystemInfoResponse(writer: SerializationWriter, systemI
 /**
  * Serializes information the current object
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param TaxDeductionLimitResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeTaxDeductionLimitResponse(writer: SerializationWriter, taxDeductionLimitResponse: Partial<TaxDeductionLimitResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!taxDeductionLimitResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", taxDeductionLimitResponse.amount);
+    writer.writeEnumValue<TaxDeductionLimitMeasure>("measure", taxDeductionLimitResponse.measure);
+    writer.writeAdditionalData(taxDeductionLimitResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param TaxDeductionResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeTaxDeductionResponse(writer: SerializationWriter, taxDeductionResponse: Partial<TaxDeductionResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!taxDeductionResponse || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<TaxDeductionLimitResponse>("limits", taxDeductionResponse.limits, serializeTaxDeductionLimitResponse);
+    writer.writeStringValue("provision", taxDeductionResponse.provision);
+    writer.writeNumberValue("rate", taxDeductionResponse.rate);
+    writer.writeEnumValue<ClientTaxDeduction>("taxDeduction", taxDeductionResponse.taxDeduction);
+    writer.writeAdditionalData(taxDeductionResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param TaxDeductionsResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeTaxDeductionsResponse(writer: SerializationWriter, taxDeductionsResponse: Partial<TaxDeductionsResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!taxDeductionsResponse || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<TaxDeductionResponse>("deductions", taxDeductionsResponse.deductions, serializeTaxDeductionResponse);
+    writer.writeDateOnlyValue("on", taxDeductionsResponse.on);
+    writer.writeAdditionalData(taxDeductionsResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param TeamHandoverRequest The instance to serialize from.
  * @param writer Serialization writer to use to serialize this model
  */
@@ -8077,6 +8641,45 @@ export interface SystemInfoResponse extends AdditionalDataHolder, Parsable {
      */
     version?: string | null;
 }
+export type TaxDeductionLimitMeasure = (typeof TaxDeductionLimitMeasureObject)[keyof typeof TaxDeductionLimitMeasureObject];
+export interface TaxDeductionLimitResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The amount property
+     */
+    amount?: number | null;
+    /**
+     * The measure property
+     */
+    measure?: TaxDeductionLimitMeasure | null;
+}
+export interface TaxDeductionResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The limits property
+     */
+    limits?: TaxDeductionLimitResponse[] | null;
+    /**
+     * The provision property
+     */
+    provision?: string | null;
+    /**
+     * The rate property
+     */
+    rate?: number | null;
+    /**
+     * The taxDeduction property
+     */
+    taxDeduction?: ClientTaxDeduction | null;
+}
+export interface TaxDeductionsResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The deductions property
+     */
+    deductions?: TaxDeductionResponse[] | null;
+    /**
+     * The on property
+     */
+    on?: DateOnly | null;
+}
 export interface TeamHandoverRequest extends AdditionalDataHolder, Parsable {
     /**
      * Person the team reports to from today: an active person outside the team, never the person deactivated; null makes the team report to no one.
@@ -8221,6 +8824,12 @@ export const ClientStatusObject = {
     Active: "active",
     Inactive: "inactive",
 } as const;
+export const ClientTaxDeductionObject = {
+    TechnicalServices: "technicalServices",
+    ProfessionalServices: "professionalServices",
+    ContractWork: "contractWork",
+    Nothing: "nothing",
+} as const;
 export const ContactPurposeObject = {
     Invoices: "invoices",
     Work: "work",
@@ -8257,10 +8866,17 @@ export const ErpRoleObject = {
     Manager: "manager",
     Administrator: "administrator",
 } as const;
+export const GstTreatmentObject = {
+    CentralAndStateTax: "centralAndStateTax",
+    CentralAndUnionTerritoryTax: "centralAndUnionTerritoryTax",
+    IntegratedTax: "integratedTax",
+    ZeroRated: "zeroRated",
+} as const;
 export const IndianStateKindObject = {
     State: "state",
     UnionTerritory: "unionTerritory",
     OtherTerritory: "otherTerritory",
+    UnionTerritoryWithLegislature: "unionTerritoryWithLegislature",
 } as const;
 export const JobActorKindObject = {
     Person: "person",
@@ -8323,6 +8939,8 @@ export const PermissionObject = {
     ClientsCoreClientsCreate: "clients.core.clients.create",
     ClientsCoreClientsRead: "clients.core.clients.read",
     ComplianceStatutoryParametersParameterSetsRead: "compliance.statutory-parameters.parameter-sets.read",
+    FinanceCoreGstRegistrationChange: "finance.core.gst-registration.change",
+    FinanceCoreGstRegistrationRead: "finance.core.gst-registration.read",
     IdentityUsersDepartmentsCreate: "identity.users.departments.create",
     IdentityUsersDepartmentsDelete: "identity.users.departments.delete",
     IdentityUsersDepartmentsRead: "identity.users.departments.read",
@@ -8380,6 +8998,10 @@ export const PersonRoleObject = {
 export const PersonStatusObject = {
     Active: "active",
     Deactivated: "deactivated",
+} as const;
+export const TaxDeductionLimitMeasureObject = {
+    SinglePayment: "singlePayment",
+    PaymentsOfTheYear: "paymentsOfTheYear",
 } as const;
 export const ThemePreferenceObject = {
     System: "system",

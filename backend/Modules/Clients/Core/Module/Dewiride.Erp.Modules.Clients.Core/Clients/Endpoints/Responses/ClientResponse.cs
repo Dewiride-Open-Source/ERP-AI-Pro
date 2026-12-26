@@ -1,4 +1,5 @@
 using Dewiride.Erp.Modules.Clients.Core.Contracts.Clients;
+using Dewiride.Erp.Modules.Clients.Core.Contracts.Taxes;
 
 namespace Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints.Responses;
 
@@ -21,6 +22,7 @@ namespace Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints.Responses;
 /// <param name="Currency">ISO 4217 code of the currency the client's invoices are in.</param>
 /// <param name="PaymentDays">Days after the date of an invoice its payment is due.</param>
 /// <param name="Tan">TAN of a client in India that deducts tax from what it pays; null when none is recorded.</param>
+/// <param name="TaxDeduction">What a client in India takes the company's work for when it deducts tax from a payment: technicalServices, professionalServices, contractWork, or nothing when it deducts none; null until somebody chooses it, and always outside India.</param>
 /// <param name="Status">Whether the company still works for the client.</param>
 /// <param name="Version">Version of the client, which a change names to be refused when the client changed since.</param>
 internal sealed record ClientResponse(
@@ -42,5 +44,6 @@ internal sealed record ClientResponse(
     string Currency,
     int PaymentDays,
     string? Tan,
+    ClientTaxDeduction? TaxDeduction,
     ClientStatus Status,
     string Version);

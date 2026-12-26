@@ -44,6 +44,45 @@ public sealed class ClientTests
         Assert.Equal(ActivityStatus.Active, client.Status);
     }
 
+    [Theory]
+    [InlineData(nameof(WithheldTax.TechnicalServices))]
+    [InlineData(nameof(WithheldTax.ProfessionalServices))]
+    [InlineData(nameof(WithheldTax.ContractWork))]
+    [InlineData(nameof(WithheldTax.Nothing))]
+    public void Withhold_ByAClientInIndia_KeepsWhatIsWithheldThroughAChangeOfItsDetails(string withheld)
+    {
+        var tax = Enum.Parse<WithheldTax>(withheld);
+        var client = Client.Create(ClientProfile.From(ClientEntries.Registered).Value);
+
+        Assert.Null(client.TaxDeduction);
+        Assert.True(client.Withhold(tax).IsSuccess);
+        client.Describe(ClientProfile.From(ClientEntries.Unregistered).Value);
+
+        Assert.Equal(tax, client.TaxDeduction);
+    }
+
+    [Fact]
+    public void Withhold_ByAClientOutsideIndia_FailsAndKeepsNothing()
+    {
+        var client = Client.Create(ClientProfile.From(ClientEntries.Overseas).Value);
+
+        var result = client.Withhold(WithheldTax.TechnicalServices);
+
+        Assert.Equal(ClientErrors.TaxDeductionNotOfKind, result.Error);
+        Assert.Null(client.TaxDeduction);
+    }
+
+    [Fact]
+    public void Describe_ClientThatMovedOutsideIndia_ForgetsWhatWasWithheld()
+    {
+        var client = Client.Create(ClientProfile.From(ClientEntries.Registered).Value);
+        client.Withhold(WithheldTax.ContractWork);
+
+        client.Describe(ClientProfile.From(ClientEntries.Overseas).Value);
+
+        Assert.Null(client.TaxDeduction);
+    }
+
     private static void AssertDescribes(ClientProfile profile, Client client)
     {
         foreach (var expected in typeof(ClientProfile).GetProperties())

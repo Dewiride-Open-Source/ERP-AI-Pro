@@ -10,6 +10,7 @@ export const inForce = "In force";
 const kindLabels: Readonly<Record<IndianStateKind, string>> = {
   state: "State",
   unionTerritory: "Union territory",
+  unionTerritoryWithLegislature: "Union territory with a legislature",
   otherTerritory: "Other territory",
 };
 

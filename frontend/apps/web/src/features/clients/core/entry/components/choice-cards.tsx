@@ -20,11 +20,13 @@ export interface ChoiceCard<TValue extends string> {
   readonly hint: string;
 }
 
-// One choice of a form as cards that say what each of them means. The first card carries the field's own id, so a message
-// about the choice links to and focuses the group.
+// One choice of a form as cards that say what each of them means. No card is ticked while the value is empty, and a choice that can
+// start so is marked as required. The first card carries the field's own id, so a message about the choice links to and focuses the
+// group.
 export function ChoiceCards<TValue extends string>({
   id,
   legend,
+  required = false,
   choices,
   value,
   errors,
@@ -35,8 +37,9 @@ export function ChoiceCards<TValue extends string>({
 }: {
   id: string;
   legend: string;
+  required?: boolean;
   choices: readonly ChoiceCard<TValue>[];
-  value: TValue;
+  value: TValue | "";
   errors: readonly string[] | undefined;
   onChoose: (value: string) => void;
   onBlur: () => void;
@@ -51,11 +54,18 @@ export function ChoiceCards<TValue extends string>({
     <FieldSet data-invalid={invalid || undefined} className="gap-2">
       <FieldLegend id={legendId} variant="label" className="mb-2">
         {legend}
+        {required ? (
+          <span aria-hidden="true" className="font-normal text-muted-foreground">
+            {" "}
+            (required)
+          </span>
+        ) : null}
       </FieldLegend>
       <RadioGroup
         aria-labelledby={legendId}
         aria-describedby={invalid ? errorId : undefined}
         aria-invalid={invalid || undefined}
+        aria-required={required || undefined}
         value={value}
         onValueChange={onChoose}
         onMouseDown={keepFocus}

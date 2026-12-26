@@ -2,6 +2,7 @@ import type { Route } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { gstRegistrationNavigation } from "@/features/finance/core";
 import { auditNavigation, RecordHistory, RecordHistorySkeleton } from "@/features/platform/audit";
 import { ApiError } from "@/shared/api/problem-details";
 import { mayShow } from "@/shared/auth/permissions";
@@ -23,6 +24,8 @@ import { ClientContactsSkeleton } from "../../contacts/components/client-contact
 import { ClientEngagements } from "../../engagements/components/client-engagements";
 import { ClientEngagementsSkeleton } from "../../engagements/components/client-engagements-skeleton";
 import { clientsNavigation } from "../../nav";
+import { ClientTaxes } from "../../taxes/components/client-taxes";
+import { ClientTaxesSkeleton } from "../../taxes/components/client-taxes-skeleton";
 import { getClient } from "../server/queries";
 
 import { ClientActions } from "./client-actions";
@@ -50,8 +53,11 @@ export async function ClientOverview({
   const name = client.legalName || clientTitle;
   const [session, flags] = await Promise.all([requireSession(), getFeatureFlags()]);
   const canChange = mayShow(session, "clients.core.clients.change");
-  const showsHistory =
-    mayShow(session, auditNavigation.permission) && isFeatureEnabled(flags, auditNavigation.featureFlag);
+  const mayOpen = ({
+    permission,
+    featureFlag,
+  }: typeof auditNavigation | typeof gstRegistrationNavigation): boolean =>
+    mayShow(session, permission) && isFeatureEnabled(flags, featureFlag);
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-section">
@@ -83,6 +89,14 @@ export async function ClientOverview({
 
       <ClientDetails client={client} />
 
+      <Suspense fallback={<ClientTaxesSkeleton />}>
+        <ClientTaxes
+          client={{ ...client, id }}
+          canChange={canChange}
+          showsRegistration={mayOpen(gstRegistrationNavigation)}
+        />
+      </Suspense>
+
       <Suspense fallback={<ClientContactsSkeleton />}>
         <ClientContacts clientId={id} canChange={canChange} />
       </Suspense>
@@ -91,7 +105,7 @@ export async function ClientOverview({
         <ClientEngagements clientId={id} address={address} view={view} canChange={canChange} />
       </Suspense>
 
-      {showsHistory ? (
+      {mayOpen(auditNavigation) ? (
         <Suspense fallback={<RecordHistorySkeleton />}>
           <RecordHistory recordId={id} recordName={name} />
         </Suspense>

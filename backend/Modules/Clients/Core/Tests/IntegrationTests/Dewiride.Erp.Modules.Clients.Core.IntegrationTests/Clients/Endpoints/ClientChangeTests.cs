@@ -169,9 +169,11 @@ public sealed class ClientChangeTests(ErpApiFactory factory) : IClassFixture<Erp
 
         using var changed = await ClientsApi.ChangeAsync(client, created.Id, body, "not a version");
         using var inactive = await ClientsApi.ChangeStatusAsync(client, created.Id, "inactive", "not a version");
+        using var withheld = await ClientsApi.ChangeTaxDeductionAsync(client, created.Id, "nothing", "not a version");
 
         await ClientsApi.AssertInvalidAsync(changed, "client.version-invalid", "version");
         await ClientsApi.AssertInvalidAsync(inactive, "client.version-invalid", "version");
+        await ClientsApi.AssertInvalidAsync(withheld, "client.version-invalid", "version");
     }
 
     private HttpClient Administrator() => factory.CreateClient().AsUser(TestUsers.Administrator);

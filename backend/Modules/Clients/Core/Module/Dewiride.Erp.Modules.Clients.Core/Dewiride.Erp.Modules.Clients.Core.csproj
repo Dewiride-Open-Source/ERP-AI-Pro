@@ -10,6 +10,8 @@
     <ProjectReference Include="../../../../../BuildingBlocks/Jobs/Dewiride.Erp.BuildingBlocks.Jobs/Dewiride.Erp.BuildingBlocks.Jobs.csproj" />
     <ProjectReference Include="../../../../../BuildingBlocks/Modules/Dewiride.Erp.BuildingBlocks.Modules/Dewiride.Erp.BuildingBlocks.Modules.csproj" />
     <ProjectReference Include="../../../../../BuildingBlocks/Persistence/Dewiride.Erp.BuildingBlocks.Persistence/Dewiride.Erp.BuildingBlocks.Persistence.csproj" />
+    <ProjectReference Include="../../../../Compliance/StatutoryParameters/Contracts/Dewiride.Erp.Modules.Compliance.StatutoryParameters.Contracts/Dewiride.Erp.Modules.Compliance.StatutoryParameters.Contracts.csproj" />
+    <ProjectReference Include="../../../../Finance/Core/Contracts/Dewiride.Erp.Modules.Finance.Core.Contracts/Dewiride.Erp.Modules.Finance.Core.Contracts.csproj" />
     <ProjectReference Include="../../../../Identity/Users/Contracts/Dewiride.Erp.Modules.Identity.Users.Contracts/Dewiride.Erp.Modules.Identity.Users.Contracts.csproj" />
     <ProjectReference Include="../../../../Platform/ReferenceData/Contracts/Dewiride.Erp.Modules.Platform.ReferenceData.Contracts/Dewiride.Erp.Modules.Platform.ReferenceData.Contracts.csproj" />
   </ItemGroup>

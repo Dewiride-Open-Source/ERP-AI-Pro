@@ -4,6 +4,8 @@
 // @ts-ignore
 import { ClientsRequestBuilderNavigationMetadata, ClientsRequestBuilderRequestsMetadata, type ClientsRequestBuilder } from './clients/index.js';
 // @ts-ignore
+import { TaxDeductionsRequestBuilderRequestsMetadata, type TaxDeductionsRequestBuilder } from './taxDeductions/index.js';
+// @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata } from '@microsoft/kiota-abstractions';
 
 /**
@@ -14,6 +16,10 @@ export interface CoreRequestBuilder extends BaseRequestBuilder<CoreRequestBuilde
      * The clients property
      */
     get clients(): ClientsRequestBuilder;
+    /**
+     * The taxDeductions property
+     */
+    get taxDeductions(): TaxDeductionsRequestBuilder;
 }
 /**
  * Uri template for the request builder.
@@ -26,6 +32,9 @@ export const CoreRequestBuilderNavigationMetadata: Record<Exclude<keyof CoreRequ
     clients: {
         requestsMetadata: ClientsRequestBuilderRequestsMetadata,
         navigationMetadata: ClientsRequestBuilderNavigationMetadata,
+    },
+    taxDeductions: {
+        requestsMetadata: TaxDeductionsRequestBuilderRequestsMetadata,
     },
 };
 /* tslint:enable */

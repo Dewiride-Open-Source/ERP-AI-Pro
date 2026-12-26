@@ -10,6 +10,10 @@ import { EngagementsRequestBuilderNavigationMetadata, EngagementsRequestBuilderR
 // @ts-ignore
 import { StatusRequestBuilderRequestsMetadata, type StatusRequestBuilder } from './status/index.js';
 // @ts-ignore
+import { TaxDeductionRequestBuilderRequestsMetadata, type TaxDeductionRequestBuilder } from './taxDeduction/index.js';
+// @ts-ignore
+import { TaxesRequestBuilderRequestsMetadata, type TaxesRequestBuilder } from './taxes/index.js';
+// @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
 /**
@@ -28,6 +32,14 @@ export interface ClientsItemRequestBuilder extends BaseRequestBuilder<ClientsIte
      * The status property
      */
     get status(): StatusRequestBuilder;
+    /**
+     * The taxDeduction property
+     */
+    get taxDeduction(): TaxDeductionRequestBuilder;
+    /**
+     * The taxes property
+     */
+    get taxes(): TaxesRequestBuilder;
     /**
      * Deletes a client added by mistake; its GSTIN can then be recorded again.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
@@ -107,6 +119,12 @@ export const ClientsItemRequestBuilderNavigationMetadata: Record<Exclude<keyof C
     },
     status: {
         requestsMetadata: StatusRequestBuilderRequestsMetadata,
+    },
+    taxDeduction: {
+        requestsMetadata: TaxDeductionRequestBuilderRequestsMetadata,
+    },
+    taxes: {
+        requestsMetadata: TaxesRequestBuilderRequestsMetadata,
     },
 };
 /**

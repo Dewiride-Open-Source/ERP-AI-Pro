@@ -52,6 +52,7 @@ public sealed class ClientCreationTests(ErpApiFactory factory) : IClassFixture<E
             "INR",
             45,
             "PNEA12345B",
+            TaxDeduction: null,
             ClientStatus.Active,
             created.Version);
         Assert.Equal(expected, created);

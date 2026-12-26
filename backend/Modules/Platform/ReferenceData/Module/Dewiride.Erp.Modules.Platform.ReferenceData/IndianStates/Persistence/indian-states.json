@@ -12,10 +12,10 @@
     {
       "gstCode": "01",
       "name": "Jammu and Kashmir",
-      "kind": "unionTerritory",
+      "kind": "unionTerritoryWithLegislature",
       "validFrom": "2019-10-31",
       "validUntil": null,
-      "source": "Jammu and Kashmir Reorganisation Act, 2019 (No. 34 of 2019), section 4, appointed day 31 October 2019 (S.O. 2889(E)); Notification 62/2019-Central Tax"
+      "source": "Jammu and Kashmir Reorganisation Act, 2019 (No. 34 of 2019), section 4, appointed day 31 October 2019 (S.O. 2889(E)); Notification 62/2019-Central Tax; a Union territory with Legislature, which section 2(103) counts as a State of the Central Goods and Services Tax Act, 2017"
     },
     {
       "gstCode": "02",
@@ -60,10 +60,10 @@
     {
       "gstCode": "07",
       "name": "Delhi",
-      "kind": "unionTerritory",
+      "kind": "unionTerritoryWithLegislature",
       "validFrom": "2017-07-01",
       "validUntil": null,
-      "source": "Central Goods and Services Tax Act, 2017 (No. 12 of 2017), section 9, in force from 1 July 2017; State code as GSTN lists it in the GSTR-1 template"
+      "source": "Central Goods and Services Tax Act, 2017 (No. 12 of 2017), section 9, in force from 1 July 2017; State code as GSTN lists it in the GSTR-1 template; a Union territory with Legislature, which section 2(103) counts as a State"
     },
     {
       "gstCode": "08",
@@ -276,10 +276,10 @@
     {
       "gstCode": "34",
       "name": "Puducherry",
-      "kind": "unionTerritory",
+      "kind": "unionTerritoryWithLegislature",
       "validFrom": "2017-07-01",
       "validUntil": null,
-      "source": "Central Goods and Services Tax Act, 2017 (No. 12 of 2017), section 9, in force from 1 July 2017; State code as GSTN lists it in the GSTR-1 template"
+      "source": "Central Goods and Services Tax Act, 2017 (No. 12 of 2017), section 9, in force from 1 July 2017; State code as GSTN lists it in the GSTR-1 template; a Union territory with Legislature, which section 2(103) counts as a State"
     },
     {
       "gstCode": "35",

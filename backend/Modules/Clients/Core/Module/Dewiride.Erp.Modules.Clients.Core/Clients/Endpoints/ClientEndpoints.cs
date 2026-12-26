@@ -8,6 +8,7 @@ using Dewiride.Erp.BuildingBlocks.Idempotency.Http;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application.Commands.ChangeClient;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application.Commands.ChangeClientStatus;
+using Dewiride.Erp.Modules.Clients.Core.Clients.Application.Commands.ChangeTaxDeduction;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application.Commands.CreateClient;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application.Commands.DeleteClient;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application.Queries.GetClient;
@@ -60,6 +61,12 @@ internal static class ClientEndpoints
             .RequirePermission(CorePermissions.ChangeClients)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
+        routes.MapPut("/{id:guid}/tax-deduction", ChangeTaxDeductionAsync)
+            .WithName("Clients.Core.ChangeTaxDeduction")
+            .WithSummary("Chooses what a client in India deducts tax for when it pays the company.")
+            .RequirePermission(CorePermissions.ChangeClients)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
         routes.MapDelete("/{id:guid}", DeleteAsync)
             .WithName("Clients.Core.DeleteClient")
             .WithSummary("Deletes a client added by mistake; its GSTIN can then be recorded again.")
@@ -87,6 +94,7 @@ internal static class ClientEndpoints
             details.Currency.Code,
             details.PaymentDays,
             details.Tan,
+            details.TaxDeduction,
             details.Status,
             details.Version);
 
@@ -194,6 +202,18 @@ internal static class ClientEndpoints
         CancellationToken cancellationToken)
     {
         var changed = await handler.HandleAsync(new ChangeClientStatusCommand(id, request.Status, request.Version!), cancellationToken);
+
+        return changed.IsFailure ? changed.Error!.ToProblem() : await ReadAsync(records, changed.Value, cancellationToken);
+    }
+
+    private static async Task<Results<Ok<ClientResponse>, ProblemHttpResult>> ChangeTaxDeductionAsync(
+        Guid id,
+        ChangeTaxDeductionRequest request,
+        ICommandHandler<ChangeTaxDeductionCommand, Guid> handler,
+        IQueryHandler<GetClientQuery, ClientDetails> records,
+        CancellationToken cancellationToken)
+    {
+        var changed = await handler.HandleAsync(new ChangeTaxDeductionCommand(id, request.TaxDeduction, request.Version!), cancellationToken);
 
         return changed.IsFailure ? changed.Error!.ToProblem() : await ReadAsync(records, changed.Value, cancellationToken);
     }

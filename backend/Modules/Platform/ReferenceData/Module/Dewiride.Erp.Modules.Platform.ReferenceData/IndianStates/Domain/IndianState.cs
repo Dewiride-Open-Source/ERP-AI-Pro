@@ -62,7 +62,7 @@ internal sealed class IndianState : AggregateRoot<IndianStateId>, IAuditable
 
         if (!Enum.IsDefined(kind))
         {
-            throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind of a State code is a State, a Union Territory or the Other Territory.");
+            throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind of a State code is a State, a Union Territory with or without a Legislature, or the Other Territory.");
         }
 
         if (validUntil < ValidFrom)

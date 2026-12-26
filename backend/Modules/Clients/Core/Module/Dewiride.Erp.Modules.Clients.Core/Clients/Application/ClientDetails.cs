@@ -2,6 +2,7 @@ using Dewiride.Erp.BuildingBlocks.Kernel.Monetary;
 using Dewiride.Erp.BuildingBlocks.Persistence.Versioning;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Domain;
 using Dewiride.Erp.Modules.Clients.Core.Contracts.Clients;
+using Dewiride.Erp.Modules.Clients.Core.Contracts.Taxes;
 
 namespace Dewiride.Erp.Modules.Clients.Core.Clients.Application;
 
@@ -24,6 +25,7 @@ internal sealed record ClientDetails(
     Currency Currency,
     int PaymentDays,
     string? Tan,
+    ClientTaxDeduction? TaxDeduction,
     ClientStatus Status,
     string Version)
 {
@@ -51,6 +53,7 @@ internal sealed record ClientDetails(
             client.Currency,
             client.PaymentDays,
             client.Tan,
+            client.TaxDeduction is { } withheld ? ClientTaxDeductions.ToTaxDeduction(withheld) : null,
             client.Status == ActivityStatus.Active ? ClientStatus.Active : ClientStatus.Inactive,
             RecordVersion.Encode(client.RowVersion));
     }

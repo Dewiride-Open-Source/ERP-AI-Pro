@@ -29,6 +29,7 @@ internal sealed class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.InvoiceEmail).HasMaxLength(EmailAddresses.MaxLength);
         builder.Property(c => c.PhoneNumber).HasMaxLength(PhoneNumbers.MaxLength).IsUnicode(false);
         builder.Property(c => c.Tan).HasMaxLength(Tans.Length).IsFixedLength().IsUnicode(false);
+        builder.Property(c => c.TaxDeduction).HasConversion<byte>();
         builder.Property(c => c.Status).HasConversion<byte>();
         builder.HasIndex(c => c.Gstin).IsUnique().HasFilter("[Gstin] IS NOT NULL AND [IsDeleted] = 0");
         builder.HasIndex(c => c.LegalName);

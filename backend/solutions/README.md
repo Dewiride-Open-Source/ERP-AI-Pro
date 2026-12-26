@@ -6,6 +6,7 @@ One `.slnf` per domain keeps IDE loads small as the module count grows. Open a f
 |---|---|
 | `Clients.slnf` | building blocks, hosts, shared tests and the Clients modules |
 | `Compliance.slnf` | building blocks, hosts, shared tests and the Compliance modules |
+| `Finance.slnf` | building blocks, hosts, shared tests and the Finance modules |
 | `Identity.slnf` | building blocks, hosts, shared tests and the Identity modules |
 | `Platform.slnf` | building blocks, hosts, shared tests and the Platform modules |
 

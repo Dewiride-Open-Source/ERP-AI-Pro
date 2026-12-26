@@ -696,6 +696,7 @@
           "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )",
           "Dewiride.Erp.Modules.Clients.Core": "[1.0.0, )",
           "Dewiride.Erp.Modules.Compliance.StatutoryParameters": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Finance.Core": "[1.0.0, )",
           "Dewiride.Erp.Modules.Identity.Users": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.Approvals": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.Attachments": "[1.0.0, )",
@@ -731,6 +732,8 @@
           "Dewiride.Erp.BuildingBlocks.Modules": "[1.0.0, )",
           "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )",
           "Dewiride.Erp.Modules.Clients.Core.Contracts": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Compliance.StatutoryParameters.Contracts": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Finance.Core.Contracts": "[1.0.0, )",
           "Dewiride.Erp.Modules.Identity.Users.Contracts": "[1.0.0, )",
           "Dewiride.Erp.Modules.Platform.ReferenceData.Contracts": "[1.0.0, )"
         }
@@ -753,6 +756,24 @@
         }
       },
       "dewiride.erp.modules.compliance.statutoryparameters.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )"
+        }
+      },
+      "dewiride.erp.modules.finance.core": {
+        "type": "Project",
+        "dependencies": {
+          "Dewiride.Erp.BuildingBlocks.Application": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Endpoints": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Idempotency": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Modules": "[1.0.0, )",
+          "Dewiride.Erp.BuildingBlocks.Persistence": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Finance.Core.Contracts": "[1.0.0, )",
+          "Dewiride.Erp.Modules.Platform.ReferenceData.Contracts": "[1.0.0, )"
+        }
+      },
+      "dewiride.erp.modules.finance.core.contracts": {
         "type": "Project",
         "dependencies": {
           "Dewiride.Erp.BuildingBlocks.Kernel": "[1.0.0, )"

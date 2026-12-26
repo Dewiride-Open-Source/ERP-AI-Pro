@@ -54,6 +54,11 @@ const recordTypes = new Map<string, RecordType>([
     "clients.core.engagement-milestones",
     { label: "Milestone of a contract", noun: "milestone", namedItself: true },
   ],
+  ["finance.core.gst-registrations", { label: "GST registration", noun: "GST registration" }],
+  [
+    "finance.core.letters-of-undertaking",
+    { label: "Letter of undertaking", noun: "letter of undertaking", namedItself: true },
+  ],
 ]);
 
 const operationLabels: Readonly<Record<ChangeOperation, string>> = {

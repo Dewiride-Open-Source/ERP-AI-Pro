@@ -63,6 +63,8 @@ const parameterSetVersionsMarker = "parameter-set-versions";
 
 const numberingMarker = "numbering-preview";
 
+const gstRegistrationMarker = "gst-number-save";
+
 const approvalPagesMarker = "approval-page-link";
 
 const approvalRequestsMarker = "No requests match these filters.";
@@ -90,6 +92,7 @@ const otherModuleMarkers = [
   emailsMarker,
   parameterSetVersionsMarker,
   numberingMarker,
+  gstRegistrationMarker,
   ...approvalsMarkers,
 ];
 
@@ -446,6 +449,14 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       ...otherModuleMarkers.filter((marker) => marker !== numberingMarker),
+    ],
+  },
+  {
+    path: "/finance/core/gst-registration",
+    ownMarkers: [gstRegistrationMarker],
+    foreignMarkers: [
+      ...referenceDataMarkers,
+      ...otherModuleMarkers.filter((marker) => marker !== gstRegistrationMarker),
     ],
   },
   {

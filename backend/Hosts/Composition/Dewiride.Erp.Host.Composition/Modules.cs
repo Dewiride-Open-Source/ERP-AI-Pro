@@ -18,5 +18,6 @@ public static class Modules
         new ErpModules.Platform.Approvals.ApprovalsModule(),
         new ErpModules.Platform.Email.EmailModule(),
         new ErpModules.Clients.Core.CoreModule(),
+        new ErpModules.Finance.Core.CoreModule(),
     ];
 }

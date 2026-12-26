@@ -1,5 +1,6 @@
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Dewiride.Erp.BuildingBlocks.Kernel.Monetary;
+using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 
 namespace Dewiride.Erp.Modules.Clients.Core.Clients.Domain;
 
@@ -41,6 +42,8 @@ internal sealed class Client : AggregateRoot<ClientId>, IAuditable, ISoftDeletab
     public int PaymentDays { get; private set; }
 
     public string? Tan { get; private set; }
+
+    public WithheldTax? TaxDeduction { get; private set; }
 
     public ActivityStatus Status { get; private set; }
 
@@ -87,6 +90,22 @@ internal sealed class Client : AggregateRoot<ClientId>, IAuditable, ISoftDeletab
         Currency = profile.Currency;
         PaymentDays = profile.PaymentDays;
         Tan = profile.Tan;
+        if (Kind == RecipientKind.Overseas)
+        {
+            TaxDeduction = null;
+        }
+    }
+
+    public Result Withhold(WithheldTax withheld)
+    {
+        if (Kind == RecipientKind.Overseas)
+        {
+            return ClientErrors.TaxDeductionNotOfKind;
+        }
+
+        TaxDeduction = withheld;
+
+        return Result.Success();
     }
 
     public void MakeActive() => Status = ActivityStatus.Active;

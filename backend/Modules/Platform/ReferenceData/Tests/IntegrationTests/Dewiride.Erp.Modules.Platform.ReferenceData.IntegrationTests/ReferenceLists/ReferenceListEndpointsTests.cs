@@ -86,6 +86,7 @@ public sealed class ReferenceListEndpointsTests(ErpApiFactory factory) : IClassF
         var body = await client.GetStringAsync(new Uri(Route + "/indian-states?on=2026-11-07", UriKind.Relative), TestContext.Current.CancellationToken);
 
         Assert.Contains("\"kind\":\"unionTerritory\"", body, StringComparison.Ordinal);
+        Assert.Contains("\"kind\":\"unionTerritoryWithLegislature\"", body, StringComparison.Ordinal);
         Assert.Contains("\"kind\":\"otherTerritory\"", body, StringComparison.Ordinal);
     }
 

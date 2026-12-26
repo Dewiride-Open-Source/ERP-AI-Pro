@@ -41,7 +41,8 @@ export class ClientPage {
     this.unavailable = page.getByTestId("client-unavailable");
     this.loadingParts = page
       .getByTestId("client-engagements-loading")
-      .or(page.getByTestId("client-contacts-loading"));
+      .or(page.getByTestId("client-contacts-loading"))
+      .or(page.getByTestId("client-taxes-loading"));
   }
 
   async goto(id: string): Promise<void> {
@@ -51,8 +52,8 @@ export class ClientPage {
   }
 
   // Every button that opens a dialog is disabled in the server's HTML and marks itself as rendering that state until React
-  // hydrates it, when its dialog can open. The contracts and the contact people stream in after the rest of the page, their
-  // buttons with them.
+  // hydrates it, when its dialog can open. The taxes, the contact people and the contracts stream in after the rest of the
+  // page, their buttons with them.
   async waitUntilInteractive(): Promise<void> {
     await expect(this.loadingParts).toHaveCount(0);
     await expect(this.page.getByRole("main").locator("[data-hydrating]")).toHaveCount(0);

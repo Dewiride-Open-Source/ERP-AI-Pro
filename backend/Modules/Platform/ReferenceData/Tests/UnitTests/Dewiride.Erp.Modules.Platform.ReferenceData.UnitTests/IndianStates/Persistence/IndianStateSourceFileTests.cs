@@ -9,12 +9,13 @@ public sealed class IndianStateSourceFileTests
     private static readonly IndianStateSourceFile File = IndianStateSourceFile.Read();
 
     [Fact]
-    public void Read_SeedFile_HoldsTheTwentyEightStatesEightUnionTerritoriesAndTheOtherTerritoryToday()
+    public void Read_SeedFile_HoldsTheTwentyEightStatesTheEightUnionTerritoriesAndTheOtherTerritoryToday()
     {
         var current = File.States.Where(state => state.ValidUntil is null).ToList();
 
         Assert.Equal(28, current.Count(state => state.Kind == TerritoryKind.State));
-        Assert.Equal(8, current.Count(state => state.Kind == TerritoryKind.UnionTerritory));
+        Assert.Equal(["04", "26", "31", "35", "38"], CodesOf(current, TerritoryKind.UnionTerritory));
+        Assert.Equal(["01", "07", "34"], CodesOf(current, TerritoryKind.UnionTerritoryWithLegislature));
         Assert.Equal("97", Assert.Single(current, state => state.Kind == TerritoryKind.OtherTerritory).GstCode);
         Assert.Equal(current.Count, current.Select(state => state.GstCode).Distinct(StringComparer.Ordinal).Count());
     }
@@ -50,11 +51,14 @@ public sealed class IndianStateSourceFileTests
     }
 
     [Fact]
-    public void Read_SeedFile_MakesJammuAndKashmirAUnionTerritoryFromTheThirtyFirstOfOctober2019()
+    public void Read_SeedFile_MakesJammuAndKashmirAUnionTerritoryWithALegislatureFromTheThirtyFirstOfOctober2019()
     {
         Assert.Equal(TerritoryKind.State, Assert.Single(RowsOn("01", "2019-10-30")).Kind);
-        Assert.Equal(TerritoryKind.UnionTerritory, Assert.Single(RowsOn("01", "2019-10-31")).Kind);
+        Assert.Equal(TerritoryKind.UnionTerritoryWithLegislature, Assert.Single(RowsOn("01", "2019-10-31")).Kind);
     }
+
+    private static IEnumerable<string> CodesOf(IEnumerable<IndianStateSourceEntry> states, TerritoryKind kind) =>
+        states.Where(state => state.Kind == kind).Select(state => state.GstCode);
 
     private static List<IndianStateSourceEntry> RowsOn(string code, string date)
     {

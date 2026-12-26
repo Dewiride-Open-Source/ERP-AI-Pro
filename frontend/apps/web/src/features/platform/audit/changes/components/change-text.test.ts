@@ -61,6 +61,8 @@ test("recordTypeLabel_EveryChangeKeyTheHistoryRecords_HasAName", () => {
   assert.equal(recordTypeLabel("clients.core.engagements"), "Contract");
   assert.equal(recordTypeLabel("clients.core.engagement-rates"), "Rate of a contract");
   assert.equal(recordTypeLabel("clients.core.engagement-milestones"), "Milestone of a contract");
+  assert.equal(recordTypeLabel("finance.core.gst-registrations"), "GST registration");
+  assert.equal(recordTypeLabel("finance.core.letters-of-undertaking"), "Letter of undertaking");
 });
 
 test("recordTypeLabel_AChangeKeyItDoesNotKnow_IsTheKeyItself", () => {
@@ -191,6 +193,28 @@ test("changeSentence_ARecordItsSubjectHoldsOneOf_IsTheOneOfThatSubject", () => {
     actor: "Asha Rao",
     action: "changed the colour theme of a person",
     subject: undefined,
+  });
+});
+
+test("changeSentence_ALetterOfUndertaking_NamesItsYearAndTheCompanysNumber", () => {
+  const letter = change({
+    operation: "updated",
+    entityType: "finance.core.letters-of-undertaking",
+    entityName: "2026-27",
+    subjectType: "finance.core.gst-registrations",
+    subjectName: "27AAAAA0000A1Z5",
+  });
+
+  assert.deepEqual(changeSentence(letter), {
+    actor: "Asha Rao",
+    action: "changed the letter of undertaking",
+    record: { name: "2026-27", relation: "of" },
+    subject: "27AAAAA0000A1Z5",
+  });
+  assert.deepEqual(changeSentence({ ...letter, operation: "deleted", entityName: null }), {
+    actor: "Asha Rao",
+    action: "deleted a letter of undertaking of",
+    subject: "27AAAAA0000A1Z5",
   });
 });
 

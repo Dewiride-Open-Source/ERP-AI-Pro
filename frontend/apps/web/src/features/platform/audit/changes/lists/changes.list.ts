@@ -27,6 +27,8 @@ export const changeKeys = [
   "clients.core.engagements",
   "clients.core.engagement-rates",
   "clients.core.engagement-milestones",
+  "finance.core.gst-registrations",
+  "finance.core.letters-of-undertaking",
 ] as const;
 
 export const changeOperations: readonly ChangeOperation[] = ["created", "updated", "deleted", "restored"];

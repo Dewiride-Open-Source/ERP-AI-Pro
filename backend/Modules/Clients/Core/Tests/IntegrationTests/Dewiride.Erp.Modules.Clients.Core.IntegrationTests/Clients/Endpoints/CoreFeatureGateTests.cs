@@ -8,27 +8,32 @@ public sealed class CoreFeatureGateTests(CoreFeatureGateTests.Fixture fixture) :
 {
     private const string FeatureDisabled = "feature.disabled";
 
+    private const string ModuleRoute = "/api/clients/core";
+
     [Theory]
-    [InlineData("GET", "")]
-    [InlineData("GET", "/{id}")]
-    [InlineData("POST", "")]
-    [InlineData("PUT", "/{id}")]
-    [InlineData("PUT", "/{id}/status")]
-    [InlineData("DELETE", "/{id}")]
-    [InlineData("GET", "/{id}/contacts")]
-    [InlineData("GET", "/{id}/contacts/{id}")]
-    [InlineData("POST", "/{id}/contacts")]
-    [InlineData("PUT", "/{id}/contacts/{id}")]
-    [InlineData("DELETE", "/{id}/contacts/{id}")]
-    [InlineData("GET", "/{id}/engagements")]
-    [InlineData("GET", "/{id}/engagements/{id}")]
-    [InlineData("POST", "/{id}/engagements")]
-    [InlineData("PUT", "/{id}/engagements/{id}")]
-    [InlineData("DELETE", "/{id}/engagements/{id}")]
-    public async Task Request_ModuleDisabled_AnswersFeatureDisabled(string method, string suffix)
+    [InlineData("GET", "/clients")]
+    [InlineData("GET", "/clients/{id}")]
+    [InlineData("POST", "/clients")]
+    [InlineData("PUT", "/clients/{id}")]
+    [InlineData("PUT", "/clients/{id}/status")]
+    [InlineData("PUT", "/clients/{id}/tax-deduction")]
+    [InlineData("GET", "/clients/{id}/taxes")]
+    [InlineData("DELETE", "/clients/{id}")]
+    [InlineData("GET", "/clients/{id}/contacts")]
+    [InlineData("GET", "/clients/{id}/contacts/{id}")]
+    [InlineData("POST", "/clients/{id}/contacts")]
+    [InlineData("PUT", "/clients/{id}/contacts/{id}")]
+    [InlineData("DELETE", "/clients/{id}/contacts/{id}")]
+    [InlineData("GET", "/clients/{id}/engagements")]
+    [InlineData("GET", "/clients/{id}/engagements/{id}")]
+    [InlineData("POST", "/clients/{id}/engagements")]
+    [InlineData("PUT", "/clients/{id}/engagements/{id}")]
+    [InlineData("DELETE", "/clients/{id}/engagements/{id}")]
+    [InlineData("GET", "/tax-deductions")]
+    public async Task Request_ModuleDisabled_AnswersFeatureDisabled(string method, string path)
     {
         using var client = fixture.Factory.CreateClient().AsUser(TestUsers.Administrator);
-        using var request = new HttpRequestMessage(new HttpMethod(method), ClientsApi.Path(suffix.Replace("{id}", Guid.CreateVersion7().ToString(), StringComparison.Ordinal)));
+        using var request = new HttpRequestMessage(new HttpMethod(method), new Uri(ModuleRoute + path.Replace("{id}", Guid.CreateVersion7().ToString(), StringComparison.Ordinal), UriKind.Relative));
 
         using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 

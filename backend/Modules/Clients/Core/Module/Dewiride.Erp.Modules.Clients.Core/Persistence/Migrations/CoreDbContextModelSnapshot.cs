@@ -17,7 +17,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226131443_AddEngagements";
+    public override string LastMigrationId => "20261226191707_AddClientTaxDeduction";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -203,6 +203,9 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                     .IsUnicode(false)
                     .HasColumnType("char(10)")
                     .IsFixedLength();
+
+                b.Property<byte?>("TaxDeduction")
+                    .HasColumnType("tinyint");
 
                 b.Property<string>("TradeName")
                     .HasMaxLength(100)

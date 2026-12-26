@@ -2,6 +2,7 @@ import { ThemeToggle } from "@dewiride/erp-ui/components/theme/theme-toggle";
 
 import { clientsNavigation } from "@/features/clients/core";
 import { parameterSetsNavigation } from "@/features/compliance/statutory-parameters";
+import { gstRegistrationNavigation } from "@/features/finance/core";
 import {
   departmentsNavigation,
   designationsNavigation,
@@ -35,6 +36,7 @@ export const navigation: readonly NavigationEntry[] = [
   designationsNavigation,
   parameterSetsNavigation,
   clientsNavigation,
+  gstRegistrationNavigation,
 ];
 
 export const headerControls: readonly HeaderControl[] = [{ id: "theme", control: ThemeToggle }];

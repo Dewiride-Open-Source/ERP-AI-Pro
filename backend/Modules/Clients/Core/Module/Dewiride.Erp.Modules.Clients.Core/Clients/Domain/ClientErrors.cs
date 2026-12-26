@@ -68,6 +68,8 @@ internal static class ClientErrors
 
     public static readonly Error TanNotOfKind = Field("client.tan-not-of-kind", nameof(Client.Tan), "A client outside India has no TAN.");
 
+    public static readonly Error TaxDeductionNotOfKind = Field("client.tax-deduction-not-of-kind", nameof(Client.TaxDeduction), "A client outside India deducts no Indian income tax from what it pays.");
+
     public static readonly Error VersionInvalid = Field("client.version-invalid", VersionMember, "The version is not one the API issued for a client.");
 
     public static readonly Error NotFound = Error.NotFound("client.not-found", "No client has this id.");

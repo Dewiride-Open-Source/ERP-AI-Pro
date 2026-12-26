@@ -61,6 +61,9 @@ internal static class ClientsApi
     public static async Task<HttpResponseMessage> ChangeStatusAsync(HttpClient client, Guid id, string status, string version) =>
         await client.PutAsJsonAsync(Path($"/{id}/status"), new { status, version }, Json, TestContext.Current.CancellationToken);
 
+    public static async Task<HttpResponseMessage> ChangeTaxDeductionAsync(HttpClient client, Guid id, string? taxDeduction, string version) =>
+        await client.PutAsJsonAsync(Path($"/{id}/tax-deduction"), new { taxDeduction, version }, Json, TestContext.Current.CancellationToken);
+
     public static async Task<HttpResponseMessage> DeleteAsync(HttpClient client, Guid id) =>
         await client.DeleteAsync(Path($"/{id}"), TestContext.Current.CancellationToken);
 
