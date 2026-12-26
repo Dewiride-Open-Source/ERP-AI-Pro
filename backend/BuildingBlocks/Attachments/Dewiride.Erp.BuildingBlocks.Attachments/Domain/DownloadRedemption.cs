@@ -2,7 +2,7 @@ using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 
 namespace Dewiride.Erp.BuildingBlocks.Attachments.Domain;
 
-// One row per download actually served: the record of who read which file and when (CLAUDE.md §9).
+// One row per download actually served: the record of who read which file and when.
 internal sealed class DownloadRedemption : Entity<DownloadRedemptionId>
 {
     private DownloadRedemption(DownloadRedemptionId id)

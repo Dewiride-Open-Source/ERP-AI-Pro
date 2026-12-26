@@ -1,6 +1,6 @@
 # GitHub repository settings
 
-These settings live outside the repository, in **Settings** of `Dewiride-Open-Source/ERP-AI-Pro`, and every one of them is in force except where an item says otherwise. Claude applies and maintains them through the GitHub API, asking the owner's permission before each change (root `CLAUDE.md` §16), and keeps this list equal to what GitHub reports. Everything else (workflows, Dependabot, CodeQL configuration, templates) is versioned in `.github/`.
+These settings live outside the repository, in **Settings** of `Dewiride-Open-Source/ERP-AI-Pro`, and every one of them is in force except where an item says otherwise. Claude applies and maintains them through the GitHub API, asking the owner's permission before each change, and keeps this list equal to what GitHub reports. Everything else (workflows, Dependabot, CodeQL configuration, templates) is versioned in `.github/`.
 
 ## Actions
 

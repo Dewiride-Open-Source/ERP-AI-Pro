@@ -14,7 +14,7 @@ A release is a tag `vX.Y.Z` on main's newest commit. The release workflow (`.git
    git push origin v0.1.0
    ```
 
-   Pushing a tag is one of the GitHub actions that needs the owner's permission (root `CLAUDE.md` §16).
+   Pushing a tag is one of the GitHub actions that needs the owner's permission.
 
 The workflow then runs `gate`, `build` (one job per image), `attest` and `release`. It publishes the release `ERP-AI-Pro v0.1.0` with these files:
 
