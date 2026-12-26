@@ -22,6 +22,8 @@ An empty database is migrated once from the operator's computer instead, as the 
 1. `run --rm -T migrator status`. Exit 4, a database that holds migrations this release does not know, stops the deployment; exit 3 means the release's migrations will be applied; any other code but 0 stops it.
 2. `run --rm -T migrator migrate`. A failure stops the deployment: nothing has been replaced, so the previous API keeps serving.
 
+The previous API also serves while the migrations run and until its container is replaced, a minute or two later. From the moment a migration or a code migration has dropped or renamed a column, that API fails on every page that reads it, and it does so for longer when the deployment stops in between, because its release cannot come back onto that database (exit 4). A release that takes such a column away says so in its notes and is deployed when nobody works.
+
 Only then does it roll the api, web and proxy containers with `up --detach --wait --no-deps`, which runs no migrator. The migrator's output names every schema it brought up to date, every seeder it ran and what the retention sweeps deleted; `deploy.sh` prints it, and the container log keeps it.
 
 ## Retention between deployments

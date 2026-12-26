@@ -10,7 +10,7 @@ The production database is Azure SQL at the Basic tier in Central India, reached
 - Two contained users, named after the server identities' registrations:
   - `ERP-AI-Pro Runtime (production)`, the api's: `db_datareader`, `db_datawriter` and `erp_audit_append_only`, so it may only insert into `audit`;
   - `ERP-AI-Pro Migrator (production)`, the migrator's: `db_ddladmin`, `db_datareader`, `db_datawriter` and `CREATE ROLE`, owning the schemas its migrations create.
-- The connection strings `Erp--Platform--Database--ConnectionString` and `Erp--Platform--Database--MigratorConnectionString` in `kv-erp-ai-pro-prod`, referenced under the `production` label. They hold no credential. The migrator may read these two secrets of the vault and no other.
+- The connection strings `Erp--Platform--Database--ConnectionString` and `Erp--Platform--Database--MigratorConnectionString` in `kv-erp-ai-pro-prod`, referenced under the `production` label. They hold no credential. The migrator may read these two secrets of the vault and no other but those `ERP_AZURE_MIGRATOR_FURTHER_SECRETS` names for a program of the server's own ([azure-bootstrap.md](../azure-bootstrap.md), section 5).
 - The client certificates of both identities in `kv-erp-ai-pro-ops`, which only the operator reads.
 
 ## Setting it up

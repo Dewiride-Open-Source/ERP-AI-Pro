@@ -16,8 +16,9 @@ SQL server (Microsoft Entra-only, the operator as its Microsoft Entra admin,
 delete lock) and its Basic database with 7 days of point-in-time restore and
 long-term copies (each weekly backup 5 weeks, the first of each month 12
 months), the role assignments (the migrator reads only the production
-database'"'"'s connection strings, the backup service principal only the backup
-container), the labelled Erp:Sentinel keys, Erp:Platform:Attachments:BlobServiceUri
+database'"'"'s connection strings and the secrets that
+ERP_AZURE_MIGRATOR_FURTHER_SECRETS names, the backup service principal only the
+backup container), the labelled Erp:Sentinel keys, Erp:Platform:Attachments:BlobServiceUri
 under each label (bumping that label'"'"'s sentinel only when its endpoint
 changed), Erp:Platform:DataProtection:KeyIdentifier under the local-dev and
 production labels (the versionless identifier of the data-protection key in the

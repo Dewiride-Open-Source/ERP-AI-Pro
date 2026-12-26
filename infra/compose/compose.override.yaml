@@ -6,6 +6,7 @@ services:
       - host.docker.internal:host-gateway
     secrets:
       - Erp__Platform__Database__MigratorConnectionString
+      - Erp__Platform__FieldProtection__EncryptionKey
 
   api:
     environment:

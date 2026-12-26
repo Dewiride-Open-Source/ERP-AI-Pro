@@ -16,7 +16,8 @@ while that policy is unlocked, and no role on it or in it but the backup
 service principal'"'"'s), Shared Key and data sharing off on the three accounts,
 every row of the role matrix, the runtime, migrator and backup service
 principals holding exactly their roles (the migrator only the production
-database'"'"'s two connection strings, the backup service principal only the
+database'"'"'s two connection strings and the secrets that
+ERP_AZURE_MIGRATOR_FURTHER_SECRETS names, the backup service principal only the
 backup container), the operations vault open to the operator alone, the absence
 of Key Vault Crypto User for the developers group, and the labelled
 Erp:Sentinel keys. Never writes.

@@ -33,7 +33,8 @@ readonly ERP_AZURE_REQUIRED_PARAMS=(
 
 readonly ERP_AZURE_APPCONFIG_SKUS=(Free Developer Standard Premium)
 readonly ERP_AZURE_TEMP_DIR='scripts/azure/out'
-readonly ERP_AZURE_MIGRATOR_SECRETS=(Erp--Platform--Database--ConnectionString Erp--Platform--Database--MigratorConnectionString)
+readonly ERP_AZURE_MIGRATOR_CONNECTION_STRINGS=(Erp--Platform--Database--ConnectionString Erp--Platform--Database--MigratorConnectionString)
+ERP_AZURE_MIGRATOR_SECRETS=("${ERP_AZURE_MIGRATOR_CONNECTION_STRINGS[@]}")
 readonly HOME_ADDRESS_HINT='from a computer on the home network, without a VPN: bash scripts/azure/home-address.sh'
 
 log_step() { printf '\n==> %s\n' "$*" >&2; }
@@ -135,6 +136,20 @@ parse_args() {
   done
 }
 
+read_migrator_further_secrets() {
+  local -a names=()
+  local name
+  IFS=, read -r -a names <<< "$ERP_AZURE_MIGRATOR_FURTHER_SECRETS"
+  ERP_AZURE_MIGRATOR_SECRETS=("${ERP_AZURE_MIGRATOR_CONNECTION_STRINGS[@]}")
+  for name in ${names[@]+"${names[@]}"}; do
+    name="${name//[[:space:]]/}"
+    [[ "$name" =~ ^[0-9a-zA-Z-]{1,127}$ ]] \
+      || die "ERP_AZURE_MIGRATOR_FURTHER_SECRETS must hold names of Key Vault secrets separated by commas, each 1 to 127 letters, digits or hyphens; '$name' was rejected"
+    [[ " ${ERP_AZURE_MIGRATOR_SECRETS[*]} " != *" $name "* ]] || die "ERP_AZURE_MIGRATOR_FURTHER_SECRETS names $name, which the migrator reads already"
+    ERP_AZURE_MIGRATOR_SECRETS+=("$name")
+  done
+}
+
 load_params() {
   [[ -f "$PARAMS_FILE" ]] || die "parameter file '$PARAMS_FILE' not found; copy $SCRIPT_DIR/params.env.example to $SCRIPT_DIR/params.env and fill it in"
 
@@ -166,6 +181,7 @@ load_params() {
   : "${ERP_AZURE_APP_WEB_PRODUCTION_NAME:=ERP-AI-Pro Web (production)}"
   : "${ERP_AZURE_APP_RUNTIME_NAME:=ERP-AI-Pro Runtime (production)}"
   : "${ERP_AZURE_APP_MIGRATOR_NAME:=ERP-AI-Pro Migrator (production)}"
+  : "${ERP_AZURE_MIGRATOR_FURTHER_SECRETS:=}"
   : "${ERP_AZURE_APP_BACKUP_NAME:=ERP-AI-Pro Backup (production)}"
   : "${ERP_AZURE_STORAGE_DEV_NAME:=sterpaiprodev}"
   : "${ERP_AZURE_STORAGE_PROD_NAME:=sterpaiproprod}"
@@ -178,7 +194,7 @@ load_params() {
     ERP_AZURE_LOCAL_WEB_ORIGIN ERP_AZURE_APP_WEB_LOCAL_DEV_NAME \
     ERP_AZURE_APP_WEB_PRODUCTION_NAME ERP_AZURE_APP_RUNTIME_NAME ERP_AZURE_APP_MIGRATOR_NAME ERP_AZURE_APP_BACKUP_NAME \
     ERP_AZURE_STORAGE_DEV_NAME ERP_AZURE_STORAGE_PROD_NAME ERP_AZURE_STORAGE_BACKUP_NAME ERP_AZURE_KEYVAULT_OPS_NAME \
-    ERP_AZURE_SQL_SERVER_NAME ERP_AZURE_SQL_DATABASE_NAME ERP_AZURE_SQLCMD
+    ERP_AZURE_SQL_SERVER_NAME ERP_AZURE_SQL_DATABASE_NAME ERP_AZURE_SQLCMD ERP_AZURE_MIGRATOR_FURTHER_SECRETS
 
   require_var "${ERP_AZURE_REQUIRED_PARAMS[@]}"
   is_guid "$ERP_AZURE_TENANT_ID" || die "ERP_AZURE_TENANT_ID must be a GUID"
@@ -203,6 +219,7 @@ load_params() {
     [[ "${!app_name_parameter}" != *[\]\'\"]* ]] \
       || die "$app_name_parameter names a database user, so it cannot contain ], ' or \"; '${!app_name_parameter}' was rejected"
   done
+  read_migrator_further_secrets
 
   local sku
   for sku in "${ERP_AZURE_APPCONFIG_SKUS[@]}"; do

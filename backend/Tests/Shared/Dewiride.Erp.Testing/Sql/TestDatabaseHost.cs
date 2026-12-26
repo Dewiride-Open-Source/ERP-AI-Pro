@@ -4,6 +4,7 @@ using Dewiride.Erp.BuildingBlocks.Persistence.Migrations;
 using Dewiride.Erp.BuildingBlocks.Persistence.Options;
 using Dewiride.Erp.BuildingBlocks.Persistence.Seeding;
 using Dewiride.Erp.Host.Composition;
+using Dewiride.Erp.Testing.Encryption;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -29,6 +30,7 @@ public static class TestDatabaseHost
             [ErpConfigurationSourceResolver.SourceSetting] = ErpConfigurationSourceResolver.InMemorySource,
             [$"{DatabaseOptions.SectionName}:ConnectionString"] = connectionString,
             [$"{DatabaseOptions.SectionName}:Provider"] = provider.ToString(),
+            [TestFieldProtection.EncryptionKeyKey] = TestFieldProtection.EncryptionKey,
         });
         builder.AddErpPlatform(typeof(Program).Assembly, modules);
 
