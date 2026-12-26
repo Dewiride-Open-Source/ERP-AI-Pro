@@ -17,7 +17,7 @@ jobs:
   playwright:
     name: Playwright (${{ matrix.project }}, shard ${{ matrix.shard }} of 2)
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -44,9 +44,11 @@ jobs:
         run: pnpm build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-      - name: Install Playwright browsers
+      - name: Install the browser of the project
         working-directory: frontend/e2e
-        run: pnpm exec playwright install --with-deps
+        run: pnpm exec playwright install --with-deps "$BROWSER"
+        env:
+          BROWSER: ${{ fromJSON('{"mobile-android":"chromium","mobile-ios":"webkit","tablet-ios":"webkit"}')[matrix.project] || matrix.project }}
       - name: Start API
         working-directory: backend
         env:
