@@ -12,8 +12,6 @@ using Dewiride.Erp.Testing;
 using Dewiride.Erp.Testing.Authentication;
 using Dewiride.Erp.Testing.Authorization;
 using Dewiride.Erp.Testing.Graph;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
 
 namespace Dewiride.Erp.Modules.Identity.Users.IntegrationTests.Profile.Endpoints;
 
@@ -472,8 +470,8 @@ public sealed class ProfileEndpointsTests(ProfileEndpointsTests.Fixture fixture)
             && request.AccessToken is { } token
             && fixture.TokenEndpoint.SubjectOf(token) == person.ObjectId)];
 
-    private WebApplicationFactory<Program> WithCallerWithoutARecord() =>
-        fixture.Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.AddScoped<IActorContext, CallerWithoutARecord>()));
+    private static ErpApiFactory WithCallerWithoutARecord() =>
+        new ErpApiFactory().WithTestServices(services => services.AddScoped<IActorContext, CallerWithoutARecord>());
 
     public sealed class Fixture : IAsyncDisposable
     {
