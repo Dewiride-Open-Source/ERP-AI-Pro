@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -16,6 +16,7 @@ interface Theme {
   readonly tokens: ReadonlyMap<string, OklchColour>;
   readonly tintAlpha: number;
   readonly hoverTintAlpha: number;
+  readonly edgeMinimum: number;
 }
 
 interface Backdrop {
@@ -54,6 +55,12 @@ const bodySurfaces = ["background", "card", "muted"] as const;
 const intents = ["primary", "destructive", "success", "warning", "info"] as const;
 const intentSurfaces = ["background", "card"] as const;
 const inputSurfaces = ["background", "card"] as const;
+const edges = [
+  { edge: "border", surface: "background" },
+  { edge: "border", surface: "card" },
+  { edge: "border", surface: "popover" },
+  { edge: "sidebar-border", surface: "sidebar" },
+] as const;
 
 const stylesheet = readFileSync(new URL("./theme.css", import.meta.url), "utf8").replace(
   /\/\*[\s\S]*?\*\//g,
@@ -67,9 +74,11 @@ const darkTokens = new Map([
 
 // The generated primitives tint a status surface with bg-<intent>/10 (dark:bg-<intent>/20) and deepen the destructive
 // button to hover:bg-destructive/20 (dark:hover:bg-destructive/30); the default button hovers at bg-primary/80.
+// WCAG asks nothing of a line that identifies no control, but in the dark theme a card and the page are 1.07:1 apart,
+// so the line alone says where the card ends.
 const themes: readonly Theme[] = [
-  { name: "light", tokens: lightTokens, tintAlpha: 0.1, hoverTintAlpha: 0.2 },
-  { name: "dark", tokens: darkTokens, tintAlpha: 0.2, hoverTintAlpha: 0.3 },
+  { name: "light", tokens: lightTokens, tintAlpha: 0.1, hoverTintAlpha: 0.2, edgeMinimum: 1.2 },
+  { name: "dark", tokens: darkTokens, tintAlpha: 0.2, hoverTintAlpha: 0.3, edgeMinimum: 3 },
 ];
 
 const primaryHoverAlpha = 0.8;
@@ -313,6 +322,45 @@ test("Input_AgainstBackgroundAndCard_MeetsNonTextContrast", () => {
         };
       }),
     ),
+  );
+});
+
+test("Edges_OnTheSurfacesTheyDivide_StayVisible", () => {
+  assertMinimums(
+    themes.flatMap((theme) =>
+      edges.map(({ edge, surface: name }) => {
+        const background = surface(theme, name);
+        return {
+          label: `${theme.name}: ${edge} on ${name}`,
+          foreground: paint(theme, edge, background),
+          background,
+          minimum: theme.edgeMinimum,
+        };
+      }),
+    ),
+  );
+});
+
+test("Primitives_WithAOnePixelRing_DrawItInABorderToken", () => {
+  const folder = new URL("../components/ui/", import.meta.url);
+  const rings = readdirSync(folder)
+    .filter((name) => name.endsWith(".tsx"))
+    .flatMap((name) =>
+      [...readFileSync(new URL(name, folder), "utf8").matchAll(/([^\s"]*)\bring-1\b ?([^\s"]*)/g)].map(
+        (match) => ({
+          name,
+          variant: match[1] ?? "",
+          colour: match[2] ?? "",
+        }),
+      ),
+    );
+  assert.ok(rings.length > 0, "no primitive draws a one-pixel ring");
+  assert.deepEqual(
+    rings.filter(
+      ({ variant, colour }) =>
+        colour !== `${variant}ring-border` && colour !== `${variant}ring-sidebar-border`,
+    ),
+    [],
   );
 });
 

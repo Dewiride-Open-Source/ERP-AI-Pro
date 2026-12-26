@@ -36,7 +36,7 @@ export async function LoginCard({ searchParameters }: { searchParameters: Search
 
   return (
     <div className="grid w-full max-w-5xl items-center gap-section lg:grid-cols-2">
-      <Card className="mx-auto w-full max-w-md animate-fade-up border-border/60 bg-card/90 shadow-xl backdrop-blur">
+      <Card className="mx-auto w-full max-w-md animate-fade-up bg-card/90 shadow-xl backdrop-blur">
         <CardHeader className="gap-3">
           <Wordmark className="text-base" />
           <CardTitle className="text-2xl tracking-tight">

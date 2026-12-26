@@ -106,7 +106,7 @@ OKLCH values, light on `:root` and dark on `.dark`, each mapped as `--color-<nam
 | | `warning-foreground` | `oklch(0.99 0.01 60)` | `oklch(0.2 0.05 80)` |
 | | `info` | `oklch(0.51 0.12 245)` | `oklch(0.74 0.12 235)` |
 | | `info-foreground` | `oklch(0.99 0.01 245)` | `oklch(0.16 0.03 235)` |
-| Lines | `border` | `oklch(0.91 0.012 265)` | `oklch(1 0 0 / 10%)` |
+| Lines | `border` | `oklch(0.91 0.012 265)` | `oklch(1 0 0 / 35%)` |
 | | `input` | `oklch(0.64 0.015 265)` | `oklch(1 0 0 / 35%)` |
 | | `ring` | `oklch(0.47 0.22 275)` | `oklch(0.72 0.17 275)` |
 | Charts | `chart-1` | `oklch(0.47 0.22 275)` | `oklch(0.72 0.17 275)` |
@@ -120,11 +120,11 @@ OKLCH values, light on `:root` and dark on `.dark`, each mapped as `--color-<nam
 | | `sidebar-primary-foreground` | `oklch(0.99 0.005 275)` | `oklch(0.16 0.04 275)` |
 | | `sidebar-accent` | `oklch(0.93 0.03 275)` | `oklch(0.28 0.05 275)` |
 | | `sidebar-accent-foreground` | `oklch(0.3 0.1 275)` | `oklch(0.93 0.03 275)` |
-| | `sidebar-border` | `oklch(0.9 0.012 265)` | `oklch(1 0 0 / 10%)` |
+| | `sidebar-border` | `oklch(0.9 0.012 265)` | `oklch(1 0 0 / 35%)` |
 | | `sidebar-ring` | `oklch(0.47 0.22 275)` | `oklch(0.72 0.17 275)` |
 
 - The four status colours (`destructive`, `success`, `warning`, `info`, the set sonner's toast types use) are text-strength in both themes. Use them as text (`text-success`), as a tint behind their own text (`bg-success/10 text-success dark:bg-success/20`, the form the generated primitives use for `destructive`), or as a solid fill with their foreground (`bg-success text-success-foreground`).
-- `input` draws the border that identifies a control (input, textarea, select, native select, input group, checkbox, radio) and the unchecked switch track; the generated primitives also use it for outline and dark-theme field tints (`dark:bg-input/30`). `border` is decorative and carries no contrast requirement.
+- `input` draws the border that identifies a control (input, textarea, select, native select, input group, checkbox, radio) and the unchecked switch track; the generated primitives also use it for outline and dark-theme field tints (`dark:bg-input/30`). `border` draws every other edge: boxes, table rows and separators as a border, and cards, dialogs, menus and lists as `ring-1 ring-border`. WCAG asks nothing of such a line, but a dark card is only 1.07:1 away from the page, so a gate of its own keeps the line visible: in the dark theme it is as strong as `input`, and a field stands out from the box around it by its fill.
 - `ring` is the focus colour; the generated primitives also draw `ring-ring/50` around a full-strength `border-ring`.
 - The sidebar tokens colour the shell's sidebar and its drawer; the chart tokens are defined for the chart primitive, which is not installed yet (see [Excluded primitives](#excluded-primitives)).
 
@@ -146,6 +146,7 @@ Ratios are WCAG 2.2 contrast ratios computed from the OKLCH values (OKLab to lin
 | `destructive` as text on its hover tint, over every backdrop | 4.5 | 4.68 (over a footer) | 4.66 (over a footer) |
 | `primary-foreground` on `primary` at 80 %, over every backdrop | 4.5 | 4.63 (over `card` and `popover`) | 5.08 (over `background`) |
 | `input` against `background` and `card` (WCAG 2.2 SC 1.4.11, the boundary that identifies a control) | 3 | 3.22 (`background`) | 3.17 (`background`) |
+| `border` on `background`, `card` and `popover`, `sidebar-border` on `sidebar` | 1.2 light, 3 dark | 1.24 (`sidebar-border`) | 3.17 (`background`) |
 | `ring` against `background` (SC 1.4.11, the focus indicator) | 3 | 7.14 | 7.39 |
 
 The status colour pairs as solid fills: light `destructive` 6.95, `success` 5.52, `warning` 5.52, `info` 5.53; dark 10.77, 8.32, 10.24, 8.58. In light, `chart-2` (2.27) and `chart-3` (1.96) against `background` are below the 3:1 that SC 1.4.11 asks of a graphical object; the charts are decorative today, and the palette is validated by `reporting-web-dashboards-and-reports`, which brings the first chart.
@@ -302,6 +303,7 @@ The only permitted edits to a generated primitive are the smallest change that m
 
 | File | Change against the registry | Why | Guard |
 |---|---|---|---|
+| `alert-dialog.tsx`, `card.tsx`, `context-menu.tsx`, `dialog.tsx`, `dropdown-menu.tsx`, `hover-card.tsx`, `menubar.tsx`, `navigation-menu.tsx`, `popover.tsx`, `select.tsx` | `ring-border` takes the place of `ring-foreground/10`, once in each file and twice in `dropdown-menu.tsx`, `menubar.tsx` and `navigation-menu.tsx`. | The registry draws the edge of a card, a dialog or a menu in a tenth of the text colour, which in the dark theme is 1.2:1 against the page, too faint to see, and which no token reaches. In `border` they have the edge of every other box and pass its gate in both themes. | `packages/ui/src/styles/contrast.test.ts` fails when a primitive's `ring-1` names another colour than `ring-border` or `ring-sidebar-border` |
 | `progress.tsx` | `Progress` passes `value={value}` to `ProgressPrimitive.Root` as well as using it for the indicator transform. | The registry destructures `value` for the indicator and never hands it to the Radix root, so the progress bar has no `aria-valuenow`. | `e2e/tests/platform/design/kitchen-sink.spec.ts` asserts `aria-valuenow` 0, 45 and 100 on the `feedback-progress-*` bars on every project; `e2e/tests/platform/attachments/files.spec.ts` asserts it on the upload progress on every project but WebKit, which uploads without holding the request. |
 | `sonner.tsx` | `Toaster` passes `theme={theme as NonNullable<ToasterProps["theme"]>}` instead of `theme as ToasterProps["theme"]`. | `ToasterProps["theme"]` includes `undefined`, which `exactOptionalPropertyTypes` refuses for sonner's optional `theme`; `useTheme()` defaults it to `"system"`, so the value is never `undefined`. | `pnpm typecheck` |
 | `menubar.tsx` | `MenubarTrigger` adds `focus-ring` to the registry's class list, before `hover:bg-muted`. | The registry trigger carries `outline-hidden` and no focus or highlighted style, so a keyboard user moving along the menu bar sees no focus at all (WCAG 2.2 SC 2.4.7). The trigger has no border, so the `ring-ring/50` halo the other generated controls draw beside a full-strength `border-ring` would be the whole indicator, at 2.4 to 2.7:1 against the page and gone in forced colours; `focus-ring` is the full-strength outline, and its `:focus-visible` rule outranks `outline-hidden`. | The kitchen-sink test "reaches the context menu area and the menu bar with the keyboard" tabs to "File" and presses ArrowRight to "Edit", and asserts a solid 2px outline on the focused trigger and none on the other. |

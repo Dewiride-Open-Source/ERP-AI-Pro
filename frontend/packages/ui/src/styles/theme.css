@@ -128,7 +128,7 @@
   --warning-foreground: oklch(0.2 0.05 80);
   --info: oklch(0.74 0.12 235);
   --info-foreground: oklch(0.16 0.03 235);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 35%);
   --input: oklch(1 0 0 / 35%);
   --ring: oklch(0.72 0.17 275);
   --chart-1: oklch(0.72 0.17 275);
@@ -142,6 +142,6 @@
   --sidebar-primary-foreground: oklch(0.16 0.04 275);
   --sidebar-accent: oklch(0.28 0.05 275);
   --sidebar-accent-foreground: oklch(0.93 0.03 275);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-border: oklch(1 0 0 / 35%);
   --sidebar-ring: oklch(0.72 0.17 275);
 }
