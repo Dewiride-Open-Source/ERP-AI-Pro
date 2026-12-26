@@ -12,6 +12,9 @@ public sealed class OwnRecordHoldTests(OwnRecordHoldTests.Fixture fixture) : ICl
 
     private static readonly Uri OwnRecord = new("/api/identity/users/me", UriKind.Relative);
 
+    // One after another, they take longer than the one read that would answer if it were not held.
+    private const int ReadsOfAnotherPerson = 10;
+
     [Fact]
     public async Task Put_ByAPersonWithoutARequestToken_HoldsTheirOwnRecordBackUntilTheDelete()
     {
@@ -22,13 +25,19 @@ public sealed class OwnRecordHoldTests(OwnRecordHoldTests.Fixture fixture) : ICl
 
         using var held = await client.PutAsync(Hold, content: null, TestContext.Current.CancellationToken);
         var own = client.GetAsync(OwnRecord, TestContext.Current.CancellationToken);
-        using var others = await other.GetAsync(OwnRecord, TestContext.Current.CancellationToken);
+        List<HttpStatusCode> others = [];
+        while (others.Count < ReadsOfAnotherPerson)
+        {
+            using var othersAnswer = await other.GetAsync(OwnRecord, TestContext.Current.CancellationToken);
+            others.Add(othersAnswer.StatusCode);
+        }
+
         var answeredWhileHeld = own.IsCompleted;
         using var letGo = await client.DeleteAsync(Hold, TestContext.Current.CancellationToken);
         using var answer = await own;
 
         Assert.Equal(HttpStatusCode.NoContent, held.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, others.StatusCode);
+        Assert.All(others, status => Assert.Equal(HttpStatusCode.OK, status));
         Assert.False(answeredWhileHeld);
         Assert.Equal(HttpStatusCode.NoContent, letGo.StatusCode);
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
@@ -43,8 +52,8 @@ public sealed class OwnRecordHoldTests(OwnRecordHoldTests.Fixture fixture) : ICl
         using var held = await client.PutAsync(Hold, content: null, TestContext.Current.CancellationToken);
         using var heldAgain = await client.PutAsync(Hold, content: null, TestContext.Current.CancellationToken);
         using var letGo = await client.DeleteAsync(Hold, TestContext.Current.CancellationToken);
-        using var letGoAgain = await client.DeleteAsync(Hold, TestContext.Current.CancellationToken);
         using var answer = await client.GetAsync(OwnRecord, TestContext.Current.CancellationToken);
+        using var letGoAgain = await client.DeleteAsync(Hold, TestContext.Current.CancellationToken);
 
         Assert.All([held, heldAgain, letGo, letGoAgain], response => Assert.Equal(HttpStatusCode.NoContent, response.StatusCode));
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);

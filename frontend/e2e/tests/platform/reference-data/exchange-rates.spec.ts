@@ -14,6 +14,8 @@ import {
   typedDate,
 } from "../../../fixtures/records/exchange-rate-records";
 import { assignRoles } from "../../../fixtures/records/person-records";
+import { triesToCloseWhileSaving } from "../../../fixtures/saving-dialogs";
+import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import { expect, forEachTheme, test, themes } from "../../../fixtures/test";
 import {
   ExchangeRatePage,
@@ -451,7 +453,14 @@ test.describe("exchange rates", () => {
           await ratePage.correctRate.fill("13.5");
           await ratePage.chooseUnit("10");
           await ratePage.correctSource.fill("Corrected desk");
+          const release = await holdServerFunctionCalls(page, exchangeRatePath(recorded.id));
           await ratePage.correctSave.click();
+          await expect(ratePage.correctSave).toHaveAttribute("aria-busy", "true");
+          await triesToCloseWhileSaving(page, ratePage.correctDialog, [
+            ratePage.correctClose,
+            ratePage.correctCancel,
+          ]);
+          release();
           await expect(shell.toast(`Corrected the rate of ${name}.`)).toBeVisible();
           await expect(ratePage.correctDialog).toBeHidden();
           await expect(ratePage.correct).toBeFocused();
