@@ -88,9 +88,18 @@ function wrapperFiles(target: string): string[] {
 
 const readManifest = (path: string): Record<string, unknown> => JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
 
+function licenseIn(path: string): unknown {
+  try {
+    return readManifest(path).license;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
 export function copyWrappers(target: string): void {
   const own = join(target, manifest);
-  const license = existsSync(own) ? readManifest(own).license : undefined;
+  const license = licenseIn(own);
   mkdirSync(join(target, "src"), { recursive: true });
   for (const file of wrapperFiles(packageRoot)) copyFileSync(join(packageRoot, file), join(target, file));
   if (license !== undefined) writeFileSync(own, `${JSON.stringify({ ...readManifest(own), license }, null, 2)}\n`);

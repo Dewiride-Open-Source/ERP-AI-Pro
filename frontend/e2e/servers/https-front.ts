@@ -147,11 +147,8 @@ function forward(upstream: URL) {
         outgoing.destroy(error);
         return;
       }
-      const asked = `${incoming.method} ${upstream.origin}${incoming.url?.split("?", 1)[0]}`.replace(
-        /\n|\r/g,
-        "",
-      );
-      console.error(`${asked} was not answered: ${error.message}`);
+      const asked = `${incoming.method} ${upstream.origin}${incoming.url?.split("?", 1)[0]}`;
+      console.error(`${asked} was not answered: ${error.message}`.replace(/\n|\r/g, ""));
       outgoing.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
       outgoing.end(`The https front could not reach ${upstream.origin}: ${error.message}`);
     });
