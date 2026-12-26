@@ -19,14 +19,13 @@ import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navig
 import { useCallback, useLayoutEffect, useRef, useState, useTransition } from "react";
 
 import { rejectedActionState } from "@/shared/forms/client/rejected-action";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
+import { useSavingDialog, useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 
 import {
   PersonActionButton,
   PersonActionRefusalMessage,
-  SavingDialogClose,
-  SavingDialogCornerClose,
 } from "../../details/components/person-action-controls";
-import { useSavingDialog, useSavingReport } from "../../details/hooks/use-saving-dialog";
 import { checkMicrosoftAccounts } from "../server/actions";
 
 import {

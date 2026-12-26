@@ -8,6 +8,7 @@ public sealed record ChangeRecordDetails(
     ChangeOperation Operation,
     string EntityType,
     Guid EntityId,
+    string? EntityName,
     string SubjectType,
     Guid SubjectId,
     string? SubjectName,

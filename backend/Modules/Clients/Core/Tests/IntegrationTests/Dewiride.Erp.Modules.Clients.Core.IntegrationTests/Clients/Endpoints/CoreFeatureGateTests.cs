@@ -15,6 +15,11 @@ public sealed class CoreFeatureGateTests(CoreFeatureGateTests.Fixture fixture) :
     [InlineData("PUT", "/{id}")]
     [InlineData("PUT", "/{id}/status")]
     [InlineData("DELETE", "/{id}")]
+    [InlineData("GET", "/{id}/contacts")]
+    [InlineData("GET", "/{id}/contacts/{id}")]
+    [InlineData("POST", "/{id}/contacts")]
+    [InlineData("PUT", "/{id}/contacts/{id}")]
+    [InlineData("DELETE", "/{id}/contacts/{id}")]
     public async Task Request_ModuleDisabled_AnswersFeatureDisabled(string method, string suffix)
     {
         using var client = fixture.Factory.CreateClient().AsUser(TestUsers.Administrator);

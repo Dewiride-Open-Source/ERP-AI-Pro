@@ -6,7 +6,13 @@ import { problemCodes, queryCodePrefix } from "./problem-codes.ts";
 
 export type ProblemMessages = Readonly<Record<string, string>>;
 
-export type ProblemMapping = { readonly aliases?: FieldAliases; readonly messages?: ProblemMessages };
+export type ProblemFields = Readonly<Record<string, string>>;
+
+export type ProblemMapping = {
+  readonly aliases?: FieldAliases;
+  readonly messages?: ProblemMessages;
+  readonly fields?: ProblemFields;
+};
 
 const sendingFaults: ReadonlySet<string> = new Set([
   problemCodes.requestInvalid,
@@ -23,7 +29,7 @@ const refusedRedirect = "unexpected redirect";
 
 export function problemToFormState(
   error: unknown,
-  { aliases = {}, messages = {} }: ProblemMapping = {},
+  { aliases = {}, messages = {}, fields = {} }: ProblemMapping = {},
 ): InvalidFormState | FailedFormState {
   if (isFetchFailure(error)) return formFailed(formMessages.unreachable);
   if (!(error instanceof ApiError)) throw error;
@@ -45,9 +51,15 @@ export function problemToFormState(
     );
   }
 
-  const mapped =
-    problem.code !== undefined && Object.hasOwn(messages, problem.code) ? messages[problem.code] : undefined;
-  return formFailed(mapped ?? refusal(status, problem), { code: problem.code, reference: problem.traceId });
+  const message = mappedTo(messages, problem.code) ?? refusal(status, problem);
+  const field = mappedTo(fields, problem.code);
+  return field === undefined
+    ? formFailed(message, { code: problem.code, reference: problem.traceId })
+    : formInvalid({ fieldErrors: { [field]: [message] } });
+}
+
+function mappedTo(texts: Readonly<Record<string, string>>, code: string | undefined): string | undefined {
+  return code !== undefined && Object.hasOwn(texts, code) ? texts[code] : undefined;
 }
 
 function isFetchFailure(error: unknown): boolean {

@@ -4,9 +4,9 @@ using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 namespace Dewiride.Erp.BuildingBlocks.Auditing.Changes;
 
 // The names a page of change records shows, asked for once per page: one question to the names of each change key the page
-// files a record under or references, and one to each source of people's names for the people who made the changes. A record
-// stores ids only for its actor, so a person is shown by the name they have today. A name no source gives stays empty, and
-// the record still shows its ids.
+// holds a record of, files one under or references, and one to each source of people's names for the people who made the
+// changes. A record stores ids only for its actor, so a person is shown by the name they have today. A name no source gives
+// stays empty, and the record still shows its ids.
 internal sealed class ChangeNames
 {
     private readonly IReadOnlyDictionary<string, IReadOnlyDictionary<Guid, string>> _records;
@@ -38,6 +38,7 @@ internal sealed class ChangeNames
         var actors = new HashSet<Guid>();
         foreach (var (record, values) in page)
         {
+            Want(wanted, record.EntityType, record.EntityId);
             Want(wanted, record.SubjectType, record.SubjectId);
             if (ActorKindOf(record.ActorId) == ChangeActorKind.Person)
             {

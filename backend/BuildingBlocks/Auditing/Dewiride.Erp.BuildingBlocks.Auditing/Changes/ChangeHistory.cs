@@ -175,6 +175,7 @@ internal sealed class ChangeHistory : IChangeHistory
             record.Operation,
             record.EntityType,
             record.EntityId,
+            names.RecordName(record.EntityType, record.EntityId),
             record.SubjectType,
             record.SubjectId,
             names.RecordName(record.SubjectType, record.SubjectId),

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { clientApi, clientsApi, registeredClient } from "../../../fixtures/records/client-records";
+import { contactsApi } from "../../../fixtures/records/contact-records";
 import { gatedBaseURL } from "../../../fixtures/targets";
 import { expect, forEachTheme, test } from "../../../fixtures/test";
 import {
@@ -49,13 +50,14 @@ test.describe("clients with the core module disabled", () => {
     });
   });
 
-  test("the API answers the list, a client and an addition with the disabled module's problem", async ({
+  test("the API answers the list, a client, its contact people and an addition with the disabled module's problem", async ({
     api,
   }) => {
-    const client = clientApi(randomUUID());
+    const id = randomUUID();
     const answers = [
       { path: clientsApi, response: await api.get(clientsApi) },
-      { path: client, response: await api.get(client) },
+      { path: clientApi(id), response: await api.get(clientApi(id)) },
+      { path: contactsApi(id), response: await api.get(contactsApi(id)) },
       {
         path: clientsApi,
         response: await api.post(clientsApi, {

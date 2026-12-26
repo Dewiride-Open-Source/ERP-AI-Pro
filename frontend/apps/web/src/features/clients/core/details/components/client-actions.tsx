@@ -3,20 +3,16 @@
 import type { ClientStatus } from "@dewiride/erp-api-client";
 import { ConfirmDialog } from "@dewiride/erp-ui/components/feedback/confirm-dialog";
 import { Button } from "@dewiride/erp-ui/components/ui/button";
-import { Spinner } from "@dewiride/erp-ui/components/ui/spinner";
-import { useHydrated } from "@dewiride/erp-ui/lib/use-hydrated";
-import { cn } from "@dewiride/erp-ui/lib/utils";
-import { ArchiveIcon, ArchiveRestoreIcon, PencilIcon, Trash2Icon, type LucideIcon } from "lucide-react";
+import { ArchiveIcon, ArchiveRestoreIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
-import { unstable_isUnrecognizedActionError, unstable_rethrow, useRouter } from "next/navigation";
-import { useState, useTransition, type ComponentProps } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
-
-import { rejectedActionState } from "@/shared/forms/client/rejected-action";
 
 import { clientsNavigation } from "../../nav";
 import { changeClientStatus, deleteClient } from "../server/actions";
 
+import { ClientActionButton, ClientActionRefusalMessage, settleClientAction } from "./client-action-controls";
 import {
   alreadyDeleted,
   deletion,
@@ -69,7 +65,7 @@ function StatusAction({
   const confirm = () => {
     setRefusal(undefined);
     startChange(async () => {
-      const outcome = await settle(() => changeClientStatus(id, change.to, version));
+      const outcome = await settleClientAction(() => changeClientStatus(id, change.to, version));
       if (outcome.done) toast.success(change.done);
       else setRefusal(outcome);
     });
@@ -79,13 +75,15 @@ function StatusAction({
     <div className="grid justify-items-start gap-1">
       <ConfirmDialog
         trigger={
-          <ActionButton
+          <ClientActionButton
             pending={pending}
             icon={change.to === "inactive" ? ArchiveIcon : ArchiveRestoreIcon}
+            variant="outline"
+            size="sm"
             data-testid="client-status-action"
           >
             {change.action}
-          </ActionButton>
+          </ClientActionButton>
         }
         title={change.title}
         description={change.description}
@@ -93,7 +91,9 @@ function StatusAction({
         confirmLabel={change.confirm}
         onConfirm={confirm}
       />
-      {refusal === undefined ? null : <Refusal refusal={refusal} testId="client-status-error" />}
+      {refusal === undefined ? null : (
+        <ClientActionRefusalMessage refusal={refusal} testId="client-status-error" />
+      )}
     </div>
   );
 }
@@ -109,7 +109,7 @@ function DeleteAction({ id, name, status }: { id: string; name: string; status: 
   const confirm = () => {
     setRefusal(undefined);
     startDeletion(async () => {
-      const outcome = await settle(() => deleteClient(id));
+      const outcome = await settleClientAction(() => deleteClient(id));
       if (!outcome.done) {
         setRefusal(outcome);
         return;
@@ -124,9 +124,15 @@ function DeleteAction({ id, name, status }: { id: string; name: string; status: 
     <div className="grid justify-items-start gap-1">
       <ConfirmDialog
         trigger={
-          <ActionButton pending={pending} icon={Trash2Icon} data-testid="client-delete-action">
+          <ClientActionButton
+            pending={pending}
+            icon={Trash2Icon}
+            variant="outline"
+            size="sm"
+            data-testid="client-delete-action"
+          >
             Delete
-          </ActionButton>
+          </ClientActionButton>
         }
         title={question.title}
         description={question.description}
@@ -135,77 +141,9 @@ function DeleteAction({ id, name, status }: { id: string; name: string; status: 
         tone="destructive"
         onConfirm={confirm}
       />
-      {refusal === undefined ? null : <Refusal refusal={refusal} testId="client-delete-error" />}
+      {refusal === undefined ? null : (
+        <ClientActionRefusalMessage refusal={refusal} testId="client-delete-error" />
+      )}
     </div>
   );
-}
-
-// The button opens a dialog, so it stays disabled until the page is interactive, when the dialog can open; while the action
-// it confirmed runs, it keeps focus and refuses a second one.
-function ActionButton({
-  pending,
-  icon: Icon,
-  className,
-  onClick,
-  children,
-  ...props
-}: Omit<ComponentProps<typeof Button>, "type" | "disabled" | "variant" | "size"> & {
-  pending: boolean;
-  icon: LucideIcon;
-}) {
-  const hydrated = useHydrated();
-
-  return (
-    <Button
-      {...props}
-      type="button"
-      variant="outline"
-      size="sm"
-      disabled={!hydrated}
-      aria-disabled={pending || undefined}
-      aria-busy={pending || undefined}
-      data-hydrating={hydrated ? undefined : ""}
-      className={cn("aria-disabled:opacity-50", className)}
-      onClick={(event) => {
-        if (pending) {
-          event.preventDefault();
-          return;
-        }
-        onClick?.(event);
-      }}
-    >
-      {pending ? (
-        <Spinner data-icon="inline-start" aria-hidden="true" />
-      ) : (
-        <Icon data-icon="inline-start" aria-hidden />
-      )}
-      {children}
-    </Button>
-  );
-}
-
-// The confirmation has closed by the time the API answers, so a refusal is shown beside the button that asked for the action,
-// and announced as it appears.
-function Refusal({ refusal, testId }: { refusal: ClientActionRefusal; testId: string }) {
-  return (
-    <p role="alert" className="text-sm text-destructive" data-testid={testId}>
-      {refusal.message}
-      {refusal.reference === undefined ? null : (
-        <>
-          {" "}
-          Reference: <span className="font-mono break-all">{refusal.reference}</span>
-        </>
-      )}
-    </p>
-  );
-}
-
-async function settle<TOutcome>(action: () => Promise<TOutcome>): Promise<TOutcome | ClientActionRefusal> {
-  try {
-    return await action();
-  } catch (error) {
-    unstable_rethrow(error);
-    const failed = rejectedActionState(error, unstable_isUnrecognizedActionError);
-    return { done: false, message: failed.message, reference: failed.reference };
-  }
 }

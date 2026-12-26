@@ -4,6 +4,8 @@
 // @ts-ignore
 import { createClientResponseFromDiscriminatorValue, createHttpValidationProblemDetailsFromDiscriminatorValue, createProblemDetailsFromDiscriminatorValue, serializeChangeClientRequest, serializeClientResponse, type ChangeClientRequest, type ClientResponse, type HttpValidationProblemDetails, type ProblemDetails } from '../../../../../models/index.js';
 // @ts-ignore
+import { ContactsRequestBuilderNavigationMetadata, ContactsRequestBuilderRequestsMetadata, type ContactsRequestBuilder } from './contacts/index.js';
+// @ts-ignore
 import { StatusRequestBuilderRequestsMetadata, type StatusRequestBuilder } from './status/index.js';
 // @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
@@ -12,6 +14,10 @@ import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type 
  * Builds and executes requests for operations under /api/clients/core/clients/{id}
  */
 export interface ClientsItemRequestBuilder extends BaseRequestBuilder<ClientsItemRequestBuilder> {
+    /**
+     * The contacts property
+     */
+    get contacts(): ContactsRequestBuilder;
     /**
      * The status property
      */
@@ -85,6 +91,10 @@ export const ClientsItemRequestBuilderUriTemplate = "{+baseurl}/api/clients/core
  * Metadata for all the navigation properties in the request builder.
  */
 export const ClientsItemRequestBuilderNavigationMetadata: Record<Exclude<keyof ClientsItemRequestBuilder, KeysToExcludeForNavigationMetadata>, NavigationMetadata> = {
+    contacts: {
+        requestsMetadata: ContactsRequestBuilderRequestsMetadata,
+        navigationMetadata: ContactsRequestBuilderNavigationMetadata,
+    },
     status: {
         requestsMetadata: StatusRequestBuilderRequestsMetadata,
     },

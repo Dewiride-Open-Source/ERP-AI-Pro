@@ -20,7 +20,9 @@ import { Controller, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { fieldErrorMessages } from "@/shared/forms/client/form-feedback";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingDialog, useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 
 import { PersonPicker } from "../../organisation/components/person-picker";
 import {
@@ -28,10 +30,8 @@ import {
   teamHandoverValues,
   type TeamHandoverValues,
 } from "../forms/team-handover.schema";
-import { useSavingDialog, useSavingReport } from "../hooks/use-saving-dialog";
 import { handOverTeam, searchNewManagers } from "../server/actions";
 
-import { SavingDialogClose, SavingDialogCornerClose } from "./person-action-controls";
 import {
   teamHandover,
   teamMembersLabel,

@@ -14,6 +14,7 @@ interface RecordType {
   readonly noun: string;
   readonly createdVerb?: string;
   readonly onePerSubject?: boolean;
+  readonly namedItself?: boolean;
 }
 
 // A change key the API records but this table does not know yet shows as the key itself, so a new kind of record is never
@@ -46,6 +47,7 @@ const recordTypes = new Map<string, RecordType>([
   ["compliance.statutory-parameters.parameter-versions", { label: "Parameter set version", noun: "version" }],
   ["compliance.statutory-parameters.parameter-rows", { label: "Parameter set entry", noun: "entry" }],
   ["clients.core.clients", { label: "Client", noun: "client" }],
+  ["clients.core.contacts", { label: "Contact", noun: "contact", namedItself: true }],
 ]);
 
 const operationLabels: Readonly<Record<ChangeOperation, string>> = {
@@ -82,7 +84,13 @@ export const notShown = "Not shown";
 export interface ChangeSentence {
   readonly actor: string;
   readonly action: string;
+  readonly record?: NamedRecord | undefined;
   readonly subject: string | undefined;
+}
+
+export interface NamedRecord {
+  readonly name: string;
+  readonly relation: string;
 }
 
 export interface ShownValue {
@@ -139,7 +147,8 @@ export function recordHistoryLinkText(subjectName: string | null | undefined): s
 }
 
 // A record filed under another, such as a move under its person, is named through the record it is filed under; one its
-// subject holds only one of, such as a person's colour theme, is the one of that subject.
+// subject holds only one of, such as a person's colour theme, is the one of that subject, and one that people know by a name
+// of its own, such as a contact of a client, carries that name too.
 export function changeSentence(change: ChangeRecordResponse): ChangeSentence {
   const operation = change.operation ?? "updated";
   const entityType = change.entityType ?? "";
@@ -158,9 +167,12 @@ export function changeSentence(change: ChangeRecordResponse): ChangeSentence {
       subject,
     };
   }
-  const filedUnder = subject === undefined ? ` ${withArticle(recordNoun(subjectType))}` : "";
+  const relation = subject === undefined ? `of ${withArticle(recordNoun(subjectType))}` : "of";
+  const name = recordTypes.get(entityType)?.namedItself === true ? nonEmpty(change.entityName) : undefined;
+  if (name !== undefined)
+    return { actor, action: `${verb} the ${noun}`, record: { name, relation }, subject };
   const record = recordTypes.get(entityType)?.onePerSubject === true ? `the ${noun}` : withArticle(noun);
-  return { actor, action: `${verb} ${record} of${filedUnder}`, subject };
+  return { actor, action: `${verb} ${record} ${relation}`, subject };
 }
 
 export function shownValues(

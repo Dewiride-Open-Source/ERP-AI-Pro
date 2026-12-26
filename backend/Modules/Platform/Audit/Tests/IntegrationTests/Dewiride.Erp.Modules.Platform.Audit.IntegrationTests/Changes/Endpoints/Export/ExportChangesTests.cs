@@ -25,6 +25,7 @@ public sealed class ExportChangesTests(ErpApiFactory factory) : IClassFixture<Er
         "Subject",
         "Record type",
         "Record id",
+        "Record",
         "Changed by",
         "Changed by id",
         "Client address",
@@ -62,7 +63,7 @@ public sealed class ExportChangesTests(ErpApiFactory factory) : IClassFixture<Er
                 ("Updated", "name", $"'=Payroll {token}", $"Payroll {token}"),
                 ("Deleted", "", "", ""),
             ],
-            lines.Skip(1).Select(cells => (cells[2], cells[12], cells[13], cells[15])));
+            lines.Skip(1).Select(cells => (cells[2], cells[13], cells[14], cells[16])));
         Assert.All(lines.Skip(1), cells =>
         {
             Assert.Equal(ChangesApi.DepartmentKey, cells[3]);
@@ -70,7 +71,8 @@ public sealed class ExportChangesTests(ErpApiFactory factory) : IClassFixture<Er
             Assert.Equal($"Payroll {token}", cells[5]);
             Assert.Equal(ChangesApi.DepartmentKey, cells[6]);
             Assert.Equal(department.Id.ToString("D"), cells[7]);
-            Assert.Equal(TestUsers.Administrator.ObjectId.ToString("D"), cells[9]);
+            Assert.Equal($"Payroll {token}", cells[8]);
+            Assert.Equal(TestUsers.Administrator.ObjectId.ToString("D"), cells[10]);
         });
     }
 

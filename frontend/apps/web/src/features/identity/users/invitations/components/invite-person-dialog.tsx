@@ -13,8 +13,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
-import { PersonActionButton, SavingDialogCornerClose } from "../../details/components/person-action-controls";
-import { useSavingDialog } from "../../details/hooks/use-saving-dialog";
+import { SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
+import { useSavingDialog } from "@/shared/forms/client/use-saving-dialog";
+
+import { PersonActionButton } from "../../details/components/person-action-controls";
 import { useDirectorySearch } from "../hooks/use-directory-search";
 import { searchDirectory } from "../server/actions";
 

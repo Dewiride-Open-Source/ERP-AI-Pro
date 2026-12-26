@@ -138,12 +138,13 @@ public sealed class ChangeHistoryTests(SampleDatabase database) : IClassFixture<
         var moved = Record(
             subject,
             Now.AddMinutes(-4),
+            entityId: subject,
             actorId: Asha,
             changes: Values(Reference("teamId", payroll, audit), """{"property":"displayName","kind":"text","before":"Asha","after":"Asha Rao"}"""),
             valueCount: 2);
-        var bySystem = Record(subject, Now.AddMinutes(-3), actorId: ActorIds.System);
-        var byNobody = Record(subject, Now.AddMinutes(-2), actorId: ActorIds.Anonymous);
-        var byStranger = Record(subject, Now.AddMinutes(-1), actorId: stranger);
+        var bySystem = Record(subject, Now.AddMinutes(-3), entityId: subject, actorId: ActorIds.System);
+        var byNobody = Record(subject, Now.AddMinutes(-2), entityId: subject, actorId: ActorIds.Anonymous);
+        var byStranger = Record(subject, Now.AddMinutes(-1), entityId: subject, actorId: stranger);
         await SaveAsync([moved, bySystem, byNobody, byStranger]);
         var people = new FakeRecordNames(PeopleKey, new Dictionary<Guid, string> { [subject] = "Asha Rao" });
         var teams = new FakeRecordNames(TeamsKey, new Dictionary<Guid, string> { [payroll] = "Payroll", [audit] = "Internal audit" });
@@ -152,7 +153,7 @@ public sealed class ChangeHistoryTests(SampleDatabase database) : IClassFixture<
         var listed = await ListAsync(filter: $"subjectId:eq:{subject}", recordNames: [people, teams], personNames: [personNames]);
 
         var records = listed.Value.Items.ToDictionary(r => r.Id);
-        Assert.All(records.Values, r => Assert.Equal("Asha Rao", r.SubjectName));
+        Assert.All(records.Values, r => Assert.Equal(("Asha Rao", "Asha Rao"), (r.SubjectName, r.EntityName)));
         var change = records[moved.Id.Value];
         Assert.Equal((ChangeActorKind.Person, "Asha Rao (HR)"), (change.ActorKind, change.ActorName));
         Assert.Equal(
@@ -170,6 +171,26 @@ public sealed class ChangeHistoryTests(SampleDatabase database) : IClassFixture<
     }
 
     [Fact]
+    public async Task ListAsync_RecordsFiledUnderAnother_ShowTheirOwnNamesBesideTheirSubjects()
+    {
+        var subject = Guid.CreateVersion7();
+        var payroll = Guid.CreateVersion7();
+        var stranger = Guid.CreateVersion7();
+        var named = Record(subject, Now.AddMinutes(-2), entityType: TeamsKey, entityId: payroll);
+        var unnamed = Record(subject, Now.AddMinutes(-1), entityType: TeamsKey, entityId: stranger);
+        await SaveAsync([named, unnamed]);
+        var people = new FakeRecordNames(PeopleKey, new Dictionary<Guid, string> { [subject] = "Asha Rao" });
+        var teams = new FakeRecordNames(TeamsKey, new Dictionary<Guid, string> { [payroll] = "Payroll" });
+
+        var listed = await ListAsync(filter: $"subjectId:eq:{subject}", recordNames: [people, teams]);
+
+        var records = listed.Value.Items.ToDictionary(r => r.Id);
+        Assert.Equal(("Asha Rao", "Payroll"), (records[named.Id.Value].SubjectName, records[named.Id.Value].EntityName));
+        Assert.Equal(("Asha Rao", (string?)null), (records[unnamed.Id.Value].SubjectName, records[unnamed.Id.Value].EntityName));
+        Assert.Equal(new[] { payroll, stranger }.Order(), Assert.Single(teams.Asked).Order());
+    }
+
+    [Fact]
     public async Task ListAsync_NoSourceOfNames_ShowsTheIdsWithoutNames()
     {
         var subject = Guid.CreateVersion7();
@@ -180,6 +201,7 @@ public sealed class ChangeHistoryTests(SampleDatabase database) : IClassFixture<
         var listed = await ListAsync(filter: $"subjectId:eq:{subject}");
 
         var details = Assert.Single(listed.Value.Items);
+        Assert.Null(details.EntityName);
         Assert.Null(details.SubjectName);
         Assert.Null(details.ActorName);
         Assert.Equal(new ChangedValueDetails("teamId", ChangeValueKind.Reference, null, team.ToString(), TeamsKey, null, null), Assert.Single(details.Changes));

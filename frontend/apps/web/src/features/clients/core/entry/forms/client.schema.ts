@@ -226,7 +226,7 @@ export const changeClientProblemMessages: ProblemMessages = {
   "client.not-found": "This client no longer exists.",
 };
 
-function optionalText() {
+export function optionalText() {
   return optionalInput(
     z
       .string()

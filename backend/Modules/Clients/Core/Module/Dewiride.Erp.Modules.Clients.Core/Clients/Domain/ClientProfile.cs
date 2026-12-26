@@ -2,6 +2,7 @@ using Dewiride.Erp.BuildingBlocks.Kernel.Contact;
 using Dewiride.Erp.BuildingBlocks.Kernel.Monetary;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 using Dewiride.Erp.BuildingBlocks.Kernel.Taxation;
+using Dewiride.Erp.Modules.Clients.Core.Shared.Domain;
 
 namespace Dewiride.Erp.Modules.Clients.Core.Clients.Domain;
 
@@ -129,7 +130,7 @@ internal sealed record ClientProfile
     private static Result<(string? Gstin, string? Tan)> TaxNumbers(ClientEntry entry)
     {
         string? gstin = null;
-        var typed = Blank(entry.Gstin);
+        var typed = EnteredText.Trimmed(entry.Gstin);
         if (entry.Kind is RecipientKind.Registered or RecipientKind.SpecialEconomicZone)
         {
             if (typed is null)
@@ -147,7 +148,7 @@ internal sealed record ClientProfile
             return ClientErrors.GstinNotOfKind;
         }
 
-        if (Blank(entry.Tan) is not { } deductor)
+        if (EnteredText.Trimmed(entry.Tan) is not { } deductor)
         {
             return (gstin, null);
         }
@@ -167,7 +168,7 @@ internal sealed record ClientProfile
 
     private static Result<(string Legal, string? Trade)> Names(ClientEntry entry)
     {
-        if (OneLine(entry.LegalName) is not { } legal)
+        if (EnteredText.OneLine(entry.LegalName) is not { } legal)
         {
             return ClientErrors.LegalNameRequired;
         }
@@ -177,7 +178,7 @@ internal sealed record ClientProfile
             return ClientErrors.LegalNameTooLong;
         }
 
-        var trade = OneLine(entry.TradeName);
+        var trade = EnteredText.OneLine(entry.TradeName);
         if (trade?.Length > NameMaxLength)
         {
             return ClientErrors.TradeNameTooLong;
@@ -188,7 +189,7 @@ internal sealed record ClientProfile
 
     private static Result<(string Line1, string? Line2, string City)> Address(ClientEntry entry)
     {
-        if (OneLine(entry.AddressLine1) is not { } line1)
+        if (EnteredText.OneLine(entry.AddressLine1) is not { } line1)
         {
             return ClientErrors.AddressLine1Required;
         }
@@ -198,13 +199,13 @@ internal sealed record ClientProfile
             return ClientErrors.AddressLine1TooLong;
         }
 
-        var line2 = OneLine(entry.AddressLine2);
+        var line2 = EnteredText.OneLine(entry.AddressLine2);
         if (line2?.Length > AddressLineMaxLength)
         {
             return ClientErrors.AddressLine2TooLong;
         }
 
-        if (OneLine(entry.City) is not { } city)
+        if (EnteredText.OneLine(entry.City) is not { } city)
         {
             return ClientErrors.CityRequired;
         }
@@ -221,7 +222,7 @@ internal sealed record ClientProfile
     // has another GSTIN in every other State it is registered in.
     private static Result<(string? StateCode, string? PostalCode, string CountryCode)> PlaceInIndia(ClientEntry entry, string? gstin)
     {
-        var state = Blank(entry.StateCode);
+        var state = EnteredText.Trimmed(entry.StateCode);
         if (gstin is not null)
         {
             var registered = Gstins.StateCodeOf(gstin);
@@ -254,7 +255,7 @@ internal sealed record ClientProfile
             return ClientErrors.PinCodeInvalid;
         }
 
-        if (Blank(entry.CountryCode) is { } country && !string.Equals(country, India, StringComparison.OrdinalIgnoreCase))
+        if (EnteredText.Trimmed(entry.CountryCode) is { } country && !string.Equals(country, India, StringComparison.OrdinalIgnoreCase))
         {
             return ClientErrors.CountryNotIndia;
         }
@@ -264,18 +265,18 @@ internal sealed record ClientProfile
 
     private static Result<(string? StateCode, string? PostalCode, string CountryCode)> PlaceAbroad(ClientEntry entry)
     {
-        if (Blank(entry.StateCode) is not null)
+        if (EnteredText.Trimmed(entry.StateCode) is not null)
         {
             return ClientErrors.StateNotOfKind;
         }
 
-        var postalCode = OneLine(entry.PostalCode)?.ToUpperInvariant();
+        var postalCode = EnteredText.OneLine(entry.PostalCode)?.ToUpperInvariant();
         if (postalCode is not null && (postalCode.Length > PostalCodeMaxLength || !postalCode.All(character => char.IsAsciiLetterOrDigit(character) || character is ' ' or '-')))
         {
             return ClientErrors.PostalCodeInvalid;
         }
 
-        if (Blank(entry.CountryCode)?.ToUpperInvariant() is not { } country)
+        if (EnteredText.Trimmed(entry.CountryCode)?.ToUpperInvariant() is not { } country)
         {
             return ClientErrors.CountryRequired;
         }
@@ -295,14 +296,14 @@ internal sealed record ClientProfile
 
     private static Result<(string? Email, string? PhoneNumber)> Contact(ClientEntry entry)
     {
-        var email = Blank(entry.InvoiceEmail);
+        var email = EnteredText.Trimmed(entry.InvoiceEmail);
         if (email is not null && !EmailAddresses.IsWellFormed(email))
         {
             return ClientErrors.InvoiceEmailInvalid;
         }
 
         string? phoneNumber = null;
-        if (Blank(entry.PhoneNumber) is { } typed && !PhoneNumbers.TryNormalise(typed, landlines: true, out phoneNumber))
+        if (EnteredText.Trimmed(entry.PhoneNumber) is { } typed && !PhoneNumbers.TryNormalise(typed, landlines: true, out phoneNumber))
         {
             return ClientErrors.PhoneNumberInvalid;
         }
@@ -312,7 +313,7 @@ internal sealed record ClientProfile
 
     private static Result<Currency> InvoiceCurrency(ClientEntry entry)
     {
-        var code = Blank(entry.Currency)?.ToUpperInvariant();
+        var code = EnteredText.Trimmed(entry.Currency)?.ToUpperInvariant();
         if (entry.Kind != RecipientKind.Overseas)
         {
             return code is null || string.Equals(code, Currency.Inr.Code, StringComparison.Ordinal) ? Currency.Inr : ClientErrors.CurrencyNotRupees;
@@ -324,16 +325,5 @@ internal sealed record ClientProfile
         }
 
         return Currency.TryFromCode(code, out var currency) ? currency : ClientErrors.CurrencyUnknown;
-    }
-
-    private static string? Blank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
-
-    // Text pasted from a letterhead or a certificate can hold line breaks, tabs and runs of spaces, which print as one space.
-    private static string? OneLine(string? text)
-    {
-        var words = new string([.. (text ?? string.Empty).Select(character => char.IsWhiteSpace(character) || char.IsControl(character) ? ' ' : character)])
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        return words.Length == 0 ? null : string.Join(' ', words);
     }
 }

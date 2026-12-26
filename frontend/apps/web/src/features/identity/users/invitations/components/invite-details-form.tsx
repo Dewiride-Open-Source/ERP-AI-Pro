@@ -15,8 +15,8 @@ import { Controller } from "react-hook-form";
 import { leavesGroup } from "@/shared/forms/client/field-focus";
 import { fieldErrorMessages } from "@/shared/forms/client/form-feedback";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 
-import { useSavingReport } from "../../details/hooks/use-saving-dialog";
 import { RoleCheckboxes } from "../../roles/components/role-checkboxes";
 import {
   invitePersonSchema,

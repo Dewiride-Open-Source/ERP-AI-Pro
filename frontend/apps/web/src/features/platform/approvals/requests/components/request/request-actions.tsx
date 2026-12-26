@@ -6,7 +6,6 @@ import { SubmitButton } from "@dewiride/erp-ui/components/forms/submit-button";
 import { Button } from "@dewiride/erp-ui/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -16,30 +15,22 @@ import {
 } from "@dewiride/erp-ui/components/ui/dialog";
 import { Textarea } from "@dewiride/erp-ui/components/ui/textarea";
 import { useHydrated } from "@dewiride/erp-ui/lib/use-hydrated";
-import { cn } from "@dewiride/erp-ui/lib/utils";
 import {
   ArchiveXIcon,
   CheckIcon,
   CircleXIcon,
   RefreshCwIcon,
   Undo2Icon,
-  XIcon,
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { toast } from "sonner";
 
 import { fieldErrorMessages } from "@/shared/forms/client/form-feedback";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 import type { FormState } from "@/shared/forms/state/form-state";
 
 import {
@@ -207,10 +198,7 @@ function RequestActionDialog({
           onReload={reload}
           onSavingChange={setSaving}
         />
-        <SavingClose saving={saving} variant="ghost" size="icon-sm" className="absolute top-2 right-2">
-          <XIcon aria-hidden />
-          <span className="sr-only">Close</span>
-        </SavingClose>
+        <SavingDialogCornerClose saving={saving} />
       </DialogContent>
     </Dialog>
   );
@@ -288,9 +276,9 @@ function RequestActionForm({
         )}
       </FormField>
       <DialogFooter>
-        <SavingClose saving={pending} variant="outline">
+        <SavingDialogClose saving={pending} variant="outline">
           Cancel
-        </SavingClose>
+        </SavingDialogClose>
         <SubmitButton pending={pending} ready={ready} data-testid="approval-decision-submit">
           {text.button}
         </SubmitButton>
@@ -299,38 +287,9 @@ function RequestActionForm({
   );
 }
 
-// The dialog learns that a decision has started in the frame the form first shows it, before any key or click can reach the
-// dialog, and that it has ended when the form goes.
-function useSavingReport(pending: boolean, report: (saving: boolean) => void): void {
-  useLayoutEffect(() => {
-    report(pending);
-    return () => report(false);
-  }, [pending, report]);
-}
-
 // The button opens a dialog, so it stays disabled until the page is interactive, when the dialog can open.
 function ActionTrigger(props: Omit<ComponentProps<typeof Button>, "type" | "disabled" | "size">) {
   const hydrated = useHydrated();
 
   return <Button {...props} type="button" disabled={!hydrated} data-hydrating={hydrated ? undefined : ""} />;
-}
-
-function SavingClose({
-  saving,
-  className,
-  children,
-  ...props
-}: Omit<ComponentProps<typeof Button>, "type" | "asChild"> & { saving: boolean }) {
-  return (
-    <DialogClose asChild>
-      <Button
-        {...props}
-        type="button"
-        aria-disabled={saving || undefined}
-        className={cn("aria-disabled:opacity-50", className)}
-      >
-        {children}
-      </Button>
-    </DialogClose>
-  );
 }

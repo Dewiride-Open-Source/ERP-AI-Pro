@@ -17,6 +17,7 @@ public sealed class ListChangesHandlerTests
             ChangeOperation.Deleted,
             "identity.users.designations",
             Guid.CreateVersion7(),
+            "Analyst",
             "identity.users.designations",
             Guid.CreateVersion7(),
             "Analyst",

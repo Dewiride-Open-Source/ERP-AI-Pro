@@ -6,6 +6,7 @@ internal sealed record RecordedChange(
     ChangeOperation Operation,
     string EntityType,
     Guid EntityId,
+    string? EntityName,
     string SubjectType,
     string? SubjectName,
     Guid ActorId,

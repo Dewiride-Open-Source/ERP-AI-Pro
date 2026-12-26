@@ -61,6 +61,7 @@ internal static class ChangeEndpoints
             details.Operation,
             details.EntityType,
             details.EntityId,
+            details.EntityName,
             details.SubjectType,
             details.SubjectId,
             details.SubjectName,

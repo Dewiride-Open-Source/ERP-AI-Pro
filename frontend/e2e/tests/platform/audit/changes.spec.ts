@@ -31,6 +31,7 @@ const exportHeader = [
   "Subject",
   "Record type",
   "Record id",
+  "Record",
   "Changed by",
   "Changed by id",
   "Client address",

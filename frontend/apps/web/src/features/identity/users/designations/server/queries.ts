@@ -4,8 +4,7 @@ import type { DesignationResponse } from "@dewiride/erp-api-client";
 import { cache } from "react";
 
 import { callApi } from "@/shared/api/client";
-
-import { everyPage } from "../../organisation/server/queries";
+import { everyPage } from "@/shared/api/paging/every-page";
 
 const designationsPageSize = 200;
 

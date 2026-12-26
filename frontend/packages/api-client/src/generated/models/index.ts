@@ -507,6 +507,32 @@ export interface ChangeClientStatusRequest extends AdditionalDataHolder, Parsabl
      */
     version?: string | null;
 }
+export interface ChangeContactRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * What the company turns to the person for: invoices for invoices and their payment, work for the work itself, agreements for signing agreements; a general contact when absent or empty.
+     */
+    contactFor?: ContactPurpose[] | null;
+    /**
+     * Job title of the person at the client.
+     */
+    jobTitle?: string | null;
+    /**
+     * Name of the person.
+     */
+    name?: string | null;
+    /**
+     * Phone number: an international number starting with + and its country code, or an Indian number of ten digits with its area code; a contact has an email or a phone number, or both.
+     */
+    phoneNumber?: string | null;
+    /**
+     * Version of the contact the change was made from, as the API last returned it.
+     */
+    version?: string | null;
+    /**
+     * Work email of the person, which no other contact of the client has.
+     */
+    workEmail?: string | null;
+}
 export interface ChangedValueResponse extends AdditionalDataHolder, Parsable {
     /**
      * The after property
@@ -595,6 +621,10 @@ export interface ChangeRecordResponse extends AdditionalDataHolder, Parsable {
      * The entityId property
      */
     entityId?: Guid | null;
+    /**
+     * The entityName property
+     */
+    entityName?: string | null;
     /**
      * The entityType property
      */
@@ -715,6 +745,37 @@ export interface ClientResponse extends AdditionalDataHolder, Parsable {
     version?: string | null;
 }
 export type ClientStatus = (typeof ClientStatusObject)[keyof typeof ClientStatusObject];
+export type ContactPurpose = (typeof ContactPurposeObject)[keyof typeof ContactPurposeObject];
+export interface ContactResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The contactFor property
+     */
+    contactFor?: ContactPurpose[] | null;
+    /**
+     * The id property
+     */
+    id?: Guid | null;
+    /**
+     * The jobTitle property
+     */
+    jobTitle?: string | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+    /**
+     * The phoneNumber property
+     */
+    phoneNumber?: string | null;
+    /**
+     * The version property
+     */
+    version?: string | null;
+    /**
+     * The workEmail property
+     */
+    workEmail?: string | null;
+}
 export interface CorrectExchangeRateRequest extends AdditionalDataHolder, Parsable {
     /**
      * Rupees for the unit of the currency, more than 0 and at most 1,000,000, with at most four decimal places.
@@ -878,6 +939,15 @@ export function createChangeClientStatusRequestFromDiscriminatorValue(parseNode:
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ChangeContactRequest}
+ */
+// @ts-ignore
+export function createChangeContactRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoChangeContactRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ChangedValueResponse}
  */
 // @ts-ignore
@@ -991,6 +1061,37 @@ export interface CreateClientRequest extends AdditionalDataHolder, Parsable {
 export function createClientResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoClientResponse;
 }
+export interface CreateContactRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * What the company turns to the person for: invoices for invoices and their payment, work for the work itself, agreements for signing agreements; a general contact when absent or empty.
+     */
+    contactFor?: ContactPurpose[] | null;
+    /**
+     * Job title of the person at the client.
+     */
+    jobTitle?: string | null;
+    /**
+     * Name of the person.
+     */
+    name?: string | null;
+    /**
+     * Phone number: an international number starting with + and its country code, or an Indian number of ten digits with its area code; a contact has an email or a phone number, or both.
+     */
+    phoneNumber?: string | null;
+    /**
+     * Work email of the person, which no other contact of the client has.
+     */
+    workEmail?: string | null;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ContactResponse}
+ */
+// @ts-ignore
+export function createContactResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoContactResponse;
+}
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
@@ -1026,6 +1127,15 @@ export function createCountryResponseFromDiscriminatorValue(parseNode: ParseNode
 // @ts-ignore
 export function createCreateClientRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoCreateClientRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {CreateContactRequest}
+ */
+// @ts-ignore
+export function createCreateContactRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoCreateContactRequest;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -1465,6 +1575,15 @@ export function createPagedResponseOfChangeRecordResponseFromDiscriminatorValue(
 // @ts-ignore
 export function createPagedResponseOfClientResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoPagedResponseOfClientResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {PagedResponseOfContactResponse}
+ */
+// @ts-ignore
+export function createPagedResponseOfContactResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPagedResponseOfContactResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -2168,6 +2287,22 @@ export function deserializeIntoChangeClientStatusRequest(changeClientStatusReque
 }
 /**
  * The deserialization information for the current model
+ * @param ChangeContactRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoChangeContactRequest(changeContactRequest: Partial<ChangeContactRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "contactFor": n => { changeContactRequest.contactFor = n.getCollectionOfEnumValues<ContactPurpose>(ContactPurposeObject); },
+        "jobTitle": n => { changeContactRequest.jobTitle = n.getStringValue(); },
+        "name": n => { changeContactRequest.name = n.getStringValue(); },
+        "phoneNumber": n => { changeContactRequest.phoneNumber = n.getStringValue(); },
+        "version": n => { changeContactRequest.version = n.getStringValue(); },
+        "workEmail": n => { changeContactRequest.workEmail = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ChangedValueResponse The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -2224,6 +2359,7 @@ export function deserializeIntoChangeRecordResponse(changeRecordResponse: Partia
         "clientAddress": n => { changeRecordResponse.clientAddress = n.getStringValue(); },
         "correlationId": n => { changeRecordResponse.correlationId = n.getStringValue(); },
         "entityId": n => { changeRecordResponse.entityId = n.getGuidValue(); },
+        "entityName": n => { changeRecordResponse.entityName = n.getStringValue(); },
         "entityType": n => { changeRecordResponse.entityType = n.getStringValue(); },
         "id": n => { changeRecordResponse.id = n.getGuidValue(); },
         "occurredAt": n => { changeRecordResponse.occurredAt = n.getDateValue(); },
@@ -2272,6 +2408,23 @@ export function deserializeIntoClientResponse(clientResponse: Partial<ClientResp
         "tan": n => { clientResponse.tan = n.getStringValue(); },
         "tradeName": n => { clientResponse.tradeName = n.getStringValue(); },
         "version": n => { clientResponse.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param ContactResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoContactResponse(contactResponse: Partial<ContactResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "contactFor": n => { contactResponse.contactFor = n.getCollectionOfEnumValues<ContactPurpose>(ContactPurposeObject); },
+        "id": n => { contactResponse.id = n.getGuidValue(); },
+        "jobTitle": n => { contactResponse.jobTitle = n.getStringValue(); },
+        "name": n => { contactResponse.name = n.getStringValue(); },
+        "phoneNumber": n => { contactResponse.phoneNumber = n.getStringValue(); },
+        "version": n => { contactResponse.version = n.getStringValue(); },
+        "workEmail": n => { contactResponse.workEmail = n.getStringValue(); },
     }
 }
 /**
@@ -2334,6 +2487,21 @@ export function deserializeIntoCreateClientRequest(createClientRequest: Partial<
         "stateCode": n => { createClientRequest.stateCode = n.getStringValue(); },
         "tan": n => { createClientRequest.tan = n.getStringValue(); },
         "tradeName": n => { createClientRequest.tradeName = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param CreateContactRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoCreateContactRequest(createContactRequest: Partial<CreateContactRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "contactFor": n => { createContactRequest.contactFor = n.getCollectionOfEnumValues<ContactPurpose>(ContactPurposeObject); },
+        "jobTitle": n => { createContactRequest.jobTitle = n.getStringValue(); },
+        "name": n => { createContactRequest.name = n.getStringValue(); },
+        "phoneNumber": n => { createContactRequest.phoneNumber = n.getStringValue(); },
+        "workEmail": n => { createContactRequest.workEmail = n.getStringValue(); },
     }
 }
 /**
@@ -3009,6 +3177,21 @@ export function deserializeIntoPagedResponseOfClientResponse(pagedResponseOfClie
         "pageSize": n => { pagedResponseOfClientResponse.pageSize = n.getNumberValue(); },
         "totalCount": n => { pagedResponseOfClientResponse.totalCount = n.getNumberValue(); },
         "totalPages": n => { pagedResponseOfClientResponse.totalPages = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param PagedResponseOfContactResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPagedResponseOfContactResponse(pagedResponseOfContactResponse: Partial<PagedResponseOfContactResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "items": n => { pagedResponseOfContactResponse.items = n.getCollectionOfObjectValues<ContactResponse>(createContactResponseFromDiscriminatorValue); },
+        "page": n => { pagedResponseOfContactResponse.page = n.getNumberValue(); },
+        "pageSize": n => { pagedResponseOfContactResponse.pageSize = n.getNumberValue(); },
+        "totalCount": n => { pagedResponseOfContactResponse.totalCount = n.getNumberValue(); },
+        "totalPages": n => { pagedResponseOfContactResponse.totalPages = n.getNumberValue(); },
     }
 }
 /**
@@ -4451,6 +4634,28 @@ export interface PagedResponseOfClientResponse extends AdditionalDataHolder, Par
      */
     totalPages?: number | null;
 }
+export interface PagedResponseOfContactResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The items property
+     */
+    items?: ContactResponse[] | null;
+    /**
+     * The page property
+     */
+    page?: number | null;
+    /**
+     * The pageSize property
+     */
+    pageSize?: number | null;
+    /**
+     * The totalCount property
+     */
+    totalCount?: number | null;
+    /**
+     * The totalPages property
+     */
+    totalPages?: number | null;
+}
 export interface PagedResponseOfDepartmentResponse extends AdditionalDataHolder, Parsable {
     /**
      * The items property
@@ -5428,6 +5633,24 @@ export function serializeChangeClientStatusRequest(writer: SerializationWriter, 
 }
 /**
  * Serializes information the current object
+ * @param ChangeContactRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeChangeContactRequest(writer: SerializationWriter, changeContactRequest: Partial<ChangeContactRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!changeContactRequest || isSerializingDerivedType) { return; }
+    if(changeContactRequest.contactFor)
+    writer.writeCollectionOfEnumValues<ContactPurpose>("contactFor", changeContactRequest.contactFor);
+    writer.writeStringValue("jobTitle", changeContactRequest.jobTitle);
+    writer.writeStringValue("name", changeContactRequest.name);
+    writer.writeStringValue("phoneNumber", changeContactRequest.phoneNumber);
+    writer.writeStringValue("version", changeContactRequest.version);
+    writer.writeStringValue("workEmail", changeContactRequest.workEmail);
+    writer.writeAdditionalData(changeContactRequest.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ChangedValueResponse The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -5488,6 +5711,7 @@ export function serializeChangeRecordResponse(writer: SerializationWriter, chang
     writer.writeStringValue("clientAddress", changeRecordResponse.clientAddress);
     writer.writeStringValue("correlationId", changeRecordResponse.correlationId);
     writer.writeGuidValue("entityId", changeRecordResponse.entityId);
+    writer.writeStringValue("entityName", changeRecordResponse.entityName);
     writer.writeStringValue("entityType", changeRecordResponse.entityType);
     writer.writeGuidValue("id", changeRecordResponse.id);
     writer.writeDateValue("occurredAt", changeRecordResponse.occurredAt);
@@ -5539,6 +5763,25 @@ export function serializeClientResponse(writer: SerializationWriter, clientRespo
     writer.writeStringValue("tradeName", clientResponse.tradeName);
     writer.writeStringValue("version", clientResponse.version);
     writer.writeAdditionalData(clientResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ContactResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeContactResponse(writer: SerializationWriter, contactResponse: Partial<ContactResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!contactResponse || isSerializingDerivedType) { return; }
+    if(contactResponse.contactFor)
+    writer.writeCollectionOfEnumValues<ContactPurpose>("contactFor", contactResponse.contactFor);
+    writer.writeGuidValue("id", contactResponse.id);
+    writer.writeStringValue("jobTitle", contactResponse.jobTitle);
+    writer.writeStringValue("name", contactResponse.name);
+    writer.writeStringValue("phoneNumber", contactResponse.phoneNumber);
+    writer.writeStringValue("version", contactResponse.version);
+    writer.writeStringValue("workEmail", contactResponse.workEmail);
+    writer.writeAdditionalData(contactResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -5605,6 +5848,23 @@ export function serializeCreateClientRequest(writer: SerializationWriter, create
     writer.writeStringValue("tan", createClientRequest.tan);
     writer.writeStringValue("tradeName", createClientRequest.tradeName);
     writer.writeAdditionalData(createClientRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param CreateContactRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeCreateContactRequest(writer: SerializationWriter, createContactRequest: Partial<CreateContactRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!createContactRequest || isSerializingDerivedType) { return; }
+    if(createContactRequest.contactFor)
+    writer.writeCollectionOfEnumValues<ContactPurpose>("contactFor", createContactRequest.contactFor);
+    writer.writeStringValue("jobTitle", createContactRequest.jobTitle);
+    writer.writeStringValue("name", createContactRequest.name);
+    writer.writeStringValue("phoneNumber", createContactRequest.phoneNumber);
+    writer.writeStringValue("workEmail", createContactRequest.workEmail);
+    writer.writeAdditionalData(createContactRequest.additionalData);
 }
 /**
  * Serializes information the current object
@@ -6329,6 +6589,22 @@ export function serializePagedResponseOfClientResponse(writer: SerializationWrit
     writer.writeNumberValue("totalCount", pagedResponseOfClientResponse.totalCount);
     writer.writeNumberValue("totalPages", pagedResponseOfClientResponse.totalPages);
     writer.writeAdditionalData(pagedResponseOfClientResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param PagedResponseOfContactResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePagedResponseOfContactResponse(writer: SerializationWriter, pagedResponseOfContactResponse: Partial<PagedResponseOfContactResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!pagedResponseOfContactResponse || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<ContactResponse>("items", pagedResponseOfContactResponse.items, serializeContactResponse);
+    writer.writeNumberValue("page", pagedResponseOfContactResponse.page);
+    writer.writeNumberValue("pageSize", pagedResponseOfContactResponse.pageSize);
+    writer.writeNumberValue("totalCount", pagedResponseOfContactResponse.totalCount);
+    writer.writeNumberValue("totalPages", pagedResponseOfContactResponse.totalPages);
+    writer.writeAdditionalData(pagedResponseOfContactResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -7227,6 +7503,11 @@ export const ClientKindObject = {
 export const ClientStatusObject = {
     Active: "active",
     Inactive: "inactive",
+} as const;
+export const ContactPurposeObject = {
+    Invoices: "invoices",
+    Work: "work",
+    Agreements: "agreements",
 } as const;
 export const EmailDeliveryObject = {
     None: "none",

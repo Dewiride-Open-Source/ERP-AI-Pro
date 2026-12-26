@@ -10,8 +10,10 @@ import {
   removeClients,
   uniqueGstin,
 } from "../../../fixtures/records/client-records";
+import { addContact, contactApi, contactsApi, readContacts } from "../../../fixtures/records/contact-records";
 import { assignRoles, uniquePrefix } from "../../../fixtures/records/person-records";
 import { expect, forEachTheme, test, themes } from "../../../fixtures/test";
+import { ClientContacts } from "../../../pages/clients/core/client-contacts.page";
 import { EditClientPage, NewClientPage } from "../../../pages/clients/core/client-form.page";
 import { ClientPage } from "../../../pages/clients/core/client.page";
 import {
@@ -30,7 +32,7 @@ test.describe("clients for a finance person", () => {
     test.describe(theme, () => {
       test.use({ theme });
 
-      test("finds the entry, adds a client and makes it inactive, without the audit trail", async ({
+      test("finds the entry, adds a client with a contact and makes it inactive, without the audit trail", async ({
         page,
         api,
         person,
@@ -42,6 +44,7 @@ test.describe("clients for a finance person", () => {
         const listPage = new ClientsPage(page);
         const newPage = new NewClientPage(page);
         const clientPage = new ClientPage(page);
+        const contacts = new ClientContacts(page);
         const prefix = uniquePrefix("clients");
         const name = `${prefix} Private Limited`;
         await assignRoles(request, person, ["finance"]);
@@ -69,6 +72,15 @@ test.describe("clients for a finance person", () => {
           );
 
           await clientPage.waitUntilInteractive();
+          await contacts.addButton.click();
+          await contacts.name.fill("Meera Shah");
+          await contacts.workEmail.fill("meera.shah@example.com");
+          await contacts.save.click();
+          await expect(shell.toast("Added Meera Shah.")).toBeVisible();
+          await expect(contacts.names).toHaveText(["Meera Shah"]);
+          await expect(contacts.change("Meera Shah")).toBeVisible();
+          await expect(contacts.delete("Meera Shah")).toBeVisible();
+
           await clientPage.statusAction.click();
           await clientPage.answer(`Make ${name} inactive?`, "Make inactive");
           await expect(shell.toast(`${name} is inactive now.`)).toBeVisible();
@@ -105,6 +117,49 @@ test.describe("clients for a finance person", () => {
       await expect(clientPage.deleteError).toHaveText("You do not have permission to do this.");
       await expect(clientPage.status).toHaveText("Active");
       expect(await readClient(api, client.id), "the client after both refusals").toEqual(client);
+    } finally {
+      await assignRoles(request, person, ["finance"]);
+      await removeClients(api, prefix);
+    }
+  });
+
+  test("is refused every change of the contact people by a page loaded before the role was taken away", async ({
+    page,
+    api,
+    person,
+    request,
+  }) => {
+    test.slow();
+    const clientPage = new ClientPage(page);
+    const contacts = new ClientContacts(page);
+    const prefix = uniquePrefix("clients");
+    await assignRoles(request, person, ["finance"]);
+    try {
+      const client = await addClient(api, registeredClient(`${prefix} Private Limited`));
+      const contact = await addContact(api, client.id, {
+        name: "Meera Shah",
+        workEmail: "meera.shah@example.com",
+      });
+      await clientPage.goto(client.id);
+      await assignRoles(request, person, ["manager"]);
+
+      await contacts.addButton.click();
+      await contacts.name.fill("Vikram Iyer");
+      await contacts.phoneNumber.fill("+91 98200 12345");
+      await contacts.save.click();
+      await expect(contacts.summary).toContainText("You do not have permission to do this.");
+      await contacts.cancel.click();
+
+      await contacts.change("Meera Shah").click();
+      await contacts.jobTitle.fill("Director");
+      await contacts.save.click();
+      await expect(contacts.summary).toContainText("You do not have permission to do this.");
+      await contacts.cancel.click();
+
+      await contacts.delete("Meera Shah").click();
+      await clientPage.answer("Delete Meera Shah?", "Delete");
+      await expect(contacts.refusal("Meera Shah")).toHaveText("You do not have permission to do this.");
+      expect(await readContacts(api, client.id), "the contacts after the refusals").toEqual([contact]);
     } finally {
       await assignRoles(request, person, ["finance"]);
       await removeClients(api, prefix);
@@ -155,7 +210,7 @@ test.describe("clients for a manager", () => {
     test.describe(theme, () => {
       test.use({ theme });
 
-      test("sees the clients and their details, and can neither add nor change one", async ({
+      test("sees the clients, their details and their contact people, and can neither add nor change one", async ({
         page,
         api,
         person,
@@ -165,11 +220,17 @@ test.describe("clients for a manager", () => {
         test.slow();
         const listPage = new ClientsPage(page);
         const clientPage = new ClientPage(page);
+        const contacts = new ClientContacts(page);
         const prefix = uniquePrefix("clients");
         const name = `${prefix} Private Limited`;
         await assignRoles(request, person, ["finance"]);
         try {
           const client = await addClient(api, registeredClient(name));
+          const contact = await addContact(api, client.id, {
+            name: "Meera Shah",
+            contactFor: ["work"],
+            phoneNumber: "+91 98200 12345",
+          });
           await assignRoles(request, person, ["manager"]);
 
           await listPage.goto(`?search=${prefix}`);
@@ -183,6 +244,8 @@ test.describe("clients for a manager", () => {
           await expect(clientPage.detail("GST number")).toHaveText(client.gstin ?? "");
           await expect(clientPage.actions).toHaveCount(0);
           await expect(clientPage.historyOrItsLoading).toHaveCount(0);
+          await expect(contacts.row("Meera Shah").getByRole("definition")).toHaveText(["+919820012345"]);
+          await expect(contacts.card.getByRole("button")).toHaveCount(0);
           await capture("client-manager");
 
           for (const path of [newClientPath, editClientPath(client.id)]) {
@@ -213,11 +276,29 @@ test.describe("clients for a manager", () => {
               }),
             },
             { request: "a deletion", response: await api.delete(clientApi(client.id)) },
+            {
+              request: "an addition of a contact",
+              response: await api.post(contactsApi(client.id), {
+                headers: { "Idempotency-Key": randomUUID() },
+                data: { name: "Vikram Iyer", phoneNumber: "+91 98200 54321" },
+              }),
+            },
+            {
+              request: "a change of a contact",
+              response: await api.put(contactApi(client.id, contact.id), {
+                data: { name: "Meera Rao", phoneNumber: "+91 98200 12345", version: contact.version },
+              }),
+            },
+            {
+              request: "a deletion of a contact",
+              response: await api.delete(contactApi(client.id, contact.id)),
+            },
           ];
           for (const { request: asked, response } of answers) {
             expect(response.status(), asked).toBe(403);
             expect(await response.json(), asked).toMatchObject({ code: "request.forbidden" });
           }
+          expect(await readContacts(api, client.id), "the contacts after the refusals").toEqual([contact]);
         } finally {
           await assignRoles(request, person, ["finance"]);
           await removeClients(api, prefix);
@@ -255,8 +336,9 @@ test.describe("clients for an employee", () => {
     },
   );
 
-  test("the API refuses them the list and a client", async ({ api }) => {
-    for (const path of [clientsApi, clientApi(randomUUID())]) {
+  test("the API refuses them the list, a client and its contact people", async ({ api }) => {
+    const id = randomUUID();
+    for (const path of [clientsApi, clientApi(id), contactsApi(id), contactApi(id, randomUUID())]) {
       const response = await api.get(path);
       expect(response.status(), path).toBe(403);
       expect(await response.json(), path).toMatchObject({ code: "request.forbidden" });

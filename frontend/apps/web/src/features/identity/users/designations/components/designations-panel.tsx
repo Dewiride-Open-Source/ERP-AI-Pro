@@ -8,13 +8,13 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { auditNavigation } from "@/features/platform/audit";
+import { useSavingDialog } from "@/shared/forms/client/use-saving-dialog";
 
 import {
   PersonActionButton,
   PersonActionRefusalMessage,
 } from "../../details/components/person-action-controls";
 import type { PersonActionRefusal } from "../../details/components/person-action-text";
-import { useSavingDialog } from "../../details/hooks/use-saving-dialog";
 
 import { DeleteDesignationAction } from "./delete-designation-action";
 import {

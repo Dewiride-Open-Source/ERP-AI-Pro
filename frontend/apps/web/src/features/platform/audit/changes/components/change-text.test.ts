@@ -57,6 +57,7 @@ test("recordTypeLabel_EveryChangeKeyTheHistoryRecords_HasAName", () => {
   );
   assert.equal(recordTypeLabel("compliance.statutory-parameters.parameter-rows"), "Parameter set entry");
   assert.equal(recordTypeLabel("clients.core.clients"), "Client");
+  assert.equal(recordTypeLabel("clients.core.contacts"), "Contact");
 });
 
 test("recordTypeLabel_AChangeKeyItDoesNotKnow_IsTheKeyItself", () => {
@@ -187,6 +188,48 @@ test("changeSentence_ARecordItsSubjectHoldsOneOf_IsTheOneOfThatSubject", () => {
     actor: "Asha Rao",
     action: "changed the colour theme of a person",
     subject: undefined,
+  });
+});
+
+test("changeSentence_AContactOfAClient_NamesTheContactAndTheClient", () => {
+  const contact = change({
+    entityType: "clients.core.contacts",
+    entityName: "Meera Shah",
+    subjectType: "clients.core.clients",
+    subjectName: "Bharat Steels Private Limited",
+  });
+
+  assert.deepEqual(changeSentence(contact), {
+    actor: "Asha Rao",
+    action: "created the contact",
+    record: { name: "Meera Shah", relation: "of" },
+    subject: "Bharat Steels Private Limited",
+  });
+  assert.deepEqual(changeSentence({ ...contact, operation: "deleted", subjectName: null }), {
+    actor: "Asha Rao",
+    action: "deleted the contact",
+    record: { name: "Meera Shah", relation: "of a client" },
+    subject: undefined,
+  });
+  assert.deepEqual(changeSentence({ ...contact, entityName: null }), {
+    actor: "Asha Rao",
+    action: "created a contact of",
+    subject: "Bharat Steels Private Limited",
+  });
+});
+
+test("changeSentence_ARecordNamedAfterItsSubject_NamesTheSubjectAlone", () => {
+  const step = change({
+    entityType: "platform.approvals.steps",
+    entityName: "Leave request of Vikram Iyer",
+    subjectType: "platform.approvals.requests",
+    subjectName: "Leave request of Vikram Iyer",
+  });
+
+  assert.deepEqual(changeSentence(step), {
+    actor: "Asha Rao",
+    action: "created a step of",
+    subject: "Leave request of Vikram Iyer",
   });
 });
 

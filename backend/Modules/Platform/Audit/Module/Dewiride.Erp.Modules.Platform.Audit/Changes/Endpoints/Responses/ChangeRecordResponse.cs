@@ -9,6 +9,7 @@ namespace Dewiride.Erp.Modules.Platform.Audit.Changes.Endpoints.Responses;
 /// <param name="Operation">What the change did to the record.</param>
 /// <param name="EntityType">Change key of the type of the changed record, such as identity.users.people.</param>
 /// <param name="EntityId">Identifier of the changed record.</param>
+/// <param name="EntityName">Name the changed record has today; null when none is found, as for a kind of record without names.</param>
 /// <param name="SubjectType">Change key of the type of the record the change is filed under: the changed record itself, or for a position its person.</param>
 /// <param name="SubjectId">Identifier of the record the change is filed under.</param>
 /// <param name="SubjectName">Name that record has today; null when none is found.</param>
@@ -24,6 +25,7 @@ internal sealed record ChangeRecordResponse(
     ChangeOperation Operation,
     string EntityType,
     Guid EntityId,
+    string? EntityName,
     string SubjectType,
     Guid SubjectId,
     string? SubjectName,

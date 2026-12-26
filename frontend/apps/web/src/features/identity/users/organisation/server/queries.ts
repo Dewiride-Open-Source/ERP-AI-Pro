@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { callApi } from "@/shared/api/client";
+import { everyPage } from "@/shared/api/paging/every-page";
 
 import {
   departmentOptions,
@@ -14,19 +15,6 @@ import {
 const lookupPageSize = 200;
 
 const searchResultLimit = 20;
-
-interface Page<T> {
-  readonly items?: T[] | null;
-  readonly totalPages?: number | null;
-}
-
-export async function everyPage<T>(read: (page: number) => Promise<Page<T>>): Promise<T[]> {
-  const first = await read(1);
-  const rest = await Promise.all(
-    Array.from({ length: Math.max((first.totalPages ?? 1) - 1, 0) }, (_, index) => read(index + 2)),
-  );
-  return [first, ...rest].flatMap((page) => page.items ?? []);
-}
 
 const departments = cache(() =>
   everyPage((page) =>

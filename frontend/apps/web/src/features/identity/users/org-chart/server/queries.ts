@@ -4,9 +4,8 @@ import type { OrgChartPersonResponse } from "@dewiride/erp-api-client";
 import { cache } from "react";
 
 import { callApi } from "@/shared/api/client";
+import { everyPage } from "@/shared/api/paging/every-page";
 import { queryDateOf } from "@/shared/api/dates/query-date";
-
-import { everyPage } from "../../organisation/server/queries";
 
 const chartPageSize = 200;
 

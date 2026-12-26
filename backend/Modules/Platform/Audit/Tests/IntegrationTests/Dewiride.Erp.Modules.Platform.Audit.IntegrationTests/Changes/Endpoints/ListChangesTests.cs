@@ -46,6 +46,7 @@ public sealed class ListChangesTests(ListChangesTests.Fixture fixture) : IClassF
         {
             Assert.Equal(ChangesApi.DepartmentKey, change.EntityType);
             Assert.Equal(department.Id, change.EntityId);
+            Assert.Equal(renamed.Name, change.EntityName);
             Assert.Equal(ChangesApi.DepartmentKey, change.SubjectType);
             Assert.Equal(department.Id, change.SubjectId);
             Assert.Equal(renamed.Name, change.SubjectName);

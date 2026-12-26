@@ -6,9 +6,9 @@ import { cache } from "react";
 import { z } from "zod";
 
 import { callApi } from "@/shared/api/client";
+import { everyPage } from "@/shared/api/paging/every-page";
 import { ApiError } from "@/shared/api/problem-details";
 
-import { everyPage } from "../../organisation/server/queries";
 import type { TeamMember } from "../components/team-handover-dialog";
 
 export type PersonRead =

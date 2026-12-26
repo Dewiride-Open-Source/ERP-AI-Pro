@@ -11,7 +11,7 @@ namespace Dewiride.Erp.Modules.Platform.Audit.UnitTests.Changes.Endpoints.Export
 public sealed class ChangeCsvWriterTests
 {
     private const string HeaderLine =
-        "\"Time (IST)\",\"Time (UTC)\",\"Action\",\"Subject type\",\"Subject id\",\"Subject\",\"Record type\",\"Record id\",\"Changed by\",\"Changed by id\","
+        "\"Time (IST)\",\"Time (UTC)\",\"Action\",\"Subject type\",\"Subject id\",\"Subject\",\"Record type\",\"Record id\",\"Record\",\"Changed by\",\"Changed by id\","
         + "\"Client address\",\"Correlation id\",\"Field\",\"Before\",\"Before name\",\"After\",\"After name\"";
 
     private const string ClientAddress = "198.51.100.23";
@@ -52,7 +52,7 @@ public sealed class ChangeCsvWriterTests
         string[] shared =
         [
             "2026-10-17 00:15:30.123", "2026-10-16T18:45:30.1230000Z", "Created", "identity.users.people", PersonId.ToString("D"), "Meera Nair",
-            "identity.users.positions", PositionId.ToString("D"), "Vikram Iyer", AdministratorObjectId.ToString("D"), ClientAddress, CorrelationId,
+            "identity.users.positions", PositionId.ToString("D"), "", "Vikram Iyer", AdministratorObjectId.ToString("D"), ClientAddress, CorrelationId,
         ];
         Assert.Equal(3, lines.Count);
         Assert.Equal(HeaderLine, lines[0]);
@@ -61,14 +61,24 @@ public sealed class ChangeCsvWriterTests
     }
 
     [Fact]
+    public async Task WriteAsync_NamedRecordFiledUnderAnother_NamesBoth()
+    {
+        var record = Record(ChangeOperation.Deleted, ChangeActorKind.Person, "Vikram Iyer") with { EntityName = "Finance team" };
+
+        var cells = Cells(Lines(await WriteAsync(record))[1]);
+
+        Assert.Equal(("Meera Nair", "Finance team"), (cells[5], cells[8]));
+    }
+
+    [Fact]
     public async Task WriteAsync_RecordWithoutValues_WritesOneLineWithTheValueCellsEmpty()
     {
         var lines = Lines(await WriteAsync(Record(ChangeOperation.Deleted, ChangeActorKind.Person, "Vikram Iyer")));
 
         var cells = Cells(Assert.Single(lines.Skip(1)));
-        Assert.Equal(17, cells.Length);
+        Assert.Equal(18, cells.Length);
         Assert.Equal("Deleted", cells[2]);
-        Assert.Equal(["", "", "", "", ""], cells[12..]);
+        Assert.Equal(["", "", "", "", ""], cells[13..]);
     }
 
     [Theory]
@@ -80,7 +90,7 @@ public sealed class ChangeCsvWriterTests
     {
         var lines = Lines(await WriteAsync(Record(ChangeOperation.Updated, kind, actorName)));
 
-        Assert.Equal(changedBy, Cells(Assert.Single(lines.Skip(1)))[8]);
+        Assert.Equal(changedBy, Cells(Assert.Single(lines.Skip(1)))[9]);
     }
 
     [Fact]
@@ -94,9 +104,9 @@ public sealed class ChangeCsvWriterTests
 
         var cells = Cells(Lines(await WriteAsync(record))[1]);
 
-        Assert.Equal("'=cmd|' /C calc'!A0", cells[8]);
-        Assert.Equal("'+919876543210", cells[13]);
-        Assert.Equal("'+919812345678", cells[15]);
+        Assert.Equal("'=cmd|' /C calc'!A0", cells[9]);
+        Assert.Equal("'+919876543210", cells[14]);
+        Assert.Equal("'+919812345678", cells[16]);
     }
 
     [Fact]
@@ -139,6 +149,7 @@ public sealed class ChangeCsvWriterTests
             operation,
             "identity.users.positions",
             PositionId,
+            null,
             "identity.users.people",
             PersonId,
             "Meera Nair",

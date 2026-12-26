@@ -18,14 +18,11 @@ import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
 import { fieldErrorMessages } from "@/shared/forms/client/form-feedback";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingDialog, useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 
-import {
-  PersonActionButton,
-  SavingDialogClose,
-  SavingDialogCornerClose,
-} from "../../details/components/person-action-controls";
-import { useSavingDialog, useSavingReport } from "../../details/hooks/use-saving-dialog";
+import { PersonActionButton } from "../../details/components/person-action-controls";
 import { assignRolesSchema, assignRolesValues, type AssignRolesValues } from "../forms/assign-roles.schema";
 import { assignPersonRoles } from "../server/actions";
 

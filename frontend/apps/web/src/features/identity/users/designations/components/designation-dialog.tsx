@@ -17,10 +17,10 @@ import { useCallback } from "react";
 import type { FieldError, UseFormRegisterReturn } from "react-hook-form";
 
 import { fieldErrorMessages } from "@/shared/forms/client/form-feedback";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 
-import { SavingDialogClose, SavingDialogCornerClose } from "../../details/components/person-action-controls";
-import { useSavingReport } from "../../details/hooks/use-saving-dialog";
 import {
   addDesignationSchema,
   defaultAddDesignationValues,

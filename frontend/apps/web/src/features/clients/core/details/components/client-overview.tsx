@@ -10,6 +10,8 @@ import { getFeatureFlags } from "@/shared/feature-flags/queries";
 
 import { ClientStatusBadge } from "../../clients/components/client-status-badge";
 import { kindLabel } from "../../clients/components/client-text";
+import { ClientContacts } from "../../contacts/components/client-contacts";
+import { ClientContactsSkeleton } from "../../contacts/components/client-contacts-skeleton";
 import { clientsNavigation } from "../../nav";
 import { getClient } from "../server/queries";
 
@@ -59,6 +61,10 @@ export async function ClientOverview({ clientId }: { clientId: string }) {
       </header>
 
       <ClientDetails client={client} />
+
+      <Suspense fallback={<ClientContactsSkeleton />}>
+        <ClientContacts clientId={id} canChange={canChange} />
+      </Suspense>
 
       {showsHistory ? (
         <Suspense fallback={<RecordHistorySkeleton />}>

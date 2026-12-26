@@ -22,14 +22,11 @@ import { toast } from "sonner";
 
 import { leavesGroup } from "@/shared/forms/client/field-focus";
 import { fieldErrorMessages } from "@/shared/forms/client/form-feedback";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingDialog, useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 
-import {
-  PersonActionButton,
-  SavingDialogClose,
-  SavingDialogCornerClose,
-} from "../../details/components/person-action-controls";
-import { useSavingDialog, useSavingReport } from "../../details/hooks/use-saving-dialog";
+import { PersonActionButton } from "../../details/components/person-action-controls";
 import { PersonPicker } from "../../organisation/components/person-picker";
 import { recordMoveSchema, recordMoveValues, type RecordMoveValues } from "../forms/record-move.schema";
 import { recordPersonMove, searchManagers } from "../server/actions";

@@ -6,7 +6,6 @@ import { SubmitButton } from "@dewiride/erp-ui/components/forms/submit-button";
 import { Button } from "@dewiride/erp-ui/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -18,23 +17,16 @@ import { FieldGroup } from "@dewiride/erp-ui/components/ui/field";
 import { Input } from "@dewiride/erp-ui/components/ui/input";
 import { Switch } from "@dewiride/erp-ui/components/ui/switch";
 import { useHydrated } from "@dewiride/erp-ui/lib/use-hydrated";
-import { cn } from "@dewiride/erp-ui/lib/utils";
-import { RefreshCwIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
+import { RefreshCwIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-  type SubmitEvent,
-} from "react";
+import { useCallback, useMemo, useState, type ComponentProps, type ReactNode, type SubmitEvent } from "react";
 import { Controller, FormProvider, useFormContext } from "react-hook-form";
 import { toast } from "sonner";
 
 import { fieldErrorMessages } from "@/shared/forms/client/form-feedback";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 import type { FormState } from "@/shared/forms/state/form-state";
 
 import {
@@ -136,10 +128,7 @@ export function KindSettingAction({ kind }: { kind: ApprovalKindItem }) {
             onSavingChange={setSaving}
           />
         )}
-        <SavingClose saving={saving} variant="ghost" size="icon-sm" className="absolute top-2 right-2">
-          <XIcon aria-hidden />
-          <span className="sr-only">Close</span>
-        </SavingClose>
+        <SavingDialogCornerClose saving={saving} />
       </DialogContent>
     </Dialog>
   );
@@ -255,9 +244,9 @@ function KindSettingForm({
       ) : null}
       {children}
       <DialogFooter>
-        <SavingClose saving={pending} variant="outline">
+        <SavingDialogClose saving={pending} variant="outline">
           Cancel
-        </SavingClose>
+        </SavingDialogClose>
         <SubmitButton pending={pending} ready={ready} data-testid="approval-kind-save">
           Save the setting
         </SubmitButton>
@@ -318,15 +307,6 @@ function KindSettingFields({ fieldId }: { fieldId: (name: KindSettingFieldPath) 
   );
 }
 
-// The dialog learns that a save has started in the frame the form first shows it, before any key or click can reach the
-// dialog, and that it has ended when the form goes.
-function useSavingReport(pending: boolean, report: (saving: boolean) => void): void {
-  useLayoutEffect(() => {
-    report(pending);
-    return () => report(false);
-  }, [pending, report]);
-}
-
 // The button opens a dialog, so it stays disabled until the page is interactive, when the dialog can open.
 function KindTrigger(props: Omit<ComponentProps<typeof Button>, "type" | "disabled">) {
   const hydrated = useHydrated();
@@ -340,25 +320,5 @@ function KindTrigger(props: Omit<ComponentProps<typeof Button>, "type" | "disabl
       disabled={!hydrated}
       data-hydrating={hydrated ? undefined : ""}
     />
-  );
-}
-
-function SavingClose({
-  saving,
-  className,
-  children,
-  ...props
-}: Omit<ComponentProps<typeof Button>, "type" | "asChild"> & { saving: boolean }) {
-  return (
-    <DialogClose asChild>
-      <Button
-        {...props}
-        type="button"
-        aria-disabled={saving || undefined}
-        className={cn("aria-disabled:opacity-50", className)}
-      >
-        {children}
-      </Button>
-    </DialogClose>
   );
 }

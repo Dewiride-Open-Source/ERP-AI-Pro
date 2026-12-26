@@ -16,7 +16,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225071321_InitialClients";
+    public override string LastMigrationId => "20261226093253_AddContacts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -218,6 +218,87 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Clients", "clients_core");
 
                 b.HasAnnotation("Erp:ChangeRecords:Key", "clients.core.clients");
+            });
+
+        modelBuilder.Entity("Dewiride.Erp.Modules.Clients.Core.Contacts.Domain.Contact", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("ClientId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.PrimitiveCollection<string>("ContactFor")
+                    .IsRequired()
+                    .HasColumnType("json");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid>("CreatedBy")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTimeOffset?>("DeletedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("DeletedBy")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<bool>("IsDeleted")
+                    .HasColumnType("bit");
+
+                b.Property<string>("JobTitle")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTimeOffset?>("ModifiedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<Guid?>("ModifiedBy")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("PhoneNumber")
+                    .HasMaxLength(16)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(16)");
+
+                b.Property<byte[]>("RowVersion")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
+
+                b.Property<string>("WorkEmail")
+                    .HasMaxLength(254)
+                    .HasColumnType("nvarchar(254)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClientId", "Name");
+
+                b.HasIndex("ClientId", "WorkEmail")
+                    .IsUnique()
+                    .HasFilter("[WorkEmail] IS NOT NULL AND [IsDeleted] = 0");
+
+                b.ToTable("Contacts", "clients_core");
+
+                b
+                    .HasAnnotation("Erp:ChangeRecords:Key", "clients.core.contacts")
+                    .HasAnnotation("Erp:ChangeRecords:Subject", "ClientId");
+            });
+
+        modelBuilder.Entity("Dewiride.Erp.Modules.Clients.Core.Contacts.Domain.Contact", b =>
+            {
+                b.HasOne("Dewiride.Erp.Modules.Clients.Core.Clients.Domain.Client", null)
+                    .WithMany()
+                    .HasForeignKey("ClientId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }

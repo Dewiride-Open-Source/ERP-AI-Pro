@@ -26,6 +26,12 @@ export function ChangeEntry({ change, children }: { change: ChangeRecordResponse
       <TimelineContent>
         <p data-testid="audit-change-summary" className="wrap-anywhere">
           <span className="font-medium">{sentence.actor}</span> {sentence.action}
+          {sentence.record === undefined ? null : (
+            <>
+              {" "}
+              <span className="font-medium">{sentence.record.name}</span> {sentence.record.relation}
+            </>
+          )}
           {sentence.subject === undefined ? null : (
             <>
               {" "}

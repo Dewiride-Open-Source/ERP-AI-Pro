@@ -75,7 +75,7 @@ export function requiredText(
   return z
     .string({ error: required })
     .trim()
-    .min(1, { error: required, abort: true })
+    .min(1, { error: required })
     .max(maxLength, { error: tooLong });
 }
 

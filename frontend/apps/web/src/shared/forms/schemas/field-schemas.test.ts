@@ -36,6 +36,17 @@ test("requiredText_EmptyOrBlank_AsksForAValueOnce", () => {
   ]);
 });
 
+test("requiredText_EmptyInAForm_LetsARuleOverOtherBoxesStillAnswer", () => {
+  const form = z
+    .object({ name: requiredText(100), from: z.string(), to: z.string() })
+    .refine(({ from, to }) => from !== to, { error: "Choose two different accounts.", when: () => true });
+
+  assert.deepEqual(messages(form, { name: "", from: "cash", to: "cash" }), [
+    "Enter a value.",
+    "Choose two different accounts.",
+  ]);
+});
+
 test("requiredText_LongerThanTheLimit_NamesTheLimit", () => {
   assert.deepEqual(messages(requiredText(5), "Dewiride"), ["Use 5 characters or fewer."]);
   assert.deepEqual(messages(requiredText(5, { tooLong: "Shorten the name." }), "Dewiride"), [

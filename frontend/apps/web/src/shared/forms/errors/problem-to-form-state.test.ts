@@ -181,6 +181,29 @@ test("problemToFormState_CodeTheFormMaps_ShowsTheFormsMessage", () => {
   });
 });
 
+test("problemToFormState_CodeTheFormGivesToAField_ShowsTheRefusalThere", () => {
+  const error = apiError({
+    status: 409,
+    code: "supplier.email-taken",
+    detail: "The supplier Acme already has this email.",
+    traceId,
+  });
+
+  assert.deepEqual(problemToFormState(error, { fields: { "supplier.email-taken": "email" } }), {
+    status: "invalid",
+    fieldErrors: { email: ["The supplier Acme already has this email."] },
+    formErrors: [],
+  });
+  assert.deepEqual(
+    problemToFormState(error, {
+      messages: { "supplier.email-taken": "Use another email." },
+      fields: { "supplier.email-taken": "email" },
+    }),
+    { status: "invalid", fieldErrors: { email: ["Use another email."] }, formErrors: [] },
+  );
+  assert.equal(problemToFormState(error, { fields: { "supplier.blocked": "email" } }).status, "failed");
+});
+
 test("problemToFormState_ConflictOrFailureTheFormDoesNotMap_ShowsTheDetail", () => {
   for (const status of [409, 422]) {
     const error = apiError({ status, code: "supplier.blocked", detail: "The supplier is blocked." });

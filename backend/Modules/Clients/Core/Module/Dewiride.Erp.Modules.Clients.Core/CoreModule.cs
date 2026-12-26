@@ -5,6 +5,8 @@ using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints;
+using Dewiride.Erp.Modules.Clients.Core.Contacts.Application;
+using Dewiride.Erp.Modules.Clients.Core.Contacts.Endpoints;
 using Dewiride.Erp.Modules.Clients.Core.Contracts;
 using Dewiride.Erp.Modules.Clients.Core.Integration;
 using Dewiride.Erp.Modules.Clients.Core.Persistence;
@@ -27,9 +29,9 @@ public sealed class CoreModule : IModule
         FeatureFlag: FeatureFlag,
         Permissions:
         [
-            new(CorePermissions.ReadClients, [ErpRole.Finance, ErpRole.Manager], "See the company's clients with their GST numbers, addresses and payment terms."),
+            new(CorePermissions.ReadClients, [ErpRole.Finance, ErpRole.Manager], "See the company's clients with their GST numbers, addresses, contacts and payment terms."),
             new(CorePermissions.CreateClients, [ErpRole.Finance], "Add clients."),
-            new(CorePermissions.ChangeClients, [ErpRole.Finance], "Change a client's details, make a client inactive or active again, and delete one added by mistake."),
+            new(CorePermissions.ChangeClients, [ErpRole.Finance], "Change a client's details and contacts, make a client inactive or active again, and delete one added by mistake."),
         ],
         Capabilities: []);
 
@@ -40,6 +42,7 @@ public sealed class CoreModule : IModule
         builder.AddModuleDbContext<CoreDbContext>(CoreDbContext.SchemaName);
         builder.Services.AddHandlersFromAssembly(typeof(CoreModule).Assembly);
         builder.Services.AddScoped<ClientProfiles>();
+        builder.Services.AddScoped<ContactProfiles>();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordNames, ClientRecordNames>());
         builder.Services.AddValidation();
     }
@@ -49,5 +52,6 @@ public sealed class CoreModule : IModule
         ArgumentNullException.ThrowIfNull(group);
 
         ClientEndpoints.Map(group);
+        ContactEndpoints.Map(group);
     }
 }
