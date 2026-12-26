@@ -1699,7 +1699,7 @@
           "id": "clients-contacts",
           "title": "Contacts",
           "scope": "Add multiple contacts per client with roles (billing, technical, signatory), preferred channel, portal-access flag, and de-duplication rules on email/phone with merge support.",
-          "status": "blocked",
+          "status": "done",
           "edition": "community",
           "editionConfirmedOn": "2026-12-26",
           "acceptance": [
@@ -1711,7 +1711,8 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-26",
-          "blockedReason": "Built and pushed as e042a17; waits for the checks of main."
+          "completedOn": "2026-12-26",
+          "notes": "The contact people of a client, on its page: name, job title, what each is the contact for (`ContactPurpose`: invoices, work, agreements; any or none), work email and phone number, of which it needs one. A work email is one contact of a client (`ContactEmailLock`, 409 `contact.work-email-taken`), and the audit trail files every change under the client and names the changed record itself. Finance and administrators change them, managers read them. Left out until something uses them: a preferred way to reach someone, access to a client portal, merging two contacts. The Enterprise edition encrypts name, work email and phone number (`ContactDetails` of its module `Platform/Encryption`)."
         },
         {
           "id": "clients-engagements-and-rate-cards",
