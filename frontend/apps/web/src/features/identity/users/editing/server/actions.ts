@@ -1,6 +1,7 @@
 "use server";
 
 import type { UpdatePersonRequest } from "@dewiride/erp-api-client";
+import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
@@ -27,6 +28,7 @@ export async function updatePerson(_previous: FormState, submission: unknown): P
     unstable_rethrow(error);
     return problemToFormState(error, { messages: editPersonProblemMessages });
   }
+  refresh();
   return formSucceeded();
 }
 

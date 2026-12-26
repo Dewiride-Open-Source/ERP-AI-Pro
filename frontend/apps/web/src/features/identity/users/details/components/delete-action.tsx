@@ -14,7 +14,8 @@ import { PersonActionButton, PersonActionRefusalMessage, settlePersonAction } fr
 import { deletion, type PersonActionRefusal } from "./person-action-text";
 
 // A deleted record has no page any more, so the person goes back to People, and the deleted record's address leaves the
-// history rather than answering "not found" on Back.
+// history rather than answering "not found" on Back. The refresh drops the pages the browser keeps for Back, which still name
+// the person.
 export function DeleteAction({
   personId,
   personName,
@@ -40,6 +41,7 @@ export function DeleteAction({
       if (outcome.message === undefined) toast.success(texts.done);
       else toast.info(texts.gone, { description: outcome.message });
       router.replace(peopleNavigation.basePath);
+      router.refresh();
     });
   };
 

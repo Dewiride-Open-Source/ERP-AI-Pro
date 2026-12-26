@@ -31,7 +31,8 @@ import { RateField, SourceField, UnitField } from "./exchange-rate-fields";
 
 const notForeign: readonly string[] = [indianRupee];
 
-// The recorded rate's page takes the form's place in the history, so Back leads to where the recording started.
+// The recorded rate's page takes the form's place in the history, so Back leads to where the recording started, a page the
+// Server Function's refresh has the browser read again.
 export function NewExchangeRateForm({ today, labelledBy }: { today: string; labelledBy: string }) {
   const router = useRouter();
   const schema = useMemo(() => recordExchangeRateSchema(today), [today]);

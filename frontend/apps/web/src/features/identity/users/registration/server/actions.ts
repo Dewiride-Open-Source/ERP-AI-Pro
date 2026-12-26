@@ -1,6 +1,7 @@
 "use server";
 
 import type { PersonResponse, RegisterPersonRequest } from "@dewiride/erp-api-client";
+import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
@@ -51,6 +52,7 @@ export async function registerPerson(_previous: FormState, submission: unknown):
     return problemToFormState(error, { messages: registerPersonProblemMessages });
   }
   if (!registered.id || !registered.displayName) return formFailed(formMessages.serverFailed);
+  refresh();
   return { status: "succeeded", personId: registered.id, personName: registered.displayName };
 }
 

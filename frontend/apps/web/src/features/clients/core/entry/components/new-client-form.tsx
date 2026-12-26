@@ -17,7 +17,8 @@ import { createClient } from "../server/actions";
 
 import { ClientFields } from "./client-fields";
 
-// The added client's page takes the form's place in the history, so Back leads to where the adding started.
+// The added client's page takes the form's place in the history, so Back leads to where the adding started, a page the Server
+// Function's refresh has the browser read again.
 export function NewClientForm({ labelledBy }: { labelledBy: string }) {
   const router = useRouter();
   const action = useCallback<FormAction<ClientValues>>(

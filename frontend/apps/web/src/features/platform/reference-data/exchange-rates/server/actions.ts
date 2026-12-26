@@ -82,6 +82,7 @@ export async function recordExchangeRate(
     return problemToFormState(error, { messages: recordExchangeRateProblemMessages });
   }
   if (!recorded.id) return formFailed(formMessages.serverFailed);
+  refresh();
   return { status: "succeeded", exchangeRateId: recorded.id };
 }
 
@@ -109,6 +110,7 @@ export async function importExchangeRates(
     unstable_rethrow(error);
     return problemToFormState(error, { messages: importExchangeRatesProblemMessages });
   }
+  refresh();
   return { status: "succeeded", recorded: imported.recorded ?? 0, unchanged: imported.unchanged ?? 0 };
 }
 

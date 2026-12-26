@@ -118,6 +118,7 @@ test.describe("exchange rates", () => {
           `);
           await capture("exchange-rates");
 
+          await listPage.goto(ratesOf(["CHF"], day, day));
           await listPage.recordLink.click();
           await expect(newPage.heading).toBeVisible();
           await expect(newPage.save).toBeEnabled();
@@ -211,6 +212,12 @@ test.describe("exchange rates", () => {
           await expect(ratePage.historyLink).toHaveAttribute("href", `/platform/audit?record=${id}`);
           await capture("exchange-rate");
 
+          await page.goBack();
+          await expect(listPage.list.status, "the list behind the form").toHaveText(
+            "Showing 1 exchange rate.",
+          );
+          await expect(listPage.rateLink(name)).toHaveAttribute("href", exchangeRatePath(id));
+
           await newPage.goto();
           await newPage.fill({ code: "CHF", option: "CHF Swiss Franc", day: typedDate(day), rate: "96" });
           await newPage.save.click();
@@ -219,10 +226,6 @@ test.describe("exchange rates", () => {
             `A rate of CHF is already recorded for ${typedDate(day)}; correct that one instead.`,
           );
           await expect(page).toHaveURL((url) => url.pathname === newExchangeRatePath);
-
-          await listPage.goto(ratesOf(["CHF"], day, day));
-          await expect(listPage.list.status).toHaveText("Showing 1 exchange rate.");
-          await expect(listPage.rateLink(name)).toHaveAttribute("href", exchangeRatePath(id));
         } finally {
           await removeRates(api, "CHF", [day]);
         }
@@ -392,7 +395,9 @@ test.describe("exchange rates", () => {
             isServerFunctionCall(request, exchangeRatePath(recorded.id)),
           );
 
-          await ratePage.goto(recorded.id);
+          await listPage.goto(ratesOf(["DKK"], day, day));
+          await listPage.rateLink(name).click();
+          await expect(ratePage.heading).toHaveText(name);
           await ratePage.waitUntilInteractive();
           await expect(page).toHaveTitle(`${name} · ERP-AI-Pro`);
           await expect(ratePage.header).toMatchAriaSnapshot(`
@@ -511,6 +516,10 @@ test.describe("exchange rates", () => {
           await expect(page).toHaveURL((url) => url.pathname === exchangeRatesPath);
           await expect(listPage.heading).toBeVisible();
           expect((await api.get(exchangeRateApi(recorded.id))).status(), "the removed rate").toBe(404);
+          await page.goBack();
+          await expect(listPage.list.noMatches, "the list the rate was opened from").toContainText(
+            "No exchange rates match these filters.",
+          );
         } finally {
           await removeRates(api, "DKK", [day]);
         }

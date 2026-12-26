@@ -10,7 +10,7 @@ import {
   uniquePrefix,
 } from "../../../fixtures/records/person-records";
 import { expect, forEachTheme, test, themes } from "../../../fixtures/test";
-import { peoplePath } from "../../../pages/identity/users/people.page";
+import { PeoplePage, peoplePath } from "../../../pages/identity/users/people.page";
 import { PersonPage } from "../../../pages/identity/users/person.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 import {
@@ -54,6 +54,7 @@ test.describe("registering a person", () => {
         capture,
       }) => {
         test.slow();
+        const people = new PeoplePage(page);
         const registration = new RegistrationPage(page);
         const personPage = new PersonPage(page);
         const shell = new AppShell(page);
@@ -61,7 +62,10 @@ test.describe("registering a person", () => {
         const name = `${prefix} Meera Nair`;
         let registeredId: string | undefined;
         try {
-          await registration.goto();
+          await people.goto(`?name=${prefix}`);
+          await people.registerLink.click();
+          await expect(registration.heading).toBeVisible();
+          await expect(registration.save).toBeEnabled();
 
           await expect(page).toHaveTitle("Register a person · ERP-AI-Pro");
           await expect(registration.form).toMatchAriaSnapshot(`
@@ -143,7 +147,10 @@ test.describe("registering a person", () => {
           });
 
           await page.goBack();
-          await expect(page).not.toHaveURL((url) => url.pathname === registrationPath);
+          await expect(page, "the form leaves the history once the person is registered").toHaveURL(
+            (url) => url.pathname === peoplePath,
+          );
+          await expect(people.nameLink(name), "the list behind the form shows the new person").toBeVisible();
         } finally {
           await removeRecords(api, { people: registeredId === undefined ? [] : [registeredId] });
         }

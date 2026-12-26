@@ -88,7 +88,10 @@ test.describe("importing exchange rates", () => {
         await removeRates(api, "HKD", days);
         await removeRates(api, "NZD", days);
         try {
-          await importPage.goto();
+          await listPage.goto(ratesOf(["HKD"], first, second));
+          await expect(listPage.list.noMatches).toBeVisible();
+          await listPage.importLink.click();
+          await expect(importPage.heading).toBeVisible();
           await importPage.waitUntilInteractive();
           await expect(page).toHaveTitle("Import rates · ERP-AI-Pro");
           await expect(importPage.columns).toMatchAriaSnapshot(`
@@ -206,6 +209,10 @@ test.describe("importing exchange rates", () => {
           await listPage.rateLink(importedNzd).click();
           await expect(ratePage.heading).toHaveText(importedNzd);
           await expect(ratePage.details).toContainText("₹48.1234 for 100 NZD");
+          await page.evaluate(() => window.history.go(-3));
+          await expect(listPage.list.status, "the list the import was opened from").toHaveText(
+            "Showing all 2 exchange rates. Sorted by Day, latest first.",
+          );
 
           await importPage.goto();
           await importPage.waitUntilInteractive();

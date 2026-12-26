@@ -99,7 +99,8 @@ function StatusAction({
 }
 
 // A deleted client has no page any more, so the person goes back to the list, and the deleted client's address leaves the
-// history rather than answering "not found" on Back.
+// history rather than answering "not found" on Back. The refresh drops the pages the browser keeps for Back, which still name
+// the client.
 function DeleteAction({ id, name, status }: { id: string; name: string; status: ClientStatus | undefined }) {
   const router = useRouter();
   const [pending, startDeletion] = useTransition();
@@ -117,6 +118,7 @@ function DeleteAction({ id, name, status }: { id: string; name: string; status: 
       if (outcome.alreadyDeleted) toast.info(goneFromList(name), { description: alreadyDeleted });
       else toast.success(question.done);
       router.replace(clientsNavigation.basePath);
+      router.refresh();
     });
   };
 

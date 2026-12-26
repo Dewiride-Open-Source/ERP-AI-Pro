@@ -20,7 +20,8 @@ import { useActionForm, type FormAction } from "@/shared/forms/client/use-action
 import { editPersonSchema, type EditPersonValues } from "../forms/edit-person.schema";
 import { updatePerson } from "../server/actions";
 
-// The person's page takes the form's place in the history, so Back leads to where the edit started.
+// The person's page takes the form's place in the history, so Back leads to where the edit started, a page the Server
+// Function's refresh has the browser read again.
 export function EditPersonForm({
   labelledBy,
   personName,

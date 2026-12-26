@@ -26,7 +26,8 @@ import {
 } from "../forms/register-person.schema";
 import { registerPerson } from "../server/actions";
 
-// The registered person's page takes the form's place in the history, so Back leads to where the registration started.
+// The registered person's page takes the form's place in the history, so Back leads to where the registration started, a page
+// the Server Function's refresh has the browser read again.
 export function RegisterPersonForm({
   labelledBy,
   canAssignRoles,

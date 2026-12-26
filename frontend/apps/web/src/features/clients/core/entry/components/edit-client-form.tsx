@@ -17,7 +17,8 @@ import { changeClient } from "../server/actions";
 
 import { ClientFields } from "./client-fields";
 
-// The client's page takes the form's place in the history, so Back leads to where the change started.
+// The client's page takes the form's place in the history, so Back leads to where the change started, a page the Server
+// Function's refresh has the browser read again.
 export function EditClientForm({
   labelledBy,
   clientName,

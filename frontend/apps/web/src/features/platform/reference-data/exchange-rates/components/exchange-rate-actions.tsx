@@ -195,7 +195,8 @@ function CorrectExchangeRateForm({
 }
 
 // A removed rate has no page any more, so the person goes back to the list, and the removed rate's address leaves the
-// history rather than answering "not found" on Back; a refusal shows beside the button, which keeps focus.
+// history rather than answering "not found" on Back. The refresh drops the pages the browser keeps for Back, which still hold
+// the rate. A refusal shows beside the button, which keeps focus.
 function RemoveExchangeRateAction({ rate }: { rate: CorrectableRate }) {
   const router = useRouter();
   const [pending, startRemoval] = useTransition();
@@ -213,6 +214,7 @@ function RemoveExchangeRateAction({ rate }: { rate: CorrectableRate }) {
       if (outcome.alreadyRemoved) toast.info(texts.done, { description: texts.gone });
       else toast.success(texts.done);
       router.replace(exchangeRatesNavigation.basePath);
+      router.refresh();
     });
   };
 

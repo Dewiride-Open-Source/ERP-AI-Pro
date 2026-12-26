@@ -133,7 +133,7 @@ test.describe("inviting a person from the directory", () => {
         const { prefix, asha, kiran } = await seedDirectory(request, "invite");
         let invitedId: string | undefined;
         try {
-          await people.goto();
+          await people.goto(`?name=${prefix}`);
           await invitation.open();
 
           await invitation.find(prefix, "2 people found.");
@@ -240,6 +240,10 @@ test.describe("inviting a person from the directory", () => {
 
           await page.goBack();
           await expect(people.heading).toBeVisible();
+          await expect(
+            people.nameLink(asha.displayName),
+            "the list the invitation started from",
+          ).toBeVisible();
           await invitation.open();
           await invitation.find(prefix, "2 people found.");
           await expect(invitation.results).toMatchAriaSnapshot(`

@@ -1,6 +1,7 @@
 "use server";
 
 import type { ClientResponse, CreateClientRequest } from "@dewiride/erp-api-client";
+import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 
 import { callApi } from "@/shared/api/client";
@@ -49,6 +50,7 @@ export async function createClient(_previous: FormState, submission: unknown): P
     return problemToFormState(error, { messages: newClientProblemMessages });
   }
   if (!created.id || !created.legalName) return formFailed(formMessages.serverFailed);
+  refresh();
   return { status: "succeeded", clientId: created.id, clientName: created.legalName };
 }
 
@@ -67,6 +69,7 @@ export async function changeClient(_previous: FormState, submission: unknown): P
     unstable_rethrow(error);
     return problemToFormState(error, { messages: changeClientProblemMessages });
   }
+  refresh();
   return formSucceeded();
 }
 

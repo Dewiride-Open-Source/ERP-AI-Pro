@@ -110,6 +110,12 @@ export class AppShell {
     await expect(this.userMenuButton).toBeEnabled();
   }
 
+  // The page behind a link shows its heading while its slower parts are still on their way. A test that opens another address
+  // before they are there cuts them off, which Firefox and Safari report as an error on the console.
+  async waitUntilLoaded(): Promise<void> {
+    await expect(this.main.locator("[data-slot='skeleton']")).toHaveCount(0);
+  }
+
   async openNavigation(): Promise<void> {
     if (!this.usesDrawer) return;
     await expect(this.menuButton).toBeEnabled();

@@ -1,6 +1,7 @@
 "use server";
 
 import type { InvitePersonRequest, PersonResponse } from "@dewiride/erp-api-client";
+import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
@@ -79,6 +80,7 @@ export async function invitePerson(_previous: FormState, submission: unknown): P
     return invitationRefusal(error);
   }
   if (!invited.id || !invited.displayName) return formFailed(formMessages.serverFailed);
+  refresh();
   return { status: "succeeded", personId: invited.id, personName: invited.displayName };
 }
 

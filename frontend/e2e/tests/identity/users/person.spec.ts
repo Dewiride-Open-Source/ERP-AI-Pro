@@ -21,7 +21,7 @@ import { triesToCloseWhileSaving } from "../../../fixtures/saving-dialogs";
 import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import { expect, forEachTheme, test, themes, type SignedInApi } from "../../../fixtures/test";
 import { EditPersonPage, editPersonPath } from "../../../pages/identity/users/edit-person.page";
-import { peoplePath } from "../../../pages/identity/users/people.page";
+import { PeoplePage, peoplePath } from "../../../pages/identity/users/people.page";
 import { PersonPage, personPath, typedDate } from "../../../pages/identity/users/person.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 
@@ -642,6 +642,7 @@ test.describe("person page", () => {
         const organisation = await seedOrganisation(api, "delete");
         const { person, manager } = organisation;
         try {
+          const people = new PeoplePage(page);
           const personPage = new PersonPage(page);
           const shell = new AppShell(page);
           await personPage.goto(manager.id);
@@ -672,7 +673,9 @@ test.describe("person page", () => {
           await capture("person-deletion-refused", personPage.header);
           expect((await personRecord(api, manager.id)).status).toBe("active");
 
-          await personPage.goto(person.id);
+          await people.goto(`?name=${organisation.prefix}`);
+          await people.nameLink(person.displayName).click();
+          await expect(personPage.heading).toHaveText(person.displayName);
           await personPage.waitUntilInteractive();
           await personPage.deleteAction.click();
           await personPage
@@ -683,6 +686,11 @@ test.describe("person page", () => {
           await expect(page).toHaveURL((url) => url.pathname === peoplePath);
           await expect(shell.toast(`Deleted ${person.displayName}.`)).toBeVisible();
           expect((await api.get(`${peopleApi}/${person.id}`)).status(), "the deleted record").toBe(404);
+          await page.goBack();
+          await expect(people.list.status, "the list the person was opened from").toHaveText(
+            "Showing 1 person.",
+          );
+          await expect(people.nameLink(manager.displayName)).toBeVisible();
         } finally {
           await removeOrganisation(api, organisation);
         }
@@ -726,11 +734,14 @@ test.describe("person page", () => {
         const organisation = await seedOrganisation(api, "edit");
         const { prefix, person, manager } = organisation;
         try {
+          const people = new PeoplePage(page);
           const personPage = new PersonPage(page);
           const editPage = new EditPersonPage(page);
           const shell = new AppShell(page);
-          await personPage.goto(person.id);
-          await personPage.waitUntilInteractive();
+          await people.goto(`?name=${prefix}`);
+          await people.waitUntilInteractive();
+          await people.nameLink(person.displayName).click();
+          await expect(personPage.heading).toHaveText(person.displayName);
           await personPage.editLink.click();
           await expect(page).toHaveURL((url) => url.pathname === editPersonPath(person.id));
           await expect(editPage.save).toBeEnabled();
@@ -786,6 +797,12 @@ test.describe("person page", () => {
           await page.goBack();
           await expect(page).toHaveURL((url) => url.pathname === personPath(person.id));
           await expect(personPage.heading).toHaveText(person.displayName);
+          await expect(personPage.details, "the page the edit started from").toContainText("+442079460958");
+          await page.goBack();
+          await expect(people.row(person.displayName), "the list the person came from").toContainText(
+            `${prefix}-N`,
+          );
+          await shell.waitUntilLoaded();
 
           await editPage.goto(person.id);
           await editPage.cancel.click();
