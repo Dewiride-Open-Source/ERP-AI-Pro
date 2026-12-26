@@ -1718,7 +1718,7 @@
           "id": "clients-engagements-and-rate-cards",
           "title": "Engagements and rate cards",
           "scope": "Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.",
-          "status": "blocked",
+          "status": "done",
           "edition": "community",
           "editionConfirmedOn": "2026-12-26",
           "acceptance": [
@@ -1731,7 +1731,8 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-26",
-          "blockedReason": "Built, checked and pushed as b31a563; waits for the checks on GitHub and for version 0.8.0 on the company server."
+          "completedOn": "2026-12-27",
+          "notes": "The contracts with a client stand on the page of the client: name, days, way of billing with its amounts, order number, files of the signed agreement, person responsible and the reminder before the end (ADR-0075); released with v0.8.0."
         },
         {
           "id": "clients-client-tax-profile",
