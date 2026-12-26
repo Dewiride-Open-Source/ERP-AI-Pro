@@ -358,7 +358,7 @@ migrator_status_meaning() {
     0) printf 'finds every migration it knows applied and no other' ;;
     2) printf 'could not load its configuration (exit 2)' ;;
     3) printf 'finds migrations of its own still to apply (exit 3)' ;;
-    4) printf 'finds migrations it does not know applied (exit 4): the database belongs to a newer release' ;;
+    4) printf 'finds migrations it does not know applied (exit 4): the database belongs to a newer release, or to images with further modules' ;;
     *) printf 'could not report on the database (exit %s)' "$1" ;;
   esac
 }

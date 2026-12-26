@@ -906,7 +906,7 @@ scenario_failed_rollout_after_earlier_migrations() {
   expect_status 1
   expect_calls "$COMPOSE --env-file .env.previous run --rm -T migrator status # 0.1.0"
   expect_call_count 1 " up --detach "
-  expect_output "the migrator of v0.1.0 finds migrations it does not know applied (exit 4): the database belongs to a newer release, so the server stays on v0.2.0"
+  expect_output "the migrator of v0.1.0 finds migrations it does not know applied (exit 4): the database belongs to a newer release, or to images with further modules, so the server stays on v0.2.0"
   expect_head "$COMMIT_V020"
   release_env_text 0.2.0
   expect_file "$COMPOSE_FOLDER/.env" "$TEXT"

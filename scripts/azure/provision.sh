@@ -336,6 +336,11 @@ main() {
   if [[ -n "$migrator_id" ]]; then
     migrator_secret_names="$(existing_secret_names "$ERP_AZURE_KEYVAULT_PROD_NAME" "${ERP_AZURE_MIGRATOR_SECRETS[@]}")"
     log_info "Key Vault Secrets User on: ${migrator_secret_names:-none yet; a secret is granted on the run after the one that writes it}"
+    local further_secret
+    for further_secret in "${ERP_AZURE_MIGRATOR_SECRETS[@]:${#ERP_AZURE_MIGRATOR_CONNECTION_STRINGS[@]}}"; do
+      [[ ",$migrator_secret_names," == *",$further_secret,"* ]] \
+        || log_warn "$ERP_AZURE_KEYVAULT_PROD_NAME holds no secret $further_secret, so the migrator gets no role on it; correct the name in ERP_AZURE_MIGRATOR_FURTHER_SECRETS, or run this again once the secret exists"
+    done
   else
     log_info "skipped until entra.sh has created the migrator"
   fi

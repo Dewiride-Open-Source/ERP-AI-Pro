@@ -2,6 +2,7 @@ using Dewiride.Erp.Extension.Host.Api;
 using Dewiride.Erp.Extension.Modules.Samples.Notebook.Notes.Persistence;
 using Dewiride.Erp.Host.Composition.Migrator;
 using Dewiride.Erp.Testing;
+using Dewiride.Erp.Testing.Encryption;
 using Dewiride.Erp.Testing.Sql;
 using Microsoft.Data.SqlClient;
 
@@ -54,7 +55,8 @@ public sealed class ComposedMigratorTests
                 $"--{ErpApiFactory.DatabaseConnectionKey}={connectionString}",
             ],
             typeof(ExtensionApi).Assembly,
-            ExtensionApi.Modules);
+            ExtensionApi.Modules,
+            [TestFieldProtection.EncryptionKeyKey]);
 
     private static async Task<Guid> SaveNoteAsync(string connectionString, string name)
     {

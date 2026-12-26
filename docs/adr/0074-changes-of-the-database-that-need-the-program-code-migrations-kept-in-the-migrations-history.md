@@ -30,7 +30,7 @@ Date: 2026-12-26
 
 ## Consequences
 
-- **A code migration stays in the program for good**, as a migration does: a release without it refuses every database it ran on.
+- **A code migration stays in the program for good**, as a migration does: a program that has its schema but not its id refuses every database it ran on. A program without that schema never looks there, so a change that other programs would misread is registered under a schema they all have.
 - **A migration never drops what a code migration reads.** A server that skips a release runs all migrations of both releases before any code migration, so the column would be gone before it is read. The code migration drops it itself, in the step that completes it, and the author takes the `DropColumn` out of the migration `dotnet ef` wrote.
 - **The former release still runs meanwhile.** A deployment migrates before it replaces the containers, so what the former API writes behind a step stays as it writes it, unless the last step holds the table and looks once more.
 - **`scripts/ef/ef.ts update` applies migrations alone**; a developer's database gets the code migrations, like the seeders' rows, from the migrator.

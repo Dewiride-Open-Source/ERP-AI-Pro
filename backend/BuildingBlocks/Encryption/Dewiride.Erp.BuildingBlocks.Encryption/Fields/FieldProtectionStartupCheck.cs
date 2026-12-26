@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace Dewiride.Erp.BuildingBlocks.Encryption.Fields;
 
 // The key is read here, when the API starts, instead of with ValidateOnStart: the migrator composes the same services and runs
-// those validators but never starts its host, so it needs no key.
+// those validators but never starts its host, so it needs a key only when one of its code migrations or seeders uses it.
 internal sealed partial class FieldProtectionStartupCheck(IFieldProtector protector, KeyRing<FieldProtectionOptions> keys, ILogger<FieldProtectionStartupCheck> logger) : IHostedService
 {
     private const string Purpose = "platform.field-protection.startup.probe";

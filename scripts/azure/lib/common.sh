@@ -138,13 +138,14 @@ parse_args() {
 
 read_migrator_further_secrets() {
   local -a names=()
-  local name
+  local name position=0
   IFS=, read -r -a names <<< "$ERP_AZURE_MIGRATOR_FURTHER_SECRETS"
   ERP_AZURE_MIGRATOR_SECRETS=("${ERP_AZURE_MIGRATOR_CONNECTION_STRINGS[@]}")
   for name in ${names[@]+"${names[@]}"}; do
+    position=$((position + 1))
     name="${name//[[:space:]]/}"
     [[ "$name" =~ ^[0-9a-zA-Z-]{1,127}$ ]] \
-      || die "ERP_AZURE_MIGRATOR_FURTHER_SECRETS must hold names of Key Vault secrets separated by commas, each 1 to 127 letters, digits or hyphens; '$name' was rejected"
+      || die "ERP_AZURE_MIGRATOR_FURTHER_SECRETS must hold names of Key Vault secrets separated by commas, each 1 to 127 letters, digits or hyphens; entry $position was rejected, and is not shown because it may be a secret's value"
     [[ " ${ERP_AZURE_MIGRATOR_SECRETS[*]} " != *" $name "* ]] || die "ERP_AZURE_MIGRATOR_FURTHER_SECRETS names $name, which the migrator reads already"
     ERP_AZURE_MIGRATOR_SECRETS+=("$name")
   done

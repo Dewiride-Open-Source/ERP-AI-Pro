@@ -9,7 +9,7 @@ systemd units share; it refuses to start in the half hour before a restart that 
 Before it changes anything it checks that the tag is a release cut from main and that each of the release'"'"'s three images
 carries the provenance and the SBOM that the release workflow signed for that tag and its commit. Then it moves the checkout
 to that commit and continues with the commit'"'"'s own deploy script, which checks the release again, pulls the images by
-digest, asks the release'"'"'s migrator about the database (it stops when the database belongs to a newer release), applies
+digest, asks the release'"'"'s migrator about the database (it stops at migrations the release does not know), applies
 the migrations, writes the release into infra/compose/.env and the one it replaces into .env.previous, rolls the api, web
 and proxy containers and waits until the API answers ready. A rollout that fails before any migration of the release was
 applied goes back to the replaced release, and one that fails after them stays on the new release for a fix; a rollout of
@@ -222,7 +222,7 @@ ask_migrator() {
       MIGRATIONS_PENDING=1
       log_info "migrations of $TAG will be applied"
       ;;
-    4) die "the migrator of $TAG $(migrator_status_meaning 4), so $TAG is not deployed; deploy that release or a later one" ;;
+    4) die "the migrator of $TAG $(migrator_status_meaning 4), so $TAG is not deployed; deploy that release or a later one, with the images of the server's own that ran on it" ;;
     *) die "the migrator of $TAG $(migrator_status_meaning "$status") (see its output above); nothing was changed" ;;
   esac
 }

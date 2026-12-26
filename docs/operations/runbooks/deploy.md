@@ -81,7 +81,8 @@ Every later deployment starts from the checkout the previous one left.
 A server may run an api image, a web image or both of its own in place of the release's, such as those of a program with more modules ([composing more modules](../../architecture/composing-more-modules.md#an-image), [ADR-0073](../../adr/0073-a-servers-own-api-and-web-images-over-a-release-and-the-facts-of-an-image-described-by-its-source-tree.md)). They are built over the release they are deployed with, whose proxy, compose files and scripts stay in force.
 
 1. Put the images on the server as `erp-ai-pro`: `docker load --input <archive>`, or `docker pull <image>` from a registry the server may read. Check who built them before, because `deploy.sh` cannot. `docker image ls --digests` shows the digest of each. Docker finds a loaded image by its digest only with its containerd image store, which a fresh installation has from version 29 on and one upgraded from an earlier version does not: `docker info --format '{{.DriverStatus}}'` names `io.containerd.snapshotter.v1`. A server without that store pulls its images from a registry.
-2. Deploy the release with them, each named by its version and its digest, first with `--dry-run` as ever:
+2. Grant the migrator of an own api image the secrets it reads besides the database's two connection strings, when it reads any: their names in `ERP_AZURE_MIGRATOR_FURTHER_SECRETS`, then `bash scripts/azure/provision.sh` ([azure-bootstrap.md](../azure-bootstrap.md), section 5). A new role may take ten minutes to apply. Until then the migrator stops with exit 2, before anything changes on the server.
+3. Deploy the release with them, each named by its version and its digest, first with `--dry-run` as ever:
 
    ```bash
    bash /srv/erp-ai-pro/ERP-AI-Pro/scripts/deploy/deploy.sh v0.5.0 \
@@ -151,7 +152,8 @@ A failed migration, which `deploy.sh` reports before any container changes, is i
 | Docker finds no api image … here | the image is not on this server under that digest, or it was loaded where Docker finds no loaded image by its digest | load or pull it as `erp-ai-pro` ("Images of the server's own"), and take the digest from `docker image ls --digests` |
 | the api image with the digest … states the version … | the name and the digest belong to two versions | name the image by the version it states |
 | the api image … runs here with the digest …, and this deployment names another image of that version | the image was built again under the version that runs | build it under a version of its own, and load the running one again, which the way back needs |
-| the migrator of v0.1.0 finds migrations it does not know applied (exit 4) | the database belongs to a newer release | deploy that release or a later one |
+| the migrator of v0.1.0 exited 2 | it could not load its configuration, which its output names: a setting, its certificate, or a Key Vault secret its identity may not read | fix what it names ([migrations runbook](migrations.md), "When the migrator fails"); a secret of a server's own image is granted as in "Images of the server's own" |
+| the migrator of v0.1.0 finds migrations it does not know applied (exit 4) | the database belongs to a newer release, or to images of the server's own with further modules | deploy that release or a later one, naming those images as in "Images of the server's own" |
 
 ## Files the scripts keep
 
