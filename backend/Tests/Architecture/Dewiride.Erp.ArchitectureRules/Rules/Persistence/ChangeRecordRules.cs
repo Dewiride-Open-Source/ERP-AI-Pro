@@ -1,4 +1,5 @@
 using System.Reflection;
+using Dewiride.Erp.BuildingBlocks.Attachments.Records;
 using Dewiride.Erp.BuildingBlocks.Email.Domain;
 using Dewiride.Erp.BuildingBlocks.IntegrationEvents.Persistence;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
@@ -71,12 +72,22 @@ public class ChangeRecordRules(ArchitectureScope scope) : ScopedRules(scope)
     [Fact]
     public void RecordNames_NameOnlyRecordedTypesAndEachTypeOnce()
     {
-        var keys = RecordedTypes().Select(pair => RecordedEntityTypes.KeyOf(pair.EntityType)!).ToHashSet(StringComparer.Ordinal);
         using var scope = Scope.Services.CreateScope();
         var names = scope.ServiceProvider.GetServices<IRecordNames>().ToList();
 
         Assert.NotEmpty(names.SelectMany(registration => registration.EntityTypes));
-        AssertNone(NamingProblems(keys, names));
+        AssertNone(NamingProblems(RecordedKeys(), names));
+    }
+
+    [Fact]
+    public void References_NameARecordedType() => AssertNone(UnknownReferences(RecordedKeys(), RecordedTypes().Select(pair => pair.EntityType)));
+
+    [Fact]
+    public void RecordFiles_AreKeptOnceForARecordedTypeByTheModuleItBelongsTo()
+    {
+        using var scope = Scope.Services.CreateScope();
+
+        AssertNone(KeepingProblems(RecordedKeys(), KeepersIn(scope)));
     }
 
     internal static List<string> SharedKeys(IEnumerable<IEntityType> recordedTypes) =>
@@ -102,6 +113,24 @@ public class ChangeRecordRules(ArchitectureScope scope) : ScopedRules(scope)
         ];
     }
 
+    internal static List<string> UnknownReferences(HashSet<string> recordedKeys, IEnumerable<IEntityType> recordedTypes) =>
+        [.. recordedTypes
+            .SelectMany(entityType => entityType.GetFlattenedProperties().Select(property => (EntityType: entityType, Property: property, Key: RecordedEntityTypes.ReferencedKeyOf(property))))
+            .Where(reference => reference.Key is { } key && !recordedKeys.Contains(key))
+            .Select(reference => $"{reference.EntityType.DisplayName()}.{reference.Property.Name} references {reference.Key}, which no recorded type declares")];
+
+    internal static List<string> KeepingProblems(HashSet<string> recordedKeys, IReadOnlyCollection<(IRecordFiles Keeper, string? PermissionPrefix)> keepers) =>
+        [
+            .. keepers.Where(pair => !recordedKeys.Contains(pair.Keeper.RecordType)).Select(pair => $"{pair.Keeper.GetType().Name} keeps the files of {pair.Keeper.RecordType}, which no recorded type declares"),
+            .. keepers
+                .Where(pair => pair.PermissionPrefix is null || !pair.Keeper.RecordType.StartsWith(pair.PermissionPrefix, StringComparison.Ordinal))
+                .Select(pair => $"{pair.Keeper.GetType().Name} keeps the files of {pair.Keeper.RecordType}, outside {pair.PermissionPrefix ?? "every module"}"),
+            .. keepers
+                .GroupBy(pair => pair.Keeper.RecordType, StringComparer.Ordinal)
+                .Where(group => group.Count() > 1)
+                .Select(group => $"The files of {group.Key} are kept by {string.Join(" and ", group.Select(pair => pair.Keeper.GetType().Name))}"),
+        ];
+
     internal static List<string> UnrecordedEntityTypes(IModel model, Type contextType) =>
         [.. model.GetEntityTypes()
             .Where(entityType => !typeof(IAuditable).IsAssignableFrom(entityType.ClrType) && !typeof(IAppendOnly).IsAssignableFrom(entityType.ClrType) && !UnrecordedByDesign.Contains(entityType.ClrType))
@@ -117,6 +146,16 @@ public class ChangeRecordRules(ArchitectureScope scope) : ScopedRules(scope)
     // The recorded types of the module in its own context.
     internal List<IEntityType> RecordedTypesOf(Assembly module) =>
         OwnedBy(RecordedTypes().Where(pair => pair.Registration.ContextType.Assembly == module).Select(pair => pair.EntityType), module);
+
+    internal List<(IRecordFiles Keeper, string? PermissionPrefix)> KeepersIn(IServiceScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+
+        return [.. scope.ServiceProvider.GetServices<IRecordFiles>()
+            .Select(keeper => (keeper, Scope.ModuleOf(keeper.GetType().Assembly)?.Descriptor.PermissionPrefix))];
+    }
+
+    private HashSet<string> RecordedKeys() => RecordedTypes().Select(pair => RecordedEntityTypes.KeyOf(pair.EntityType)!).ToHashSet(StringComparer.Ordinal);
 
     private List<(DbContextRegistration Registration, IEntityType EntityType)> RecordedTypes() =>
         [.. CatalogueModels()

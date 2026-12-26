@@ -19,6 +19,7 @@ export type AmountOptions<TRequired extends boolean> = {
   readonly min?: string | undefined;
   readonly max?: string | undefined;
   readonly allowNegative?: boolean | undefined;
+  readonly symbol?: string | undefined;
   readonly requiredMessage?: string | undefined;
 };
 
@@ -41,11 +42,13 @@ type AmountBound = { readonly parts: AmountParts; readonly shown: string };
 
 type AmountRules = {
   readonly format: AmountFormat;
+  readonly symbol: string;
   readonly min: AmountBound | undefined;
   readonly max: AmountBound | undefined;
   readonly requiredMessage: string;
 };
 
+const rupeeSign = "₹";
 const amountDecoration = /[\s,₹]/g;
 const amountFigures = /^(-?)(\d+)(?:\.(\d+))?$/;
 const leadingZeros = /^0+(?=\d)/;
@@ -78,7 +81,7 @@ export function requiredText(
 export function amountSchema<TRequired extends boolean>(
   options: AmountOptions<TRequired>,
 ): TextFieldSchema<TRequired> {
-  const { scale, allowNegative = false, requiredMessage = "Enter an amount." } = options;
+  const { scale, allowNegative = false, symbol = rupeeSign, requiredMessage = "Enter an amount." } = options;
   if (!Number.isInteger(scale) || scale < 0 || scale > maxAmountScale) {
     throw new RangeError(
       `An amount's scale is a whole number from 0 to ${maxAmountScale}; received ${scale}.`,
@@ -86,13 +89,13 @@ export function amountSchema<TRequired extends boolean>(
   }
 
   const format: AmountFormat = { scale, allowNegative };
-  const min = amountBound(options.min, format);
-  const max = amountBound(options.max, format);
+  const min = amountBound(options.min, format, symbol);
+  const max = amountBound(options.max, format, symbol);
   if (min !== undefined && max !== undefined && compareAmounts(min.parts, max.parts) > 0) {
     throw new RangeError(`The amount bounds are reversed: ${options.min} is above ${options.max}.`);
   }
 
-  const rules: AmountRules = { format, min, max, requiredMessage };
+  const rules: AmountRules = { format, symbol, min, max, requiredMessage };
   const amount = z
     .string({ error: requiredMessage })
     .overwrite(canonicalAmount)
@@ -149,7 +152,7 @@ function canonicalAmount(text: string): string {
 
 function amountProblem(
   value: string,
-  { format, min, max, requiredMessage }: AmountRules,
+  { format, symbol, min, max, requiredMessage }: AmountRules,
 ): string | undefined {
   if (value === "") return requiredMessage;
 
@@ -158,11 +161,7 @@ function amountProblem(
   if (parts.integer.replace(leadingZeros, "").length > maxAmountIntegerDigits) {
     return `Enter an amount with at most ${maxAmountIntegerDigits} digits before the decimal point.`;
   }
-  if (parts.fraction.length > format.scale) {
-    return format.scale === 0
-      ? "Enter a whole amount, without paise."
-      : `Enter at most ${format.scale} digits after the decimal point.`;
-  }
+  if (parts.fraction.length > format.scale) return tooPrecise(format.scale, symbol);
   if (parts.negative && !format.allowNegative) return "Enter an amount of zero or more.";
   if (min !== undefined && compareAmounts(parts, min.parts) < 0)
     return `Enter an amount of at least ${min.shown}.`;
@@ -171,7 +170,16 @@ function amountProblem(
   return undefined;
 }
 
-function amountBound(bound: string | undefined, format: AmountFormat): AmountBound | undefined {
+function tooPrecise(scale: number, symbol: string): string {
+  if (scale > 0) return `Enter at most ${scale} digits after the decimal point.`;
+  return symbol === rupeeSign ? "Enter a whole amount, without paise." : "Enter a whole amount.";
+}
+
+function amountBound(
+  bound: string | undefined,
+  format: AmountFormat,
+  symbol: string,
+): AmountBound | undefined {
   if (bound === undefined) return undefined;
 
   const parts = amountParts(bound);
@@ -184,7 +192,12 @@ function amountBound(bound: string | undefined, format: AmountFormat): AmountBou
     parts.fraction === "" ? parts.integer : `${parts.integer}.${parts.fraction}`,
     format.scale,
   );
-  return { parts, shown: `${parts.negative ? "-" : ""}₹${grouped}` };
+  return { parts, shown: `${parts.negative ? "-" : ""}${symbolBefore(symbol)}${grouped}` };
+}
+
+// A currency without a sign of its own is shown by its code, which a space sets apart from the figures: AED 100.00.
+function symbolBefore(symbol: string): string {
+  return /[A-Za-z]$/.test(symbol) ? `${symbol} ` : symbol;
 }
 
 function amountParts(value: string): AmountParts | undefined {

@@ -6,6 +6,7 @@ using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.Modules.Identity.Users.Contracts;
+using Dewiride.Erp.Modules.Identity.Users.Contracts.Designations;
 using Dewiride.Erp.Modules.Identity.Users.Contracts.People;
 using Dewiride.Erp.Modules.Identity.Users.Contracts.Positions;
 using Dewiride.Erp.Modules.Identity.Users.Departments.Endpoints;
@@ -71,6 +72,8 @@ public sealed class UsersModule : IModule
         builder.Services.AddScoped<IPersonAdmission, UserAdmission>();
         builder.Services.AddScoped<IReportingLines, ReportingLineDirectory>();
         builder.Services.AddScoped<IPeopleContacts, PeopleContactDirectory>();
+        builder.Services.AddScoped<IPeopleRecords, PeopleRecordDirectory>();
+        builder.Services.AddScoped<IDesignations, DesignationDirectory>();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordNames, UserRecordNames>());
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IPersonNames, UserRecordNames>());
         builder.Services.AddValidation();

@@ -47,7 +47,7 @@ export async function RecordHistory({ recordId, recordName }: { recordId: string
             Latest changes
           </h2>
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="wrap-anywhere">
           The latest changes to {recordName}, newest first. Times are in India Standard Time.
         </CardDescription>
       </CardHeader>

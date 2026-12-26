@@ -21,6 +21,18 @@ export interface PersonEntry {
   readonly workEmail: string | undefined;
 }
 
+export interface ColleagueEntry {
+  readonly id: string;
+  readonly displayName: string;
+  readonly designationName: string | undefined;
+  readonly departmentName: string | undefined;
+}
+
+export interface KeptEntry {
+  readonly id: string;
+  readonly name: string | undefined;
+}
+
 const collator = new Intl.Collator("en-IN", { sensitivity: "base", numeric: true });
 
 const pathSeparator = " › ";
@@ -66,4 +78,35 @@ export function personOptions(
     .filter((person) => !excludedPersonIds.includes(person.id))
     .slice(0, limit)
     .map((person) => ({ value: person.id, label: person.displayName, description: person.workEmail }));
+}
+
+// The people of the organisation chart, told apart by what they do, because the chart shows no email.
+export function colleagueOptions(people: readonly ColleagueEntry[]): OrganisationOption[] {
+  return people.map((person) => ({
+    value: person.id,
+    label: person.displayName,
+    description: [person.designationName, person.departmentName].filter(Boolean).join(" · ") || undefined,
+  }));
+}
+
+// The designations a record names, once each, for a form that opens although the list of them all cannot be read.
+export function keptDesignationOptions(kept: readonly KeptEntry[]): OrganisationOption[] {
+  const names = new Map(kept.flatMap(({ id, name }) => (name === undefined ? [] : [[id, name] as const])));
+  return designationOptions([...names].map(([id, name]) => ({ id, name })));
+}
+
+// A designation a record was saved with stays a choice after it was deleted, so changing the rest of the record keeps it.
+export function withKeptDesignations(
+  options: readonly OrganisationOption[],
+  kept: readonly KeptEntry[],
+): OrganisationOption[] {
+  const listed = new Set(options.map((option) => option.value));
+  const missing = new Map(kept.filter(({ id }) => !listed.has(id)).map((entry) => [entry.id, entry]));
+  return [
+    ...options,
+    ...[...missing.values()].map(({ id, name }) => ({
+      value: id,
+      label: name === undefined ? "A designation that was deleted" : `${name} (deleted)`,
+    })),
+  ].sort(byLabel);
 }

@@ -11,6 +11,6 @@ internal sealed class ListAttachmentsHandler(IAttachmentService attachments) : I
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        return attachments.ListAsync(query.Request, cancellationToken);
+        return attachments.ListAsync(record: null, query.Request, cancellationToken);
     }
 }

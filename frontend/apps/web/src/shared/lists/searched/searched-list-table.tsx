@@ -85,7 +85,7 @@ export function SearchedListTable({
             data-testid="searched-list-card"
             className="grid gap-3 rounded-lg border bg-card p-3"
           >
-            <p data-testid="searched-list-card-title" className="font-medium break-words">
+            <p data-testid="searched-list-card-title" className="font-medium wrap-anywhere">
               {title === undefined ? null : row.cells[title.id]}
             </p>
             {details.length > 0 ? (

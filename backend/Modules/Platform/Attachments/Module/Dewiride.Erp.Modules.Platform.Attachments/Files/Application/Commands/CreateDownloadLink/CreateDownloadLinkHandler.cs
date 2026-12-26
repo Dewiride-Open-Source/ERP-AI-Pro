@@ -10,6 +10,6 @@ internal sealed class CreateDownloadLinkHandler(IAttachmentService attachments) 
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        return attachments.CreateDownloadLinkAsync(command.Id, cancellationToken);
+        return attachments.CreateDownloadLinkAsync(command.Id, record: null, cancellationToken);
     }
 }

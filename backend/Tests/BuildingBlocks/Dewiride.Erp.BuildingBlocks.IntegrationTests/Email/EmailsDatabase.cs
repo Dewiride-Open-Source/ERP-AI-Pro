@@ -131,7 +131,7 @@ internal sealed class EmailsDatabase : IAsyncDisposable
     {
         await using var scope = Services.CreateAsyncScope();
         using var stream = new MemoryStream(content, writable: false);
-        var uploaded = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().UploadAsync(new AttachmentUpload(fileName, contentType, stream), TestContext.Current.CancellationToken);
+        var uploaded = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().UploadAsync(new AttachmentUpload(fileName, contentType, stream, Record: null), TestContext.Current.CancellationToken);
 
         return uploaded.Value.Id;
     }
@@ -140,7 +140,7 @@ internal sealed class EmailsDatabase : IAsyncDisposable
     {
         await using var scope = Services.CreateAsyncScope();
 
-        Assert.True((await scope.ServiceProvider.GetRequiredService<IAttachmentService>().DeleteAsync(id, TestContext.Current.CancellationToken)).IsSuccess);
+        Assert.True((await scope.ServiceProvider.GetRequiredService<IAttachmentService>().DeleteAsync(id, record: null, TestContext.Current.CancellationToken)).IsSuccess);
     }
 
     public async Task<T> LogAsync<T>(Func<IEmailLog, CancellationToken, Task<T>> read)

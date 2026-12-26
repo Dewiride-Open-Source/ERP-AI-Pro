@@ -21,6 +21,7 @@ internal sealed class GetOrgChartHandler(UsersDbContext context) : IQueryHandler
         .Add("department", r => r.DepartmentName);
 
     private static readonly FilterableFields<PersonRow> Filterable = new FilterableFields<PersonRow>()
+        .Add("displayName", r => r.User.DisplayName)
         .Add("departmentId", r => r.DepartmentId)
         .Add("managerId", r => r.ManagerId);
 

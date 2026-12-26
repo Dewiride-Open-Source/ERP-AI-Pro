@@ -102,10 +102,12 @@ test.describe("a client's status and deletion", () => {
           const added = await addClient(api, registeredClient(mistake));
           const deletedElsewhere = await addClient(api, registeredClient(gone));
 
-          await clientPage.goto(added.id);
+          await listPage.goto(`?search=${prefix}`);
+          await listPage.nameLink(mistake).click();
+          await expect(clientPage.heading).toHaveText(mistake);
           await clientPage.deleteAction.click();
           await expect(clientPage.confirmation(`Delete ${mistake}?`)).toContainText(
-            "Delete a client that was added by mistake; it leaves the list for good. When the company does no more work for it, make it inactive instead.",
+            "Delete a client that was added by mistake; it leaves the list for good, with its contacts and contracts. When the company does no more work for it, make it inactive instead.",
           );
           await capture("client-delete", clientPage.confirmation(`Delete ${mistake}?`));
           await clientPage.answer(`Delete ${mistake}?`, "Keep the client");
@@ -118,6 +120,11 @@ test.describe("a client's status and deletion", () => {
           await expect(page).toHaveURL((url) => url.pathname === clientsPath);
           await expect(listPage.heading).toBeVisible();
           expect((await api.get(clientApi(added.id))).status(), "the deleted client").toBe(404);
+          await page.goBack();
+          await expect(listPage.list.status, "the list the client was opened from").toHaveText(
+            "Showing 1 client.",
+          );
+          await expect(listPage.nameLink(gone)).toBeVisible();
 
           await clientPage.goto(deletedElsewhere.id);
           expect((await api.delete(clientApi(deletedElsewhere.id))).status(), "deleted elsewhere").toBe(204);

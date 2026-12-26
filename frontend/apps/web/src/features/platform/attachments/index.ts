@@ -1,3 +1,10 @@
 export { AttachmentsOverview } from "./files/components/attachments-overview";
 export { AttachmentsOverviewSkeleton } from "./files/components/attachments-overview-skeleton";
+export type { UploadLimits } from "./files/components/upload-text";
 export { attachmentsNavigation } from "./nav";
+export { ChosenFiles, type ChosenFile } from "./record-files/components/chosen-files";
+export { readRecordFileLimits } from "./record-files/components/record-file-limits";
+export type { FileRecord } from "./record-files/components/record-file-text";
+export { storeRecordFiles } from "./record-files/components/record-file-uploads";
+export { RecordFiles } from "./record-files/components/record-files";
+export { RecordFilesSkeleton } from "./record-files/components/record-files-skeleton";

@@ -191,6 +191,73 @@ public sealed class ChangeCaptureTests
     }
 
     [Fact]
+    public async Task SaveChangesAsync_AddedRowWithoutAnOptionalAmount_RecordsItAsMissingAndNotAsZero()
+    {
+        var capture = new CapturingSaveChangesInterceptor();
+        using var context = Context(capture);
+        context.Add(new Repair { Fault = "Seized", Cover = new Cover { Insurer = "Bharat General" } });
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var values = Values(Assert.Single(capture.Records));
+        Assert.Equal(["cost.amount", "cost.currency", "cover.excess.amount", "cover.excess.currency", "cover.insurer", "fault"], values.Keys.Order(StringComparer.Ordinal));
+        Assert.All(["cost.amount", "cost.currency", "cover.excess.amount", "cover.excess.currency"], path => Assert.Equal(JsonValueKind.Null, values[path].GetProperty("after").ValueKind));
+        AssertAfter(values["cover.insurer"], "text", "Bharat General");
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_OptionalAmountGivenThenTakenBack_RecordsBothOfItsMembersOnTheSideThatHoldsIt()
+    {
+        var capture = new CapturingSaveChangesInterceptor();
+        using var context = Context(capture);
+        var given = Persisted(context, new Repair { Fault = "Given" });
+        var takenBack = Persisted(context, new Repair { Fault = "Taken back", Cost = new Money(12.5000m, Currency.Inr) });
+        given.Cost = Money.Zero(Currency.Inr);
+        takenBack.Cost = null;
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var ofGiven = Values(capture.Records.Single(record => record.EntityId == given.Id.Value));
+        Assert.Equal([(null, "0"), (null, "INR")], BeforeAndAfter(ofGiven, "cost.amount", "cost.currency"));
+        Assert.Equal(2, ofGiven.Count);
+        var ofTakenBack = Values(capture.Records.Single(record => record.EntityId == takenBack.Id.Value));
+        Assert.Equal([("12.5", null), ("INR", null)], BeforeAndAfter(ofTakenBack, "cost.amount", "cost.currency"));
+        Assert.Equal(2, ofTakenBack.Count);
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_ValueAroundAnOptionalAmountTakenBack_RecordsTheMissingAmountOnNeitherSide()
+    {
+        var capture = new CapturingSaveChangesInterceptor();
+        using var context = Context(capture);
+        var repair = Persisted(context, new Repair { Fault = "Uncovered", Cover = new Cover { Insurer = "Bharat General" } });
+        repair.Cover = null;
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var insurer = Assert.Single(Values(Assert.Single(capture.Records)));
+        Assert.Equal("cover.insurer", insurer.Key);
+        Assert.Equal("Bharat General", insurer.Value.GetProperty("before").GetString());
+        Assert.Equal(JsonValueKind.Null, insurer.Value.GetProperty("after").ValueKind);
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_RowWithoutAnOptionalAmountRemoved_RecordsItAsMissingBefore()
+    {
+        var capture = new CapturingSaveChangesInterceptor();
+        using var context = Context(capture);
+        var repair = Persisted(context, new Repair { Fault = "Written off" });
+        repair.Cost = new Money(99m, Currency.Inr);
+        context.Remove(repair);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var values = Values(Assert.Single(capture.Records));
+        Assert.Equal("Written off", values["fault"].GetProperty("before").GetString());
+        Assert.All(["cost.amount", "cost.currency"], path => Assert.Equal(JsonValueKind.Null, values[path].GetProperty("before").ValueKind));
+    }
+
+    [Fact]
     public async Task SaveChangesAsync_PrimitiveCollectionChanged_RecordsBothLists()
     {
         var capture = new CapturingSaveChangesInterceptor();
@@ -312,6 +379,73 @@ public sealed class ChangeCaptureTests
     }
 
     [Fact]
+    public async Task SaveChangesAsync_RowHoldingTheRecordItBelongsTo_IsFiledUnderThatRecord()
+    {
+        var capture = new CapturingSaveChangesInterceptor();
+        using var context = Context(capture);
+        var record = Guid.CreateVersion7();
+        var added = new Paper { Title = "Added", RecordType = "test.elsewhere.agreements", RecordId = record };
+        var removed = Persisted(context, new Paper { Title = "Removed", RecordType = "test.elsewhere.agreements", RecordId = record });
+        context.Add(added);
+        context.Remove(removed);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, capture.Records.Count);
+        Assert.All(capture.Records, change =>
+        {
+            Assert.Equal(PaperKey, change.EntityType);
+            Assert.Equal("test.elsewhere.agreements", change.SubjectType);
+            Assert.Equal(record, change.SubjectId);
+            Assert.Equal(["ownerId", "title"], Values(change).Keys.Order(StringComparer.Ordinal));
+        });
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_RowHoldingNoRecord_IsItsOwnSubject()
+    {
+        var capture = new CapturingSaveChangesInterceptor();
+        using var context = Context(capture);
+        var paper = new Paper { Title = "Loose" };
+        context.Add(paper);
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var record = Assert.Single(capture.Records);
+        Assert.Equal(PaperKey, record.SubjectType);
+        Assert.Equal(paper.Id.Value, record.SubjectId);
+    }
+
+    [Theory]
+    [InlineData("test.elsewhere.agreements", false)]
+    [InlineData(null, true)]
+    [InlineData("Agreements", true)]
+    public async Task SaveChangesAsync_RowNamingNoWholeRecord_IsRefused(string? recordType, bool withId)
+    {
+        using var context = Context(new CapturingSaveChangesInterceptor());
+        context.Add(new Paper { RecordType = recordType, RecordId = withId ? Guid.CreateVersion7() : null });
+
+        var refusal = await Assert.ThrowsAsync<InvalidOperationException>(() => context.SaveChangesAsync(TestContext.Current.CancellationToken));
+
+        Assert.Contains("set both", refusal.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_IdOfAnotherModulesRecord_IsRecordedAsAReferenceToIt()
+    {
+        var capture = new CapturingSaveChangesInterceptor();
+        using var context = Context(capture);
+        var owner = Guid.CreateVersion7();
+        context.Add(new Paper { OwnerId = owner });
+
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var value = Values(Assert.Single(capture.Records))["ownerId"];
+        AssertAfter(value, "reference", owner.ToString("D"));
+        Assert.Equal(OwnerKey, value.GetProperty("references").GetString());
+    }
+
+    [Fact]
     public async Task SaveChangesAsync_UnchangedEntityAndTypesThatAreNotRecorded_RecordNothing()
     {
         var capture = new CapturingSaveChangesInterceptor();
@@ -415,6 +549,9 @@ public sealed class ChangeCaptureTests
 
         return document.RootElement.EnumerateArray().ToDictionary(value => value.GetProperty("property").GetString()!, value => value.Clone(), StringComparer.Ordinal);
     }
+
+    private static IEnumerable<(string? Before, string? After)> BeforeAndAfter(Dictionary<string, JsonElement> values, params string[] paths) =>
+        paths.Select(path => (values[path].GetProperty("before").GetString(), values[path].GetProperty("after").GetString()));
 
     private static void AssertAfter(JsonElement value, string kind, string after)
     {

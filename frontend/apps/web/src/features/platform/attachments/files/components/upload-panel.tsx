@@ -9,9 +9,8 @@ import { useState, useTransition } from "react";
 
 import { ApiError, apiErrorMessage } from "@/shared/api/problem-details";
 import { uploadFile } from "@/shared/api/upload";
-import { formatBytes } from "@/shared/format/sizes";
 
-import { contentTypeLabel } from "./content-types";
+import { limitsText, rejectionMessage, type UploadLimits } from "./upload-text";
 
 type UploadState =
   | { readonly kind: "idle" }
@@ -19,13 +18,8 @@ type UploadState =
   | { readonly kind: "uploaded"; readonly fileName: string }
   | { readonly kind: "failed"; readonly fileName: string; readonly message: string };
 
-export function UploadPanel({
-  maxSizeBytes,
-  allowedContentTypes,
-}: {
-  maxSizeBytes: number;
-  allowedContentTypes: readonly string[];
-}) {
+export function UploadPanel({ path, limits }: { path: `/${string}`; limits: UploadLimits }) {
+  const { maxSizeBytes, contentTypes } = limits;
   const router = useRouter();
   const [state, setState] = useState<UploadState>({ kind: "idle" });
   const [, startTransition] = useTransition();
@@ -33,7 +27,7 @@ export function UploadPanel({
   const upload = async (file: File) => {
     setState({ kind: "uploading", fileName: file.name, percent: 0 });
     try {
-      await uploadFile<AttachmentResponse>("/platform/attachments", file, ({ loaded, total }) =>
+      await uploadFile<AttachmentResponse>(path, file, ({ loaded, total }) =>
         setState({ kind: "uploading", fileName: file.name, percent: Math.round((loaded / total) * 100) }),
       );
       setState({ kind: "uploaded", fileName: file.name });
@@ -47,15 +41,13 @@ export function UploadPanel({
   const reject = (file: File, reason: FileRejection) =>
     setState({ kind: "failed", fileName: file.name, message: rejectionMessage(reason, maxSizeBytes) });
 
-  const types = [...new Set(allowedContentTypes.map(contentTypeLabel))].join(", ");
-
   return (
     <div className="grid gap-4">
       <FileDropZone
-        accept={allowedContentTypes}
+        accept={contentTypes}
         maxSizeBytes={maxSizeBytes}
         label="Drop a file here or choose one"
-        hint={`${types}; up to ${formatBytes(maxSizeBytes)}.`}
+        hint={limitsText(limits)}
         disabled={state.kind === "uploading"}
         onFileAccepted={(file) => void upload(file)}
         onFileRejected={reject}
@@ -78,15 +70,15 @@ function StatusMessage({ state }: { state: UploadState }) {
       return null;
     case "uploading":
       return (
-        <p className="text-sm">
+        <p className="text-sm wrap-anywhere">
           Uploading <span className="font-medium">{state.fileName}</span>…
         </p>
       );
     case "uploaded":
       return (
         <p className="flex items-center gap-2 text-sm">
-          <CheckCircle2Icon className="size-4 text-primary" aria-hidden />
-          <span>
+          <CheckCircle2Icon className="size-4 shrink-0 text-primary" aria-hidden />
+          <span className="min-w-0 wrap-anywhere">
             <span className="font-medium">{state.fileName}</span> was uploaded.
           </span>
         </p>
@@ -94,8 +86,8 @@ function StatusMessage({ state }: { state: UploadState }) {
     case "failed":
       return (
         <p className="flex items-center gap-2 text-sm text-destructive" data-testid="upload-error">
-          <CircleAlertIcon className="size-4" aria-hidden />
-          <span>
+          <CircleAlertIcon className="size-4 shrink-0" aria-hidden />
+          <span className="min-w-0 wrap-anywhere">
             <span className="font-medium">{state.fileName}</span>: {state.message}
           </span>
         </p>
@@ -117,15 +109,4 @@ function UploadProgress({ fileName, percent }: { fileName: string; percent: numb
       </span>
     </div>
   );
-}
-
-function rejectionMessage(reason: FileRejection, maxSizeBytes: number): string {
-  switch (reason) {
-    case "empty":
-      return "the file is empty.";
-    case "too-large":
-      return `the file is larger than ${formatBytes(maxSizeBytes)}.`;
-    case "unsupported-type":
-      return "files of this type cannot be uploaded.";
-  }
 }

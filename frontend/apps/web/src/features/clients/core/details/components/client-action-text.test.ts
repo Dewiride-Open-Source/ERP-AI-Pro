@@ -34,7 +34,7 @@ test("deletion_AClientThatIsNotInactive_PointsToMakingItInactiveInstead", () => 
 test("deletion_AnInactiveClient_LeavesThatAdviceOut", () => {
   assert.equal(
     deletion(name, "inactive").description,
-    "Delete a client that was added by mistake; it leaves the list for good.",
+    "Delete a client that was added by mistake; it leaves the list for good, with its contacts and contracts.",
   );
 });
 

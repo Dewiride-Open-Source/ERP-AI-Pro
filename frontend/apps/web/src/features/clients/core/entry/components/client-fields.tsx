@@ -2,17 +2,7 @@
 
 import { FormField } from "@dewiride/erp-ui/components/forms/form-field";
 import { IdentifierInput } from "@dewiride/erp-ui/components/inputs/identifier-input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@dewiride/erp-ui/components/ui/card";
-import { FieldGroup } from "@dewiride/erp-ui/components/ui/field";
-import { Input } from "@dewiride/erp-ui/components/ui/input";
-import { Building2Icon, MailIcon, MapPinIcon, ReceiptIndianRupeeIcon, type LucideIcon } from "lucide-react";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { Building2Icon, MailIcon, MapPinIcon, ReceiptIndianRupeeIcon } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { CountryPicker, CurrencyPicker, IndianStatePicker } from "@/features/platform/reference-data";
@@ -23,6 +13,8 @@ import { identifierLengths } from "@/shared/forms/schemas/indian-identifiers";
 import { maxPaymentDays, stateCodeOf, type ClientValues } from "../forms/client.schema";
 
 import { ClientKindField } from "./client-kind-field";
+import { FormSection } from "./form-section";
+import { FormTextField } from "./form-text-field";
 
 type ClientBox = keyof ClientValues & string;
 
@@ -40,6 +32,8 @@ interface BoxTexts {
 
 type Picker = typeof CountryPicker | typeof CurrencyPicker | typeof IndianStatePicker;
 
+const TextField = FormTextField<ClientValues>;
+
 const fromGstNumber = "Filled in from the GST number";
 
 const twoColumns = "grid min-w-0 gap-5 md:grid-cols-2";
@@ -56,7 +50,7 @@ export function ClientFields({ fieldId }: { fieldId: FieldIdOf }) {
 
   return (
     <>
-      <Section
+      <FormSection
         title="Who the client is"
         description="Choose the kind first; the page then asks for what that kind needs."
         icon={Building2Icon}
@@ -89,9 +83,9 @@ export function ClientFields({ fieldId }: { fieldId: FieldIdOf }) {
             fieldId={fieldId}
           />
         </div>
-      </Section>
+      </FormSection>
 
-      <Section title="Address for invoices" description="Printed on its invoices." icon={MapPinIcon}>
+      <FormSection title="Address for invoices" description="Printed on its invoices." icon={MapPinIcon}>
         <div className={twoColumns}>
           <TextField name="addressLine1" label="Address line 1" required fieldId={fieldId} />
           <TextField name="addressLine2" label="Address line 2" description="Optional." fieldId={fieldId} />
@@ -135,9 +129,13 @@ export function ClientFields({ fieldId }: { fieldId: FieldIdOf }) {
             </>
           )}
         </div>
-      </Section>
+      </FormSection>
 
-      <Section title="Contact" description="Where the client is reached about its invoices." icon={MailIcon}>
+      <FormSection
+        title="Contact"
+        description="Where the client is reached about its invoices."
+        icon={MailIcon}
+      >
         <div className={twoColumns}>
           <TextField
             name="invoiceEmail"
@@ -157,9 +155,9 @@ export function ClientFields({ fieldId }: { fieldId: FieldIdOf }) {
             fieldId={fieldId}
           />
         </div>
-      </Section>
+      </FormSection>
 
-      <Section
+      <FormSection
         title="Invoices and payment"
         description={
           abroad ? "Its invoices are in the currency you choose here." : "Its invoices are in rupees."
@@ -197,62 +195,8 @@ export function ClientFields({ fieldId }: { fieldId: FieldIdOf }) {
             />
           )}
         </div>
-      </Section>
+      </FormSection>
     </>
-  );
-}
-
-function Section({
-  title,
-  description,
-  icon: Icon,
-  children,
-}: {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-  children: ReactNode;
-}) {
-  const headingId = useId();
-
-  return (
-    <Card role="group" aria-labelledby={headingId}>
-      <CardHeader>
-        <CardTitle>
-          <h2 id={headingId} className="flex items-center gap-2">
-            <Icon className="size-4 text-muted-foreground" aria-hidden />
-            {title}
-          </h2>
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>{children}</FieldGroup>
-      </CardContent>
-    </Card>
-  );
-}
-
-function TextField({
-  name,
-  label,
-  description,
-  required,
-  fieldId,
-  ...input
-}: BoxTexts & Pick<ComponentProps<"input">, "type" | "inputMode" | "maxLength" | "spellCheck">) {
-  const { register, getFieldState, formState } = useFormContext<ClientValues>();
-
-  return (
-    <FormField
-      id={fieldId(name)}
-      label={label}
-      description={description}
-      required={required}
-      errors={fieldErrorMessages(getFieldState(name, formState).error)}
-    >
-      {(frame) => <Input {...frame} {...register(name)} {...input} autoComplete="off" />}
-    </FormField>
   );
 }
 

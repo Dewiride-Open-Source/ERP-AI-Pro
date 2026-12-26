@@ -32,6 +32,20 @@ public static class RecordedEntityTypes
         return Inherited(entityType, ChangeRecordConventions.SubjectAnnotation);
     }
 
+    public static string? SubjectTypePropertyOf(IReadOnlyEntityType entityType)
+    {
+        ArgumentNullException.ThrowIfNull(entityType);
+
+        return Inherited(entityType, ChangeRecordConventions.SubjectTypeAnnotation);
+    }
+
+    public static string? ReferencedKeyOf(IReadOnlyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+
+        return DeclaredReferenceOf(property) ?? ForeignKeyReferenceOf(property);
+    }
+
     public static bool IsExcluded(IReadOnlyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
@@ -81,7 +95,18 @@ public static class RecordedEntityTypes
             .Where(foreignKey => foreignKey.DeleteBehavior is not (DeleteBehavior.Restrict or DeleteBehavior.NoAction or DeleteBehavior.ClientNoAction))
             .Select(foreignKey => $"{name} is changed by a {foreignKey.DeleteBehavior} delete of {foreignKey.PrincipalEntityType.DisplayName()}; restrict the deletion instead"));
 
-        if (SubjectPropertyOf(entityType) is { } subject && SubjectKeyOf(entityType) is not { IsRequired: true })
+        problems.AddRange(entityType.GetFlattenedProperties()
+            .Where(property => DeclaredReferenceOf(property) is not null && (ProviderType(property) != typeof(Guid) || ForeignKeyReferenceOf(property) is not null))
+            .Select(property => $"{name}.{property.Name} references {DeclaredReferenceOf(property)}, which only an id that is no foreign key to a recorded type may declare"));
+
+        if (SubjectTypePropertyOf(entityType) is { } subjectType)
+        {
+            if (!HoldsARecord(entityType, subjectType, SubjectPropertyOf(entityType)))
+            {
+                problems.Add($"{name} files its changes under the record that {subjectType} and {SubjectPropertyOf(entityType)} name, which must be a change key of at most {ChangeRecordMapping.KeyMaxLength} characters and a Guid, both optional");
+            }
+        }
+        else if (SubjectPropertyOf(entityType) is { } subject && SubjectKeyOf(entityType) is not { IsRequired: true })
         {
             problems.Add($"{name} files its changes under {subject}, which must be a required single-property foreign key to a recorded type");
         }
@@ -111,6 +136,22 @@ public static class RecordedEntityTypes
 
         return Nullable.GetUnderlyingType(type) ?? type;
     }
+
+    private static bool HoldsARecord(IEntityType entityType, string subjectType, string? subject) =>
+        entityType.FindProperty(subjectType) is { IsNullable: true } type
+        && ProviderType(type) == typeof(string)
+        && type.GetMaxLength() <= ChangeRecordMapping.KeyMaxLength
+        && subject is not null
+        && entityType.FindProperty(subject) is { IsNullable: true } id
+        && ProviderType(id) == typeof(Guid);
+
+    private static string? DeclaredReferenceOf(IReadOnlyProperty property) =>
+        property.FindAnnotation(ChangeRecordConventions.ReferencesAnnotation)?.Value as string;
+
+    private static string? ForeignKeyReferenceOf(IReadOnlyProperty property) =>
+        property.GetContainingForeignKeys().FirstOrDefault(foreignKey => foreignKey.Properties.Count == 1 && IsRecorded(foreignKey.PrincipalEntityType)) is { } reference
+            ? KeyOf(reference.PrincipalEntityType)
+            : null;
 
     private static string? Inherited(IReadOnlyEntityType entityType, string annotation)
     {

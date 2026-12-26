@@ -12,6 +12,7 @@ import { ListTable } from "@/shared/lists/list-table";
 import { clientsNavigation } from "../../nav";
 import { clientKinds, clientSearchMaxLength, clientsList, clientStatuses } from "../lists/clients.list";
 
+import { clientPath } from "./client-paths";
 import type { ClientRow } from "./client-rows";
 import { ClientStatusBadge } from "./client-status-badge";
 import { kindLabel, notRecorded, paymentDaysText, statusLabel } from "./client-text";
@@ -29,7 +30,7 @@ const clientColumns: readonly DataTableColumn<ClientRow>[] = [
     cell: (client) => (
       <>
         <Link
-          href={`/clients/core/clients/${client.id}`}
+          href={clientPath(client.id)}
           prefetch={false}
           className="rounded-sm font-medium break-words whitespace-normal text-primary underline-offset-4 focus-ring hover:underline"
           data-testid="client-name"

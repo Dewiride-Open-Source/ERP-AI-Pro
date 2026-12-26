@@ -7,6 +7,13 @@ import { sessionRenewed } from "../../../pages/identity/auth/session.page";
 import { EditClientPage } from "../../../pages/clients/core/client-form.page";
 import { ClientPage } from "../../../pages/clients/core/client.page";
 import { ClientsPage, editClientPath } from "../../../pages/clients/core/clients.page";
+import {
+  EditEngagementPage,
+  editEngagementPath,
+  NewEngagementPage,
+  newEngagementPath,
+} from "../../../pages/clients/core/engagement-form.page";
+import { EngagementPage, engagementPath } from "../../../pages/clients/core/engagement.page";
 
 test.describe("clients without the API", () => {
   test.skip(
@@ -70,5 +77,44 @@ test.describe("clients without the API", () => {
     await expect(editPage.unavailable).toContainText("The API did not respond.");
     await expect(editPage.form).toHaveCount(0);
     await capture("edit-client-unavailable");
+  });
+
+  forEachTheme("explains that the details of a contract are not available", async ({ page, capture }) => {
+    const contractPage = new EngagementPage(page);
+    const renewal = sessionRenewed(page);
+    await page.goto(engagementPath(randomUUID(), randomUUID()));
+    expect((await renewal).status(), "the renewal the page sends without its API").toBe(500);
+
+    await expect(page).toHaveTitle("Contract · ERP-AI-Pro");
+    await expect(contractPage.heading).toHaveText("Contract");
+    await expect(contractPage.unavailable).toHaveRole("status");
+    await expect(contractPage.unavailable).toContainText("The details of this contract are not available.");
+    await expect(contractPage.unavailable).toContainText("The API did not respond.");
+    await expect(contractPage.details).toHaveCount(0);
+    await expect(contractPage.actions).toHaveCount(0);
+    await expect(contractPage.files.card).toHaveCount(0);
+    await expect(contractPage.historyOrItsLoading).toHaveCount(0);
+    await capture("engagement-unavailable");
+  });
+
+  forEachTheme("offers no form for a contract or a client it cannot read", async ({ page, capture }) => {
+    const newPage = new NewEngagementPage(page);
+    const editPage = new EditEngagementPage(page);
+    const renewal = sessionRenewed(page);
+    await page.goto(newEngagementPath(randomUUID()));
+    expect((await renewal).status(), "the renewal the page sends without its API").toBe(500);
+    await expect(page).toHaveTitle("Add a contract · ERP-AI-Pro");
+    await expect(newPage.unavailable).toHaveRole("status");
+    await expect(newPage.unavailable).toContainText("This client's details are not available.");
+    await expect(newPage.unavailable).toContainText("The API did not respond.");
+    await expect(newPage.form).toHaveCount(0);
+    await capture("new-engagement-unavailable");
+
+    await page.goto(editEngagementPath(randomUUID(), randomUUID()));
+    await expect(editPage.unavailable).toHaveRole("status");
+    await expect(editPage.unavailable).toContainText("The details of this contract are not available.");
+    await expect(editPage.unavailable).toContainText("The API did not respond.");
+    await expect(editPage.form).toHaveCount(0);
+    await capture("edit-engagement-unavailable");
   });
 });

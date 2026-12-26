@@ -11,7 +11,7 @@ internal sealed class DeleteAttachmentHandler(IAttachmentService attachments) : 
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var deleted = await attachments.DeleteAsync(command.Id, cancellationToken).ConfigureAwait(false);
+        var deleted = await attachments.DeleteAsync(command.Id, record: null, cancellationToken).ConfigureAwait(false);
 
         return deleted.IsSuccess ? command.Id : deleted.Error!;
     }

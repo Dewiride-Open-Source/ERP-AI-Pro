@@ -155,6 +155,16 @@ test("amountSchema_OutsideItsBounds_NamesTheBoundInRupees", () => {
   assert.equal(schema.parse("100000.00"), "100000.00");
 });
 
+test("amountSchema_AnotherCurrency_NamesItsSymbolInsteadOfRupees", () => {
+  const dollars = amountSchema({ scale: 2, required: true, min: "0.01", symbol: "$" });
+  const dirhams = amountSchema({ scale: 2, required: true, max: "100000", symbol: "AED" });
+  const yen = amountSchema({ scale: 0, required: true, symbol: "JP¥" });
+
+  assert.deepEqual(messages(dollars, "0"), ["Enter an amount of at least $0.01."]);
+  assert.deepEqual(messages(dirhams, "100000.01"), ["Enter an amount of at most AED 1,00,000.00."]);
+  assert.deepEqual(messages(yen, "1.5"), ["Enter a whole amount."]);
+});
+
 test("amountSchema_NegativeBound_IsShownWithItsSign", () => {
   const schema = amountSchema({ scale: 2, required: true, allowNegative: true, min: "-500" });
 

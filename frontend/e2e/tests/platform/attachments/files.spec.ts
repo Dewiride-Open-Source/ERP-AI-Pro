@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { Page, Request, Response } from "@playwright/test";
 
 import { withholdClientBundles } from "../../../fixtures/client-bundles";
-import { png, type FileUpload } from "../../../fixtures/files";
+import { holdUploads, png, type FileUpload } from "../../../fixtures/files";
 import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import {
   endEntraSession,
@@ -32,28 +32,16 @@ function isUpload(response: Response): boolean {
   return isUploadRequest(response.request());
 }
 
+function isServerFunctionCall(request: Request): boolean {
+  return request.method() === "POST" && request.headers()["next-action"] !== undefined;
+}
+
 function watchUploads(page: Page): { count: () => number } {
   let uploads = 0;
   page.on("request", (request) => {
     if (isUploadRequest(request)) uploads += 1;
   });
   return { count: () => uploads };
-}
-
-async function holdUploads(page: Page): Promise<() => void> {
-  let release: () => void = () => undefined;
-  const released = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route(`**${attachmentsApi}`, async (route) => {
-    if (!isUploadRequest(route.request())) {
-      await route.fallback();
-      return;
-    }
-    await released;
-    await route.continue();
-  });
-  return release;
 }
 
 async function createdAttachmentId(response: {
@@ -122,20 +110,15 @@ test.describe("attachments page", () => {
     `);
     await capture("attachments-before-upload");
 
-    // WebKit sometimes forwards an intercepted multipart request with an empty file part, which the API rightly refuses,
-    // so only the other engines hold the upload open to check the uploading state; WebKit uploads straight through.
-    const holdsUpload = page.context().browser()?.browserType().name() !== "webkit";
-    const release = holdsUpload ? await holdUploads(page) : () => undefined;
+    const release = await holdUploads(page, new RegExp(`^${attachmentsApi}$`));
     const uploaded = page.waitForResponse(isUpload);
     await attachments.chooseAndUpload(file);
-    if (holdsUpload) {
-      await expect(attachments.uploadStatus).toHaveAttribute("data-state", "uploading");
-      await expect(attachments.uploadAnnouncement).toHaveText(`Uploading ${file.name}…`);
-      await expect(attachments.uploadProgress).toHaveAccessibleName(`Uploading ${file.name}`);
-      await expect(attachments.uploadProgress).toHaveAttribute("aria-valuenow", /^\d+$/);
-      await expect(attachments.chooseFile).toBeDisabled();
-      await capture("attachments-uploading");
-    }
+    await expect(attachments.uploadStatus).toHaveAttribute("data-state", "uploading");
+    await expect(attachments.uploadAnnouncement).toHaveText(`Uploading ${file.name}…`);
+    await expect(attachments.uploadProgress).toHaveAccessibleName(`Uploading ${file.name}`);
+    await expect(attachments.uploadProgress).toHaveAttribute("aria-valuenow", /^\d+$/);
+    await expect(attachments.chooseFile).toBeDisabled();
+    await capture("attachments-uploading");
     release();
 
     expect((await uploaded).status()).toBe(201);
@@ -232,6 +215,7 @@ test.describe("attachments page", () => {
       await expect(attachments.list.status).toContainText("Showing all 2 files.");
 
       const release = await holdServerFunctionCalls(page, attachmentsPath);
+      const answered = page.waitForEvent("requestfinished", isServerFunctionCall);
       await attachments.row(kept.name).getByTestId("attachment-delete").click();
       await attachments.confirmDelete.click();
       await expect(attachments.row(kept.name)).toHaveCount(0);
@@ -240,6 +224,9 @@ test.describe("attachments page", () => {
       await expect(shell.toast(`Deleted ${kept.name}.`)).toBeVisible();
       await expect(attachments.row(kept.name)).toHaveCount(0);
 
+      // The answer says that the file is deleted before it brings the list read again. The other file is deleted only after
+      // that, or it would be missing from that list too.
+      await answered;
       const deletedElsewhere = await api.delete(`${attachmentsApi}/${ids.get(gone.name) ?? ""}`);
       expect(deletedElsewhere.status()).toBe(204);
       await attachments.row(gone.name).getByTestId("attachment-delete").click();
@@ -278,12 +265,10 @@ test.describe("attachments page", () => {
       // sent again with the employee's session for the other file.
       await attachments.goto(`?name=${prefix}`);
       await attachments.list.waitUntilInteractive();
-      const sent = page.waitForRequest(
-        (request) => request.method() === "POST" && request.headers()["next-action"] !== undefined,
-      );
+      const answered = page.waitForEvent("requestfinished", isServerFunctionCall);
       await attachments.row(deleted.name).getByTestId("attachment-delete").click();
       await attachments.confirmDelete.click();
-      const call = await sent;
+      const call = await answered;
       await expect(attachments.row(deleted.name)).toHaveCount(0);
       await expect(new AppShell(page).toast(`Deleted ${deleted.name}.`)).toBeVisible();
       const headers = call.headers();
@@ -397,9 +382,6 @@ test.describe("attachments page", () => {
     }) => {
       const attachments = new AttachmentsPage(page);
       const file = png();
-      // WebKit sometimes forwards an intercepted multipart request with an empty file part, so there the upload sent once
-      // more is answered with the API's answer to the same file sent by the test.
-      const continuesInterceptedUploads = page.context().browser()?.browserType().name() !== "webkit";
       const sentTokens: (string | undefined)[] = [];
       const stored: Response[] = [];
       let renewals = 0;
@@ -441,16 +423,7 @@ test.describe("attachments page", () => {
           });
           return;
         }
-        if (continuesInterceptedUploads) {
-          await route.continue();
-          return;
-        }
-        await route.fulfill({
-          response: await page.request.post(attachmentsApi, {
-            multipart: { file },
-            headers: { [requestTokenHeader]: route.request().headers()[requestTokenHeader] ?? "" },
-          }),
-        });
+        await route.continue();
       });
 
       try {

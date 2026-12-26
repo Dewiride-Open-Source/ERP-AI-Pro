@@ -10,6 +10,6 @@ internal sealed class UploadAttachmentHandler(IAttachmentService attachments) : 
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        return attachments.UploadAsync(new AttachmentUpload(command.FileName, command.ContentType, command.Content), cancellationToken);
+        return attachments.UploadAsync(new AttachmentUpload(command.FileName, command.ContentType, command.Content, Record: null), cancellationToken);
     }
 }

@@ -52,7 +52,9 @@ function sendFile(
     );
 
     const form = new FormData();
-    form.append("file", file, file.name);
+    // The form takes the chosen file itself. Given a file name it would hold a copy that nothing else holds, which WebKit may
+    // drop while the request waits to be sent, and the API would get an empty file.
+    form.append("file", file);
     request.send(form);
   });
 }

@@ -6,6 +6,8 @@ import { createClientResponseFromDiscriminatorValue, createHttpValidationProblem
 // @ts-ignore
 import { ContactsRequestBuilderNavigationMetadata, ContactsRequestBuilderRequestsMetadata, type ContactsRequestBuilder } from './contacts/index.js';
 // @ts-ignore
+import { EngagementsRequestBuilderNavigationMetadata, EngagementsRequestBuilderRequestsMetadata, type EngagementsRequestBuilder } from './engagements/index.js';
+// @ts-ignore
 import { StatusRequestBuilderRequestsMetadata, type StatusRequestBuilder } from './status/index.js';
 // @ts-ignore
 import { type BaseRequestBuilder, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
@@ -18,6 +20,10 @@ export interface ClientsItemRequestBuilder extends BaseRequestBuilder<ClientsIte
      * The contacts property
      */
     get contacts(): ContactsRequestBuilder;
+    /**
+     * The engagements property
+     */
+    get engagements(): EngagementsRequestBuilder;
     /**
      * The status property
      */
@@ -94,6 +100,10 @@ export const ClientsItemRequestBuilderNavigationMetadata: Record<Exclude<keyof C
     contacts: {
         requestsMetadata: ContactsRequestBuilderRequestsMetadata,
         navigationMetadata: ContactsRequestBuilderNavigationMetadata,
+    },
+    engagements: {
+        requestsMetadata: EngagementsRequestBuilderRequestsMetadata,
+        navigationMetadata: EngagementsRequestBuilderNavigationMetadata,
     },
     status: {
         requestsMetadata: StatusRequestBuilderRequestsMetadata,

@@ -6,6 +6,7 @@ import { callApi } from "@/shared/api/client";
 import { everyPage } from "@/shared/api/paging/every-page";
 
 import {
+  colleagueOptions,
   departmentOptions,
   designationOptions,
   type OrganisationOption,
@@ -82,5 +83,34 @@ export async function searchActivePeople(
     ),
     excluding,
     searchResultLimit,
+  );
+}
+
+// The people of today's organisation chart, which every employee may read, unlike the people's own records.
+export async function searchColleagues(text: string): Promise<OrganisationOption[]> {
+  const searched = text.trim();
+  const page = await callApi((client) =>
+    client.api.identity.users.orgChart.get({
+      queryParameters: {
+        page: 1,
+        pageSize: searchResultLimit,
+        sort: "displayName:asc",
+        ...(searched === "" ? {} : { filter: `displayName:contains:${encodeURIComponent(searched)}` }),
+      },
+    }),
+  );
+  return colleagueOptions(
+    (page.items ?? []).flatMap((person) =>
+      person.id && person.displayName
+        ? [
+            {
+              id: person.id,
+              displayName: person.displayName,
+              designationName: person.designationName ?? undefined,
+              departmentName: person.departmentName ?? undefined,
+            },
+          ]
+        : [],
+    ),
   );
 }

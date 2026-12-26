@@ -64,6 +64,11 @@
       "Users": {
         "AccountCheckSchedule": "30 0 * * *"
       }
+    },
+    "Clients": {
+      "Core": {
+        "EngagementReminderSchedule": "0 9 * * *"
+      }
     }
   }
 }

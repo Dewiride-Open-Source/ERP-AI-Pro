@@ -11,7 +11,7 @@ using Dewiride.Erp.Testing.Authorization;
 
 namespace Dewiride.Erp.Modules.Identity.Users.IntegrationTests.Positions.Endpoints;
 
-// Every test reads the chart through a filter on a manager or department it created, or on one no record has, because the
+// Every test reads the chart through a filter on a manager, department or name it created, or on one no record has, because the
 // chart lists every active person of the test database who has joined by its date.
 public sealed class OrgChartEndpointsTests(ErpApiFactory factory) : IClassFixture<ErpApiFactory>
 {
@@ -126,6 +126,21 @@ public sealed class OrgChartEndpointsTests(ErpApiFactory factory) : IClassFixtur
         var chart = await OrganisationApi.ReadPageAsync<OrgChartPersonResponse>(client, OrganisationApi.OrgChart(InDepartment(department.Id)));
 
         Assert.Equal([new OrgChartPersonResponse(report.Id, report.DisplayName, department.Id, department.Name, null, null, manager.Id, manager.DisplayName)], chart.Items);
+    }
+
+    [Fact]
+    public async Task Get_SearchedByPartOfAName_ListsTheActivePeopleWhoseNameHoldsIt()
+    {
+        using var administrator = Administrator();
+        var wanted = await RegisterAsync(administrator, "Meera");
+        var left = await PeopleApi.RegisterAsync(administrator, new { displayName = $"Left {wanted.DisplayName}", workEmail = PeopleApi.UniqueWorkEmail() });
+        await DeactivateAsync(administrator, left.Id);
+        await RegisterAsync(administrator, "Meera");
+        using var employee = factory.CreateClient().AsUser(TestUsers.Accountant);
+
+        var chart = await OrganisationApi.ReadPageAsync<OrgChartPersonResponse>(employee, OrganisationApi.OrgChart($"?filter={Uri.EscapeDataString($"displayName:contains:{wanted.DisplayName["Mee".Length..]}")}"));
+
+        Assert.Equal([new OrgChartPersonResponse(wanted.Id, wanted.DisplayName, null, null, null, null, null, null)], chart.Items);
     }
 
     [Fact]

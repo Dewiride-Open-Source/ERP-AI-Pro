@@ -24,9 +24,17 @@ const browserTimer: PauseTimer<ReturnType<typeof setTimeout>> = {
   clear: (handle) => clearTimeout(handle),
 };
 
-export function usePersonSearch(find: (text: string) => Promise<PersonSearch>): PersonSearchState {
-  const [text, setText] = useState("");
-  const [found, setFound] = useState<Found>({ options: [], failure: undefined });
+// Somebody chosen before the page opened is named in the field and listed from the start; the first search still asks for
+// everybody, so the field opens on others to choose instead.
+export function usePersonSearch(
+  find: (text: string) => Promise<PersonSearch>,
+  chosen?: ComboboxOption,
+): PersonSearchState {
+  const [text, setText] = useState(chosen?.label ?? "");
+  const [found, setFound] = useState<Found>({
+    options: chosen === undefined ? [] : [chosen],
+    failure: undefined,
+  });
   const [waiting, setWaiting] = useState(false);
   const [searching, startSearch] = useTransition();
   const [sequence] = useState(() => personSearchSequence(browserTimer));
@@ -62,7 +70,7 @@ export function usePersonSearch(find: (text: string) => Promise<PersonSearch>): 
   };
 
   const start = () => {
-    if (!sequence.started()) send(text);
+    if (!sequence.started()) send("");
   };
 
   return {

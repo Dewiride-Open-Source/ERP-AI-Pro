@@ -1,4 +1,6 @@
 using Dewiride.Erp.BuildingBlocks.Application.DependencyInjection;
+using Dewiride.Erp.BuildingBlocks.Attachments.Records;
+using Dewiride.Erp.BuildingBlocks.Jobs.Definitions;
 using Dewiride.Erp.BuildingBlocks.Kernel.Access;
 using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.BuildingBlocks.Persistence;
@@ -8,6 +10,10 @@ using Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints;
 using Dewiride.Erp.Modules.Clients.Core.Contacts.Application;
 using Dewiride.Erp.Modules.Clients.Core.Contacts.Endpoints;
 using Dewiride.Erp.Modules.Clients.Core.Contracts;
+using Dewiride.Erp.Modules.Clients.Core.Engagements.Application;
+using Dewiride.Erp.Modules.Clients.Core.Engagements.Application.Reminding;
+using Dewiride.Erp.Modules.Clients.Core.Engagements.Endpoints;
+using Dewiride.Erp.Modules.Clients.Core.Engagements.Hosting;
 using Dewiride.Erp.Modules.Clients.Core.Integration;
 using Dewiride.Erp.Modules.Clients.Core.Persistence;
 using Microsoft.AspNetCore.Routing;
@@ -29,9 +35,9 @@ public sealed class CoreModule : IModule
         FeatureFlag: FeatureFlag,
         Permissions:
         [
-            new(CorePermissions.ReadClients, [ErpRole.Finance, ErpRole.Manager], "See the company's clients with their GST numbers, addresses, contacts and payment terms."),
+            new(CorePermissions.ReadClients, [ErpRole.Finance, ErpRole.Manager], "See the company's clients with their GST numbers, addresses, contacts and payment terms, and the contracts with them, prices included."),
             new(CorePermissions.CreateClients, [ErpRole.Finance], "Add clients."),
-            new(CorePermissions.ChangeClients, [ErpRole.Finance], "Change a client's details and contacts, make a client inactive or active again, and delete one added by mistake."),
+            new(CorePermissions.ChangeClients, [ErpRole.Finance], "Change a client's details, contacts and contracts, make a client inactive or active again, and delete one added by mistake."),
         ],
         Capabilities: []);
 
@@ -43,7 +49,13 @@ public sealed class CoreModule : IModule
         builder.Services.AddHandlersFromAssembly(typeof(CoreModule).Assembly);
         builder.Services.AddScoped<ClientProfiles>();
         builder.Services.AddScoped<ContactProfiles>();
+        builder.Services.AddScoped<EngagementTermsCheck>();
+        builder.Services.AddScoped<EngagementReminders>();
         builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordNames, ClientRecordNames>());
+        builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordNames, EngagementRecordNames>());
+        builder.Services.TryAddEnumerable(ServiceDescriptor.Scoped<IRecordFiles, EngagementFiles>());
+        builder.Services.AddOptions<EngagementReminderOptions>().BindConfiguration(EngagementReminderOptions.SectionName);
+        builder.Services.AddRecurringJob<EngagementReminderJob, EngagementReminderOptions>(EngagementReminderJob.Definition, options => options.EngagementReminderSchedule);
         builder.Services.AddValidation();
     }
 
@@ -53,5 +65,6 @@ public sealed class CoreModule : IModule
 
         ClientEndpoints.Map(group);
         ContactEndpoints.Map(group);
+        EngagementEndpoints.Map(group);
     }
 }

@@ -32,6 +32,7 @@ export type AmountInputProps = Omit<
 > & {
   value: string;
   onValueChange: (value: string) => void;
+  symbol?: string | undefined;
   scale?: number | undefined;
   allowNegative?: boolean | undefined;
 };
@@ -44,6 +45,7 @@ function canonicalOf(text: string, format: AmountFormat): string {
 export function AmountInput({
   value,
   onValueChange,
+  symbol = "₹",
   scale = 2,
   allowNegative = false,
   className,
@@ -110,7 +112,7 @@ export function AmountInput({
   return (
     <InputGroup className={className}>
       <InputGroupAddon>
-        <InputGroupText>₹</InputGroupText>
+        <InputGroupText>{symbol}</InputGroupText>
       </InputGroupAddon>
       <InputGroupInput
         {...inputProps}

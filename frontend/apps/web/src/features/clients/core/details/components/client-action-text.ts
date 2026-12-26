@@ -72,7 +72,7 @@ export function deletion(name: string, status: ClientStatus | undefined): Action
     status === "inactive" ? "" : " When the company does no more work for it, make it inactive instead.";
   return {
     title: `Delete ${name}?`,
-    description: `Delete a client that was added by mistake; it leaves the list for good.${instead}`,
+    description: `Delete a client that was added by mistake; it leaves the list for good, with its contacts and contracts.${instead}`,
     confirm: "Delete",
     cancel: "Keep the client",
     done: `Deleted ${name}.`,

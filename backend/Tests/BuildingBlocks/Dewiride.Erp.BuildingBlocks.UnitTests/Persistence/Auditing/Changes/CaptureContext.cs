@@ -19,6 +19,12 @@ internal sealed class CaptureContext(params IInterceptor[] interceptors) : Modul
 
     public const string ToolKey = "test.capture.tools";
 
+    public const string PaperKey = "test.capture.papers";
+
+    public const string OwnerKey = "test.elsewhere.people";
+
+    public const string RepairKey = "test.capture.repairs";
+
     internal enum Colour : byte
     {
         Red = 1,
@@ -50,6 +56,19 @@ internal sealed class CaptureContext(params IInterceptor[] interceptors) : Modul
             tool.Property(t => t.Code).HasComputedColumnSql("UPPER([Name])");
         });
         modelBuilder.Entity<PowerTool>();
+        modelBuilder.Entity<Paper>(paper =>
+        {
+            paper.RecordChangesAs(PaperKey);
+            paper.FileChangesUnder(p => p.RecordType, p => p.RecordId);
+            paper.Property(p => p.RecordType).HasMaxLength(64).IsUnicode(false).ExcludeFromChangeRecords();
+            paper.Property(p => p.RecordId).ExcludeFromChangeRecords();
+            paper.Property(p => p.OwnerId).ReferencesRecordsOf(OwnerKey);
+        });
+        modelBuilder.Entity<Repair>(repair =>
+        {
+            repair.RecordChangesAs(RepairKey);
+            repair.ComplexProperty(r => r.Cover, cover => cover.Property(c => c.Insurer).HasMaxLength(50));
+        });
         modelBuilder.Entity<LogEntry>();
         modelBuilder.Entity<Plain>();
         base.OnModelCreating(modelBuilder);
@@ -84,6 +103,20 @@ internal sealed class CaptureContext(params IInterceptor[] interceptors) : Modul
         public static ToolId Create() => new(Guid.CreateVersion7());
 
         public static ToolId From(Guid value) => new(value);
+    }
+
+    internal readonly record struct PaperId(Guid Value) : IStronglyTypedId<PaperId>
+    {
+        public static PaperId Create() => new(Guid.CreateVersion7());
+
+        public static PaperId From(Guid value) => new(value);
+    }
+
+    internal readonly record struct RepairId(Guid Value) : IStronglyTypedId<RepairId>
+    {
+        public static RepairId Create() => new(Guid.CreateVersion7());
+
+        public static RepairId From(Guid value) => new(value);
     }
 
     internal readonly record struct Size(decimal Width, decimal Height);
@@ -193,6 +226,53 @@ internal sealed class CaptureContext(params IInterceptor[] interceptors) : Modul
     internal sealed class PowerTool : Tool
     {
         public int Watts { get; set; }
+    }
+
+    internal sealed class Paper : IAuditable
+    {
+        public PaperId Id { get; set; } = PaperId.Create();
+
+        public string Title { get; set; } = string.Empty;
+
+        public string? RecordType { get; set; }
+
+        public Guid? RecordId { get; set; }
+
+        public Guid? OwnerId { get; set; }
+
+        public DateTimeOffset CreatedAt { get; set; }
+
+        public Guid CreatedBy { get; set; }
+
+        public DateTimeOffset? ModifiedAt { get; set; }
+
+        public Guid? ModifiedBy { get; set; }
+    }
+
+    internal sealed class Repair : IAuditable
+    {
+        public RepairId Id { get; set; } = RepairId.Create();
+
+        public string Fault { get; set; } = string.Empty;
+
+        public Money? Cost { get; set; }
+
+        public Cover? Cover { get; set; }
+
+        public DateTimeOffset CreatedAt { get; set; }
+
+        public Guid CreatedBy { get; set; }
+
+        public DateTimeOffset? ModifiedAt { get; set; }
+
+        public Guid? ModifiedBy { get; set; }
+    }
+
+    internal sealed class Cover
+    {
+        public string Insurer { get; set; } = string.Empty;
+
+        public Money? Excess { get; set; }
     }
 
     internal sealed class LogEntry : IAppendOnly

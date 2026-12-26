@@ -66,10 +66,7 @@ export async function AttachmentsOverview({ searchParameters }: { searchParamete
           </CardHeader>
           <CardContent>
             {policy.status === "fulfilled" ? (
-              <UploadPanel
-                maxSizeBytes={policy.value.maxSizeBytes ?? 0}
-                allowedContentTypes={policy.value.allowedContentTypes ?? []}
-              />
+              <UploadPanel path="/platform/attachments" limits={policy.value} />
             ) : (
               <Unavailable reason={describeFailure(policy.reason)} />
             )}
@@ -98,9 +95,7 @@ export async function AttachmentsOverview({ searchParameters }: { searchParamete
                 pageCount: attachments.value.totalPages ?? 0,
               }}
               attachments={attachments.value.items ?? []}
-              allowedContentTypes={
-                policy.status === "fulfilled" ? (policy.value.allowedContentTypes ?? []) : []
-              }
+              allowedContentTypes={policy.status === "fulfilled" ? policy.value.contentTypes : []}
               canUpload={canUpload}
               canDelete={canDelete}
               labelledBy={listHeadingId}

@@ -4,6 +4,7 @@ import { UploadCloudIcon } from "lucide-react";
 import { useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 
 import { Button } from "@dewiride/erp-ui/components/ui/button";
+import { keepFocus } from "@dewiride/erp-ui/lib/pointer/keep-focus";
 import { useHydrated } from "@dewiride/erp-ui/lib/use-hydrated";
 import { cn } from "@dewiride/erp-ui/lib/utils";
 
@@ -99,6 +100,7 @@ export function FileDropZone({
         type="button"
         variant="outline"
         disabled={inactive}
+        onMouseDown={keepFocus}
         onClick={() => inputRef.current?.click()}
         data-testid="file-drop-zone-choose"
       >

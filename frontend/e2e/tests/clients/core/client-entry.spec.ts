@@ -115,7 +115,7 @@ test.describe("adding and changing clients", () => {
         try {
           await addClient(api, registeredClient(`${prefix} First`, { gstin: taken }));
 
-          await listPage.goto();
+          await listPage.goto(`?search=${prefix}`);
           await listPage.waitUntilInteractive();
           await listPage.addLink.click();
           await expect(newPage.heading).toHaveText("Add a client");
@@ -226,6 +226,10 @@ test.describe("adding and changing clients", () => {
           await expect(page, "the form leaves the history once its client is added").toHaveURL(
             (url) => url.pathname === clientsPath,
           );
+          await expect(
+            listPage.nameLink(name),
+            "the list behind the form shows the new client",
+          ).toBeVisible();
         } finally {
           await removeClients(api, prefix);
         }
@@ -277,6 +281,7 @@ test.describe("adding and changing clients", () => {
             "Payment due",
           ]);
           await capture("client-outside-india", clientPage.details);
+          await shell.waitUntilLoaded();
 
           await newPage.goto();
           await newPage.kindChoice("Client in India without a GST number").click();
@@ -298,6 +303,7 @@ test.describe("adding and changing clients", () => {
           await expect(clientPage.heading).toHaveText(`${prefix} Person`);
           await expect(clientPage.detail("Kind of client")).toHaveText("In India, no GST number");
           await expect(clientPage.detail("State")).toHaveText("Maharashtra");
+          await shell.waitUntilLoaded();
 
           const gstin = uniqueGstin("24");
           await newPage.goto();
@@ -326,6 +332,7 @@ test.describe("adding and changing clients", () => {
       }) => {
         test.slow();
         const shell = new AppShell(page);
+        const listPage = new ClientsPage(page);
         const clientPage = new ClientPage(page);
         const editPage = new EditClientPage(page);
         const prefix = uniquePrefix("clients");
@@ -337,7 +344,10 @@ test.describe("adding and changing clients", () => {
             overseasClient(name, { postalCode: "94105", phoneNumber: "+14155550100" }),
           );
 
-          await clientPage.goto(id);
+          await listPage.goto(`?search=${prefix}`);
+          await listPage.waitUntilInteractive();
+          await listPage.nameLink(name).click();
+          await expect(clientPage.heading).toHaveText(name);
           await clientPage.edit.click();
           await expect(page).toHaveURL((url) => url.pathname === editClientPath(id));
           await expect(editPage.heading).toHaveText(`Edit ${name}`);
@@ -379,6 +389,14 @@ test.describe("adding and changing clients", () => {
             `${person?.name ?? ""} changed the client ${name}.`,
             `${person?.name ?? ""} created the client ${name}.`,
           ]);
+
+          await page.goBack();
+          await expect(page, "the form leaves the history once its client is saved").toHaveURL(
+            (url) => url.pathname === clientPath(id),
+          );
+          await page.goBack();
+          await expect(listPage.row(name), "the list the person came from").toContainText(gstin);
+          await shell.waitUntilLoaded();
 
           await editPage.goto(id);
           const current = await readClient(api, id);
@@ -477,6 +495,7 @@ test.describe("adding and changing clients", () => {
       await newPage.cancel.click();
       await expect(page).toHaveURL((url) => url.pathname === clientsPath);
       await expect(listPage.heading).toBeVisible();
+      await new AppShell(page).waitUntilLoaded();
 
       await editPage.goto(id);
       await editPage.legalName.fill(`${prefix} Never changed`);

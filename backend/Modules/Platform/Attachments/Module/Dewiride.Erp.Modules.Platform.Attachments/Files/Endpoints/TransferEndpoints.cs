@@ -1,5 +1,4 @@
 using Dewiride.Erp.BuildingBlocks.Application.Commands;
-using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
 using Dewiride.Erp.BuildingBlocks.Attachments.Service;
 using Dewiride.Erp.BuildingBlocks.Endpoints.Authorization;
@@ -15,9 +14,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-using Microsoft.OpenApi;
 
 namespace Dewiride.Erp.Modules.Platform.Attachments.Files.Endpoints;
 
@@ -29,46 +25,13 @@ internal static class TransferEndpoints
 
     public const string DownloadRouteName = "Platform.Attachments.Download";
 
-    private const string FormData = "multipart/form-data";
-
     public static void Map(RouteGroupBuilder group)
     {
-        var upload = group.MapPost("/", UploadAsync)
+        group.MapPost("/", UploadAsync)
             .WithName("Platform.Attachments.Upload")
             .WithSummary("Stores one file sent as a multipart/form-data part with a file name.")
             .RequirePermission(AttachmentsPermissions.Upload)
-            .WithRequestTimeout(TimeoutPolicy)
-            .RequireRateLimiting(UploadConcurrencyPolicy)
-            .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
-            .ProducesProblem(StatusCodes.Status415UnsupportedMediaType)
-            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
-            .ProducesProblem(StatusCodes.Status429TooManyRequests)
-            .AddOpenApiOperationTransformer((operation, _, _) =>
-            {
-                operation.RequestBody = new OpenApiRequestBody
-                {
-                    Required = true,
-                    Description = "The file, as the single part of a multipart/form-data body that carries a file name.",
-                    Content = new Dictionary<string, IOpenApiMediaType>(StringComparer.Ordinal)
-                    {
-                        [FormData] = new OpenApiMediaType
-                        {
-                            Schema = new OpenApiSchema
-                            {
-                                Type = JsonSchemaType.Object,
-                                Required = new HashSet<string>(StringComparer.Ordinal) { "file" },
-                                Properties = new Dictionary<string, IOpenApiSchema>(StringComparer.Ordinal)
-                                {
-                                    ["file"] = new OpenApiSchema { Type = JsonSchemaType.String, Format = "binary" },
-                                },
-                            },
-                        },
-                    },
-                };
-
-                return Task.CompletedTask;
-            });
-        upload.Add(endpoint => endpoint.Metadata.Add(new UploadSizeLimit(endpoint.ApplicationServices.GetRequiredService<IOptionsMonitor<AttachmentsOptions>>())));
+            .ReceivesOneFile();
 
         group.MapPost("/{id:guid}/download-links", CreateDownloadLinkAsync)
             .WithName("Platform.Attachments.CreateDownloadLink")
@@ -83,32 +46,27 @@ internal static class TransferEndpoints
             .WithRequestTimeout(TimeoutPolicy);
     }
 
-    // Any IOException other than a BadHttpRequestException (the size limit or a malformed body, which the exception handler
-    // answers) comes from reading a request body that ended early, as when a proxy cuts an upload short.
+    public static DownloadLinkResponse ToResponse(DownloadLinkDetails link, Guid id, LinkGenerator links, HttpContext httpContext)
+    {
+        ArgumentNullException.ThrowIfNull(link);
+
+        return new DownloadLinkResponse(PathTo(links, httpContext, DownloadRouteName, new { id, link = link.Token }), link.ExpiresAt);
+    }
+
     private static async Task<Results<Created<AttachmentResponse>, ProblemHttpResult>> UploadAsync(
         HttpRequest request,
         LinkGenerator links,
         ICommandHandler<UploadAttachmentCommand, AttachmentDetails> handler,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var file = await MultipartFileReader.ReadFirstFileAsync(request, cancellationToken);
-            if (file.IsFailure)
-            {
-                return file.Error!.ToProblem();
-            }
+        var stored = await UploadRoute.StoreAsync(
+            request,
+            file => handler.HandleAsync(new UploadAttachmentCommand(file.FileName, file.ContentType, file.Content), cancellationToken),
+            cancellationToken);
 
-            var result = await handler.HandleAsync(new UploadAttachmentCommand(file.Value.FileName, file.Value.ContentType, file.Value.Content), cancellationToken);
-
-            return result.IsSuccess
-                ? TypedResults.Created(PathTo(links, request.HttpContext, AttachmentEndpoints.GetRouteName, new { id = result.Value.Id.Value }), AttachmentEndpoints.ToResponse(result.Value))
-                : result.Error!.ToProblem();
-        }
-        catch (Exception exception) when (exception is InvalidDataException or IOException and not BadHttpRequestException && !cancellationToken.IsCancellationRequested)
-        {
-            return AttachmentErrors.Incomplete.ToProblem();
-        }
+        return stored.IsSuccess
+            ? TypedResults.Created(PathTo(links, request.HttpContext, AttachmentEndpoints.GetRouteName, new { id = stored.Value.Id.Value }), AttachmentEndpoints.ToResponse(stored.Value))
+            : stored.Error!.ToProblem();
     }
 
     private static async Task<Results<Ok<DownloadLinkResponse>, ProblemHttpResult>> CreateDownloadLinkAsync(
@@ -119,14 +77,8 @@ internal static class TransferEndpoints
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(new CreateDownloadLinkCommand(AttachmentId.From(id)), cancellationToken);
-        if (result.IsFailure)
-        {
-            return result.Error!.ToProblem();
-        }
 
-        var url = PathTo(links, httpContext, DownloadRouteName, new { id, link = result.Value.Token });
-
-        return TypedResults.Ok(new DownloadLinkResponse(url, result.Value.ExpiresAt));
+        return result.IsSuccess ? TypedResults.Ok(ToResponse(result.Value, id, links, httpContext)) : result.Error!.ToProblem();
     }
 
     private static async Task<Results<FileStreamHttpResult, ProblemHttpResult>> RedeemDownloadLinkAsync(

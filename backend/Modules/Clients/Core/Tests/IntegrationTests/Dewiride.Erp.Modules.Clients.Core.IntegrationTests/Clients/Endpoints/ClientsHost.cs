@@ -1,5 +1,5 @@
-using System.Net;
 using Dewiride.Erp.BuildingBlocks.Application.Actors;
+using Dewiride.Erp.Modules.Clients.Core.IntegrationTests.Shared;
 using Dewiride.Erp.Testing;
 using Dewiride.Erp.Testing.Authentication;
 
@@ -10,25 +10,21 @@ namespace Dewiride.Erp.Modules.Clients.Core.IntegrationTests.Clients.Endpoints;
 // and the first sign-in finds it by the work email.
 public sealed class ClientsHost : IAsyncDisposable
 {
-    private const string UsersRoute = "/api/identity/users";
-
     public ErpApiFactory Factory { get; } = new ErpApiFactory().WithTestEndpoints(TestSignIn.Map);
 
     public HttpClient Administrator() => Factory.CreateClient().AsUser(TestUsers.Administrator);
 
     public async Task<HttpClient> SignInAsync(params string[] roles)
     {
-        var objectId = Guid.CreateVersion7();
-        var user = new TestUser(objectId, "Meera Joshi", $"person.{objectId:N}@dewiride.test", [AppRoles.User]);
+        var user = new TestUser(Guid.CreateVersion7(), "Meera Joshi", CompanyApi.UniqueWorkEmail(), [AppRoles.User]);
         using var administrator = Administrator();
-        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(UsersRoute, UriKind.Relative))
-        {
-            Content = JsonContent.Create(new { displayName = user.Name, workEmail = user.UserName, roles }),
-        };
-        request.Headers.Add(ClientsApi.IdempotencyKeyHeader, Guid.CreateVersion7().ToString());
-        using var registered = await administrator.SendAsync(request, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
+        await CompanyApi.RegisterPersonAsync(administrator, user.Name, user.UserName, roles);
 
+        return await SignInAsync(user);
+    }
+
+    public async Task<HttpClient> SignInAsync(TestUser user)
+    {
         Factory.Services.GetRequiredService<TestTokenEndpoint>().Admit(user);
         var client = TestSignIn.CreateClient(Factory);
         using var signIn = await TestSignIn.SignInAsync(client, user);

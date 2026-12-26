@@ -46,7 +46,7 @@ public sealed class KeyRotationTests
         await using var rotated = new ErpApiFactory().WithConfiguration(ErpApiFactory.AttachmentsEncryptionKeyKey, NewKey("current"));
         await using var scope = rotated.Services.CreateAsyncScope();
 
-        var link = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().CreateDownloadLinkAsync(details.Id, TestContext.Current.CancellationToken);
+        var link = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().CreateDownloadLinkAsync(details.Id, record: null, TestContext.Current.CancellationToken);
 
         Assert.Equal("attachment.not-found", link.Error?.Code);
     }
@@ -60,7 +60,7 @@ public sealed class KeyRotationTests
         {
             details = await earlier.UploadAsync($"{TestFiles.Stamp()}-ledger.pdf", TestFiles.PdfType, TestFiles.Pdf(10_000));
             await using var earlierScope = earlier.Services.CreateAsyncScope();
-            token = (await earlierScope.ServiceProvider.GetRequiredService<IAttachmentService>().CreateDownloadLinkAsync(details.Id, TestContext.Current.CancellationToken)).Value.Token;
+            token = (await earlierScope.ServiceProvider.GetRequiredService<IAttachmentService>().CreateDownloadLinkAsync(details.Id, record: null, TestContext.Current.CancellationToken)).Value.Token;
         }
 
         await using var rotated = new ErpApiFactory().WithConfiguration(ErpApiFactory.AttachmentsEncryptionKeyKey, NewKey("current"));

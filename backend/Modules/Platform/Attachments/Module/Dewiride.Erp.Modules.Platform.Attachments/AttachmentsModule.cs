@@ -5,6 +5,8 @@ using Dewiride.Erp.BuildingBlocks.Kernel.Access;
 using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.Modules.Platform.Attachments.Contracts.Files;
 using Dewiride.Erp.Modules.Platform.Attachments.Files.Endpoints;
+using Dewiride.Erp.Modules.Platform.Attachments.RecordFiles.Application;
+using Dewiride.Erp.Modules.Platform.Attachments.RecordFiles.Endpoints;
 using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
@@ -29,6 +31,7 @@ public sealed class AttachmentsModule : IModule
             new(AttachmentsPermissions.Upload, [ErpRole.Employee], "Upload files."),
             new(AttachmentsPermissions.Read, [ErpRole.Employee], "See the stored files and download them."),
             new(AttachmentsPermissions.Delete, [], "Delete stored files."),
+            new(AttachmentsPermissions.UseRecordFiles, [ErpRole.Employee], "Open the files of a record you may see, and add or remove them on a record you may change."),
         ],
         Capabilities: []);
 
@@ -37,6 +40,7 @@ public sealed class AttachmentsModule : IModule
         ArgumentNullException.ThrowIfNull(builder);
 
         builder.Services.AddHandlersFromAssembly(typeof(AttachmentsModule).Assembly);
+        builder.Services.AddScoped<RecordFileAccess>();
         builder.Services.AddOptions<RequestTimeoutOptions>().Configure<IOptions<AttachmentsOptions>>((timeouts, attachments) =>
             timeouts.AddPolicy(TransferEndpoints.TimeoutPolicy, new RequestTimeoutPolicy { Timeout = attachments.Value.TransferTimeout }));
 
@@ -54,5 +58,6 @@ public sealed class AttachmentsModule : IModule
 
         AttachmentEndpoints.Map(group);
         TransferEndpoints.Map(group);
+        RecordFileEndpoints.Map(group);
     }
 }

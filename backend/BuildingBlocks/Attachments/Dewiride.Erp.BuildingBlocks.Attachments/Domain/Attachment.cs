@@ -1,3 +1,4 @@
+using Dewiride.Erp.BuildingBlocks.Attachments.Records;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 
 namespace Dewiride.Erp.BuildingBlocks.Attachments.Domain;
@@ -13,7 +14,7 @@ internal sealed class Attachment : AggregateRoot<AttachmentId>, IAuditable, ISof
     {
     }
 
-    private Attachment(AttachmentId id, StoredContent content, string fileName, string contentType, AttachmentScanStatus scanStatus)
+    private Attachment(AttachmentId id, StoredContent content, string fileName, string contentType, AttachmentScanStatus scanStatus, OwningRecord? record)
         : base(id)
     {
         ContentId = content.Id;
@@ -21,6 +22,8 @@ internal sealed class Attachment : AggregateRoot<AttachmentId>, IAuditable, ISof
         FileName = fileName;
         ContentType = contentType;
         ScanStatus = scanStatus;
+        RecordType = record?.Type;
+        RecordId = record?.Id;
     }
 
     public StoredContentId ContentId { get; private set; }
@@ -32,6 +35,12 @@ internal sealed class Attachment : AggregateRoot<AttachmentId>, IAuditable, ISof
     public string ContentType { get; private set; } = string.Empty;
 
     public AttachmentScanStatus ScanStatus { get; private set; }
+
+    public string? RecordType { get; private set; }
+
+    public Guid? RecordId { get; private set; }
+
+    public OwningRecord? Record => RecordType is { } type && RecordId is { } id ? new OwningRecord(type, id) : null;
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -47,7 +56,7 @@ internal sealed class Attachment : AggregateRoot<AttachmentId>, IAuditable, ISof
 
     public Guid? DeletedBy { get; private set; }
 
-    public static Attachment Create(StoredContent content, string fileName, string contentType, AttachmentScanStatus scanStatus)
+    public static Attachment Create(StoredContent content, string fileName, string contentType, AttachmentScanStatus scanStatus, OwningRecord? record)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
@@ -55,6 +64,6 @@ internal sealed class Attachment : AggregateRoot<AttachmentId>, IAuditable, ISof
         ArgumentOutOfRangeException.ThrowIfGreaterThan(fileName.Length, FileNameMaxLength, nameof(fileName));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(contentType.Length, ContentTypeMaxLength, nameof(contentType));
 
-        return new Attachment(AttachmentId.Create(), content, fileName, contentType, scanStatus);
+        return new Attachment(AttachmentId.Create(), content, fileName, contentType, scanStatus, record);
     }
 }

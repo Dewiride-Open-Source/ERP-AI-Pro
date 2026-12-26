@@ -55,6 +55,7 @@ public sealed class RunEndpointsTests(JobsHost host) : IClassFixture<JobsHost>
     [Theory]
     [InlineData("identity.users.directory-account-check", SeededSchedules.AccountCheck, 0, 30, true)]
     [InlineData("platform.approvals.daily-reminder", SeededSchedules.ApprovalReminder, 9, 0, false)]
+    [InlineData("clients.core.engagement-reminder", SeededSchedules.EngagementReminder, 9, 0, true)]
     public async Task Get_JobsOfAHostGivenTheSeededSchedules_ListsEachRecurringJobAtItsTimeInIndiaWithoutAProblem(string jobName, string expression, int hour, int minute, bool atWeekends)
     {
         using var client = host.Administrator();

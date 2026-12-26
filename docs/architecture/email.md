@@ -7,7 +7,7 @@ In one paragraph: a module describes an email (whom it goes to, its subject and 
 | Building block | `backend/BuildingBlocks/Email` (`AddErpEmail()`, called by `AddErpPlatform` after `AddErpIntegrationEvents()` for every host) | `IEmails` (queue an email), `IEmailLog` (the list, how emails are delivered, sending again), the content blocks and the template, the relay, the job, the retention, the port `IEmailTransport`, `EmailDbContext` (schema `platform_email`, one table, `EmailMessages`) |
 | Graph transport | `backend/BuildingBlocks/Authentication`, `Graph/GraphEmailTransport`, registered in the API alone | sends one email through Microsoft Graph with the application's token |
 | Module | `backend/Modules/Platform/Email` (schema `null`, flag `Erp.Modules.Platform.Email`) | the four routes under `/api/platform/email` and their handlers |
-| First consumer | `backend/BuildingBlocks/Approvals`, `Reminding/` | the notice of a step that starts to wait and the morning's reminder ([approvals](approvals.md), section "Emails to approvers") |
+| Consumers | `backend/BuildingBlocks/Approvals`, `Reminding/`; `backend/Modules/Clients/Core`, `Engagements/Application/Reminding/` | the notice of a step that starts to wait and the morning's reminder ([approvals](approvals.md), section "Emails to approvers"); the reminder of a contract that ends ([Clients](../../backend/Modules/Clients/Core/README.md#contracts-with-a-client)) |
 | Web | `frontend/apps/web/src/features/platform/email`, route `/platform/email` | how emails are sent, the list, the test email, sending again |
 
 A consumer references `BuildingBlocks.Email` alone, never `Platform/Email`.
@@ -38,7 +38,7 @@ var queued = await emails.QueueAsync(
 ```
 
 - **With a context** the call must run inside the unit of work's transaction and on a context that maps the table; it throws otherwise. The email is then saved with the change. **Without one** it is saved at once, for a caller that saves no change of its own, such as a job.
-- **One kind and key is one email.** Asking again for the same occasion answers the id of the email already queued, so a job that runs twice writes to nobody twice. Two callers at the same moment leave one email.
+- **One kind and key is one email.** Asking again for the same occasion answers the id of the email already queued, so a job that runs twice writes to nobody twice, as long as the email is kept (section "Where an email stands"). Two callers at the same moment leave one email.
 - **What a draft may hold**: 1 to 50 recipients, each with an address that parses as exactly one address of at most 254 characters (422 `email.recipient-invalid`); files by their `AttachmentId`, at most 3,000,000 bytes together (`email.attachments-too-large`, `email.attachment-missing`); a subject, whose line breaks become spaces and which is cut at 255 characters. A malformed kind, key or an empty content is a mistake of the caller and throws.
 - **While the ERP is not set up to send emails** the call answers 422 `email.not-set-up`. A command whose change matters without the email asks `IEmails.IsSetUp` first, or passes over that answer.
 - Everyone an email goes to sees the others' addresses. Where they should not, queue one email per person, as the approvals do.

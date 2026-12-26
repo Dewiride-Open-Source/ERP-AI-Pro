@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { editClientPath } from "../../clients/components/client-paths";
 import { clientsNavigation } from "../../nav";
 import { changeClientStatus, deleteClient } from "../server/actions";
 
@@ -34,7 +35,7 @@ export function ClientActions({ client }: { client: ActionableClient }) {
   return (
     <div className="flex flex-wrap items-start gap-2" data-testid="client-actions">
       <Button asChild variant="outline" size="sm">
-        <Link href={`${clientsNavigation.basePath}/${id}/edit`} data-testid="client-edit">
+        <Link href={editClientPath(id)} data-testid="client-edit">
           <PencilIcon data-icon="inline-start" aria-hidden />
           Edit details
         </Link>

@@ -1,6 +1,7 @@
 export { CountriesOverview, countriesTitle } from "./countries/components/countries-overview";
 export { CountryPicker } from "./countries/components/country-picker";
 export { CurrenciesOverview, currenciesTitle } from "./currencies/components/currencies-overview";
+export { currencyMinorUnits } from "./currencies/components/currency-minor-units";
 export { CurrencyPicker } from "./currencies/components/currency-picker";
 export { ExchangeRateOverview } from "./exchange-rates/components/exchange-rate-overview";
 export { exchangeRatePageTitle } from "./exchange-rates/components/exchange-rate-page-title";

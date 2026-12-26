@@ -53,7 +53,7 @@ public sealed class EmailHost : IAsyncDisposable
     {
         await using var scope = Factory.Services.CreateAsyncScope();
         using var content = new MemoryStream(Encoding.UTF8.GetBytes("The terms of the sample."), writable: false);
-        var uploaded = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().UploadAsync(new AttachmentUpload("terms.txt", "text/plain", content), TestContext.Current.CancellationToken);
+        var uploaded = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().UploadAsync(new AttachmentUpload("terms.txt", "text/plain", content, Record: null), TestContext.Current.CancellationToken);
         Assert.True(uploaded.IsSuccess, uploaded.Error?.Message);
 
         return uploaded.Value.Id;

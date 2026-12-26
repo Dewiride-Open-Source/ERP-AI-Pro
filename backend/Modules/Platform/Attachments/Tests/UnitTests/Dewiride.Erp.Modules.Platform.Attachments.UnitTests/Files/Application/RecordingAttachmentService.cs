@@ -1,6 +1,7 @@
 using Dewiride.Erp.BuildingBlocks.Application.Actors;
 using Dewiride.Erp.BuildingBlocks.Application.Queries.Paging;
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
+using Dewiride.Erp.BuildingBlocks.Attachments.Records;
 using Dewiride.Erp.BuildingBlocks.Attachments.Service;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 
@@ -15,6 +16,7 @@ internal sealed class RecordingAttachmentService : IAttachmentService
         2048,
         new string('a', 64),
         AttachmentScanStatus.NotScanned,
+        null,
         new DateTimeOffset(2026, 9, 26, 6, 30, 0, TimeSpan.Zero),
         ActorIds.Anonymous);
 
@@ -33,6 +35,8 @@ internal sealed class RecordingAttachmentService : IAttachmentService
     public AttachmentUpload? ReceivedUpload { get; private set; }
 
     public AttachmentId? ReceivedId { get; private set; }
+
+    public OwningRecord? ReceivedRecord { get; private set; }
 
     public ListRequest? ReceivedRequest { get; private set; }
 
@@ -58,24 +62,27 @@ internal sealed class RecordingAttachmentService : IAttachmentService
         return Task.FromResult(Details);
     }
 
-    public Task<Result<PagedResult<AttachmentDetails>>> ListAsync(ListRequest request, CancellationToken cancellationToken)
+    public Task<Result<PagedResult<AttachmentDetails>>> ListAsync(OwningRecord? record, ListRequest request, CancellationToken cancellationToken)
     {
+        ReceivedRecord = record;
         ReceivedRequest = request;
         ReceivedCancellation = cancellationToken;
 
         return Task.FromResult(Page);
     }
 
-    public Task<Result> DeleteAsync(AttachmentId id, CancellationToken cancellationToken)
+    public Task<Result> DeleteAsync(AttachmentId id, OwningRecord? record, CancellationToken cancellationToken)
     {
+        ReceivedRecord = record;
         ReceivedId = id;
         ReceivedCancellation = cancellationToken;
 
         return Task.FromResult(Deletion);
     }
 
-    public Task<Result<DownloadLinkDetails>> CreateDownloadLinkAsync(AttachmentId id, CancellationToken cancellationToken)
+    public Task<Result<DownloadLinkDetails>> CreateDownloadLinkAsync(AttachmentId id, OwningRecord? record, CancellationToken cancellationToken)
     {
+        ReceivedRecord = record;
         ReceivedId = id;
         ReceivedCancellation = cancellationToken;
 

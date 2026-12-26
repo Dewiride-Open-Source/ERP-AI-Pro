@@ -55,6 +55,7 @@ public sealed class CurrentUserEndpointTests(CurrentUserEndpointTests.Fixture fi
                 ApprovalsPermissions.Withdraw,
                 AttachmentsPermissions.Read,
                 AttachmentsPermissions.Upload,
+                AttachmentsPermissions.UseRecordFiles,
                 ReferenceDataPermissions.ReadLists,
             ],
             body.RootElement.GetProperty("permissions").EnumerateArray().Select(permission => permission.GetString()));

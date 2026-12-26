@@ -10,6 +10,7 @@ public sealed class SeededSchedulesTests
     [Theory]
     [InlineData("Erp:Identity:Users:AccountCheckSchedule", SeededSchedules.AccountCheck)]
     [InlineData("Erp:Platform:Approvals:ReminderSchedule", SeededSchedules.ApprovalReminder)]
+    [InlineData("Erp:Clients:Core:EngagementReminderSchedule", SeededSchedules.EngagementReminder)]
     public void Schedule_OfEachRecurringJob_IsTheOneAppConfigurationIsSeededWith(string key, string schedule) =>
         Assert.Equal(schedule, Seed[key]);
 }

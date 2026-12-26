@@ -98,7 +98,7 @@ internal sealed partial class AttachmentUploader(
                 context.StoredContents.Add(content);
             }
 
-            var attachment = Attachment.Create(content, fileName, contentType, scanStatus);
+            var attachment = Attachment.Create(content, fileName, contentType, scanStatus, upload.Record);
             context.Attachments.Add(attachment);
             context.UploadReservations.Remove(reservation);
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -107,7 +107,7 @@ internal sealed partial class AttachmentUploader(
             metrics.UploadAccepted(length, deduplicated: existing is not null);
             LogStored(logger, attachment.Id.Value, content.Id.Value, length, content.KeyId, existing is not null);
 
-            return new AttachmentDetails(attachment.Id, fileName, contentType, length, Convert.ToHexStringLower(sha256), scanStatus, attachment.CreatedAt, attachment.CreatedBy);
+            return new AttachmentDetails(attachment.Id, fileName, contentType, length, Convert.ToHexStringLower(sha256), scanStatus, upload.Record, attachment.CreatedAt, attachment.CreatedBy);
         }
         finally
         {

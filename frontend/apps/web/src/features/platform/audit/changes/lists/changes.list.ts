@@ -24,6 +24,9 @@ export const changeKeys = [
   "compliance.statutory-parameters.parameter-rows",
   "clients.core.clients",
   "clients.core.contacts",
+  "clients.core.engagements",
+  "clients.core.engagement-rates",
+  "clients.core.engagement-milestones",
 ] as const;
 
 export const changeOperations: readonly ChangeOperation[] = ["created", "updated", "deleted", "restored"];

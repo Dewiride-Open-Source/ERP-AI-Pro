@@ -1,4 +1,5 @@
 using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
+using Dewiride.Erp.BuildingBlocks.Attachments.Records;
 using Dewiride.Erp.Modules.Platform.Attachments.Files.Application.Queries.GetAttachment;
 
 namespace Dewiride.Erp.Modules.Platform.Attachments.UnitTests.Files.Application.Queries.GetAttachment;
@@ -28,6 +29,17 @@ public sealed class GetAttachmentHandlerTests
         var result = await handler.HandleAsync(new GetAttachmentQuery(AttachmentId.Create()), TestContext.Current.CancellationToken);
 
         Assert.True(result.IsFailure);
+        Assert.Equal(AttachmentErrors.NotFound, result.Error);
+    }
+
+    [Fact]
+    public async Task HandleAsync_FileOfARecord_ReturnsNotFoundBecauseItIsReachedThroughItsRecord()
+    {
+        var fileOfARecord = RecordingAttachmentService.SampleDetails with { Record = new OwningRecord("clients.core.engagements", Guid.CreateVersion7()) };
+        var handler = new GetAttachmentHandler(new RecordingAttachmentService { Details = fileOfARecord });
+
+        var result = await handler.HandleAsync(new GetAttachmentQuery(fileOfARecord.Id), TestContext.Current.CancellationToken);
+
         Assert.Equal(AttachmentErrors.NotFound, result.Error);
     }
 }

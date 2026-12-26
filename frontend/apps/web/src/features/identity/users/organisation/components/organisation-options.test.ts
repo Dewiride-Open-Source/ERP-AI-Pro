@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  colleagueOptions,
   type DepartmentEntry,
   departmentOptions,
   departmentPath,
   designationOptions,
+  keptDesignationOptions,
   personOptions,
+  withKeptDesignations,
 } from "./organisation-options.ts";
 
 const finance: DepartmentEntry = { id: "d-finance", name: "Finance", parentId: undefined };
@@ -106,4 +109,56 @@ test("personOptions_NobodyExcluded_ListsEveryone", () => {
   assert.deepEqual(personOptions([{ id: "p-asha", displayName: "Asha Rao", workEmail: undefined }]), [
     { value: "p-asha", label: "Asha Rao", description: undefined },
   ]);
+});
+
+test("colleagueOptions_PeopleOfTheChart_AreToldApartByWhatTheyDo", () => {
+  assert.deepEqual(
+    colleagueOptions([
+      { id: "p-asha", displayName: "Asha Rao", designationName: "Accountant", departmentName: "Finance" },
+      { id: "p-kiran", displayName: "Kiran Das", designationName: undefined, departmentName: "Finance" },
+      { id: "p-vikram", displayName: "Vikram Iyer", designationName: undefined, departmentName: undefined },
+    ]),
+    [
+      { value: "p-asha", label: "Asha Rao", description: "Accountant · Finance" },
+      { value: "p-kiran", label: "Kiran Das", description: "Finance" },
+      { value: "p-vikram", label: "Vikram Iyer", description: undefined },
+    ],
+  );
+});
+
+test("keptDesignationOptions_DesignationNamedTwiceAndOneWithoutAName_ListsEachNameOnce", () => {
+  assert.deepEqual(
+    keptDesignationOptions([
+      { id: "d-tester", name: "Tester" },
+      { id: "d-developer", name: "Developer" },
+      { id: "d-tester", name: "Tester" },
+      { id: "d-gone", name: undefined },
+    ]),
+    [
+      { value: "d-developer", label: "Developer" },
+      { value: "d-tester", label: "Tester" },
+    ],
+  );
+});
+
+test("withKeptDesignations_DesignationOfTheRecordDeletedSince_StaysAChoiceMarkedAsDeleted", () => {
+  const options = [
+    { value: "a", label: "Analyst" },
+    { value: "t", label: "Tester" },
+  ];
+
+  assert.deepEqual(
+    withKeptDesignations(options, [
+      { id: "t", name: "Tester" },
+      { id: "d", name: "Developer" },
+      { id: "d", name: "Developer" },
+      { id: "x", name: undefined },
+    ]),
+    [
+      { value: "x", label: "A designation that was deleted" },
+      { value: "a", label: "Analyst" },
+      { value: "d", label: "Developer (deleted)" },
+      { value: "t", label: "Tester" },
+    ],
+  );
 });

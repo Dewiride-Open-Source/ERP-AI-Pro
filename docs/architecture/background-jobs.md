@@ -281,6 +281,7 @@ Section `Erp:Platform:Jobs`, and each recurring job's schedule in its module's s
 | `Erp:Platform:Jobs:FinishedRunRetention` | `400.00:00:00` | 1 to 3650 days | the migrator (`JobsOptions`, validated in every host), and the API, whose deliveries of integration events refuse an event this old ([integration events](integration-events.md)) | at the migrator's next run; for deliveries, at the API's next start |
 | `Erp:Identity:Users:AccountCheckSchedule` | — (seeded `30 0 * * *`; without it the nightly check is not scheduled) | a five-field expression (section "Schedules in India time"); an invalid one stops only the nightly check | the API's scheduler (`AccountCheckOptions`), at every poll | on refresh |
 | `Erp:Platform:Approvals:ReminderSchedule` | — (seeded `0 9 * * 1-5`; without it no approver is reminded) | the same; an invalid one stops only the reminder | the API's scheduler (`ApprovalRemindingOptions`), at every poll | on refresh |
+| `Erp:Clients:Core:EngagementReminderSchedule` | — (seeded `0 9 * * *`; without it nobody is reminded of contracts that end) | the same; an invalid one stops only the reminder | the API's scheduler (`EngagementReminderOptions`), at every poll | on refresh |
 
 `HostOptions.ShutdownTimeout` keeps its 30-second default, and the jobs need no secret and no Key Vault reference.
 

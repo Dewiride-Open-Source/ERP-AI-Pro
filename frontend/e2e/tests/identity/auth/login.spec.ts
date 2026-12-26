@@ -343,6 +343,7 @@ test.describe("login page", () => {
             "platform.approvals.requests.withdraw",
             "platform.attachments.files.read",
             "platform.attachments.files.upload",
+            "platform.attachments.record-files.use",
             "platform.reference-data.lists.read",
           ],
         },

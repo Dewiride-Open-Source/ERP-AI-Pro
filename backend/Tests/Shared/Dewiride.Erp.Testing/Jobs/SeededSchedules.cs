@@ -8,6 +8,8 @@ public static class SeededSchedules
 
     public const string ApprovalReminder = "0 9 * * 1-5";
 
+    public const string EngagementReminder = "0 9 * * *";
+
     public static TFactory WithSeededSchedules<TEntryPoint, TFactory>(this ApiFactory<TEntryPoint, TFactory> factory)
         where TEntryPoint : class
         where TFactory : ApiFactory<TEntryPoint, TFactory>
@@ -16,6 +18,7 @@ public static class SeededSchedules
 
         return factory
             .WithConfiguration("Erp:Identity:Users:AccountCheckSchedule", AccountCheck)
-            .WithConfiguration("Erp:Platform:Approvals:ReminderSchedule", ApprovalReminder);
+            .WithConfiguration("Erp:Platform:Approvals:ReminderSchedule", ApprovalReminder)
+            .WithConfiguration("Erp:Clients:Core:EngagementReminderSchedule", EngagementReminder);
     }
 }

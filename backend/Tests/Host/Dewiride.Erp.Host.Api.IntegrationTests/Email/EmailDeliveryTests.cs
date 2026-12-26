@@ -112,7 +112,7 @@ public sealed class EmailDeliveryTests(EmailDeliveryTests.Fixture fixture) : ICl
     {
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         using var stream = new MemoryStream(content, writable: false);
-        var uploaded = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().UploadAsync(new AttachmentUpload(fileName, contentType, stream), TestContext.Current.CancellationToken);
+        var uploaded = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().UploadAsync(new AttachmentUpload(fileName, contentType, stream, Record: null), TestContext.Current.CancellationToken);
         Assert.True(uploaded.IsSuccess);
 
         return uploaded.Value.Id;

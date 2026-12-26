@@ -15,6 +15,7 @@ public sealed class AttachmentsFeatureGateTests(AttachmentsFeatureGateTests.Fixt
     [InlineData("DELETE", "/{id}")]
     [InlineData("POST", "/{id}/download-links")]
     [InlineData("GET", "/{id}/content?link=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")]
+    [InlineData("GET", "/records/platform.attachments.papers/{id}/files")]
     public async Task Request_ModuleDisabled_AnswersFeatureDisabled(string method, string route)
     {
         using var client = fixture.Factory.CreateClient().AsUser(TestUsers.Administrator);

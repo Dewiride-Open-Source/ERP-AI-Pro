@@ -2,7 +2,9 @@ using System.Runtime.CompilerServices;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Update;
 
 namespace Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes.Capture;
 
@@ -10,7 +12,8 @@ namespace Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes.Capture;
 // restore as one that clears it. Its records ride in the same save as the changes: the execution strategy resends them with
 // the changes when it retries the save, and the unit of work, which clears the change tracker before it runs a command again,
 // has them captured afresh. A save that does not complete leaves them tracked, so the records the capture added to a context
-// are forgotten when its save ends and again before its next save captures anything.
+// are forgotten when its save ends and again before its next save captures anything. The values are read from EF Core's update
+// entries, the only public view that tells whether a row was without an optional complex value before the change.
 internal static class ChangeCapture
 {
     private static readonly ConditionalWeakTable<DbContext, List<ChangeRecord>> Captured = new();
@@ -57,12 +60,17 @@ internal static class ChangeCapture
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        List<ChangeRecord>? records = null;
-        foreach (var entry in context.ChangeTracker.Entries().ToList())
+        if (!context.ChangeTracker.HasChanges())
         {
-            if (entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
-                && RecordedEntityTypes.IsRecorded(entry.Metadata)
-                && Capture(entry, RecordedEntityType.Of(entry.Metadata), stamp) is { } record)
+            return;
+        }
+
+        List<ChangeRecord>? records = null;
+        foreach (var entry in context.GetService<IUpdateAdapterFactory>().Create().Entries.ToList())
+        {
+            if (entry.EntityState is EntityState.Added or EntityState.Modified or EntityState.Deleted
+                && RecordedEntityTypes.IsRecorded(entry.EntityType)
+                && Capture(entry, RecordedEntityType.Of(entry.EntityType), stamp) is { } record)
             {
                 (records ??= []).Add(record);
             }
@@ -82,14 +90,14 @@ internal static class ChangeCapture
         Captured.GetOrCreateValue(context).AddRange(records);
     }
 
-    private static ChangeRecord? Capture(EntityEntry entry, RecordedEntityType type, ChangeStamp stamp)
+    private static ChangeRecord? Capture(IUpdateEntry entry, RecordedEntityType type, ChangeStamp stamp)
     {
-        switch (entry.State)
+        switch (entry.EntityState)
         {
             case EntityState.Added:
-                return Create(entry, type, stamp, ChangeOperation.Created, [.. type.Properties.Select(property => ChangedValue.Added(property, entry.Property(property.Property).CurrentValue))], original: false);
+                return Create(entry, type, stamp, ChangeOperation.Created, [.. type.Properties.Select(property => ChangedValue.Added(property, CurrentOf(entry, property)))], original: false);
             case EntityState.Deleted:
-                return Create(entry, type, stamp, ChangeOperation.Deleted, [.. type.Properties.Select(property => ChangedValue.Removed(property, entry.Property(property.Property).OriginalValue))], original: true);
+                return Create(entry, type, stamp, ChangeOperation.Deleted, [.. type.Properties.Select(property => ChangedValue.Removed(property, OriginalOf(entry, property)))], original: true);
             default:
                 var operation = OperationOf(entry, type);
                 var changed = Changed(entry, type);
@@ -98,16 +106,16 @@ internal static class ChangeCapture
         }
     }
 
-    private static ChangeOperation OperationOf(EntityEntry entry, RecordedEntityType type)
+    private static ChangeOperation OperationOf(IUpdateEntry entry, RecordedEntityType type)
     {
         if (!type.IsSoftDeletable)
         {
             return ChangeOperation.Updated;
         }
 
-        var isDeleted = entry.Property(nameof(ISoftDeletable.IsDeleted));
+        var isDeleted = entry.EntityType.FindProperty(nameof(ISoftDeletable.IsDeleted))!;
 
-        return (wasDeleted: isDeleted.OriginalValue is true, deleted: isDeleted.CurrentValue is true) switch
+        return (wasDeleted: entry.GetOriginalValue(isDeleted) is true, deleted: entry.GetCurrentValue(isDeleted) is true) switch
         {
             (false, true) => ChangeOperation.Deleted,
             (true, false) => ChangeOperation.Restored,
@@ -115,42 +123,71 @@ internal static class ChangeCapture
         };
     }
 
-    private static List<ChangedValue> Changed(EntityEntry entry, RecordedEntityType type)
+    private static List<ChangedValue> Changed(IUpdateEntry entry, RecordedEntityType type)
     {
         var changed = new List<ChangedValue>();
-        foreach (var property in type.Properties)
+        foreach (var property in type.Properties.Where(property => entry.IsModified(property.Property)))
         {
-            var value = entry.Property(property.Property);
-            if (value.IsModified && !property.Property.GetValueComparer().Equals(value.OriginalValue, value.CurrentValue))
+            var (before, after) = (OriginalOf(entry, property), CurrentOf(entry, property));
+            if (!property.Property.GetValueComparer().Equals(before, after))
             {
-                changed.Add(ChangedValue.Changed(property, value.OriginalValue, value.CurrentValue));
+                changed.Add(ChangedValue.Changed(property, before, after));
             }
         }
 
         return changed;
     }
 
-    private static ChangeRecord Create(EntityEntry entry, RecordedEntityType type, ChangeStamp stamp, ChangeOperation operation, List<ChangedValue> values, bool original)
+    // A member of a complex value the row is without reads as the default of its type, which would record an amount nobody entered
+    // as zero.
+    private static object? CurrentOf(IUpdateEntry entry, RecordedProperty property) =>
+        property.OptionalValuesAround.Any(value => entry.GetCurrentValue(value) is null) ? null : entry.GetCurrentValue(property.Property);
+
+    private static object? OriginalOf(IUpdateEntry entry, RecordedProperty property) =>
+        property.OptionalValuesAround.Any(value => entry.GetOriginalValue(value) is null) ? null : entry.GetOriginalValue(property.Property);
+
+    private static ChangeRecord Create(IUpdateEntry entry, RecordedEntityType type, ChangeStamp stamp, ChangeOperation operation, List<ChangedValue> values, bool original)
     {
         var entityId = IdOf(entry, type.KeyProperty, original);
-        var subjectId = type.SubjectProperty is { } subject ? IdOf(entry, subject, original) : entityId;
+        var (subjectKey, subjectId) = SubjectOf(entry, type.Subject, original) ?? (type.Key, entityId);
 
-        return ChangeRecord.Record(stamp, operation, type.Key, entityId, type.SubjectKey, subjectId, ChangeValueWriter.Write(values), checked((short)values.Count));
+        return ChangeRecord.Record(stamp, operation, type.Key, entityId, subjectKey, subjectId, ChangeValueWriter.Write(values), checked((short)values.Count));
     }
 
-    private static Guid IdOf(EntityEntry entry, IProperty property, bool original)
+    private static (string Key, Guid Id)? SubjectOf(IUpdateEntry entry, RecordedSubject? subject, bool original)
     {
-        var value = entry.Property(property);
-        if (value.IsTemporary)
+        if (subject is null)
         {
-            throw new InvalidOperationException($"{entry.Metadata.DisplayName()}.{property.Name} has no value until the save, so the change cannot name its row; set it in code.");
+            return null;
         }
 
-        var held = original ? value.OriginalValue : value.CurrentValue;
-        var provided = held is not null && property.GetValueConverter() is { } converter ? converter.ConvertToProvider(held) : held;
+        if (subject.Key is { } known)
+        {
+            return (known, IdOf(entry, subject.IdProperty, original));
+        }
 
-        return provided is Guid id
+        return (HeldBy(entry, subject.KeyProperty!, original), HeldBy(entry, subject.IdProperty, original)) switch
+        {
+            (null, null) => null,
+            (string key, Guid id) when ChangeRecordConventions.IsWellFormedKey(key) => (key, id),
+            _ => throw new InvalidOperationException($"{entry.EntityType.DisplayName()} names no record with {subject.KeyProperty!.Name} and {subject.IdProperty.Name}; set both, the first to the record's change key, or neither."),
+        };
+    }
+
+    private static Guid IdOf(IUpdateEntry entry, IProperty property, bool original) =>
+        HeldBy(entry, property, original) is Guid id
             ? id
-            : throw new InvalidOperationException($"{entry.Metadata.DisplayName()}.{property.Name} holds no Guid, so the change cannot name its row.");
+            : throw new InvalidOperationException($"{entry.EntityType.DisplayName()}.{property.Name} holds no Guid, so the change cannot name its row.");
+
+    private static object? HeldBy(IUpdateEntry entry, IProperty property, bool original)
+    {
+        if (entry.HasTemporaryValue(property))
+        {
+            throw new InvalidOperationException($"{entry.EntityType.DisplayName()}.{property.Name} has no value until the save, so the change cannot name its row; set it in code.");
+        }
+
+        var held = original ? entry.GetOriginalValue(property) : entry.GetCurrentValue(property);
+
+        return held is not null && property.GetValueConverter() is { } converter ? converter.ConvertToProvider(held) : held;
     }
 }

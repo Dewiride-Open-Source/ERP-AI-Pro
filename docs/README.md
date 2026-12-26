@@ -90,5 +90,6 @@
 | [0072](adr/0072-field-protection-identity-numbers-encrypted-by-the-erp-under-a-purpose-per-column.md) | Field protection: identity numbers encrypted by the ERP under a purpose per column |
 | [0073](adr/0073-a-servers-own-api-and-web-images-over-a-release-and-the-facts-of-an-image-described-by-its-source-tree.md) | A server's own api and web images over a release, and the facts of an image described by its source tree |
 | [0074](adr/0074-changes-of-the-database-that-need-the-program-code-migrations-kept-in-the-migrations-history.md) | Changes of the database that need the program: code migrations, kept in the migrations history |
+| [0075](adr/0075-files-of-a-record-kept-once-reached-by-the-rights-its-module-gives-and-filed-under-it-in-the-history.md) | Files of a record: kept once, reached by the rights its module gives, and filed under it in the history |
 
 New decisions use [0000-template.md](adr/0000-template.md).

@@ -8,6 +8,7 @@ using Dewiride.Erp.BuildingBlocks.Attachments.Domain;
 using Dewiride.Erp.BuildingBlocks.Attachments.Encryption;
 using Dewiride.Erp.BuildingBlocks.Attachments.Inspection;
 using Dewiride.Erp.BuildingBlocks.Attachments.Persistence;
+using Dewiride.Erp.BuildingBlocks.Attachments.Records;
 using Dewiride.Erp.BuildingBlocks.Attachments.Storage;
 using Dewiride.Erp.BuildingBlocks.Attachments.Telemetry;
 using Dewiride.Erp.BuildingBlocks.Encryption.Keys;
@@ -66,7 +67,7 @@ internal sealed partial class AttachmentService(
         return attachment is null ? AttachmentErrors.NotFound : Details(attachment);
     }
 
-    public async Task<Result<PagedResult<AttachmentDetails>>> ListAsync(ListRequest request, CancellationToken cancellationToken)
+    public async Task<Result<PagedResult<AttachmentDetails>>> ListAsync(OwningRecord? record, ListRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -82,7 +83,7 @@ internal sealed partial class AttachmentService(
             return filter.Error!;
         }
 
-        var page = await context.Attachments
+        var page = await AttachmentsOf(record)
             .AsNoTracking()
             .Include(a => a.Content)
             .ApplyFilter(filter.Value)
@@ -93,9 +94,9 @@ internal sealed partial class AttachmentService(
         return page.Map(Details);
     }
 
-    public async Task<Result> DeleteAsync(AttachmentId id, CancellationToken cancellationToken)
+    public async Task<Result> DeleteAsync(AttachmentId id, OwningRecord? record, CancellationToken cancellationToken)
     {
-        var attachment = await context.Attachments.SingleOrDefaultAsync(a => a.Id == id, cancellationToken).ConfigureAwait(false);
+        var attachment = await AttachmentsOf(record).SingleOrDefaultAsync(a => a.Id == id, cancellationToken).ConfigureAwait(false);
         if (attachment is null)
         {
             return AttachmentErrors.NotFound;
@@ -109,9 +110,9 @@ internal sealed partial class AttachmentService(
 
     // A link to content that cannot be opened would fail only when followed, after the person has left the page, so the
     // stored file is checked before the link is issued.
-    public async Task<Result<DownloadLinkDetails>> CreateDownloadLinkAsync(AttachmentId id, CancellationToken cancellationToken)
+    public async Task<Result<DownloadLinkDetails>> CreateDownloadLinkAsync(AttachmentId id, OwningRecord? record, CancellationToken cancellationToken)
     {
-        var attachment = await context.Attachments
+        var attachment = await AttachmentsOf(record)
             .Where(a => a.Id == id)
             .Select(a => new { a.ContentId })
             .SingleOrDefaultAsync(cancellationToken)
@@ -197,6 +198,7 @@ internal sealed partial class AttachmentService(
             attachment.Content.Length,
             Convert.ToHexStringLower(attachment.Content.Sha256),
             attachment.ScanStatus,
+            attachment.Record,
             attachment.CreatedAt,
             attachment.CreatedBy);
 
@@ -218,6 +220,14 @@ internal sealed partial class AttachmentService(
 
         tokenHash = SHA256.HashData(bytes);
         return true;
+    }
+
+    private IQueryable<Attachment> AttachmentsOf(OwningRecord? record)
+    {
+        var type = record?.Type;
+        var recordId = record?.Id;
+
+        return context.Attachments.Where(a => a.RecordType == type && a.RecordId == recordId);
     }
 
     private async Task<Stream?> TryOpenContentAsync(AttachmentId id, StoredContentId contentId, long length, CancellationToken cancellationToken)

@@ -11,11 +11,12 @@ export async function generateMetadata({
 
 export default async function ClientPage({
   params,
+  searchParams,
 }: Readonly<PageProps<"/clients/core/clients/[clientId]">>) {
-  const { clientId } = await params;
+  const [{ clientId }, searchParameters] = await Promise.all([params, searchParams]);
   return (
     <RequirePermission permission={clientsNavigation.permission}>
-      <ClientOverview clientId={clientId} />
+      <ClientOverview clientId={clientId} searchParameters={searchParameters} />
     </RequirePermission>
   );
 }

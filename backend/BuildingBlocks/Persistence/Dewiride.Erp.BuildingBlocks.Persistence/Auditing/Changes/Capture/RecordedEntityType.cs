@@ -20,12 +20,11 @@ internal sealed class RecordedEntityType
 
     private static readonly string[] DeletionStamps = [nameof(ISoftDeletable.IsDeleted), nameof(ISoftDeletable.DeletedAt), nameof(ISoftDeletable.DeletedBy)];
 
-    private RecordedEntityType(string key, IProperty keyProperty, string subjectKey, IProperty? subjectProperty, bool isSoftDeletable, IReadOnlyList<RecordedProperty> properties)
+    private RecordedEntityType(string key, IProperty keyProperty, RecordedSubject? subject, bool isSoftDeletable, IReadOnlyList<RecordedProperty> properties)
     {
         Key = key;
         KeyProperty = keyProperty;
-        SubjectKey = subjectKey;
-        SubjectProperty = subjectProperty;
+        Subject = subject;
         IsSoftDeletable = isSoftDeletable;
         Properties = properties;
     }
@@ -34,9 +33,7 @@ internal sealed class RecordedEntityType
 
     public IProperty KeyProperty { get; }
 
-    public string SubjectKey { get; }
-
-    public IProperty? SubjectProperty { get; }
+    public RecordedSubject? Subject { get; }
 
     public bool IsSoftDeletable { get; }
 
@@ -57,20 +54,29 @@ internal sealed class RecordedEntityType
             throw new InvalidOperationException($"The changes of {entityType.DisplayName()} cannot be recorded: {string.Join("; ", problems)}.");
         }
 
-        var key = RecordedEntityTypes.KeyOf(entityType)!;
-        var subject = (IForeignKey?)RecordedEntityTypes.SubjectKeyOf(entityType);
         var properties = entityType.GetFlattenedProperties()
             .Where(property => IsRecorded(entityType, property))
             .Select(Describe)
             .ToList();
 
         return new RecordedEntityType(
-            key,
+            RecordedEntityTypes.KeyOf(entityType)!,
             entityType.FindPrimaryKey()!.Properties[0],
-            subject is null ? key : RecordedEntityTypes.KeyOf(subject.PrincipalEntityType)!,
-            subject?.Properties[0],
+            SubjectOf(entityType),
             typeof(ISoftDeletable).IsAssignableFrom(entityType.ClrType),
             properties);
+    }
+
+    private static RecordedSubject? SubjectOf(IEntityType entityType)
+    {
+        if (RecordedEntityTypes.SubjectTypePropertyOf(entityType) is { } subjectType)
+        {
+            return new RecordedSubject(entityType.FindProperty(RecordedEntityTypes.SubjectPropertyOf(entityType)!)!, null, entityType.FindProperty(subjectType));
+        }
+
+        return RecordedEntityTypes.SubjectKeyOf(entityType) is IForeignKey foreignKey
+            ? new RecordedSubject(foreignKey.Properties[0], RecordedEntityTypes.KeyOf(foreignKey.PrincipalEntityType), null)
+            : null;
     }
 
     private static bool IsRecorded(IEntityType entityType, IProperty property) =>
@@ -98,9 +104,7 @@ internal sealed class RecordedEntityType
             return new RecordedProperty(property, PathOf(property), ChangeValueKind.List, null);
         }
 
-        var reference = property.GetContainingForeignKeys()
-            .FirstOrDefault(foreignKey => foreignKey.Properties.Count == 1 && RecordedEntityTypes.IsRecorded(foreignKey.PrincipalEntityType));
-        if (reference is not null && RecordedEntityTypes.KeyOf(reference.PrincipalEntityType) is { } referenced)
+        if (RecordedEntityTypes.ReferencedKeyOf(property) is { } referenced)
         {
             return new RecordedProperty(property, PathOf(property), ChangeValueKind.Reference, referenced);
         }

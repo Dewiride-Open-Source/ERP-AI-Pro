@@ -646,20 +646,13 @@ test.describe("form kit", () => {
         await expect(formKit.dropZone).toHaveAttribute("data-dragging", "true", { timeout: 1_000 });
       }).toPass();
 
-      // WebKit sometimes forwards an intercepted multipart request with an empty file part, which the API rightly refuses,
-      // so only the other engines hold the upload to check the uploading state; WebKit uploads straight through.
-      const holdsUpload = page.context().browser()?.browserType().name() !== "webkit";
-      const release = holdsUpload
-        ? await hold(page, `**${attachmentsApi}`, isUploadRequest)
-        : () => undefined;
+      const release = await hold(page, `**${attachmentsApi}`, isUploadRequest);
       const uploaded = page.waitForResponse(isUpload);
       await formKit.drop(dataTransfer);
-      if (holdsUpload) {
-        await expect(formKit.documentStatus).toHaveAttribute("data-state", "uploading");
-        await expect(formKit.documentAnnouncement).toHaveText(`Uploading ${file.name}…`);
-        await expect(formKit.save).toBeDisabled();
-        await capture("document-uploading", formKit.document);
-      }
+      await expect(formKit.documentStatus).toHaveAttribute("data-state", "uploading");
+      await expect(formKit.documentAnnouncement).toHaveText(`Uploading ${file.name}…`);
+      await expect(formKit.save).toBeDisabled();
+      await capture("document-uploading", formKit.document);
       release();
 
       const response = await uploaded;

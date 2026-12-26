@@ -48,6 +48,26 @@ public sealed class RecordedEntityTypesTests
     }
 
     [Fact]
+    public void ReferencesRecordsOf_MalformedKey_FailsTheModel()
+    {
+        var failure = Assert.Throws<ArgumentException>(() => new MalformedReferenceContext());
+
+        Assert.Contains("identity_users.Users", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ReferencedKeyOf_Property_IsTheKeyItDeclaresOrThatOfItsForeignKeyAndOtherwiseNothing()
+    {
+        using var context = new CaptureContext();
+        var paper = context.Model.FindEntityType(typeof(CaptureContext.Paper))!;
+        var widget = context.Model.FindEntityType(typeof(CaptureContext.Widget))!;
+
+        Assert.Equal(CaptureContext.OwnerKey, RecordedEntityTypes.ReferencedKeyOf(paper.FindProperty(nameof(CaptureContext.Paper.OwnerId))!));
+        Assert.Equal(CaptureContext.CategoryKey, RecordedEntityTypes.ReferencedKeyOf(widget.FindProperty(nameof(CaptureContext.Widget.CategoryId))!));
+        Assert.Null(RecordedEntityTypes.ReferencedKeyOf(widget.FindProperty(nameof(CaptureContext.Widget.ExternalId))!));
+    }
+
+    [Fact]
     public void IsRecorded_EntityType_IsTrueOnlyForAuditableTypesThatAreNotOwned()
     {
         using var context = new CaptureContext();
@@ -130,6 +150,23 @@ public sealed class RecordedEntityTypesTests
     public void ProblemsOf_SubjectThatIsNotARequiredForeignKey_SaysWhatItMustBe()
     {
         Assert.Contains(ProblemsOf<Filed>(), problem => problem.Contains("required single-property foreign key to a recorded type", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ProblemsOf_SubjectNamedByTwoPropertiesThatCannotHoldARecord_SaysWhatTheyMustBe()
+    {
+        Assert.Contains("must be a change key of at most 64 characters and a Guid, both optional", Assert.Single(ProblemsOf<Unbounded>()), StringComparison.Ordinal);
+        Assert.Contains("must be a change key of at most 64 characters and a Guid, both optional", Assert.Single(ProblemsOf<Bound>()), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ProblemsOf_ReferenceDeclaredForATextOrAForeignKey_SaysWhatMayDeclareOne()
+    {
+        var problems = ProblemsOf<Pointing>();
+
+        Assert.Equal(2, problems.Count);
+        Assert.Contains(problems, problem => problem.Contains($"{nameof(Pointing)}.{nameof(Pointing.Name)} references test.elsewhere.people", StringComparison.Ordinal));
+        Assert.Contains(problems, problem => problem.Contains($"{nameof(Pointing)}.{nameof(Pointing.ParentId)} references test.elsewhere.people", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -222,6 +259,27 @@ public sealed class RecordedEntityTypesTests
                 filed.Property(f => f.Id).ValueGeneratedNever();
                 filed.HasOne<Parent>().WithMany().HasForeignKey(f => f.ParentId).OnDelete(DeleteBehavior.Restrict);
             });
+            modelBuilder.Entity<Unbounded>(unbounded =>
+            {
+                unbounded.RecordChangesAs("test.rules.unbounded");
+                unbounded.FileChangesUnder(u => u.RecordType, u => u.RecordId);
+                unbounded.Property(u => u.Id).ValueGeneratedNever();
+            });
+            modelBuilder.Entity<Bound>(bound =>
+            {
+                bound.RecordChangesAs("test.rules.bound");
+                bound.FileChangesUnder(b => b.RecordType, b => b.RecordId);
+                bound.Property(b => b.RecordType).HasMaxLength(64).IsRequired();
+                bound.Property(b => b.Id).ValueGeneratedNever();
+            });
+            modelBuilder.Entity<Pointing>(pointing =>
+            {
+                pointing.RecordChangesAs("test.rules.pointing");
+                pointing.Property(p => p.Id).ValueGeneratedNever();
+                pointing.Property(p => p.Name).ReferencesRecordsOf("test.elsewhere.people");
+                pointing.Property(p => p.ParentId).ReferencesRecordsOf("test.elsewhere.people");
+                pointing.HasOne<Parent>().WithMany().HasForeignKey(p => p.ParentId).OnDelete(DeleteBehavior.Restrict);
+            });
             modelBuilder.Entity<Base>(root =>
             {
                 root.RecordChangesAs("test.rules.bases");
@@ -237,6 +295,15 @@ public sealed class RecordedEntityTypesTests
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Unkeyed>().RecordChangesAs("identity_users.Users");
+            base.OnModelCreating(modelBuilder);
+        }
+    }
+
+    private sealed class MalformedReferenceContext() : ModuleDbContext(new DbContextOptionsBuilder<MalformedReferenceContext>().UseSqlServer().Options, "test_malformed_reference")
+    {
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Filed>().Property(f => f.ParentId).ReferencesRecordsOf("identity_users.Users");
             base.OnModelCreating(modelBuilder);
         }
     }
@@ -339,6 +406,33 @@ public sealed class RecordedEntityTypesTests
         public Guid Id { get; set; }
 
         public Guid? ParentId { get; set; }
+    }
+
+    private sealed class Unbounded : Audited
+    {
+        public Guid Id { get; set; }
+
+        public string? RecordType { get; set; }
+
+        public Guid? RecordId { get; set; }
+    }
+
+    private sealed class Bound : Audited
+    {
+        public Guid Id { get; set; }
+
+        public string? RecordType { get; set; }
+
+        public Guid? RecordId { get; set; }
+    }
+
+    private sealed class Pointing : Audited
+    {
+        public Guid Id { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+
+        public Guid ParentId { get; set; }
     }
 
     private class Base : Audited

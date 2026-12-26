@@ -28,7 +28,7 @@ const recordTypes = new Map<string, RecordType>([
     "identity.users.themes",
     { label: "Colour theme", noun: "colour theme", createdVerb: "set", onePerSubject: true },
   ],
-  ["platform.attachments.files", { label: "File", noun: "file", createdVerb: "uploaded" }],
+  ["platform.attachments.files", { label: "File", noun: "file", createdVerb: "uploaded", namedItself: true }],
   ["platform.reference-data.countries", { label: "Country", noun: "country" }],
   ["platform.reference-data.indian-states", { label: "GST State code", noun: "GST State code" }],
   ["platform.reference-data.exchange-rates", { label: "Exchange rate", noun: "exchange rate" }],
@@ -48,6 +48,12 @@ const recordTypes = new Map<string, RecordType>([
   ["compliance.statutory-parameters.parameter-rows", { label: "Parameter set entry", noun: "entry" }],
   ["clients.core.clients", { label: "Client", noun: "client" }],
   ["clients.core.contacts", { label: "Contact", noun: "contact", namedItself: true }],
+  ["clients.core.engagements", { label: "Contract", noun: "contract" }],
+  ["clients.core.engagement-rates", { label: "Rate of a contract", noun: "rate", namedItself: true }],
+  [
+    "clients.core.engagement-milestones",
+    { label: "Milestone of a contract", noun: "milestone", namedItself: true },
+  ],
 ]);
 
 const operationLabels: Readonly<Record<ChangeOperation, string>> = {
@@ -148,7 +154,7 @@ export function recordHistoryLinkText(subjectName: string | null | undefined): s
 
 // A record filed under another, such as a move under its person, is named through the record it is filed under; one its
 // subject holds only one of, such as a person's colour theme, is the one of that subject, and one that people know by a name
-// of its own, such as a contact of a client, carries that name too.
+// of its own, such as a contact of a client or a file of a record, carries that name too.
 export function changeSentence(change: ChangeRecordResponse): ChangeSentence {
   const operation = change.operation ?? "updated";
   const entityType = change.entityType ?? "";
@@ -198,10 +204,12 @@ export function snapshotSummary(reading: Exclude<ValueReading, "changed">, count
   return reading === "created" ? `Created with ${values}` : `Had ${values} when deleted`;
 }
 
-// A reference names the record it points at, so its field reads "Department" rather than "Department id".
+// A reference names the record it points at, so its field reads "Department" rather than "Department id"; a member called as
+// the value it belongs to, such as the amount of an amount of money, reads as that value.
 export function propertyLabel(property: string, reference?: string | null): string {
   const words = property
     .split(".")
+    .filter((segment, index, segments) => segment !== segments[index - 1])
     .flatMap((segment) => segment.match(wordPattern) ?? [])
     .map((word) => word.toLowerCase());
   if (nonEmpty(reference) !== undefined && words.length > 1 && words.at(-1) === "id") words.pop();

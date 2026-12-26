@@ -13,6 +13,8 @@ import { useRemoveRow } from "@/shared/lists/list-row-removal";
 
 import { createDownloadLink, deleteAttachment, type DownloadLinkResult } from "../server/actions";
 
+import { downloadWithoutLeavingPage } from "./download";
+
 export function AttachmentActions({
   id,
   fileName,
@@ -104,14 +106,4 @@ export function AttachmentActions({
       ) : null}
     </div>
   );
-}
-
-function downloadWithoutLeavingPage(url: string, fileName: string) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.hidden = true;
-  document.body.append(link);
-  link.click();
-  link.remove();
 }

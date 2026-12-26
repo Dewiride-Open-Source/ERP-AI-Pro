@@ -17,7 +17,7 @@ public sealed class UploadAttachmentHandlerTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(RecordingAttachmentService.SampleDetails, result.Value);
-        Assert.Equal(new AttachmentUpload("statement.pdf", "application/pdf", content), service.ReceivedUpload);
+        Assert.Equal(new AttachmentUpload("statement.pdf", "application/pdf", content, Record: null), service.ReceivedUpload);
         Assert.Equal(TestContext.Current.CancellationToken, service.ReceivedCancellation);
     }
 

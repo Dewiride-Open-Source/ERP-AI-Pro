@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
 
+import { clientPath } from "../../clients/components/client-paths";
 import { clientsNavigation } from "../../nav";
 import { newClientSchema, newClientValues, type ClientValues } from "../forms/client.schema";
 import { createClient } from "../server/actions";
@@ -26,7 +27,7 @@ export function NewClientForm({ labelledBy }: { labelledBy: string }) {
       const answer = await createClient(previous, submission);
       if (answer.status === "succeeded") {
         toast.success(`Added ${answer.clientName}.`);
-        router.replace(`${clientsNavigation.basePath}/${answer.clientId}`);
+        router.replace(clientPath(answer.clientId));
       }
       return answer;
     },

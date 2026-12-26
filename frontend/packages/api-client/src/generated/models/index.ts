@@ -563,6 +563,56 @@ export interface ChangedValueResponse extends AdditionalDataHolder, Parsable {
      */
     reference?: string | null;
 }
+export interface ChangeEngagementRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * The price of fixedPrice, or the amount a month of monthly, in the currency of the contract, more than 0, with at most the decimal places of the currency; absent for the other two.
+     */
+    amount?: number | null;
+    /**
+     * What the client pays for: timeWorked for the time worked, by the rate of each designation; fixedPrice for the whole work at one price; monthly for an amount a month; milestones for each milestone.
+     */
+    billing?: EngagementBilling | null;
+    /**
+     * Last day of the contract, not before its first; absent while no end is agreed.
+     */
+    endsOn?: DateOnly | null;
+    /**
+     * The milestones of milestones, at least one; absent or empty for the others. A milestone the contract has and the change does not name is removed.
+     */
+    milestones?: EngagementMilestoneRequest[] | null;
+    /**
+     * Name of the contract, such as Website rebuild.
+     */
+    name?: string | null;
+    /**
+     * Date of the client's order; only with its number.
+     */
+    orderDate?: DateOnly | null;
+    /**
+     * Number of the client's order for the contract, of at most 16 characters, the most an e-invoice takes.
+     */
+    orderNumber?: string | null;
+    /**
+     * The rates of timeWorked, at least one; absent or empty for the others.
+     */
+    rates?: EngagementRateRequest[] | null;
+    /**
+     * Days before the last day on which the person responsible gets an email about the end; absent for no email.
+     */
+    reminderDays?: number | null;
+    /**
+     * Identifier of the person of the ERP who is responsible for the contract, an active one unless the contract already names them.
+     */
+    responsibleId?: Guid | null;
+    /**
+     * First day of the contract.
+     */
+    startsOn?: DateOnly | null;
+    /**
+     * Version of the contract the change was made from, as the API last returned it.
+     */
+    version?: string | null;
+}
 export interface ChangeNumberSeriesRequest extends AdditionalDataHolder, Parsable {
     /**
      * How the numbers look: from the current financial year while it has given no number, otherwise from the next.
@@ -957,6 +1007,15 @@ export function createChangedValueResponseFromDiscriminatorValue(parseNode: Pars
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ChangeEngagementRequest}
+ */
+// @ts-ignore
+export function createChangeEngagementRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoChangeEngagementRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ChangeNumberSeriesRequest}
  */
 // @ts-ignore
@@ -1158,6 +1217,15 @@ export function createCreateDesignationRequestFromDiscriminatorValue(parseNode: 
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {CreateEngagementRequest}
+ */
+// @ts-ignore
+export function createCreateEngagementRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoCreateEngagementRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {CurrenciesResponse}
  */
 // @ts-ignore
@@ -1296,6 +1364,106 @@ export function createEmailRecipientResponseFromDiscriminatorValue(parseNode: Pa
 // @ts-ignore
 export function createEmailResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoEmailResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EngagementMilestoneRequest}
+ */
+// @ts-ignore
+export function createEngagementMilestoneRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEngagementMilestoneRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EngagementMilestoneResponse}
+ */
+// @ts-ignore
+export function createEngagementMilestoneResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEngagementMilestoneResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EngagementRateRequest}
+ */
+// @ts-ignore
+export function createEngagementRateRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEngagementRateRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EngagementRateResponse}
+ */
+// @ts-ignore
+export function createEngagementRateResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEngagementRateResponse;
+}
+export interface CreateEngagementRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * The price of fixedPrice, or the amount a month of monthly, in the currency of the contract, more than 0, with at most the decimal places of the currency; absent for the other two.
+     */
+    amount?: number | null;
+    /**
+     * What the client pays for: timeWorked for the time worked, by the rate of each designation; fixedPrice for the whole work at one price; monthly for an amount a month; milestones for each milestone.
+     */
+    billing?: EngagementBilling | null;
+    /**
+     * Last day of the contract, not before its first; absent while no end is agreed.
+     */
+    endsOn?: DateOnly | null;
+    /**
+     * The milestones of milestones, at least one; absent or empty for the others.
+     */
+    milestones?: EngagementMilestoneRequest[] | null;
+    /**
+     * Name of the contract, such as Website rebuild.
+     */
+    name?: string | null;
+    /**
+     * Date of the client's order; only with its number.
+     */
+    orderDate?: DateOnly | null;
+    /**
+     * Number of the client's order for the contract, of at most 16 characters, the most an e-invoice takes.
+     */
+    orderNumber?: string | null;
+    /**
+     * The rates of timeWorked, at least one; absent or empty for the others.
+     */
+    rates?: EngagementRateRequest[] | null;
+    /**
+     * Days before the last day on which the person responsible gets an email about the end; absent for no email.
+     */
+    reminderDays?: number | null;
+    /**
+     * Identifier of the person of the ERP who is responsible for the contract, an active one.
+     */
+    responsibleId?: Guid | null;
+    /**
+     * First day of the contract.
+     */
+    startsOn?: DateOnly | null;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EngagementResponse}
+ */
+// @ts-ignore
+export function createEngagementResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEngagementResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {EngagementSummaryResponse}
+ */
+// @ts-ignore
+export function createEngagementSummaryResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoEngagementSummaryResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -1611,6 +1779,15 @@ export function createPagedResponseOfDesignationResponseFromDiscriminatorValue(p
 // @ts-ignore
 export function createPagedResponseOfEmailResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoPagedResponseOfEmailResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {PagedResponseOfEngagementSummaryResponse}
+ */
+// @ts-ignore
+export function createPagedResponseOfEngagementSummaryResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoPagedResponseOfEngagementSummaryResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -2320,6 +2497,28 @@ export function deserializeIntoChangedValueResponse(changedValueResponse: Partia
 }
 /**
  * The deserialization information for the current model
+ * @param ChangeEngagementRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoChangeEngagementRequest(changeEngagementRequest: Partial<ChangeEngagementRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { changeEngagementRequest.amount = n.getNumberValue(); },
+        "billing": n => { changeEngagementRequest.billing = n.getEnumValue<EngagementBilling>(EngagementBillingObject); },
+        "endsOn": n => { changeEngagementRequest.endsOn = n.getDateOnlyValue(); },
+        "milestones": n => { changeEngagementRequest.milestones = n.getCollectionOfObjectValues<EngagementMilestoneRequest>(createEngagementMilestoneRequestFromDiscriminatorValue); },
+        "name": n => { changeEngagementRequest.name = n.getStringValue(); },
+        "orderDate": n => { changeEngagementRequest.orderDate = n.getDateOnlyValue(); },
+        "orderNumber": n => { changeEngagementRequest.orderNumber = n.getStringValue(); },
+        "rates": n => { changeEngagementRequest.rates = n.getCollectionOfObjectValues<EngagementRateRequest>(createEngagementRateRequestFromDiscriminatorValue); },
+        "reminderDays": n => { changeEngagementRequest.reminderDays = n.getNumberValue(); },
+        "responsibleId": n => { changeEngagementRequest.responsibleId = n.getGuidValue(); },
+        "startsOn": n => { changeEngagementRequest.startsOn = n.getDateOnlyValue(); },
+        "version": n => { changeEngagementRequest.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ChangeNumberSeriesRequest The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -2529,6 +2728,27 @@ export function deserializeIntoCreateDesignationRequest(createDesignationRequest
 }
 /**
  * The deserialization information for the current model
+ * @param CreateEngagementRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoCreateEngagementRequest(createEngagementRequest: Partial<CreateEngagementRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { createEngagementRequest.amount = n.getNumberValue(); },
+        "billing": n => { createEngagementRequest.billing = n.getEnumValue<EngagementBilling>(EngagementBillingObject); },
+        "endsOn": n => { createEngagementRequest.endsOn = n.getDateOnlyValue(); },
+        "milestones": n => { createEngagementRequest.milestones = n.getCollectionOfObjectValues<EngagementMilestoneRequest>(createEngagementMilestoneRequestFromDiscriminatorValue); },
+        "name": n => { createEngagementRequest.name = n.getStringValue(); },
+        "orderDate": n => { createEngagementRequest.orderDate = n.getDateOnlyValue(); },
+        "orderNumber": n => { createEngagementRequest.orderNumber = n.getStringValue(); },
+        "rates": n => { createEngagementRequest.rates = n.getCollectionOfObjectValues<EngagementRateRequest>(createEngagementRateRequestFromDiscriminatorValue); },
+        "reminderDays": n => { createEngagementRequest.reminderDays = n.getNumberValue(); },
+        "responsibleId": n => { createEngagementRequest.responsibleId = n.getGuidValue(); },
+        "startsOn": n => { createEngagementRequest.startsOn = n.getDateOnlyValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param CurrenciesResponse The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -2716,6 +2936,109 @@ export function deserializeIntoEmailResponse(emailResponse: Partial<EmailRespons
         "sentAt": n => { emailResponse.sentAt = n.getDateValue(); },
         "state": n => { emailResponse.state = n.getEnumValue<EmailState>(EmailStateObject); },
         "subject": n => { emailResponse.subject = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EngagementMilestoneRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEngagementMilestoneRequest(engagementMilestoneRequest: Partial<EngagementMilestoneRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { engagementMilestoneRequest.amount = n.getNumberValue(); },
+        "expectedOn": n => { engagementMilestoneRequest.expectedOn = n.getDateOnlyValue(); },
+        "id": n => { engagementMilestoneRequest.id = n.getGuidValue(); },
+        "name": n => { engagementMilestoneRequest.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EngagementMilestoneResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEngagementMilestoneResponse(engagementMilestoneResponse: Partial<EngagementMilestoneResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { engagementMilestoneResponse.amount = n.getNumberValue(); },
+        "expectedOn": n => { engagementMilestoneResponse.expectedOn = n.getDateOnlyValue(); },
+        "id": n => { engagementMilestoneResponse.id = n.getGuidValue(); },
+        "name": n => { engagementMilestoneResponse.name = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EngagementRateRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEngagementRateRequest(engagementRateRequest: Partial<EngagementRateRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { engagementRateRequest.amount = n.getNumberValue(); },
+        "designationId": n => { engagementRateRequest.designationId = n.getGuidValue(); },
+        "effectiveFrom": n => { engagementRateRequest.effectiveFrom = n.getDateOnlyValue(); },
+        "unit": n => { engagementRateRequest.unit = n.getEnumValue<EngagementRateUnit>(EngagementRateUnitObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EngagementRateResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEngagementRateResponse(engagementRateResponse: Partial<EngagementRateResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { engagementRateResponse.amount = n.getNumberValue(); },
+        "designationId": n => { engagementRateResponse.designationId = n.getGuidValue(); },
+        "designationName": n => { engagementRateResponse.designationName = n.getStringValue(); },
+        "effectiveFrom": n => { engagementRateResponse.effectiveFrom = n.getDateOnlyValue(); },
+        "unit": n => { engagementRateResponse.unit = n.getEnumValue<EngagementRateUnit>(EngagementRateUnitObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EngagementResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEngagementResponse(engagementResponse: Partial<EngagementResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { engagementResponse.amount = n.getNumberValue(); },
+        "billing": n => { engagementResponse.billing = n.getEnumValue<EngagementBilling>(EngagementBillingObject); },
+        "currency": n => { engagementResponse.currency = n.getStringValue(); },
+        "endsOn": n => { engagementResponse.endsOn = n.getDateOnlyValue(); },
+        "id": n => { engagementResponse.id = n.getGuidValue(); },
+        "milestones": n => { engagementResponse.milestones = n.getCollectionOfObjectValues<EngagementMilestoneResponse>(createEngagementMilestoneResponseFromDiscriminatorValue); },
+        "name": n => { engagementResponse.name = n.getStringValue(); },
+        "orderDate": n => { engagementResponse.orderDate = n.getDateOnlyValue(); },
+        "orderNumber": n => { engagementResponse.orderNumber = n.getStringValue(); },
+        "rates": n => { engagementResponse.rates = n.getCollectionOfObjectValues<EngagementRateResponse>(createEngagementRateResponseFromDiscriminatorValue); },
+        "reminderDays": n => { engagementResponse.reminderDays = n.getNumberValue(); },
+        "responsibleActive": n => { engagementResponse.responsibleActive = n.getBooleanValue(); },
+        "responsibleId": n => { engagementResponse.responsibleId = n.getGuidValue(); },
+        "responsibleName": n => { engagementResponse.responsibleName = n.getStringValue(); },
+        "startsOn": n => { engagementResponse.startsOn = n.getDateOnlyValue(); },
+        "state": n => { engagementResponse.state = n.getEnumValue<EngagementState>(EngagementStateObject); },
+        "version": n => { engagementResponse.version = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param EngagementSummaryResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoEngagementSummaryResponse(engagementSummaryResponse: Partial<EngagementSummaryResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "amount": n => { engagementSummaryResponse.amount = n.getNumberValue(); },
+        "billing": n => { engagementSummaryResponse.billing = n.getEnumValue<EngagementBilling>(EngagementBillingObject); },
+        "currency": n => { engagementSummaryResponse.currency = n.getStringValue(); },
+        "endsOn": n => { engagementSummaryResponse.endsOn = n.getDateOnlyValue(); },
+        "id": n => { engagementSummaryResponse.id = n.getGuidValue(); },
+        "name": n => { engagementSummaryResponse.name = n.getStringValue(); },
+        "responsibleName": n => { engagementSummaryResponse.responsibleName = n.getStringValue(); },
+        "startsOn": n => { engagementSummaryResponse.startsOn = n.getDateOnlyValue(); },
+        "state": n => { engagementSummaryResponse.state = n.getEnumValue<EngagementState>(EngagementStateObject); },
     }
 }
 /**
@@ -3237,6 +3560,21 @@ export function deserializeIntoPagedResponseOfEmailResponse(pagedResponseOfEmail
         "pageSize": n => { pagedResponseOfEmailResponse.pageSize = n.getNumberValue(); },
         "totalCount": n => { pagedResponseOfEmailResponse.totalCount = n.getNumberValue(); },
         "totalPages": n => { pagedResponseOfEmailResponse.totalPages = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param PagedResponseOfEngagementSummaryResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoPagedResponseOfEngagementSummaryResponse(pagedResponseOfEngagementSummaryResponse: Partial<PagedResponseOfEngagementSummaryResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "items": n => { pagedResponseOfEngagementSummaryResponse.items = n.getCollectionOfObjectValues<EngagementSummaryResponse>(createEngagementSummaryResponseFromDiscriminatorValue); },
+        "page": n => { pagedResponseOfEngagementSummaryResponse.page = n.getNumberValue(); },
+        "pageSize": n => { pagedResponseOfEngagementSummaryResponse.pageSize = n.getNumberValue(); },
+        "totalCount": n => { pagedResponseOfEngagementSummaryResponse.totalCount = n.getNumberValue(); },
+        "totalPages": n => { pagedResponseOfEngagementSummaryResponse.totalPages = n.getNumberValue(); },
     }
 }
 /**
@@ -3962,6 +4300,193 @@ export interface EmailResponse extends AdditionalDataHolder, Parsable {
     subject?: string | null;
 }
 export type EmailState = (typeof EmailStateObject)[keyof typeof EmailStateObject];
+export type EngagementBilling = (typeof EngagementBillingObject)[keyof typeof EngagementBillingObject];
+export interface EngagementMilestoneRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount of the milestone in the currency of the contract, more than 0, with at most the decimal places of the currency.
+     */
+    amount?: number | null;
+    /**
+     * Day the milestone is expected to be reached.
+     */
+    expectedOn?: DateOnly | null;
+    /**
+     * Identifier of a milestone the contract already has; absent for a new one.
+     */
+    id?: Guid | null;
+    /**
+     * Name of the milestone.
+     */
+    name?: string | null;
+}
+export interface EngagementMilestoneResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The amount property
+     */
+    amount?: number | null;
+    /**
+     * The expectedOn property
+     */
+    expectedOn?: DateOnly | null;
+    /**
+     * The id property
+     */
+    id?: Guid | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+}
+export interface EngagementRateRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * Amount for the unit in the currency of the contract, more than 0, with at most the decimal places of the currency.
+     */
+    amount?: number | null;
+    /**
+     * Identifier of the designation the rate is for.
+     */
+    designationId?: Guid | null;
+    /**
+     * Day the rate applies from, until the next rate of the designation; a day of the contract, on which the designation has no other rate.
+     */
+    effectiveFrom?: DateOnly | null;
+    /**
+     * What the amount pays for: an hour or a day worked.
+     */
+    unit?: EngagementRateUnit | null;
+}
+export interface EngagementRateResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The amount property
+     */
+    amount?: number | null;
+    /**
+     * The designationId property
+     */
+    designationId?: Guid | null;
+    /**
+     * The designationName property
+     */
+    designationName?: string | null;
+    /**
+     * The effectiveFrom property
+     */
+    effectiveFrom?: DateOnly | null;
+    /**
+     * The unit property
+     */
+    unit?: EngagementRateUnit | null;
+}
+export type EngagementRateUnit = (typeof EngagementRateUnitObject)[keyof typeof EngagementRateUnitObject];
+export interface EngagementResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The amount property
+     */
+    amount?: number | null;
+    /**
+     * The billing property
+     */
+    billing?: EngagementBilling | null;
+    /**
+     * The currency property
+     */
+    currency?: string | null;
+    /**
+     * The endsOn property
+     */
+    endsOn?: DateOnly | null;
+    /**
+     * The id property
+     */
+    id?: Guid | null;
+    /**
+     * The milestones property
+     */
+    milestones?: EngagementMilestoneResponse[] | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+    /**
+     * The orderDate property
+     */
+    orderDate?: DateOnly | null;
+    /**
+     * The orderNumber property
+     */
+    orderNumber?: string | null;
+    /**
+     * The rates property
+     */
+    rates?: EngagementRateResponse[] | null;
+    /**
+     * The reminderDays property
+     */
+    reminderDays?: number | null;
+    /**
+     * The responsibleActive property
+     */
+    responsibleActive?: boolean | null;
+    /**
+     * The responsibleId property
+     */
+    responsibleId?: Guid | null;
+    /**
+     * The responsibleName property
+     */
+    responsibleName?: string | null;
+    /**
+     * The startsOn property
+     */
+    startsOn?: DateOnly | null;
+    /**
+     * The state property
+     */
+    state?: EngagementState | null;
+    /**
+     * The version property
+     */
+    version?: string | null;
+}
+export type EngagementState = (typeof EngagementStateObject)[keyof typeof EngagementStateObject];
+export interface EngagementSummaryResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The amount property
+     */
+    amount?: number | null;
+    /**
+     * The billing property
+     */
+    billing?: EngagementBilling | null;
+    /**
+     * The currency property
+     */
+    currency?: string | null;
+    /**
+     * The endsOn property
+     */
+    endsOn?: DateOnly | null;
+    /**
+     * The id property
+     */
+    id?: Guid | null;
+    /**
+     * The name property
+     */
+    name?: string | null;
+    /**
+     * The responsibleName property
+     */
+    responsibleName?: string | null;
+    /**
+     * The startsOn property
+     */
+    startsOn?: DateOnly | null;
+    /**
+     * The state property
+     */
+    state?: EngagementState | null;
+}
 export type ErpRole = (typeof ErpRoleObject)[keyof typeof ErpRoleObject];
 export interface ExchangeRateResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -4705,6 +5230,28 @@ export interface PagedResponseOfEmailResponse extends AdditionalDataHolder, Pars
      * The items property
      */
     items?: EmailResponse[] | null;
+    /**
+     * The page property
+     */
+    page?: number | null;
+    /**
+     * The pageSize property
+     */
+    pageSize?: number | null;
+    /**
+     * The totalCount property
+     */
+    totalCount?: number | null;
+    /**
+     * The totalPages property
+     */
+    totalPages?: number | null;
+}
+export interface PagedResponseOfEngagementSummaryResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The items property
+     */
+    items?: EngagementSummaryResponse[] | null;
     /**
      * The page property
      */
@@ -5669,6 +6216,29 @@ export function serializeChangedValueResponse(writer: SerializationWriter, chang
 }
 /**
  * Serializes information the current object
+ * @param ChangeEngagementRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeChangeEngagementRequest(writer: SerializationWriter, changeEngagementRequest: Partial<ChangeEngagementRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!changeEngagementRequest || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", changeEngagementRequest.amount);
+    writer.writeEnumValue<EngagementBilling>("billing", changeEngagementRequest.billing);
+    writer.writeDateOnlyValue("endsOn", changeEngagementRequest.endsOn);
+    writer.writeCollectionOfObjectValues<EngagementMilestoneRequest>("milestones", changeEngagementRequest.milestones, serializeEngagementMilestoneRequest);
+    writer.writeStringValue("name", changeEngagementRequest.name);
+    writer.writeDateOnlyValue("orderDate", changeEngagementRequest.orderDate);
+    writer.writeStringValue("orderNumber", changeEngagementRequest.orderNumber);
+    writer.writeCollectionOfObjectValues<EngagementRateRequest>("rates", changeEngagementRequest.rates, serializeEngagementRateRequest);
+    writer.writeNumberValue("reminderDays", changeEngagementRequest.reminderDays);
+    writer.writeGuidValue("responsibleId", changeEngagementRequest.responsibleId);
+    writer.writeDateOnlyValue("startsOn", changeEngagementRequest.startsOn);
+    writer.writeStringValue("version", changeEngagementRequest.version);
+    writer.writeAdditionalData(changeEngagementRequest.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ChangeNumberSeriesRequest The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -5893,6 +6463,28 @@ export function serializeCreateDesignationRequest(writer: SerializationWriter, c
 }
 /**
  * Serializes information the current object
+ * @param CreateEngagementRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeCreateEngagementRequest(writer: SerializationWriter, createEngagementRequest: Partial<CreateEngagementRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!createEngagementRequest || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", createEngagementRequest.amount);
+    writer.writeEnumValue<EngagementBilling>("billing", createEngagementRequest.billing);
+    writer.writeDateOnlyValue("endsOn", createEngagementRequest.endsOn);
+    writer.writeCollectionOfObjectValues<EngagementMilestoneRequest>("milestones", createEngagementRequest.milestones, serializeEngagementMilestoneRequest);
+    writer.writeStringValue("name", createEngagementRequest.name);
+    writer.writeDateOnlyValue("orderDate", createEngagementRequest.orderDate);
+    writer.writeStringValue("orderNumber", createEngagementRequest.orderNumber);
+    writer.writeCollectionOfObjectValues<EngagementRateRequest>("rates", createEngagementRequest.rates, serializeEngagementRateRequest);
+    writer.writeNumberValue("reminderDays", createEngagementRequest.reminderDays);
+    writer.writeGuidValue("responsibleId", createEngagementRequest.responsibleId);
+    writer.writeDateOnlyValue("startsOn", createEngagementRequest.startsOn);
+    writer.writeAdditionalData(createEngagementRequest.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param CurrenciesResponse The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -6096,6 +6688,115 @@ export function serializeEmailResponse(writer: SerializationWriter, emailRespons
     writer.writeEnumValue<EmailState>("state", emailResponse.state);
     writer.writeStringValue("subject", emailResponse.subject);
     writer.writeAdditionalData(emailResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EngagementMilestoneRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEngagementMilestoneRequest(writer: SerializationWriter, engagementMilestoneRequest: Partial<EngagementMilestoneRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!engagementMilestoneRequest || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", engagementMilestoneRequest.amount);
+    writer.writeDateOnlyValue("expectedOn", engagementMilestoneRequest.expectedOn);
+    writer.writeGuidValue("id", engagementMilestoneRequest.id);
+    writer.writeStringValue("name", engagementMilestoneRequest.name);
+    writer.writeAdditionalData(engagementMilestoneRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EngagementMilestoneResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEngagementMilestoneResponse(writer: SerializationWriter, engagementMilestoneResponse: Partial<EngagementMilestoneResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!engagementMilestoneResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", engagementMilestoneResponse.amount);
+    writer.writeDateOnlyValue("expectedOn", engagementMilestoneResponse.expectedOn);
+    writer.writeGuidValue("id", engagementMilestoneResponse.id);
+    writer.writeStringValue("name", engagementMilestoneResponse.name);
+    writer.writeAdditionalData(engagementMilestoneResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EngagementRateRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEngagementRateRequest(writer: SerializationWriter, engagementRateRequest: Partial<EngagementRateRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!engagementRateRequest || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", engagementRateRequest.amount);
+    writer.writeGuidValue("designationId", engagementRateRequest.designationId);
+    writer.writeDateOnlyValue("effectiveFrom", engagementRateRequest.effectiveFrom);
+    writer.writeEnumValue<EngagementRateUnit>("unit", engagementRateRequest.unit);
+    writer.writeAdditionalData(engagementRateRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EngagementRateResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEngagementRateResponse(writer: SerializationWriter, engagementRateResponse: Partial<EngagementRateResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!engagementRateResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", engagementRateResponse.amount);
+    writer.writeGuidValue("designationId", engagementRateResponse.designationId);
+    writer.writeStringValue("designationName", engagementRateResponse.designationName);
+    writer.writeDateOnlyValue("effectiveFrom", engagementRateResponse.effectiveFrom);
+    writer.writeEnumValue<EngagementRateUnit>("unit", engagementRateResponse.unit);
+    writer.writeAdditionalData(engagementRateResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EngagementResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEngagementResponse(writer: SerializationWriter, engagementResponse: Partial<EngagementResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!engagementResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", engagementResponse.amount);
+    writer.writeEnumValue<EngagementBilling>("billing", engagementResponse.billing);
+    writer.writeStringValue("currency", engagementResponse.currency);
+    writer.writeDateOnlyValue("endsOn", engagementResponse.endsOn);
+    writer.writeGuidValue("id", engagementResponse.id);
+    writer.writeCollectionOfObjectValues<EngagementMilestoneResponse>("milestones", engagementResponse.milestones, serializeEngagementMilestoneResponse);
+    writer.writeStringValue("name", engagementResponse.name);
+    writer.writeDateOnlyValue("orderDate", engagementResponse.orderDate);
+    writer.writeStringValue("orderNumber", engagementResponse.orderNumber);
+    writer.writeCollectionOfObjectValues<EngagementRateResponse>("rates", engagementResponse.rates, serializeEngagementRateResponse);
+    writer.writeNumberValue("reminderDays", engagementResponse.reminderDays);
+    writer.writeBooleanValue("responsibleActive", engagementResponse.responsibleActive);
+    writer.writeGuidValue("responsibleId", engagementResponse.responsibleId);
+    writer.writeStringValue("responsibleName", engagementResponse.responsibleName);
+    writer.writeDateOnlyValue("startsOn", engagementResponse.startsOn);
+    writer.writeEnumValue<EngagementState>("state", engagementResponse.state);
+    writer.writeStringValue("version", engagementResponse.version);
+    writer.writeAdditionalData(engagementResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param EngagementSummaryResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeEngagementSummaryResponse(writer: SerializationWriter, engagementSummaryResponse: Partial<EngagementSummaryResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!engagementSummaryResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("amount", engagementSummaryResponse.amount);
+    writer.writeEnumValue<EngagementBilling>("billing", engagementSummaryResponse.billing);
+    writer.writeStringValue("currency", engagementSummaryResponse.currency);
+    writer.writeDateOnlyValue("endsOn", engagementSummaryResponse.endsOn);
+    writer.writeGuidValue("id", engagementSummaryResponse.id);
+    writer.writeStringValue("name", engagementSummaryResponse.name);
+    writer.writeStringValue("responsibleName", engagementSummaryResponse.responsibleName);
+    writer.writeDateOnlyValue("startsOn", engagementSummaryResponse.startsOn);
+    writer.writeEnumValue<EngagementState>("state", engagementSummaryResponse.state);
+    writer.writeAdditionalData(engagementSummaryResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -6653,6 +7354,22 @@ export function serializePagedResponseOfEmailResponse(writer: SerializationWrite
     writer.writeNumberValue("totalCount", pagedResponseOfEmailResponse.totalCount);
     writer.writeNumberValue("totalPages", pagedResponseOfEmailResponse.totalPages);
     writer.writeAdditionalData(pagedResponseOfEmailResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param PagedResponseOfEngagementSummaryResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializePagedResponseOfEngagementSummaryResponse(writer: SerializationWriter, pagedResponseOfEngagementSummaryResponse: Partial<PagedResponseOfEngagementSummaryResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!pagedResponseOfEngagementSummaryResponse || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<EngagementSummaryResponse>("items", pagedResponseOfEngagementSummaryResponse.items, serializeEngagementSummaryResponse);
+    writer.writeNumberValue("page", pagedResponseOfEngagementSummaryResponse.page);
+    writer.writeNumberValue("pageSize", pagedResponseOfEngagementSummaryResponse.pageSize);
+    writer.writeNumberValue("totalCount", pagedResponseOfEngagementSummaryResponse.totalCount);
+    writer.writeNumberValue("totalPages", pagedResponseOfEngagementSummaryResponse.totalPages);
+    writer.writeAdditionalData(pagedResponseOfEngagementSummaryResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -7518,6 +8235,21 @@ export const EmailStateObject = {
     Sent: "sent",
     Failed: "failed",
 } as const;
+export const EngagementBillingObject = {
+    TimeWorked: "timeWorked",
+    FixedPrice: "fixedPrice",
+    Monthly: "monthly",
+    Milestones: "milestones",
+} as const;
+export const EngagementRateUnitObject = {
+    Hour: "hour",
+    Day: "day",
+} as const;
+export const EngagementStateObject = {
+    NotStarted: "notStarted",
+    Running: "running",
+    Ended: "ended",
+} as const;
 export const ErpRoleObject = {
     Employee: "employee",
     Finance: "finance",
@@ -7618,6 +8350,7 @@ export const PermissionObject = {
     PlatformAttachmentsFilesDelete: "platform.attachments.files.delete",
     PlatformAttachmentsFilesRead: "platform.attachments.files.read",
     PlatformAttachmentsFilesUpload: "platform.attachments.files.upload",
+    PlatformAttachmentsRecordFilesUse: "platform.attachments.record-files.use",
     PlatformAuditChangesExport: "platform.audit.changes.export",
     PlatformAuditChangesRead: "platform.audit.changes.read",
     PlatformEmailMessagesRead: "platform.email.messages.read",

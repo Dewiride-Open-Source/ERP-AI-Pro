@@ -7,8 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Dewiride.Erp.Modules.Clients.Core.Integration;
 
-// The change keys are the ones the entity configurations declare, read from the model rather than written twice. A deleted
-// client or contact keeps its name in the history.
+// A deleted client or contact keeps its name in the history.
 internal sealed class ClientRecordNames : IRecordNames
 {
     private readonly CoreDbContext _context;
@@ -22,8 +21,8 @@ internal sealed class ClientRecordNames : IRecordNames
         ArgumentNullException.ThrowIfNull(context);
 
         _context = context;
-        _clients = KeyOf<Client>(context);
-        _contacts = KeyOf<Contact>(context);
+        _clients = ChangeKeys.Of<Client>(context);
+        _contacts = ChangeKeys.Of<Contact>(context);
         EntityTypes = new HashSet<string>(StringComparer.Ordinal) { _clients, _contacts };
     }
 
@@ -63,9 +62,4 @@ internal sealed class ClientRecordNames : IRecordNames
 
         throw new ArgumentException($"{nameof(ClientRecordNames)} names {_clients} and {_contacts} only, not {entityType}.", nameof(entityType));
     }
-
-    private static string KeyOf<TEntity>(CoreDbContext context) =>
-        context.Model.FindEntityType(typeof(TEntity)) is { } entityType && RecordedEntityTypes.KeyOf(entityType) is { } key
-            ? key
-            : throw new InvalidOperationException($"{nameof(CoreDbContext)} maps no change key for {typeof(TEntity).Name}.");
 }

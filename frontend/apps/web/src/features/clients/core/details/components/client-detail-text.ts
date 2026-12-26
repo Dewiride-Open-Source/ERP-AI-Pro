@@ -1,6 +1,6 @@
 import type { ClientResponse } from "@dewiride/erp-api-client";
 
-const rupees = "INR";
+import { rupees } from "@/shared/format/money";
 
 // The lines of the address as an envelope carries them, without the State or the country, which stand beside it.
 export function addressLines({

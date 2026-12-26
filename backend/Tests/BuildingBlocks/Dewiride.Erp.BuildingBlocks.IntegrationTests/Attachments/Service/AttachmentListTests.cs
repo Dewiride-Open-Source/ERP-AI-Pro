@@ -104,6 +104,6 @@ public sealed class AttachmentListTests(ErpApiFactory factory) : IClassFixture<E
         await using var scope = factory.Services.CreateAsyncScope();
 
         return await scope.ServiceProvider.GetRequiredService<IAttachmentService>()
-            .ListAsync(ListRequest.Parse(page, pageSize, sort, filter).Value, TestContext.Current.CancellationToken);
+            .ListAsync(record: null, ListRequest.Parse(page, pageSize, sort, filter).Value, TestContext.Current.CancellationToken);
     }
 }

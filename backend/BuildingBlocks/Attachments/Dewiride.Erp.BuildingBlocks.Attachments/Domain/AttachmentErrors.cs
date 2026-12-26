@@ -6,6 +6,10 @@ public static class AttachmentErrors
 {
     public static readonly Error NotFound = Error.NotFound("attachment.not-found", "The attachment does not exist, or the link to it is not valid.");
 
+    public static readonly Error RecordNotFound = Error.NotFound("attachment.record-not-found", "The record does not exist, or you may not see its files.");
+
+    public static readonly Error RecordChangeForbidden = Error.Forbidden("request.forbidden", "You may see the files of this record, but not add or remove them.");
+
     public static readonly Error MultipartRequired = Error.UnsupportedType("attachment.multipart-required", "Send the file as multipart/form-data.");
 
     public static readonly Error FileMissing = Error.Validation("attachment.file-missing", "The request carries no file; send one multipart/form-data part with a file name.");

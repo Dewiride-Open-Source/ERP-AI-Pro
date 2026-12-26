@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
 
-import { clientsNavigation } from "../../nav";
+import { clientPath } from "../../clients/components/client-paths";
 import { changeClientSchema, type ChangeClientValues } from "../forms/client.schema";
 import { changeClient } from "../server/actions";
 
@@ -29,17 +29,17 @@ export function EditClientForm({
   defaultValues: ChangeClientValues;
 }) {
   const router = useRouter();
-  const clientPath = `${clientsNavigation.basePath}/${defaultValues.id}` as const;
+  const detailsPath = clientPath(defaultValues.id);
   const action = useCallback<FormAction<ChangeClientValues>>(
     async (previous, submission) => {
       const answer = await changeClient(previous, submission);
       if (answer.status === "succeeded") {
         toast.success(`Saved the details of ${clientName}.`);
-        router.replace(clientPath);
+        router.replace(detailsPath);
       }
       return answer;
     },
-    [clientName, clientPath, router],
+    [clientName, detailsPath, router],
   );
   const { form, pending, ready, onSubmit, alertRef, alert, fieldId } = useActionForm({
     schema: changeClientSchema,
@@ -64,7 +64,7 @@ export function EditClientForm({
             Save changes
           </SubmitButton>
           <Button asChild variant="outline">
-            <Link href={clientPath}>Cancel</Link>
+            <Link href={detailsPath}>Cancel</Link>
           </Button>
         </div>
       </form>

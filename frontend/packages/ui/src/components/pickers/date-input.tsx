@@ -8,6 +8,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton } from "@dewiride/erp-ui/
 import { Popover, PopoverContent, PopoverTrigger } from "@dewiride/erp-ui/components/ui/popover";
 import { isoDateToLocalDate, localDateToIsoDate } from "@dewiride/erp-ui/lib/calendar-date";
 import { calendarDefaults } from "@dewiride/erp-ui/lib/calendar-defaults";
+import { keepFocus } from "@dewiride/erp-ui/lib/pointer/keep-focus";
 
 import { focusCalendarDay } from "./calendar-focus";
 import { calendarLimits } from "./calendar-limits";
@@ -55,7 +56,12 @@ export function DateInput({
       <InputGroupAddon align="inline-end">
         <Popover open={open} onOpenChange={onOpenChange} modal>
           <PopoverTrigger asChild>
-            <InputGroupButton size="icon-xs" aria-label="Choose date" disabled={disabled || readOnly}>
+            <InputGroupButton
+              size="icon-xs"
+              aria-label="Choose date"
+              disabled={disabled || readOnly}
+              onMouseDown={keepFocus}
+            >
               <CalendarIcon aria-hidden="true" />
             </InputGroupButton>
           </PopoverTrigger>

@@ -125,7 +125,8 @@ export const registeredNavigation: readonly RegisteredNavigation[] = [
     area: "Clients",
     title: "Clients",
     href: "/clients/core/clients",
-    description: "See the company's clients with their GST numbers, addresses, contacts and payment terms.",
+    description:
+      "See the company's clients with their GST numbers, addresses, contacts and payment terms, and the contracts with them.",
     employees: false,
   },
 ];

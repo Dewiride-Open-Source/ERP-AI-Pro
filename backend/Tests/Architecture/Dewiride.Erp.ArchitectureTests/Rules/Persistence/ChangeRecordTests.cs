@@ -1,6 +1,7 @@
 using Dewiride.Erp.ArchitectureRules.Rules.Persistence;
 using Dewiride.Erp.ArchitectureTests.Rules.Probes.Persistence;
 using Dewiride.Erp.BuildingBlocks.Approvals.Domain;
+using Dewiride.Erp.BuildingBlocks.Attachments.Records;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Dewiride.Erp.BuildingBlocks.Numbering.Domain;
 using Dewiride.Erp.BuildingBlocks.Persistence;
@@ -13,6 +14,14 @@ public sealed class ChangeRecordTests(CommunityScope scope) : ChangeRecordRules(
 {
     [Fact]
     public void ModuleContexts_OfTheCommunity_RecordTypesOfTheirOwn() => Assert.NotEmpty(Scope.Modules.SelectMany(module => RecordedTypesOf(module.GetType().Assembly)));
+
+    [Fact]
+    public void RecordFiles_OfTheCommunity_AreKeptByAModule()
+    {
+        using var scope = Scope.Services.CreateScope();
+
+        Assert.NotEmpty(KeepersIn(scope));
+    }
 
     [Fact]
     public void UnrecordedEntityTypes_ProbeContexts_AcceptTheSharedTablesAndRefuseAnyOtherType()
@@ -88,6 +97,40 @@ public sealed class ChangeRecordTests(CommunityScope scope) : ChangeRecordRules(
             problems);
     }
 
+    [Fact]
+    public void UnknownReferences_PropertyThatReferencesAKeyNoTypeRecords_IsReported()
+    {
+        using var probe = new ProbeContext();
+        var recorded = RecordedTypesOf(probe).ToList();
+
+        Assert.Empty(UnknownReferences(new HashSet<string>([ProbeContext.SharedKey], StringComparer.Ordinal), recorded));
+        Assert.Equal(
+            $"{nameof(ProbeStray)}.{nameof(ProbeStray.LedgerId)} references {ProbeContext.SharedKey}, which no recorded type declares",
+            Assert.Single(UnknownReferences(new HashSet<string>([ProbeContext.StrayKey], StringComparer.Ordinal), recorded)));
+    }
+
+    [Fact]
+    public void KeepingProblems_UnknownKeyAnotherModulesKeyAndKeyKeptTwice_AreReported()
+    {
+        var recorded = new HashSet<string>([ProbeContext.SharedKey, ProbeContext.StrayKey], StringComparer.Ordinal);
+
+        Assert.Empty(KeepingProblems(recorded, [(new ProbeKeeper(ProbeContext.SharedKey), ProbeContext.PermissionPrefix)]));
+        Assert.Equal(
+            [
+                $"{nameof(ProbeKeeper)} keeps the files of probe.ledgers.unknown, which no recorded type declares",
+                $"{nameof(ProbeKeeper)} keeps the files of {ProbeContext.StrayKey}, outside {ProbeContext.PermissionPrefix}",
+                $"{nameof(ProbeKeeper)} keeps the files of {ProbeContext.StrayKey}, outside every module",
+                $"The files of {ProbeContext.StrayKey} are kept by {nameof(ProbeKeeper)} and {nameof(ProbeKeeper)}",
+            ],
+            KeepingProblems(
+                recorded,
+                [
+                    (new ProbeKeeper("probe.ledgers.unknown"), ProbeContext.PermissionPrefix),
+                    (new ProbeKeeper(ProbeContext.StrayKey), ProbeContext.PermissionPrefix),
+                    (new ProbeKeeper(ProbeContext.StrayKey), null),
+                ]));
+    }
+
     private sealed class ProbeContext() : ModuleDbContext(new DbContextOptionsBuilder<ProbeContext>().UseSqlServer().Options, "probe_ledgers")
     {
         public const string PermissionPrefix = "probe.ledgers.";
@@ -103,6 +146,7 @@ public sealed class ChangeRecordTests(CommunityScope scope) : ChangeRecordRules(
             modelBuilder.Entity<ProbeAccount>().RecordChangesAs("probe.ledgers.accounts").Property(a => a.Id).ValueGeneratedNever();
             modelBuilder.Entity<ProbeSavingsAccount>();
             modelBuilder.Entity<ProbeStray>().RecordChangesAs(StrayKey).Property(s => s.Id).ValueGeneratedNever();
+            modelBuilder.Entity<ProbeStray>().Property(s => s.LedgerId).ReferencesRecordsOf(SharedKey);
             base.OnModelCreating(modelBuilder);
         }
     }
@@ -128,7 +172,17 @@ public sealed class ChangeRecordTests(CommunityScope scope) : ChangeRecordRules(
 
     private sealed class ProbeSavingsAccount : ProbeAccount;
 
-    private sealed class ProbeStray : ProbeAudited;
+    private sealed class ProbeStray : ProbeAudited
+    {
+        public Guid LedgerId { get; set; }
+    }
+
+    private sealed class ProbeKeeper(string recordType) : IRecordFiles
+    {
+        public string RecordType { get; } = recordType;
+
+        public Task<RecordFileRights> RightsAsync(Guid recordId, Func<string, bool> holdsPermission, CancellationToken cancellationToken) => Task.FromResult(RecordFileRights.None);
+    }
 
     private sealed class ProbeNames(params string[] entityTypes) : IRecordNames
     {

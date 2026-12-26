@@ -8,6 +8,8 @@ import { AttachmentsItemRequestBuilderNavigationMetadata, AttachmentsItemRequest
 // @ts-ignore
 import { PolicyRequestBuilderRequestsMetadata, type PolicyRequestBuilder } from './policy/index.js';
 // @ts-ignore
+import { RecordsRequestBuilderNavigationMetadata, type RecordsRequestBuilder } from './records/index.js';
+// @ts-ignore
 import { type BaseRequestBuilder, type Guid, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
 
 /**
@@ -18,6 +20,10 @@ export interface AttachmentsRequestBuilder extends BaseRequestBuilder<Attachment
      * The policy property
      */
     get policy(): PolicyRequestBuilder;
+    /**
+     * The records property
+     */
+    get records(): RecordsRequestBuilder;
     /**
      * Gets an item from the ErpApi.api.platform.attachments.item collection
      * @param id Unique identifier of the item
@@ -104,6 +110,9 @@ export const AttachmentsRequestBuilderNavigationMetadata: Record<Exclude<keyof A
     },
     policy: {
         requestsMetadata: PolicyRequestBuilderRequestsMetadata,
+    },
+    records: {
+        navigationMetadata: RecordsRequestBuilderNavigationMetadata,
     },
 };
 /**

@@ -51,7 +51,7 @@ public sealed class AttachmentUploadTests(ErpApiFactory factory) : IClassFixture
         Assert.Equal(factory.Services.GetRequiredService<KeyRing<AttachmentsOptions>>().Current.Id, attachment.Content.KeyId);
         Assert.False(await factory.QueryAsync((context, cancellationToken) => context.UploadReservations.AnyAsync(r => r.ContentId == attachment.ContentId, cancellationToken)));
         Assert.Equal(
-            new AttachmentDetails(attachment.Id, attachment.FileName, TestFiles.TextType, plaintext.Length, Convert.ToHexStringLower(sha256), AttachmentScanStatus.NotScanned, attachment.CreatedAt, ActorIds.System),
+            new AttachmentDetails(attachment.Id, attachment.FileName, TestFiles.TextType, plaintext.Length, Convert.ToHexStringLower(sha256), AttachmentScanStatus.NotScanned, null, attachment.CreatedAt, ActorIds.System),
             details);
 
         var blob = await StoredBlobs.ReadAsync(attachment.ContentId);
@@ -109,7 +109,7 @@ public sealed class AttachmentUploadTests(ErpApiFactory factory) : IClassFixture
         var uploader = ActivatorUtilities.CreateInstance<AttachmentUploader>(scope.ServiceProvider, store, actor);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            uploader.UploadAsync(new AttachmentUpload($"{TestFiles.Stamp()}-payroll.pdf", TestFiles.PdfType, body), request.Token));
+            uploader.UploadAsync(new AttachmentUpload($"{TestFiles.Stamp()}-payroll.pdf", TestFiles.PdfType, body, Record: null), request.Token));
 
         var abandoned = Assert.Single(store.Uploads);
         Assert.Null(await StoredBlobs.FindAnyAsync(abandoned));

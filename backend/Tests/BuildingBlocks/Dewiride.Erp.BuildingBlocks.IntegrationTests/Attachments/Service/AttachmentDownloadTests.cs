@@ -112,7 +112,7 @@ public sealed class AttachmentDownloadTests(ErpApiFactory factory) : IClassFixtu
         await DeleteAsync(details.Id);
 
         await using var scope = factory.Services.CreateAsyncScope();
-        var link = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().CreateDownloadLinkAsync(details.Id, TestContext.Current.CancellationToken);
+        var link = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().CreateDownloadLinkAsync(details.Id, record: null, TestContext.Current.CancellationToken);
 
         Assert.Equal(NotFound, link.Error?.Code);
         Assert.False(await factory.QueryAsync((context, cancellationToken) => context.DownloadLinks.AnyAsync(l => l.AttachmentId == details.Id, cancellationToken)));
@@ -248,7 +248,7 @@ public sealed class AttachmentDownloadTests(ErpApiFactory factory) : IClassFixtu
         await using var scope = factory.Services.CreateAsyncScope();
         var service = ActivatorUtilities.CreateInstance<AttachmentService>(scope.ServiceProvider, serviceArguments);
 
-        return (await service.CreateDownloadLinkAsync(id, TestContext.Current.CancellationToken)).Value;
+        return (await service.CreateDownloadLinkAsync(id, record: null, TestContext.Current.CancellationToken)).Value;
     }
 
     private async Task<Result<DownloadedFile>> OpenAsync(AttachmentId id, string? token, params object[] serviceArguments)
@@ -271,7 +271,7 @@ public sealed class AttachmentDownloadTests(ErpApiFactory factory) : IClassFixtu
     private async Task DeleteAsync(AttachmentId id)
     {
         await using var scope = factory.Services.CreateAsyncScope();
-        var deleted = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().DeleteAsync(id, TestContext.Current.CancellationToken);
+        var deleted = await scope.ServiceProvider.GetRequiredService<IAttachmentService>().DeleteAsync(id, record: null, TestContext.Current.CancellationToken);
 
         Assert.True(deleted.IsSuccess);
     }

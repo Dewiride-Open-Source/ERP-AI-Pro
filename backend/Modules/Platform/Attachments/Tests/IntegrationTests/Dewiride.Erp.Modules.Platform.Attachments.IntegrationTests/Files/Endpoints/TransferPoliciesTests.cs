@@ -11,6 +11,7 @@ public sealed class TransferPoliciesTests(ErpApiFactory factory) : IClassFixture
 {
     [Theory]
     [InlineData("Platform.Attachments.Upload")]
+    [InlineData("Platform.Attachments.UploadRecordFile")]
     [InlineData(TransferEndpoints.DownloadRouteName)]
     public void TransferEndpoint_Metadata_UsesTheTransferTimeoutPolicy(string routeName)
     {
@@ -29,10 +30,12 @@ public sealed class TransferPoliciesTests(ErpApiFactory factory) : IClassFixture
         Assert.Equal(transferTimeout, policy.Timeout);
     }
 
-    [Fact]
-    public void UploadEndpoint_Metadata_RequiresTheUploadConcurrencyPolicy()
+    [Theory]
+    [InlineData("Platform.Attachments.Upload")]
+    [InlineData("Platform.Attachments.UploadRecordFile")]
+    public void UploadEndpoint_Metadata_RequiresTheUploadConcurrencyPolicy(string routeName)
     {
-        var limiting = EndpointNamed("Platform.Attachments.Upload").Metadata.GetMetadata<EnableRateLimitingAttribute>();
+        var limiting = EndpointNamed(routeName).Metadata.GetMetadata<EnableRateLimitingAttribute>();
 
         Assert.Equal(TransferEndpoints.UploadConcurrencyPolicy, limiting?.PolicyName);
     }
@@ -40,6 +43,8 @@ public sealed class TransferPoliciesTests(ErpApiFactory factory) : IClassFixture
     [Theory]
     [InlineData("Platform.Attachments.List")]
     [InlineData("Platform.Attachments.CreateDownloadLink")]
+    [InlineData("Platform.Attachments.ListRecordFiles")]
+    [InlineData("Platform.Attachments.CreateRecordFileLink")]
     public void OtherEndpoint_Metadata_KeepsTheDefaultTimeoutAndNoUploadCap(string routeName)
     {
         var endpoint = EndpointNamed(routeName);

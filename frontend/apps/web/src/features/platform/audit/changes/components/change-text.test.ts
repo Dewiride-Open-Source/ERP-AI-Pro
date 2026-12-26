@@ -58,6 +58,9 @@ test("recordTypeLabel_EveryChangeKeyTheHistoryRecords_HasAName", () => {
   assert.equal(recordTypeLabel("compliance.statutory-parameters.parameter-rows"), "Parameter set entry");
   assert.equal(recordTypeLabel("clients.core.clients"), "Client");
   assert.equal(recordTypeLabel("clients.core.contacts"), "Contact");
+  assert.equal(recordTypeLabel("clients.core.engagements"), "Contract");
+  assert.equal(recordTypeLabel("clients.core.engagement-rates"), "Rate of a contract");
+  assert.equal(recordTypeLabel("clients.core.engagement-milestones"), "Milestone of a contract");
 });
 
 test("recordTypeLabel_AChangeKeyItDoesNotKnow_IsTheKeyItself", () => {
@@ -218,6 +221,52 @@ test("changeSentence_AContactOfAClient_NamesTheContactAndTheClient", () => {
   });
 });
 
+test("changeSentence_AContract_IsOneOfThemWhenItHasNoName", () => {
+  const contract = "clients.core.engagements";
+  const added = change({ entityType: contract, subjectType: contract, subjectName: "Website rebuild" });
+
+  assert.equal(changeSentence(added).action, "created the contract");
+  assert.equal(changeSentence({ ...added, subjectName: null }).action, "created a contract");
+  assert.deepEqual(
+    changeSentence({ ...added, entityType: "clients.core.engagement-rates", subjectName: null }),
+    { actor: "Asha Rao", action: "created a rate of a contract", subject: undefined },
+  );
+});
+
+test("changeSentence_AnAmountOrAFileOfAContract_NamesItAndTheContract", () => {
+  const rate = change({
+    entityType: "clients.core.engagement-rates",
+    entityName: "Senior Engineer from 01-04-2026",
+    subjectType: "clients.core.engagements",
+    subjectName: "Website rebuild",
+  });
+
+  assert.deepEqual(changeSentence(rate), {
+    actor: "Asha Rao",
+    action: "created the rate",
+    record: { name: "Senior Engineer from 01-04-2026", relation: "of" },
+    subject: "Website rebuild",
+  });
+  assert.deepEqual(
+    changeSentence({ ...rate, entityType: "clients.core.engagement-milestones", entityName: "Go live" }),
+    {
+      actor: "Asha Rao",
+      action: "created the milestone",
+      record: { name: "Go live", relation: "of" },
+      subject: "Website rebuild",
+    },
+  );
+  assert.deepEqual(
+    changeSentence({ ...rate, entityType: "platform.attachments.files", entityName: "agreement.pdf" }),
+    {
+      actor: "Asha Rao",
+      action: "uploaded the file",
+      record: { name: "agreement.pdf", relation: "of" },
+      subject: "Website rebuild",
+    },
+  );
+});
+
 test("changeSentence_ARecordNamedAfterItsSubject_NamesTheSubjectAlone", () => {
   const step = change({
     entityType: "platform.approvals.steps",
@@ -319,6 +368,11 @@ test("propertyLabel_ACamelCasePath_ReadsAsWords", () => {
   assert.equal(propertyLabel("fileURL"), "File url");
   assert.equal(propertyLabel("addressLine2"), "Address line 2");
   assert.equal(propertyLabel("status"), "Status");
+});
+
+test("propertyLabel_AMemberCalledAsItsValue_IsSaidOnce", () => {
+  assert.equal(propertyLabel("amount.amount"), "Amount");
+  assert.equal(propertyLabel("amount.currency"), "Amount currency");
 });
 
 test("propertyLabel_AnAbbreviation_KeepsItsCapitals", () => {

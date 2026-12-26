@@ -42,7 +42,7 @@ public sealed class AttachmentChangeRecordsTests(ErpApiFactory factory) : IClass
         var details = await factory.UploadAsync(fileName, TestFiles.TextType, TestFiles.Text(stamp, 2_000));
         await using (var scope = factory.Services.CreateAsyncScope())
         {
-            Assert.True((await scope.ServiceProvider.GetRequiredService<IAttachmentService>().DeleteAsync(details.Id, TestContext.Current.CancellationToken)).IsSuccess);
+            Assert.True((await scope.ServiceProvider.GetRequiredService<IAttachmentService>().DeleteAsync(details.Id, record: null, TestContext.Current.CancellationToken)).IsSuccess);
         }
 
         var history = await HistoryOfAsync(details.Id.Value);
