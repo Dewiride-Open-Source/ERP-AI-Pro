@@ -55,7 +55,7 @@ export function ConfirmDialog({
     <AlertDialog>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       <AlertDialogContent onCloseAutoFocus={moveFocusAfterConfirm}>
-        <AlertDialogHeader>
+        <AlertDialogHeader className="wrap-anywhere">
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>

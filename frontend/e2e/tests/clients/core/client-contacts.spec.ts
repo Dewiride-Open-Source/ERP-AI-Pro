@@ -1,3 +1,5 @@
+import type { Locator } from "@playwright/test";
+
 import {
   addClient,
   clientApi,
@@ -11,6 +13,7 @@ import {
   readContacts,
 } from "../../../fixtures/records/contact-records";
 import { uniquePrefix } from "../../../fixtures/records/person-records";
+import { triesToCloseWhileSaving } from "../../../fixtures/saving-dialogs";
 import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import { expect, test, themes } from "../../../fixtures/test";
 import { ClientContacts } from "../../../pages/clients/core/client-contacts.page";
@@ -19,6 +22,17 @@ import { clientPath } from "../../../pages/clients/core/clients.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 
 const phoneOrEmailMissing = "Enter a phone number or a work email.";
+
+const meeraHasThisEmail = "The contact Meera Shah of this client already has this email.";
+
+const nameWithoutABreak = "accountspayable.department@bharatsteelsengineeringworks.example.com";
+
+async function expectNothingWiderThan(box: Locator): Promise<void> {
+  expect(
+    await box.evaluate((element) => element.scrollWidth - element.clientWidth),
+    "how far the text runs out of its box",
+  ).toBeLessThanOrEqual(0);
+}
 
 test.describe("the contact people of a client", () => {
   test.use({ persona: "administrator" });
@@ -215,7 +229,11 @@ test.describe("the contact people of a client", () => {
             contactFor: ["work"],
             workEmail: "asha.menon@example.com",
           });
-          await addContact(api, client.id, { name: "Meera Shah", phoneNumber: "+91 98200 12345" });
+          await addContact(api, client.id, {
+            name: "Meera Shah",
+            workEmail: "meera.shah@example.com",
+            phoneNumber: "+91 98200 12345",
+          });
 
           await clientPage.goto(client.id);
           await contacts.change("Asha Menon").click();
@@ -229,9 +247,20 @@ test.describe("the contact people of a client", () => {
           await expect(contacts.phoneNumber).toHaveValue("");
           await capture("client-contacts-change", contacts.dialog);
 
+          await contacts.workEmail.fill("meera.shah@example.com");
+          await contacts.save.click();
+          await expect(contacts.summary).toBeFocused();
+          await expect(contacts.summary).toContainText(meeraHasThisEmail);
+          await expect(contacts.workEmail).toHaveAccessibleDescription(new RegExp(meeraHasThisEmail));
+
+          await contacts.workEmail.fill("asha.menon@example.com");
           await contacts.name.fill("Usha Menon");
           await contacts.purpose("The work itself").click();
+          const release = await holdServerFunctionCalls(page, clientPath(client.id));
           await contacts.save.click();
+          await expect(contacts.save).toHaveAttribute("aria-busy", "true");
+          await triesToCloseWhileSaving(page, contacts.dialog, [contacts.close, contacts.cancel]);
+          release();
           await expect(contacts.dialog).toHaveCount(0);
           await expect(shell.toast("Saved Usha Menon.")).toBeVisible();
           await expect(contacts.names).toHaveText(["Meera Shah", "Usha Menon"]);
@@ -327,7 +356,128 @@ test.describe("the contact people of a client", () => {
     });
   }
 
-  test("adds one with the keyboard alone, and keeps the form open while it saves", async ({ page, api }) => {
+  test("adds, changes and deletes one with the keyboard alone, and keeps the form open while it saves", async ({
+    page,
+    api,
+  }) => {
+    test.slow();
+    const shell = new AppShell(page);
+    const clientPage = new ClientPage(page);
+    const contacts = new ClientContacts(page);
+    const prefix = uniquePrefix("contacts");
+    const press = (key: string) => page.keyboard.press(key);
+    try {
+      const client = await addClient(api, registeredClient(`${prefix} Private Limited`));
+      await clientPage.goto(client.id);
+
+      await contacts.addButton.focus();
+      await press("Shift+Tab");
+      await expect(contacts.addButton).not.toBeFocused();
+      await press("Tab");
+      await expect(contacts.addButton).toBeFocused();
+      await press("Enter");
+      await expect(contacts.name).toBeFocused();
+      await press("Escape");
+      await expect(contacts.dialog).toHaveCount(0);
+      await expect(contacts.addButton).toBeFocused();
+
+      await press("Enter");
+      await expect(contacts.name).toBeFocused();
+      await page.keyboard.type("Meera Shah");
+      await press("Tab");
+      await expect(contacts.jobTitle).toBeFocused();
+      await page.keyboard.type("Plant head");
+      await press("Tab");
+      await expect(contacts.purpose("Invoices and payments")).toBeFocused();
+      await press("Space");
+      await expect(contacts.purpose("Invoices and payments")).toBeChecked();
+      await press("Space");
+      await expect(contacts.purpose("Invoices and payments")).not.toBeChecked();
+      await press("Tab");
+      await expect(contacts.purpose("The work itself")).toBeFocused();
+      await press("Space");
+      await expect(contacts.purpose("The work itself")).toBeChecked();
+      await press("Tab");
+      await expect(contacts.purpose("Signing agreements")).toBeFocused();
+      await press("Tab");
+      await expect(contacts.workEmail).toBeFocused();
+      await page.keyboard.type("meera.shah@example.com");
+      await press("Tab");
+      await expect(contacts.phoneNumber).toBeFocused();
+      await page.keyboard.type("98200 12345");
+      await press("Tab");
+      await expect(contacts.cancel).toBeFocused();
+      await press("Tab");
+      await expect(contacts.save).toBeFocused();
+
+      const release = await holdServerFunctionCalls(page, clientPath(client.id));
+      await press("Enter");
+      await expect(contacts.save).toHaveAttribute("aria-busy", "true");
+      await triesToCloseWhileSaving(page, contacts.dialog, [contacts.close, contacts.cancel]);
+      release();
+      await expect(contacts.dialog).toHaveCount(0);
+      await expect(shell.toast("Added Meera Shah.")).toBeVisible();
+      await expect(contacts.addButton).toBeFocused();
+      await expect(contacts.row("Meera Shah").getByRole("listitem")).toHaveText(["The work itself"]);
+      await expect(contacts.row("Meera Shah").getByRole("definition")).toHaveText([
+        "meera.shah@example.com",
+        "+919820012345",
+      ]);
+
+      await press("Tab");
+      await expect(contacts.change("Meera Shah")).toBeFocused();
+      await press("Enter");
+      await expect(contacts.name).toBeFocused();
+      await press("Shift+Tab");
+      await expect(contacts.close).toBeFocused();
+      await press("Space");
+      await expect(contacts.dialog).toHaveCount(0);
+      await expect(contacts.change("Meera Shah")).toBeFocused();
+
+      await press("Enter");
+      await expect(contacts.name).toBeFocused();
+      await press("Shift+Tab");
+      await press("Shift+Tab");
+      await press("Shift+Tab");
+      await expect(contacts.cancel).toBeFocused();
+      await press("Enter");
+      await expect(contacts.dialog).toHaveCount(0);
+      await expect(contacts.change("Meera Shah")).toBeFocused();
+
+      await press("Enter");
+      await expect(contacts.name).toBeFocused();
+      await press("ControlOrMeta+A");
+      await page.keyboard.type("Meera Rao");
+      await press("Enter");
+      await expect(contacts.dialog).toHaveCount(0);
+      await expect(shell.toast("Saved Meera Rao.")).toBeVisible();
+      await expect(contacts.change("Meera Rao")).toBeFocused();
+
+      const question = clientPage.confirmation("Delete Meera Rao?");
+      await press("Tab");
+      await expect(contacts.delete("Meera Rao")).toBeFocused();
+      await press("Enter");
+      await expect(question.getByRole("button", { name: "Keep the contact" })).toBeFocused();
+      await press("Enter");
+      await expect(question).toHaveCount(0);
+      await expect(contacts.delete("Meera Rao")).toBeFocused();
+      await press("Enter");
+      await expect(question.getByRole("button", { name: "Keep the contact" })).toBeFocused();
+      await press("Tab");
+      await expect(question.getByRole("button", { name: "Delete", exact: true })).toBeFocused();
+      await press("Enter");
+      await expect(shell.toast("Deleted Meera Rao.")).toBeVisible();
+      await expect(contacts.empty).toBeVisible();
+      await expect(contacts.heading).toBeFocused();
+    } finally {
+      await removeClients(api, prefix);
+    }
+  });
+
+  test("leaves the next contact's form alone when a deletion answers while it is filled in", async ({
+    page,
+    api,
+  }) => {
     test.slow();
     const shell = new AppShell(page);
     const clientPage = new ClientPage(page);
@@ -335,35 +485,57 @@ test.describe("the contact people of a client", () => {
     const prefix = uniquePrefix("contacts");
     try {
       const client = await addClient(api, registeredClient(`${prefix} Private Limited`));
+      await addContact(api, client.id, { name: "Meera Shah", phoneNumber: "+91 98200 12345" });
       await clientPage.goto(client.id);
 
-      await contacts.addButton.focus();
-      await page.keyboard.press("Enter");
-      await expect(contacts.name).toBeFocused();
-      await page.keyboard.press("Escape");
-      await expect(contacts.dialog).toHaveCount(0);
-      await expect(contacts.addButton).toBeFocused();
-
-      await page.keyboard.press("Enter");
-      await expect(contacts.name).toBeFocused();
-      await page.keyboard.type("Meera Shah");
-      await contacts.purpose("The work itself").focus();
-      await page.keyboard.press("Space");
-      await expect(contacts.purpose("The work itself")).toBeChecked();
-      await contacts.workEmail.focus();
-      await page.keyboard.type("meera.shah@example.com");
-
       const release = await holdServerFunctionCalls(page, clientPath(client.id));
-      await page.keyboard.press("Enter");
-      await expect(contacts.save).toHaveAttribute("aria-busy", "true");
-      await page.keyboard.press("Escape");
-      await expect(contacts.dialog, "the form while it saves").toBeVisible();
+      await contacts.delete("Meera Shah").click();
+      await clientPage.answer("Delete Meera Shah?", "Delete");
+      await expect(contacts.delete("Meera Shah")).toHaveAttribute("aria-busy", "true");
+      await contacts.addButton.click();
+      await expect(contacts.name).toBeFocused();
+      await page.keyboard.type("Vikram I");
       release();
 
-      await expect(contacts.dialog).toHaveCount(0);
-      await expect(shell.toast("Added Meera Shah.")).toBeVisible();
-      await expect(contacts.addButton).toBeFocused();
-      await expect(contacts.row("Meera Shah").getByRole("listitem")).toHaveText(["The work itself"]);
+      await expect(shell.toast("Deleted Meera Shah.")).toBeVisible();
+      await expect(contacts.names).toHaveCount(0);
+      await expect(contacts.name).toBeFocused();
+      await page.keyboard.type("yer");
+      await expect(contacts.name).toHaveValue("Vikram Iyer");
+    } finally {
+      await removeClients(api, prefix);
+    }
+  });
+
+  test("keeps a long name without a break inside its card, the question and the refusal", async ({
+    page,
+    api,
+  }) => {
+    test.slow();
+    const clientPage = new ClientPage(page);
+    const contacts = new ClientContacts(page);
+    const prefix = uniquePrefix("contacts");
+    try {
+      const client = await addClient(api, registeredClient(`${prefix} Private Limited`));
+      await addContact(api, client.id, { name: nameWithoutABreak, workEmail: nameWithoutABreak });
+      await clientPage.goto(client.id);
+      await expect(contacts.names).toHaveText([nameWithoutABreak]);
+      await expectNothingWiderThan(contacts.card);
+
+      await contacts.delete(nameWithoutABreak).click();
+      const question = clientPage.confirmation(`Delete ${nameWithoutABreak}?`);
+      await expect(question).toBeVisible();
+      await expectNothingWiderThan(question);
+      await clientPage.answer(`Delete ${nameWithoutABreak}?`, "Keep the contact");
+
+      await contacts.addButton.click();
+      await contacts.name.fill("Meera Shah");
+      await contacts.workEmail.fill(nameWithoutABreak);
+      await contacts.save.click();
+      await expect(contacts.summary).toContainText(
+        `The contact ${nameWithoutABreak} of this client already has this email.`,
+      );
+      await expectNothingWiderThan(contacts.dialog);
     } finally {
       await removeClients(api, prefix);
     }

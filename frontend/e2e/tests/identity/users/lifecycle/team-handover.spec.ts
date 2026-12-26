@@ -17,6 +17,7 @@ import {
   uniquePrefix,
   type PersonRecord,
 } from "../../../../fixtures/records/person-records";
+import { triesToCloseWhileSaving } from "../../../../fixtures/saving-dialogs";
 import { holdServerFunctionCalls } from "../../../../fixtures/server-functions";
 import { expect, test, themes, type SignedInApi } from "../../../../fixtures/test";
 import { AccountCheckDialog } from "../../../../pages/identity/users/account-check.page";
@@ -116,19 +117,6 @@ async function managerOfToday(api: SignedInApi, id: string): Promise<string | nu
   return (await deactivationOf(api, id)).managerId;
 }
 
-// A dialog that starts to close turns its data-state to "closed" at once but stays on the page through its exit animation,
-// so every attempt is judged by that state, never by visibility.
-async function triesToCloseWhileSaving(page: Page, handover: TeamHandoverDialog): Promise<void> {
-  await page.keyboard.press("Escape");
-  await expect(handover.dialog).toHaveAttribute("data-state", "open");
-  for (const closer of [handover.close, handover.cancel]) {
-    await expect(closer).toHaveAttribute("aria-disabled", "true");
-    await closer.focus();
-    await page.keyboard.press("Enter");
-    await expect(handover.dialog).toHaveAttribute("data-state", "open");
-  }
-}
-
 test.describe("deactivating a manager and handing over their team", () => {
   test.use({ persona: "administrator" });
 
@@ -215,7 +203,7 @@ test.describe("deactivating a manager and handing over their team", () => {
           const release = await holdServerFunctionCalls(page, personPath(manager.id));
           await handover.save.click();
           await expect(handover.save).toHaveAttribute("aria-busy", "true");
-          await triesToCloseWhileSaving(page, handover);
+          await triesToCloseWhileSaving(page, handover.dialog, [handover.close, handover.cancel]);
           release();
 
           await expect(handover.dialog).toHaveCount(0);

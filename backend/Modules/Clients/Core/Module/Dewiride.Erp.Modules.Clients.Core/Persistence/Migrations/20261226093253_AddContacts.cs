@@ -45,10 +45,10 @@ public partial class _20261226093253_AddContacts : Migration
             });
 
         migrationBuilder.CreateIndex(
-            name: "IX_Contacts_ClientId_Name",
+            name: "IX_Contacts_ClientId",
             schema: "clients_core",
             table: "Contacts",
-            columns: new[] { "ClientId", "Name" });
+            column: "ClientId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Contacts_ClientId_WorkEmail",

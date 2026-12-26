@@ -17,6 +17,7 @@ export class ClientPage {
   readonly historyOrItsLoading: Locator;
   readonly historyLink: Locator;
   readonly unavailable: Locator;
+  private readonly contactsLoading: Locator;
 
   constructor(private readonly page: Page) {
     const main = page.getByRole("main");
@@ -38,6 +39,7 @@ export class ClientPage {
       .or(page.getByTestId("record-history-loading"));
     this.historyLink = page.getByTestId("record-history-link");
     this.unavailable = page.getByTestId("client-unavailable");
+    this.contactsLoading = page.getByTestId("client-contacts-loading");
   }
 
   async goto(id: string): Promise<void> {
@@ -47,8 +49,9 @@ export class ClientPage {
   }
 
   // Every button that opens a dialog is disabled in the server's HTML and marks itself as rendering that state until React
-  // hydrates it, when its dialog can open.
+  // hydrates it, when its dialog can open. The contact people stream in after the rest of the page, their buttons with them.
   async waitUntilInteractive(): Promise<void> {
+    await expect(this.contactsLoading).toHaveCount(0);
     await expect(this.page.getByRole("main").locator("[data-hydrating]")).toHaveCount(0);
   }
 

@@ -13,6 +13,7 @@ import {
   type ApprovalKindAnswer,
   type TestApprovalKind,
 } from "../../../fixtures/records/approval-records";
+import { triesToCloseWhileSaving } from "../../../fixtures/saving-dialogs";
 import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import { expect, signedInApi, test, themes, type SignedInApi } from "../../../fixtures/test";
 import {
@@ -26,7 +27,6 @@ import {
 import {
   approvalPagePaths,
   ApprovalsPage,
-  triesToCloseWhileSaving,
   watchRequests,
 } from "../../../pages/platform/approvals/approvals.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";

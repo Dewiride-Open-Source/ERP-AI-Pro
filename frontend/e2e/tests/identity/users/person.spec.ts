@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 
-import type { Locator, Page } from "@playwright/test";
-
 import { withholdClientBundles } from "../../../fixtures/client-bundles";
 import { expectMissingPage } from "../../../fixtures/navigation";
 import {
@@ -19,6 +17,7 @@ import {
   type NamedRecord,
   type PersonRecord,
 } from "../../../fixtures/records/person-records";
+import { triesToCloseWhileSaving } from "../../../fixtures/saving-dialogs";
 import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import { expect, forEachTheme, test, themes, type SignedInApi } from "../../../fixtures/test";
 import { EditPersonPage, editPersonPath } from "../../../pages/identity/users/edit-person.page";
@@ -86,25 +85,6 @@ function dayBefore(isoDate: string): string {
   const day = new Date(`${isoDate}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() - 1);
   return day.toISOString().slice(0, 10);
-}
-
-// A dialog that starts to close turns its data-state to "closed" at once but stays on the page through its exit animation,
-// so every attempt is judged by that state, never by visibility.
-async function triesToCloseWhileSaving(
-  page: Page,
-  dialog: Locator,
-  closers: readonly Locator[],
-): Promise<void> {
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveAttribute("data-state", "open");
-  await page.mouse.click(4, 4);
-  await expect(dialog).toHaveAttribute("data-state", "open");
-  for (const closer of closers) {
-    await expect(closer).toHaveAttribute("aria-disabled", "true");
-    await closer.focus();
-    await page.keyboard.press("Enter");
-    await expect(dialog).toHaveAttribute("data-state", "open");
-  }
 }
 
 test.describe("person page", () => {

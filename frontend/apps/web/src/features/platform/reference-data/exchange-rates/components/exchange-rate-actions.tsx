@@ -6,7 +6,6 @@ import { SubmitButton } from "@dewiride/erp-ui/components/forms/submit-button";
 import { Button } from "@dewiride/erp-ui/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -18,14 +17,16 @@ import { FieldGroup } from "@dewiride/erp-ui/components/ui/field";
 import { Spinner } from "@dewiride/erp-ui/components/ui/spinner";
 import { useHydrated } from "@dewiride/erp-ui/lib/use-hydrated";
 import { cn } from "@dewiride/erp-ui/lib/utils";
-import { PencilIcon, RefreshCwIcon, Trash2Icon, XIcon, type LucideIcon } from "lucide-react";
+import { PencilIcon, RefreshCwIcon, Trash2Icon, type LucideIcon } from "lucide-react";
 import { unstable_isUnrecognizedActionError, unstable_rethrow, useRouter } from "next/navigation";
-import { useCallback, useLayoutEffect, useState, useTransition, type ComponentProps } from "react";
+import { useCallback, useState, useTransition, type ComponentProps } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
 import { rejectedActionState } from "@/shared/forms/client/rejected-action";
+import { SavingDialogClose, SavingDialogCornerClose } from "@/shared/forms/client/saving-dialog-close";
 import { useActionForm, type FormAction } from "@/shared/forms/client/use-action-form";
+import { useSavingDialog, useSavingReport } from "@/shared/forms/client/use-saving-dialog";
 
 import { exchangeRatesNavigation } from "../../nav";
 import {
@@ -60,29 +61,22 @@ export function ExchangeRateActions({ rate }: { rate: CorrectableRate }) {
   );
 }
 
-// While the correction saves, Escape, a click outside, the close button and Cancel leave the dialog open, so the answer always
-// reaches the form that sent it; the form is keyed by the rate's version, so the dialog opens on the values the page shows.
+// The form is keyed by the rate's version, so the dialog opens on the values the page shows.
 function CorrectExchangeRateDialog({ rate }: { rate: CorrectableRate }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { open, saving, setOpen, setSaving, onOpenChange } = useSavingDialog();
   const { currency, rateDate } = rate;
   const saved = useCallback(() => {
     setOpen(false);
     toast.success(correctedMessage(currency, rateDate));
-  }, [currency, rateDate]);
+  }, [setOpen, currency, rateDate]);
   const reload = useCallback(() => {
     setOpen(false);
     router.refresh();
-  }, [router]);
+  }, [setOpen, router]);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next || !saving) setOpen(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <ActionButton pending={false} icon={PencilIcon} data-testid="exchange-rate-correct">
           Correct
@@ -108,10 +102,7 @@ function CorrectExchangeRateDialog({ rate }: { rate: CorrectableRate }) {
           onReload={reload}
           onSavingChange={setSaving}
         />
-        <SavingClose saving={saving} variant="ghost" size="icon-sm" className="absolute top-2 right-2">
-          <XIcon aria-hidden />
-          <span className="sr-only">Close</span>
-        </SavingClose>
+        <SavingDialogCornerClose saving={saving} />
       </DialogContent>
     </Dialog>
   );
@@ -143,13 +134,7 @@ function CorrectExchangeRateForm({
   });
   const { control, register } = form;
   const changedMeanwhile = state.status === "failed" && state.code === changedMeanwhileCode;
-
-  // The dialog learns that a save has started in the frame the form first shows it, before any key or click can reach the
-  // dialog, and that it has ended when the form goes.
-  useLayoutEffect(() => {
-    onSavingChange(pending);
-    return () => onSavingChange(false);
-  }, [pending, onSavingChange]);
+  useSavingReport(pending, onSavingChange);
 
   return (
     <form
@@ -198,9 +183,9 @@ function CorrectExchangeRateForm({
       </FieldGroup>
 
       <DialogFooter>
-        <SavingClose saving={pending} variant="outline">
+        <SavingDialogClose saving={pending} variant="outline">
           Cancel
-        </SavingClose>
+        </SavingDialogClose>
         <SubmitButton pending={pending} ready={ready} data-testid="exchange-rate-correct-save">
           Save the correction
         </SubmitButton>
@@ -312,25 +297,5 @@ function ActionButton({
       )}
       {children}
     </Button>
-  );
-}
-
-function SavingClose({
-  saving,
-  className,
-  children,
-  ...props
-}: Omit<ComponentProps<typeof Button>, "type" | "asChild"> & { saving: boolean }) {
-  return (
-    <DialogClose asChild>
-      <Button
-        {...props}
-        type="button"
-        aria-disabled={saving || undefined}
-        className={cn("aria-disabled:opacity-50", className)}
-      >
-        {children}
-      </Button>
-    </DialogClose>
   );
 }

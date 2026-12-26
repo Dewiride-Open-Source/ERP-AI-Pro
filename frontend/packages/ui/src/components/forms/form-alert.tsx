@@ -28,7 +28,12 @@ function focusField(event: MouseEvent<HTMLAnchorElement>, fieldId: string): void
 
 export function FormAlert({ title, messages, reference, className, ref }: FormAlertProps) {
   return (
-    <Alert ref={ref} variant="destructive" tabIndex={-1} className={cn("outline-none", className)}>
+    <Alert
+      ref={ref}
+      variant="destructive"
+      tabIndex={-1}
+      className={cn("wrap-anywhere outline-none", className)}
+    >
       <CircleAlertIcon aria-hidden="true" />
       <AlertTitle>{title}</AlertTitle>
       {messages.length > 0 || reference ? (

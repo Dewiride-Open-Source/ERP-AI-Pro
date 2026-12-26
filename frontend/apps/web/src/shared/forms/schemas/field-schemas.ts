@@ -72,11 +72,7 @@ export function requiredText(
     readonly tooLong?: string;
   } = {},
 ) {
-  return z
-    .string({ error: required })
-    .trim()
-    .min(1, { error: required })
-    .max(maxLength, { error: tooLong });
+  return z.string({ error: required }).trim().min(1, { error: required }).max(maxLength, { error: tooLong });
 }
 
 export function amountSchema<TRequired extends boolean>(

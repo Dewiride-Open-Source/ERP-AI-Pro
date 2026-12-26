@@ -231,6 +231,7 @@ test.describe("clients for a manager", () => {
             contactFor: ["work"],
             phoneNumber: "+91 98200 12345",
           });
+          const withoutContacts = await addClient(api, registeredClient(`${prefix} Without contacts`));
           await assignRoles(request, person, ["manager"]);
 
           await listPage.goto(`?search=${prefix}`);
@@ -247,6 +248,10 @@ test.describe("clients for a manager", () => {
           await expect(contacts.row("Meera Shah").getByRole("definition")).toHaveText(["+919820012345"]);
           await expect(contacts.card.getByRole("button")).toHaveCount(0);
           await capture("client-manager");
+
+          await clientPage.goto(withoutContacts.id);
+          await expect(contacts.empty).toHaveText("No contact people are recorded yet.");
+          await expect(contacts.card.getByRole("button")).toHaveCount(0);
 
           for (const path of [newClientPath, editClientPath(client.id)]) {
             await page.goto(path);

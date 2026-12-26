@@ -2,8 +2,10 @@
 
 import { ConfirmDialog } from "@dewiride/erp-ui/components/feedback/confirm-dialog";
 import { Trash2Icon } from "lucide-react";
-import { useLayoutEffect, useRef, useTransition } from "react";
+import { useTransition } from "react";
 import { toast } from "sonner";
+
+import { useFocusAfterDeletion } from "@/shared/feedback/use-focus-after-deletion";
 
 import { ClientActionButton, settleClientAction } from "../../details/components/client-action-controls";
 import { goneFromList, type ClientActionRefusal } from "../../details/components/client-action-text";
@@ -12,7 +14,7 @@ import { deleteContact } from "../server/actions";
 import { contactAlreadyDeleted, contactDeletion, deleteLabel } from "./contact-text";
 
 // Focus returns to Delete when the confirmation closes, so a refusal shows beside the button that has it; a deleted contact
-// leaves the list with its button, so focus moves to the list's heading as the button goes.
+// leaves the list with its button, so focus moves to the list's heading.
 export function DeleteContactAction({
   clientId,
   contactId,
@@ -27,15 +29,8 @@ export function DeleteContactAction({
   onRefusal: (refusal: ClientActionRefusal | undefined) => void;
 }) {
   const [pending, startDeletion] = useTransition();
-  const deleted = useRef(false);
+  const focusAfterDeletion = useFocusAfterDeletion(focusAfterDeleteId);
   const question = contactDeletion(name);
-
-  useLayoutEffect(
-    () => () => {
-      if (deleted.current) document.getElementById(focusAfterDeleteId)?.focus();
-    },
-    [focusAfterDeleteId],
-  );
 
   const remove = () => {
     onRefusal(undefined);
@@ -45,7 +40,7 @@ export function DeleteContactAction({
         onRefusal(outcome);
         return;
       }
-      deleted.current = true;
+      focusAfterDeletion();
       if (outcome.alreadyDeleted) toast.info(goneFromList(name), { description: contactAlreadyDeleted });
       else toast.success(question.done);
     });

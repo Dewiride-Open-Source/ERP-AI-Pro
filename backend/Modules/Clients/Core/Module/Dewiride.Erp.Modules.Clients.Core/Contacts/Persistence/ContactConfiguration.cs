@@ -24,6 +24,6 @@ internal sealed class ContactConfiguration : IEntityTypeConfiguration<Contact>
         builder.Property(c => c.WorkEmail).HasMaxLength(EmailAddresses.MaxLength);
         builder.Property(c => c.PhoneNumber).HasMaxLength(PhoneNumbers.MaxLength).IsUnicode(false);
         builder.HasIndex(c => new { c.ClientId, c.WorkEmail }).IsUnique().HasFilter("[WorkEmail] IS NOT NULL AND [IsDeleted] = 0");
-        builder.HasIndex(c => new { c.ClientId, c.Name });
+        builder.HasIndex(c => c.ClientId);
     }
 }

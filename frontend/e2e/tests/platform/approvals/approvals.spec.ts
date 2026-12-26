@@ -17,6 +17,7 @@ import {
   withdrawApproval,
   withdrawWaiting,
 } from "../../../fixtures/records/approval-records";
+import { triesToCloseWhileSaving } from "../../../fixtures/saving-dialogs";
 import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
 import { expect, forEachTheme, signedInApi, test, themes } from "../../../fixtures/test";
 import { ApprovalKindsPage, kindSnapshot } from "../../../pages/platform/approvals/approval-kinds.page";
@@ -36,7 +37,6 @@ import {
   dateTimeText,
   pageLinksSnapshot,
   requestRowSnapshot,
-  triesToCloseWhileSaving,
   waitingText,
   watchRequests,
 } from "../../../pages/platform/approvals/approvals.page";

@@ -279,7 +279,7 @@ partial class CoreDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("ClientId", "Name");
+                b.HasIndex("ClientId");
 
                 b.HasIndex("ClientId", "WorkEmail")
                     .IsUnique()

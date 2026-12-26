@@ -277,7 +277,7 @@ partial class _20261226093253_AddContacts
 
                 b.HasKey("Id");
 
-                b.HasIndex("ClientId", "Name");
+                b.HasIndex("ClientId");
 
                 b.HasIndex("ClientId", "WorkEmail")
                     .IsUnique()

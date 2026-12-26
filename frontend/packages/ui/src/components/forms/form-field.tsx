@@ -81,7 +81,7 @@ export function FormField({
     <FieldDescription id={descriptionId}>{description}</FieldDescription>
   ) : null;
   const errorElement = invalid ? (
-    <FieldError id={errorId} errors={messages.map((message) => ({ message }))} />
+    <FieldError id={errorId} errors={messages.map((message) => ({ message }))} className="wrap-anywhere" />
   ) : null;
 
   return (

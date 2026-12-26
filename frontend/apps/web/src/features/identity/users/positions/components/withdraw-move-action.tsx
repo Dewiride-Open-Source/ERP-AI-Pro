@@ -2,8 +2,10 @@
 
 import { ConfirmDialog } from "@dewiride/erp-ui/components/feedback/confirm-dialog";
 import { Undo2Icon } from "lucide-react";
-import { useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+
+import { useFocusAfterDeletion } from "@/shared/feedback/use-focus-after-deletion";
 
 import {
   PersonActionButton,
@@ -21,7 +23,7 @@ import {
 } from "./move-text";
 
 // Focus returns to the Withdraw button when the confirmation closes, so a refusal shows beside the button that has it; a
-// withdrawn move leaves the list with its button, so focus moves to the list's heading as the button goes.
+// withdrawn move leaves the list with its button, so focus moves to the list's heading.
 export function WithdrawMoveAction({
   personId,
   positionId,
@@ -37,14 +39,7 @@ export function WithdrawMoveAction({
 }) {
   const [pending, startWithdrawal] = useTransition();
   const [refusal, setRefusal] = useState<PersonActionRefusal>();
-  const withdrawn = useRef(false);
-
-  useLayoutEffect(
-    () => () => {
-      if (withdrawn.current) document.getElementById(focusAfterWithdrawId)?.focus();
-    },
-    [focusAfterWithdrawId],
-  );
+  const focusAfterWithdrawal = useFocusAfterDeletion(focusAfterWithdrawId);
 
   const withdraw = () => {
     setRefusal(undefined);
@@ -54,7 +49,7 @@ export function WithdrawMoveAction({
         setRefusal(outcome);
         return;
       }
-      withdrawn.current = true;
+      focusAfterWithdrawal();
       if (outcome.message === undefined) toast.success(withdrawnMoveMessage(from));
       else toast.info(goneMoveMessage(from), { description: outcome.message });
     });
