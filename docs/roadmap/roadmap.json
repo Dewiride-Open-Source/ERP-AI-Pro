@@ -1644,7 +1644,7 @@
           "id": "enterprise-edition-encrypted-identifying-details",
           "title": "Encrypted identifying details",
           "scope": "In the private repository: encrypt every detail that says who a client, a vendor or a person is, their names, addresses, GST numbers, TAN, emails and phone numbers, in the records, the change history, the stored replies and the backups, with search and the check for duplicates still working in the ERP, and convert the rows a Community database already holds when it moves to the Enterprise edition; then switch the company's own server to it.",
-          "status": "in-progress",
+          "status": "blocked",
           "edition": "enterprise",
           "editionConfirmedOn": "2026-12-25",
           "acceptance": [
@@ -1660,7 +1660,8 @@
             "enterprise-edition-encrypted-identity-numbers",
             "clients-client-aggregate"
           ],
-          "startedOn": "2026-12-26"
+          "startedOn": "2026-12-26",
+          "blockedReason": "Built, checked and pushed in both repositories; waits for version 0.6.0 of both editions on the company's server and the look into its database."
         }
       ]
     },
@@ -1697,11 +1698,18 @@
           "id": "clients-contacts",
           "title": "Contacts",
           "scope": "Add multiple contacts per client with roles (billing, technical, signatory), preferred channel, portal-access flag, and de-duplication rules on email/phone with merge support.",
-          "status": "planned",
+          "status": "in-progress",
           "edition": "community",
-          "acceptance": [],
+          "editionConfirmedOn": "2026-12-26",
+          "acceptance": [
+            "Finance and administrators add, change and delete the contact people of a client on the client's page: a name, an optional job title, what the person is the contact for (invoices and payments, the work itself, signing agreements; any of them or none), a work email and a phone number. Managers see them and change nothing, and nobody else sees them.",
+            "A contact without a name, with neither an email nor a phone number, or with a malformed one is refused beside its field, and so is an email that another contact of the same client has, also when two people save at the same moment. The same person may be a contact of two clients.",
+            "The audit trail shows every change of a contact, its deletion included, under its client and by the contact's name.",
+            "Every control of the list and its form is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation."
+          ],
           "tags": [],
-          "dependsOn": []
+          "dependsOn": [],
+          "startedOn": "2026-12-26"
         },
         {
           "id": "clients-engagements-and-rate-cards",

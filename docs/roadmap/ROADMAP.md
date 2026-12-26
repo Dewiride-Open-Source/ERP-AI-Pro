@@ -4,7 +4,7 @@
 
 Updated 2026-12-26 · Sub-phases done: 75/270 · Phases done: 8/32
 
-Editions: 193 Community · 77 Enterprise · 188 awaiting the owner's confirmation
+Editions: 193 Community · 77 Enterprise · 187 awaiting the owner's confirmation
 
 `███████░░░░░░░░░░░░░░░░░ 28%`
 
@@ -70,12 +70,12 @@ Edition: Community (this repository, LGPL-3.0-only) · Enterprise (built in the 
 
 ## Next up
 
-- ⏳ **P09.4** Encrypted identifying details (`enterprise-edition-encrypted-identifying-details`) · Enterprise (confirmed 2026-12-25) — in progress since 2026-12-26
-- **P10.2** Contacts (`clients-contacts`) · Community (recommended) — Add multiple contacts per client with roles (billing, technical, signatory), preferred channel, portal-access flag, and de-duplication rules on email/phone with merge support.
+- ⏳ **P10.2** Contacts (`clients-contacts`) · Community (confirmed 2026-12-26) — in progress since 2026-12-26
 - **P10.3** Engagements and rate cards (`clients-engagements-and-rate-cards`) · Community (recommended) — Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.
 - **P10.4** Client tax profile (`clients-client-tax-profile`) · Community (recommended) — Implement a tax-profile service returning the GST treatment for a client (intra-State CGST+SGST, inter-State IGST, export/SEZ zero-rated with LUT), expected client-side TDS section/rate and foreign-exchange settings from the statutory store, with a golden-value test table covering every client type.
 - **P10.5** Web: client list, wizard and import (`clients-web-client-list-wizard-and-import`) · Community (recommended) — Build the client list with facets, a create/edit wizard with GSTIN formatting and CSV import with dry-run preview, covered by Playwright on desktop and mobile with screenshots.
 - **P10.6** Web: client 360 (`clients-web-client-360`) · Community (recommended) — Build the client 360 page (overview, contacts, engagements, tax, documents, activity and audit tabs) with inline editing, covered by Playwright on desktop and mobile with screenshots.
+- **P10.7** Activity feed and health widgets (`clients-activity-feed-and-health-widgets`) · Community (recommended) — Aggregate integration events from other modules (invoices, receipts, projects) via `business-building-blocks-transactional-outbox-and-integration-events` into a per-client activity timeline and define the receivables/health widget contract consumed by dashboards.
 
 ## P01 — Monorepo skeleton, roadmap tooling, engineering docs, CI and Docker skeleton <a id="phase-foundation"></a>
 
@@ -768,7 +768,7 @@ Id `enterprise-edition` · Milestone: M4 Master data live · Edition: Mixed · S
   - Edition: Enterprise (confirmed 2026-12-25)
   - Depends on: `business-building-blocks-edition-extension-points`
   - Note: Both editions were released as v0.5.0 on 2026-12-26. The private repository pins this one as the submodule `community`, builds one solution and one pnpm workspace of both source trees, runs the architecture, structure and import rules over both and commits its own OpenAPI document and client. Its `release.yml` publishes the api and web images as files of a private release, with both licences, their notices, provenance and SBOM; no registry holds them, so the server needs no credential: `scripts/release/install.ts` there checks every signature on the computer of the operator, sends the images over SSH and runs `deploy.sh` with `--api-image` and `--web-image` (ADR-0073). On 2026-12-26 the server of the company went from the Community 0.5.0 to the Enterprise 0.5.0, back with `rollback.sh` and forward again, about half a minute each way, and an installation whose connection was cut ran on to its end on the server by itself. What the first Enterprise module that records a change, adds a route or keeps data of its own finds missing there: the audit trail page names the kinds of record of the Community alone (ADR-0071), so the registry of a web app has to carry the names of its own; `OpenApiSchemaShapeTests` does not run over the Enterprise document; and `ef.ts pending --tree` is not among the checks of the private repository. The System information page shows the application name of the settings store and the assembly version 1.0.0 in both editions.
-- [ ] **P09.4** Encrypted identifying details (`enterprise-edition-encrypted-identifying-details`) — ⏳ in progress since 2026-12-26 <a id="enterprise-edition-encrypted-identifying-details"></a>
+- [ ] **P09.4** Encrypted identifying details (`enterprise-edition-encrypted-identifying-details`) — ⛔ blocked: Built, checked and pushed in both repositories; waits for version 0.6.0 of both editions on the company's server and the look into its database. <a id="enterprise-edition-encrypted-identifying-details"></a>
   In the private repository: encrypt every detail that says who a client, a vendor or a person is, their names, addresses, GST numbers, TAN, emails and phone numbers, in the records, the change history, the stored replies and the backups, with search and the check for duplicates still working in the ERP, and convert the rows a Community database already holds when it moves to the Enterprise edition; then switch the company's own server to it.
   - Whoever reads the database of the Enterprise edition finds none of these readable, in the records, the change records, the stored replies or the emails' table: a client's GST number, legal and trade name, address lines, city, postal code, email, phone number and TAN; a person's name, work email and phone number; the recipients and the subject of an email. A test fails when one of these columns is readable.
   - The lists of clients and people are searched, filtered, sorted and paged by the encrypted details as in the Community edition, and a GST number or a work email taken twice is refused, also when two people save at the same moment; the pages, the audit trail page included, show what they show in the Community edition.
@@ -793,9 +793,13 @@ Id `clients` · Milestone: M4 Master data live · Edition: Community · Status: 
   - The pages list, open, add, change, deactivate and delete clients on desktop and mobile in both themes, covered by Playwright with screenshots, a refused form and the pages of a person who may only read or not open them.
   - Edition: Community (confirmed 2026-12-25)
   - Note: The module `Clients/Core` (README in its folder) with the owner-approved fields, one client per GSTIN, its list, search, forms and audit trail; `GstinLock` and the unique index keep a GSTIN with one client, `Gstins` and `Tans` of `Kernel.Taxation` and `EmailAddresses` and `PhoneNumbers` of `Kernel.Contact` read the identifiers and contacts; live on the company server with v0.4.0 since 2026-12-25, its flag on under both labels. Left for the feature that needs them: PAN (invoices), delivery address, CIN, MSME, tags and deemed exports; contact people are the next list. Names, addresses, GST numbers, emails and phones are stored readable here and are encrypted by `enterprise-edition-encrypted-identifying-details`, so the company adds sample clients only until its server runs that edition.
-- [ ] **P10.2** Contacts (`clients-contacts`) <a id="clients-contacts"></a>
+- [ ] **P10.2** Contacts (`clients-contacts`) — ⏳ in progress since 2026-12-26 <a id="clients-contacts"></a>
   Add multiple contacts per client with roles (billing, technical, signatory), preferred channel, portal-access flag, and de-duplication rules on email/phone with merge support.
-  - Edition: Community (recommended)
+  - Finance and administrators add, change and delete the contact people of a client on the client's page: a name, an optional job title, what the person is the contact for (invoices and payments, the work itself, signing agreements; any of them or none), a work email and a phone number. Managers see them and change nothing, and nobody else sees them.
+  - A contact without a name, with neither an email nor a phone number, or with a malformed one is refused beside its field, and so is an email that another contact of the same client has, also when two people save at the same moment. The same person may be a contact of two clients.
+  - The audit trail shows every change of a contact, its deletion included, under its client and by the contact's name.
+  - Every control of the list and its form is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation.
+  - Edition: Community (confirmed 2026-12-26)
 - [ ] **P10.3** Engagements and rate cards (`clients-engagements-and-rate-cards`) <a id="clients-engagements-and-rate-cards"></a>
   Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.
   - Edition: Community (recommended)
