@@ -241,12 +241,14 @@ run_script() {
   run_script_from "$CHECKOUT" "$ROOT" "$@"
 }
 
+# A step of GitHub Actions starts with SIGPIPE ignored, and bash cannot trap a signal it was started with ignored; sshd starts a
+# command with the default.
 run_script_from() {
   local folder="$1" root="$2" script="$3"
   shift 3
   : > "$STATE/calls"
   STATUS=0
-  OUTPUT="$(cd -- "$WORK" && env -u DRY_RUN -u ERP_DEPLOY_LOCK_PID -u ERP_DEPLOY_ASSETS -u ERP_DEPLOY_RETURN_COMMIT \
+  OUTPUT="$(cd -- "$WORK" && env --default-signal=HUP,PIPE -u DRY_RUN -u ERP_DEPLOY_LOCK_PID -u ERP_DEPLOY_ASSETS -u ERP_DEPLOY_RETURN_COMMIT \
     PATH="$BIN:$PATH" ERP_DEPLOY_TEST_ROOT="$root" TMPDIR="$WORK/tmp" RELEASE_DECISIONS_CALLS="$STATE/calls" \
     bash "$folder/scripts/deploy/$script" "$@" 2>&1)" || STATUS=$?
 }
