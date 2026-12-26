@@ -24,6 +24,11 @@ internal sealed class RegisterPersonHandler(UsersDbContext context) : ICommandHa
             return registered.Error!;
         }
 
+        if (!await WorkEmailLock.TryAcquireAsync(context, cancellationToken).ConfigureAwait(false))
+        {
+            return WorkEmailLock.Busy;
+        }
+
         var user = registered.Value;
         if (await context.Users.AnyAsync(u => u.WorkEmail == user.WorkEmail, cancellationToken).ConfigureAwait(false))
         {

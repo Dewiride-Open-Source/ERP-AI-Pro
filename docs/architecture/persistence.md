@@ -133,6 +133,8 @@ Every change to a recorded entity type is written to `audit.ChangeRecords` by th
 
 A rule that reads rows other writes change, such as a cycle over a tree, holds only when those writes are checked one after the other. Such a write takes an exclusive application lock of its transaction first: `TransactionLocks.TryAcquireExclusiveAsync(context, resource, timeout, cancellationToken)` (`UnitOfWork/TransactionLocks.cs`) runs `sp_getapplock` with `@LockOwner = N'Transaction'`, so the lock ends with the unit of work's transaction, committed or rolled back, and a retry of the execution strategy takes it again. It answers `false` for any negative result (a timeout, a cancellation, a deadlock victim, a parameter error) and throws when no transaction is open; locks belong to one database, so test processes never meet. `TransactionLocksTests` prove it, and `OrganisationLock` of the users module uses it (ADR-0042).
 
+A value that only one record may hold, such as a GST number or a work email, is checked the same way before its unique index: SQL Server's refusal of a duplicate quotes the value, and EF Core writes the failure to the log. `GstinLock` of the clients module and `WorkEmailLock` of the users module are taken before the other record is looked for, one lock for all values, because SQL Server shows the name of a lock to whoever may look at its locks.
+
 ## Actors
 
 `IActorContext` (`Guid ActorId`, `bool IsAuthenticated`) in `Dewiride.Erp.BuildingBlocks.Application.Actors` names who is writing. `ActorIds.System` is `00000000-0000-0000-0000-000000000001` and `ActorIds.Anonymous` is `00000000-0000-0000-0000-000000000002`; both are distinguishable from any Entra object id.

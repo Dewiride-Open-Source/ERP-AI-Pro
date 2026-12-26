@@ -29,6 +29,11 @@ internal sealed class InvitePersonHandler(UsersDbContext context) : ICommandHand
             return invited.Error!;
         }
 
+        if (!await WorkEmailLock.TryAcquireAsync(context, cancellationToken).ConfigureAwait(false))
+        {
+            return WorkEmailLock.Busy;
+        }
+
         var user = invited.Value;
         if (await context.Users.AnyAsync(u => u.EntraObjectId == user.EntraObjectId, cancellationToken).ConfigureAwait(false))
         {

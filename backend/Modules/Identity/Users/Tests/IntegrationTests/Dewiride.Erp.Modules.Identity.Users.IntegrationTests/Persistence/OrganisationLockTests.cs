@@ -12,7 +12,7 @@ using Dewiride.Erp.Testing.Authentication;
 
 namespace Dewiride.Erp.Modules.Identity.Users.IntegrationTests.Persistence;
 
-[Collection(OrganisationLockHolders.Name)]
+[Collection(LockHolders.Name)]
 public sealed class OrganisationLockTests(ErpApiFactory factory) : IClassFixture<ErpApiFactory>
 {
     [Fact]
