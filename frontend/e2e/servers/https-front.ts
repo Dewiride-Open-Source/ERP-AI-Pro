@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import {
   Agent,
   request,
+  type ClientRequest,
   type IncomingHttpHeaders,
   type IncomingMessage,
   type OutgoingHttpHeaders,
@@ -31,8 +32,9 @@ const idleConnectionTimeout = 60_000;
 
 // Every connection that closes keeps its port for a while, and Windows has 16,384 of them for new ones, so a connection per
 // request makes connecting fail with EADDRINUSE in a long run, which the front could only answer with 502. The agent closes an
-// idle connection a second before the keep-alive timeout that next start announces, so it sends no request on a connection the
-// server is closing.
+// idle connection a second before the keep-alive timeout that next start announces, which a busy computer can be late for:
+// then the server closes the connection as a request goes out on it, and the request ends in ECONNRESET unread
+// (endedUnread).
 const upstreamAgent = new Agent({ keepAlive: true });
 
 function routes(args: readonly string[]): Route[] {
@@ -116,47 +118,73 @@ function forwardedFor(incoming: IncomingMessage): string {
   return earlier ? `${String(earlier)}, ${client}` : client;
 }
 
+function isReadWithoutBody({ method, headers }: IncomingMessage): boolean {
+  return (
+    (method === "GET" || method === "HEAD") &&
+    headers["content-length"] === undefined &&
+    headers["transfer-encoding"] === undefined
+  );
+}
+
+// Node's http documentation (request.reusedSocket): a request on a reused connection that ends in ECONNRESET can be sent again.
+function endedUnread(proxied: ClientRequest, error: NodeJS.ErrnoException): boolean {
+  return proxied.reusedSocket && error.code === "ECONNRESET";
+}
+
 function forward(upstream: URL) {
   return (incoming: IncomingMessage, outgoing: ServerResponse): void => {
-    const proxied = request(
-      {
-        protocol: upstream.protocol,
-        hostname: upstream.hostname,
-        port: upstream.port,
-        method: incoming.method,
-        path: incoming.url,
-        agent: upstreamAgent,
-        headers: {
-          ...endToEndHeaders(incoming.headers),
-          "x-forwarded-proto": "https",
-          "x-forwarded-host": incoming.headers.host ?? "",
-          "x-forwarded-for": forwardedFor(incoming),
+    const repeatable = isReadWithoutBody(incoming);
+
+    const send = (): ClientRequest => {
+      const sent = request(
+        {
+          protocol: upstream.protocol,
+          hostname: upstream.hostname,
+          port: upstream.port,
+          method: incoming.method,
+          path: incoming.url,
+          agent: upstreamAgent,
+          headers: {
+            ...endToEndHeaders(incoming.headers),
+            "x-forwarded-proto": "https",
+            "x-forwarded-host": incoming.headers.host ?? "",
+            "x-forwarded-for": forwardedFor(incoming),
+          },
         },
-      },
-      (answer) => {
-        outgoing.writeHead(answer.statusCode ?? 502, answer.statusMessage, endToEndHeaders(answer.headers));
-        pipeline(answer, outgoing, (error) => {
+        (answer) => {
+          outgoing.writeHead(answer.statusCode ?? 502, answer.statusMessage, endToEndHeaders(answer.headers));
+          pipeline(answer, outgoing, (error) => {
+            if (error) outgoing.destroy(error);
+          });
+        },
+      );
+      sent.on("error", (error) => {
+        // A browser that has gone, such as one whose navigation cancelled a prefetch, ended the request itself.
+        if (outgoing.destroyed) return;
+        if (outgoing.headersSent) {
+          outgoing.destroy(error);
+          return;
+        }
+        if (repeatable && endedUnread(sent, error)) {
+          proxied = send();
+          return;
+        }
+        const asked = `${incoming.method} ${upstream.origin}${incoming.url?.split("?", 1)[0]}`;
+        console.error(`${asked} was not answered: ${error.message}`.replace(/\n|\r/g, ""));
+        outgoing.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
+        outgoing.end(`The https front could not reach ${upstream.origin}: ${error.message}`);
+      });
+      if (repeatable) sent.end();
+      else
+        pipeline(incoming, sent, (error) => {
           if (error) outgoing.destroy(error);
         });
-      },
-    );
-    proxied.on("error", (error) => {
-      // A browser that has gone, such as one whose navigation cancelled a prefetch, ended the request itself.
-      if (outgoing.destroyed) return;
-      if (outgoing.headersSent) {
-        outgoing.destroy(error);
-        return;
-      }
-      const asked = `${incoming.method} ${upstream.origin}${incoming.url?.split("?", 1)[0]}`;
-      console.error(`${asked} was not answered: ${error.message}`.replace(/\n|\r/g, ""));
-      outgoing.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
-      outgoing.end(`The https front could not reach ${upstream.origin}: ${error.message}`);
-    });
+      return sent;
+    };
+
+    let proxied = send();
     outgoing.on("close", () => {
       if (!outgoing.writableFinished) proxied.destroy();
-    });
-    pipeline(incoming, proxied, (error) => {
-      if (error) outgoing.destroy(error);
     });
   };
 }
