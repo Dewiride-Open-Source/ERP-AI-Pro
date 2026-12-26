@@ -4,7 +4,7 @@
 
 Updated 2026-12-26 · Sub-phases done: 76/270 · Phases done: 9/32
 
-Editions: 193 Community · 77 Enterprise · 187 awaiting the owner's confirmation
+Editions: 193 Community · 77 Enterprise · 186 awaiting the owner's confirmation
 
 `███████░░░░░░░░░░░░░░░░░ 28%`
 
@@ -70,12 +70,12 @@ Edition: Community (this repository, LGPL-3.0-only) · Enterprise (built in the 
 
 ## Next up
 
-- ⏳ **P10.2** Contacts (`clients-contacts`) · Community (confirmed 2026-12-26) — in progress since 2026-12-26
-- **P10.3** Engagements and rate cards (`clients-engagements-and-rate-cards`) · Community (recommended) — Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.
+- ⏳ **P10.3** Engagements and rate cards (`clients-engagements-and-rate-cards`) · Community (confirmed 2026-12-26) — in progress since 2026-12-26
 - **P10.4** Client tax profile (`clients-client-tax-profile`) · Community (recommended) — Implement a tax-profile service returning the GST treatment for a client (intra-State CGST+SGST, inter-State IGST, export/SEZ zero-rated with LUT), expected client-side TDS section/rate and foreign-exchange settings from the statutory store, with a golden-value test table covering every client type.
 - **P10.5** Web: client list, wizard and import (`clients-web-client-list-wizard-and-import`) · Community (recommended) — Build the client list with facets, a create/edit wizard with GSTIN formatting and CSV import with dry-run preview, covered by Playwright on desktop and mobile with screenshots.
 - **P10.6** Web: client 360 (`clients-web-client-360`) · Community (recommended) — Build the client 360 page (overview, contacts, engagements, tax, documents, activity and audit tabs) with inline editing, covered by Playwright on desktop and mobile with screenshots.
 - **P10.7** Activity feed and health widgets (`clients-activity-feed-and-health-widgets`) · Community (recommended) — Aggregate integration events from other modules (invoices, receipts, projects) via `business-building-blocks-transactional-outbox-and-integration-events` into a per-client activity timeline and define the receivables/health widget contract consumed by dashboards.
+- **P10.8** Leads and opportunities (`clients-leads-and-opportunities`) · Community (recommended) — Add Clients/Pipeline with lead and opportunity records (source, stage, value, probability, owner, next step), a stage board UI, conversion to client plus engagement, and pipeline reports, with e2e.
 
 ## P01 — Monorepo skeleton, roadmap tooling, engineering docs, CI and Docker skeleton <a id="phase-foundation"></a>
 
@@ -794,16 +794,21 @@ Id `clients` · Milestone: M4 Master data live · Edition: Community · Status: 
   - The pages list, open, add, change, deactivate and delete clients on desktop and mobile in both themes, covered by Playwright with screenshots, a refused form and the pages of a person who may only read or not open them.
   - Edition: Community (confirmed 2026-12-25)
   - Note: The module `Clients/Core` (README in its folder) with the owner-approved fields, one client per GSTIN, its list, search, forms and audit trail; `GstinLock` and the unique index keep a GSTIN with one client, `Gstins` and `Tans` of `Kernel.Taxation` and `EmailAddresses` and `PhoneNumbers` of `Kernel.Contact` read the identifiers and contacts; live on the company server with v0.4.0 since 2026-12-25, its flag on under both labels. Left for the feature that needs them: PAN (invoices), delivery address, CIN, MSME, tags and deemed exports; contact people are the next list. Names, addresses, GST numbers, emails and phones are stored readable here and are encrypted by `enterprise-edition-encrypted-identifying-details`, so the company adds sample clients only until its server runs that edition.
-- [ ] **P10.2** Contacts (`clients-contacts`) — ⏳ in progress since 2026-12-26 <a id="clients-contacts"></a>
+- [ ] **P10.2** Contacts (`clients-contacts`) — ⛔ blocked: Built and pushed as e042a17; waits for the checks of main. <a id="clients-contacts"></a>
   Add multiple contacts per client with roles (billing, technical, signatory), preferred channel, portal-access flag, and de-duplication rules on email/phone with merge support.
   - Finance and administrators add, change and delete the contact people of a client on the client's page: a name, an optional job title, what the person is the contact for (invoices and payments, the work itself, signing agreements; any of them or none), a work email and a phone number. Managers see them and change nothing, and nobody else sees them.
   - A contact without a name, with neither an email nor a phone number, or with a malformed one is refused beside its field, and so is an email that another contact of the same client has, also when two people save at the same moment. The same person may be a contact of two clients.
   - The audit trail shows every change of a contact, its deletion included, under its client and by the contact's name.
   - Every control of the list and its form is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation.
   - Edition: Community (confirmed 2026-12-26)
-- [ ] **P10.3** Engagements and rate cards (`clients-engagements-and-rate-cards`) <a id="clients-engagements-and-rate-cards"></a>
+- [ ] **P10.3** Engagements and rate cards (`clients-engagements-and-rate-cards`) — ⏳ in progress since 2026-12-26 <a id="clients-engagements-and-rate-cards"></a>
   Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.
-  - Edition: Community (recommended)
+  - Finance and administrators add, change and delete the work agreed with a client on the page of the client: its name, first and last day, how it is billed (time worked, a fixed price, an amount a month or milestones) with the amounts that way of billing needs, the order number of the client with its date, the files of the signed agreement, the person responsible and the days to remind before the end. Managers see all of it, the amounts included, and change nothing; nobody else sees it.
+  - What does not fit is refused beside its field: no name, an end before the start, an amount the chosen billing has no use for or a missing one, two rates of one designation from the same day, an order number longer than the 16 characters an e-invoice takes. Every amount is in the currency of the client, and the page shows by itself whether the work has not started, is running or has ended.
+  - Once, the days set before the last day, the person responsible gets an email that names the client, the work and its last day; none is sent for work without an end, for work already ended or deleted, or to somebody who no longer has access, whose place the administrators take.
+  - The audit trail shows every change of the agreed work, its amounts and files included, under its client and by its name.
+  - Every control of the list, the form and the page of the agreed work is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation.
+  - Edition: Community (confirmed 2026-12-26)
 - [ ] **P10.4** Client tax profile (`clients-client-tax-profile`) <a id="clients-client-tax-profile"></a>
   Implement a tax-profile service returning the GST treatment for a client (intra-State CGST+SGST, inter-State IGST, export/SEZ zero-rated with LUT), expected client-side TDS section/rate and foreign-exchange settings from the statutory store, with a golden-value test table covering every client type.
   - Edition: Community (recommended)

@@ -1699,7 +1699,7 @@
           "id": "clients-contacts",
           "title": "Contacts",
           "scope": "Add multiple contacts per client with roles (billing, technical, signatory), preferred channel, portal-access flag, and de-duplication rules on email/phone with merge support.",
-          "status": "in-progress",
+          "status": "blocked",
           "edition": "community",
           "editionConfirmedOn": "2026-12-26",
           "acceptance": [
@@ -1710,17 +1710,26 @@
           ],
           "tags": [],
           "dependsOn": [],
-          "startedOn": "2026-12-26"
+          "startedOn": "2026-12-26",
+          "blockedReason": "Built and pushed as e042a17; waits for the checks of main."
         },
         {
           "id": "clients-engagements-and-rate-cards",
           "title": "Engagements and rate cards",
           "scope": "Model MSA/SOW engagements with effective dates, billing model (time-and-materials, fixed, retainer, milestone), rate cards per role and currency, client PO numbers, SOW documents via `backend-platform-attachments-building-block` and renewal reminders through `business-building-blocks-background-jobs-and-scheduling` jobs.",
-          "status": "planned",
+          "status": "in-progress",
           "edition": "community",
-          "acceptance": [],
+          "editionConfirmedOn": "2026-12-26",
+          "acceptance": [
+            "Finance and administrators add, change and delete the work agreed with a client on the page of the client: its name, first and last day, how it is billed (time worked, a fixed price, an amount a month or milestones) with the amounts that way of billing needs, the order number of the client with its date, the files of the signed agreement, the person responsible and the days to remind before the end. Managers see all of it, the amounts included, and change nothing; nobody else sees it.",
+            "What does not fit is refused beside its field: no name, an end before the start, an amount the chosen billing has no use for or a missing one, two rates of one designation from the same day, an order number longer than the 16 characters an e-invoice takes. Every amount is in the currency of the client, and the page shows by itself whether the work has not started, is running or has ended.",
+            "Once, the days set before the last day, the person responsible gets an email that names the client, the work and its last day; none is sent for work without an end, for work already ended or deleted, or to somebody who no longer has access, whose place the administrators take.",
+            "The audit trail shows every change of the agreed work, its amounts and files included, under its client and by its name.",
+            "Every control of the list, the form and the page of the agreed work is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation."
+          ],
           "tags": [],
-          "dependsOn": []
+          "dependsOn": [],
+          "startedOn": "2026-12-26"
         },
         {
           "id": "clients-client-tax-profile",
