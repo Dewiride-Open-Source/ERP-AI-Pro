@@ -3,10 +3,12 @@ using System.Reflection;
 using Dewiride.Erp.BuildingBlocks.Attachments;
 using Dewiride.Erp.BuildingBlocks.Auditing;
 using Dewiride.Erp.BuildingBlocks.Configuration.Sources;
+using Dewiride.Erp.BuildingBlocks.Persistence.Migrations;
 using Dewiride.Erp.BuildingBlocks.Persistence.Options;
 using Dewiride.Erp.BuildingBlocks.Persistence.Retention;
 using Dewiride.Erp.BuildingBlocks.Persistence.Seeding;
 using Dewiride.Erp.Host.Composition.Migrator;
+using Dewiride.Erp.Host.Migrator.IntegrationTests.Migrations;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Retention;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Seeding;
 using Dewiride.Erp.Host.Migrator.IntegrationTests.Validation;
@@ -142,6 +144,50 @@ public sealed class MigratorApplicationTests
         Assert.Equal(MigratorExitCodes.Succeeded, exitCode);
         Assert.Equal([$"{nameof(FirstSeeder)}:0", nameof(SecondSeeder)], recorder.Runs);
     }
+
+    [Fact]
+    public async Task RunAsync_Migrate_RunsTheCodeMigrationsAfterEveryMigrationAndBeforeTheSeeders()
+    {
+        await using var database = await EmptyTestDatabase.CreateAsync();
+        var recorder = new RunRecorder();
+
+        var exitCode = await RunAsync([MigratorApplication.MigrateCommand], database.ConnectionString, configureServices: services =>
+        {
+            services.AddSingleton(recorder);
+            services.AddSeeder<FirstSeeder>(order: 10);
+            services.AddCodeMigration<RecordingMigration>(RecordingMigration.Id, FilesSchema);
+        });
+
+        Assert.Equal(MigratorExitCodes.Succeeded, exitCode);
+        Assert.Equal([$"{nameof(RecordingMigration)}:1", $"{nameof(FirstSeeder)}:0"], recorder.Runs);
+    }
+
+    [Theory]
+    [InlineData(MigratorApplication.MigrateCommand)]
+    [InlineData(MigratorApplication.RetainCommand)]
+    [InlineData(MigratorApplication.StatusCommand)]
+    public async Task RunAsync_DatabaseHoldsACodeMigrationOfAnotherProgram_ExitsWithDatabaseAheadNamingIt(string command)
+    {
+        await using var database = await EmptyTestDatabase.CreateAsync();
+        Assert.Equal(MigratorExitCodes.Succeeded, await RunAsync([MigratorApplication.MigrateCommand], database.ConnectionString, configureServices: services =>
+        {
+            services.AddSingleton<RunRecorder>();
+            services.AddCodeMigration<RecordingMigration>(RecordingMigration.Id, FilesSchema);
+        }));
+        var logs = new FakeLogCollector();
+
+        var exitCode = await RunAsync([command], database.ConnectionString, configureServices: services =>
+            services.AddSingleton<ILoggerProvider>(new FakeLoggerProvider(logs)));
+
+        Assert.Equal(MigratorExitCodes.DatabaseAhead, exitCode);
+        Assert.Contains(logs.GetSnapshot(), record => record.Level == LogLevel.Error && record.Message.Contains(RecordingMigration.Id, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void KeyVaultReferencesOf_SecretsAProgramNames_AddsThemToTheTwoConnectionStrings() =>
+        Assert.Equal(
+            ["Erp:Platform:Database:ConnectionString", "Erp:Platform:Database:MigratorConnectionString", "Erp:Platform:FieldProtection:EncryptionKey"],
+            MigratorApplication.KeyVaultReferencesOf(["Erp:Platform:FieldProtection:EncryptionKey"]).Order(StringComparer.Ordinal));
 
     [Fact]
     public async Task RunAsync_Migrate_RunsTheRetentionSweepsAfterTheSeeders()
@@ -471,7 +517,7 @@ public sealed class MigratorApplicationTests
         bool useInMemorySource = true,
         Action<IConfiguration>? inspectConfiguration = null,
         CancellationToken? cancellationToken = null) =>
-        MigratorApplication.RunAsync(args, MigratorHost, HostModules.All, builder =>
+        MigratorApplication.RunAsync(args, MigratorHost, HostModules.All, furtherSecrets: [], builder =>
         {
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>(settings ?? [], StringComparer.OrdinalIgnoreCase)
             {

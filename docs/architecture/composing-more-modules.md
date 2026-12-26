@@ -79,7 +79,7 @@ app.Run();
 return await MigratorApplication.RunAsync(args, typeof(Program).Assembly, <the list>);
 ```
 
-`MigratorApplication` (`Dewiride.Erp.Host.Composition.Migrator`) applies the migrations, the seeders and the retention sweeps of the list it is given ([migrations and seeding](../guides/migrations.md)). The example tree has no program of its own for it: `ComposedMigratorTests` makes the same call.
+`MigratorApplication` (`Dewiride.Erp.Host.Composition.Migrator`) runs the migrations, the code migrations, the seeders and the retention sweeps of the list it is given ([migrations and seeding](../guides/migrations.md)). Of the store's Key Vault references it opens the two connection strings alone. A program whose code migrations or seeders need another secret, such as the key that protects the values they save, names its settings in a fourth argument, `["Erp:<Domain>:<Module>:<Setting>"]`, and whoever runs it grants the migrator's identity that secret; every other reference still reads as empty. The example tree has no program of its own for it: `ComposedMigratorTests` makes the same call.
 
 ### An image
 
@@ -103,6 +103,8 @@ A server runs an api image, a web image or both of a tree's own in place of the 
 An image leaves out `Microsoft.Identity.Client.NativeInterop`, which SqlClient asks for on Windows alone: the Community's two programs reference that package with `ExcludeAssets` `all` ([ADR-0069](../adr/0069-net-11-for-the-backend-and-node-26-for-the-web.md)), `scripts/checks/image-contents.ts` refuses an image that holds it, and a program of another tree does the same before it goes into one. The example's program does not, because it is part of no image.
 
 ## Migrations
+
+A module of the tree changes saved values that SQL cannot change with a [code migration](../guides/migrations.md#a-change-that-needs-the-program), as `TidyNoteNames` of the example does. From then on a program without the module's id, the Community's own included, refuses the database.
 
 Every command of `scripts/ef/ef.ts` works on the contexts of another tree with two more options, which go together: the contexts are found in the `Persistence` folders of the tree's modules, and built by the API program that composes them.
 

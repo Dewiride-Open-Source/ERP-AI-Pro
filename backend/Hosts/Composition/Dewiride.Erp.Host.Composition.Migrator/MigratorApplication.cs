@@ -22,8 +22,8 @@ namespace Dewiride.Erp.Host.Composition.Migrator;
 // the audit schema, and every retention sweep then runs in one step on one timer, while the API keeps its own expiry cleanups
 // of idempotency keys, abandoned uploads and expired download links. migrate only logs a sweep that failed, because a deletion
 // that can wait never stops a deployment; retain does nothing else, so it fails with the sweep and whatever schedules it sees
-// the failure. Of the store's Key Vault references the host opens only the two connection strings, so the migrator's principal
-// is granted no other secret of the vault (ADR-0050).
+// the failure. Of the store's Key Vault references the host opens only the two connection strings and those its program names,
+// so the migrator's principal is granted no other secret of the vault (ADR-0050).
 public static partial class MigratorApplication
 {
     public const string MigrateCommand = "migrate";
@@ -32,19 +32,21 @@ public static partial class MigratorApplication
 
     public const string StatusCommand = "status";
 
-    internal static readonly FrozenSet<string> KeyVaultReferences = new[]
-    {
+    private static readonly string[] ConnectionStrings =
+    [
         $"{DatabaseOptions.SectionName}:{nameof(DatabaseOptions.ConnectionString)}",
         $"{MigratorDatabaseOptions.SectionName}:{nameof(MigratorDatabaseOptions.MigratorConnectionString)}",
-    }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+    ];
 
-    public static async Task<int> RunAsync(IReadOnlyList<string> args, Assembly hostAssembly, IReadOnlyList<IModule> modules)
+    // A program whose code migrations or seeders need a secret, such as the key that protects the values they save, names its
+    // setting in furtherSecrets, and whoever runs it grants the migrator's principal that secret.
+    public static async Task<int> RunAsync(IReadOnlyList<string> args, Assembly hostAssembly, IReadOnlyList<IModule> modules, IReadOnlyList<string>? furtherSecrets = null)
     {
         using var cancellation = new CancellationTokenSource();
         using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Cancel);
         using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Cancel);
 
-        return await RunAsync(args, hostAssembly, modules, configure: null, cancellation.Token).ConfigureAwait(false);
+        return await RunAsync(args, hostAssembly, modules, furtherSecrets ?? [], configure: null, cancellation.Token).ConfigureAwait(false);
 
         void Cancel(PosixSignalContext context)
         {
@@ -57,12 +59,14 @@ public static partial class MigratorApplication
         IReadOnlyList<string> args,
         Assembly hostAssembly,
         IReadOnlyList<IModule> modules,
+        IReadOnlyList<string> furtherSecrets,
         Action<HostApplicationBuilder>? configure,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(hostAssembly);
         ArgumentNullException.ThrowIfNull(modules);
+        ArgumentNullException.ThrowIfNull(furtherSecrets);
 
         var command = args.Count > 0 ? args[0] : null;
         if (command is not (MigrateCommand or RetainCommand or StatusCommand))
@@ -74,7 +78,7 @@ public static partial class MigratorApplication
         IHost? built = null;
         try
         {
-            built = BuildHost(args, hostAssembly, modules, configure);
+            built = BuildHost(args, hostAssembly, modules, furtherSecrets, configure);
             await built.Services.GetRequiredService<IAsyncStartupValidator>().ValidateAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (built is not null && cancellationToken.IsCancellationRequested)
@@ -124,6 +128,8 @@ public static partial class MigratorApplication
         }
     }
 
+    internal static IReadOnlySet<string> KeyVaultReferencesOf(IReadOnlyList<string> furtherSecrets) => ConnectionStrings.Concat(furtherSecrets).ToFrozenSet(StringComparer.OrdinalIgnoreCase);
+
     internal static string UsageOf(Assembly hostAssembly) => string.Join(
         Environment.NewLine,
         $"Usage: {hostAssembly.GetName().Name} {MigrateCommand}|{RetainCommand}|{StatusCommand} [--Key=Value configuration arguments]",
@@ -135,11 +141,11 @@ public static partial class MigratorApplication
         ExitCodeLine(MigratorExitCodes.DatabaseAhead, "the database holds a migration this release does not know, so nothing ran"),
         ExitCodeLine(MigratorExitCodes.Usage, $"the command is not {MigrateCommand}, {RetainCommand} or {StatusCommand}"));
 
-    private static IHost BuildHost(IReadOnlyList<string> args, Assembly hostAssembly, IReadOnlyList<IModule> modules, Action<HostApplicationBuilder>? configure)
+    private static IHost BuildHost(IReadOnlyList<string> args, Assembly hostAssembly, IReadOnlyList<IModule> modules, IReadOnlyList<string> furtherSecrets, Action<HostApplicationBuilder>? configure)
     {
         var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = [.. args.Skip(1)], ContentRootPath = AppContext.BaseDirectory });
         configure?.Invoke(builder);
-        builder.AddErpPlatform(hostAssembly, modules, KeyVaultReferences);
+        builder.AddErpPlatform(hostAssembly, modules, KeyVaultReferencesOf(furtherSecrets));
         builder.Services.TryAddSingleton<RetentionRunner>();
         builder.Services.AddOptions<MigratorDatabaseOptions>().BindConfiguration(MigratorDatabaseOptions.SectionName);
         builder.Services.AddSingleton<IPostConfigureOptions<DatabaseOptions>, MigratorConnectionStringSetup>();

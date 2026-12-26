@@ -14,6 +14,15 @@ public sealed class NoteTests
         Assert.Equal(7, result.Value.Id.Value.Version);
     }
 
+    [Fact]
+    public void Create_DecomposedLettersAndRunsOfWhiteSpace_KeepsTheNameInOneForm()
+    {
+        var result = Note.Create("Cafe\u0301\t  de\u00a0Flore\n");
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Caf\u00e9 de Flore", result.Value.Name);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

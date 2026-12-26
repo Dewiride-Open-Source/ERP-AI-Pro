@@ -1,3 +1,4 @@
+using System.Text;
 using Dewiride.Erp.BuildingBlocks.Kernel.Domain;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
 
@@ -24,17 +25,31 @@ internal sealed class Note : AggregateRoot<NoteId>, IAuditable
 
     public static Result<Note> Create(string name)
     {
-        var trimmed = name?.Trim();
-        if (string.IsNullOrEmpty(trimmed))
+        var tidied = Tidied(name ?? string.Empty);
+        if (tidied.Length == 0)
         {
             return NoteErrors.NameRequired;
         }
 
-        if (trimmed.Length > NameMaxLength)
+        if (tidied.Length > NameMaxLength)
         {
             return NoteErrors.NameTooLong;
         }
 
-        return new Note(NoteId.Create()) { Name = trimmed };
+        return new Note(NoteId.Create()) { Name = tidied };
     }
+
+    // Normal form C writes a few letters, such as the Devanagari qa, as two characters, so a name of the greatest length can
+    // grow past it and then stays as it is.
+    public void TidyName()
+    {
+        var tidied = Tidied(Name);
+        if (tidied.Length <= NameMaxLength)
+        {
+            Name = tidied;
+        }
+    }
+
+    // Two names a person reads as the same are the same characters: Unicode's normal form C, and one space for any white space.
+    private static string Tidied(string name) => string.Join(' ', name.Normalize(NormalizationForm.FormC).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }

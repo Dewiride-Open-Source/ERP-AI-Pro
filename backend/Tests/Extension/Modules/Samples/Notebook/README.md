@@ -5,7 +5,8 @@ The test module of the program that composes the Community's modules and one mor
 | Aspect | Value |
 |---|---|
 | Assembly | `Dewiride.Erp.Extension.Modules.Samples.Notebook` |
-| Schema | `samples_notebook` (`NotebookDbContext`): `Notes` (the name, trimmed and at most 100 characters, indexed for the list; audited) |
+| Schema | `samples_notebook` (`NotebookDbContext`): `Notes` (the name, in Unicode's normal form C with one space for any white space and at most 100 characters, indexed for the list; audited) |
+| Code migrations | `TidyNoteNames` (`Notes/Persistence/`, `20261226110000_TidyNoteNames`) gives the notes saved before names were tidied that form, each change recorded as the system's; a name that would grow past 100 characters stays as it is ([migrations](../../../../../../docs/guides/migrations.md#a-change-that-needs-the-program)) |
 | Route group | `/api/samples/notebook`, each route requiring its permission: `GET /notes` (paged: `page`, `pageSize`, `sort` on `name`, by name by default with the id breaking ties, `filter` on `name` with `eq`, `ne`, `in` and `contains`) and `GET /notes/{id}` (`read`), `POST /notes` (with `Idempotency-Key`, answering 201 with the record's location; `create`) |
 | Feature flag | `Erp.Modules.Samples.Notebook` |
 | Permissions | `samples.notebook.notes.read` and `samples.notebook.notes.create`, Administrator's alone (declared in `NotebookPermissions`, [ADR-0041](../../../../../../docs/adr/0041-roles-and-permissions.md)); anyone else answers 403 `request.forbidden` |
