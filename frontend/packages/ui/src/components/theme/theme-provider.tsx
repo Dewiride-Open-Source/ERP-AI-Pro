@@ -4,6 +4,7 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { type ReactNode } from "react";
 
 import { themeStorageKey } from "./stored-theme";
+import { OpenedWithProvider } from "./use-theme-choice";
 
 type ThemeProviderProps = {
   children: ReactNode;
@@ -20,7 +21,7 @@ export function ThemeProvider({ children, nonce }: ThemeProviderProps) {
       disableTransitionOnChange
       {...(nonce === undefined ? {} : { nonce })}
     >
-      {children}
+      <OpenedWithProvider>{children}</OpenedWithProvider>
     </NextThemesProvider>
   );
 }

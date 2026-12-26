@@ -35,8 +35,12 @@ function storedChoice(storage: Storage): UnsavedChoice | undefined {
 }
 
 // A stored choice that does not count for this page, another person's or one the account has moved past, is removed.
-function startFromStorage(person: string, account: AccountTheme): ThemeKeeping {
-  const keeping = startKeeping(person, account, inStorage(storedChoice, undefined));
+function startFromStorage(
+  person: string,
+  account: AccountTheme,
+  openedWith: UnsavedChoice["theme"] | undefined,
+): ThemeKeeping {
+  const keeping = startKeeping(person, account, inStorage(storedChoice, undefined), openedWith);
   if (keeping.noted === undefined) inStorage((storage) => storage.removeItem(unsavedChoiceKey), undefined);
   return keeping;
 }
@@ -64,11 +68,11 @@ async function savedAccount(theme: UnsavedChoice["theme"]): Promise<AccountTheme
 }
 
 // Mounted once by the shell: it puts the theme the person saved in place when this browser holds another, and saves every
-// theme they choose afterwards, with the top bar's toggle or on My profile, so their choice follows them to every browser.
+// theme they choose on this page, with the top bar's toggle or on My profile, so their choice follows them to every browser.
 // Each choice is noted in this browser until its save answers, so a page loaded before the save arrived, as when the person
 // reloads straight after choosing, saves it again instead of putting the older theme back.
 export function ThemePreference({ person, account }: { person: string; account: AccountTheme }) {
-  const { choice, choose } = useThemeChoice();
+  const { choice, openedWith, choose } = useThemeChoice();
   const keeping = useRef<ThemeKeeping | undefined>(undefined);
   const [, startSaving] = useTransition();
   const { theme: accountTheme, choiceId: accountChoiceId } = account;
@@ -110,9 +114,10 @@ export function ThemePreference({ person, account }: { person: string; account: 
 
   useEffect(() => {
     const current =
-      keeping.current ?? startFromStorage(person, { theme: accountTheme, choiceId: accountChoiceId });
+      keeping.current ??
+      startFromStorage(person, { theme: accountTheme, choiceId: accountChoiceId }, openedWith);
     perform(nextThemeStep(current, choice));
-  }, [choice, person, accountTheme, accountChoiceId, perform]);
+  }, [choice, openedWith, person, accountTheme, accountChoiceId, perform]);
 
   return null;
 }

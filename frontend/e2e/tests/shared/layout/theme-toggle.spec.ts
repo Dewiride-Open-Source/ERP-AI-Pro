@@ -20,19 +20,18 @@ test.describe("theme toggle", () => {
   test("switches between light, dark and system", async ({ page, capture }) => {
     const shell = new AppShell(page);
     await new SystemInfoPage(page).goto();
-    await expect(shell.themeToggle).toBeVisible();
 
-    await shell.theme("dark").click();
+    await shell.chooseTheme("dark");
     await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(shell.theme("dark")).toHaveAttribute("aria-checked", "true");
     await capture("toggle-dark");
 
-    await shell.theme("light").click();
+    await shell.chooseTheme("light");
     await expect(page.locator("html")).not.toHaveClass(/dark/);
     await expect(shell.theme("light")).toHaveAttribute("aria-checked", "true");
     await capture("toggle-light");
 
-    await shell.theme("system").click();
+    await shell.chooseTheme("system");
     await expect(shell.theme("system")).toHaveAttribute("aria-checked", "true");
     await expect(page.locator("html")).not.toHaveClass(/dark/);
 
@@ -43,7 +42,7 @@ test.describe("theme toggle", () => {
   test("arrow keys move and select the theme", async ({ page, capture }) => {
     const shell = new AppShell(page);
     await new SystemInfoPage(page).goto();
-    await shell.theme("light").click();
+    await shell.chooseTheme("light");
     await page.keyboard.press("Tab");
     await expect(shell.themeToggle.locator(":focus")).toHaveCount(0);
     await page.keyboard.press("Shift+Tab");
@@ -87,7 +86,7 @@ test.describe("theme toggle", () => {
     );
 
     for (const chosen of ["dark", "light", "system"] as const) {
-      await shell.theme(chosen).click();
+      await shell.chooseTheme(chosen);
       await shell.theme(chosen).blur();
       await expect(shell.theme(chosen)).toHaveAttribute("aria-checked", "true");
       await expect(shell.theme(chosen)).toHaveCSS("outline-style", "solid");

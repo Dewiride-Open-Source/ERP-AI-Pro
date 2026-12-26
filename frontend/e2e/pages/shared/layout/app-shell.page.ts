@@ -99,6 +99,11 @@ export class AppShell {
     return this.notifications.getByRole("listitem").filter({ hasText: title });
   }
 
+  async chooseTheme(value: ThemeOption): Promise<void> {
+    await expect(this.themeToggle).not.toHaveAttribute("data-hydrating");
+    await this.theme(value).click();
+  }
+
   async waitUntilInteractive(): Promise<void> {
     await expect(this.menuButton).toBeEnabled();
     await expect(this.searchButton).toBeEnabled();

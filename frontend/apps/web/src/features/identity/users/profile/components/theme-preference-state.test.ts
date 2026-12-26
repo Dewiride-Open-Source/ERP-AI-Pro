@@ -40,31 +40,31 @@ function noted(
 }
 
 function watching(account: AccountTheme): ThemeKeeping {
-  return nextThemeStep(startKeeping(meera, account, undefined), account.theme)[0];
+  return nextThemeStep(startKeeping(meera, account, undefined, account.theme), account.theme)[0];
 }
 
 test("nextThemeStep_BrowserShowsAnotherThemeThanTheAccountHolds_AppliesTheAccountsThemeAndSavesNothing", () => {
-  const [keeping, step] = nextThemeStep(startKeeping(meera, darkAccount, undefined), "light");
+  const [keeping, step] = nextThemeStep(startKeeping(meera, darkAccount, undefined, "light"), "light");
 
   assert.deepEqual(step, { kind: "apply", theme: "dark" });
   assert.equal(keeping.previous, undefined);
 });
 
 test("nextThemeStep_EffectRunTwiceBeforeTheAccountsThemeShows_AppliesItAgainAndSavesNothing", () => {
-  const [once] = nextThemeStep(startKeeping(meera, darkAccount, undefined), "light");
+  const [once] = nextThemeStep(startKeeping(meera, darkAccount, undefined, "light"), "light");
 
   assert.deepEqual(nextThemeStep(once, "light")[1], { kind: "apply", theme: "dark" });
 });
 
 test("nextThemeStep_BrowserHoldsNoThemeOfItsOwn_AppliesTheAccountsTheme", () => {
-  assert.deepEqual(nextThemeStep(startKeeping(meera, lightAccount, undefined), undefined)[1], {
+  assert.deepEqual(nextThemeStep(startKeeping(meera, lightAccount, undefined, undefined), undefined)[1], {
     kind: "apply",
     theme: "light",
   });
 });
 
 test("nextThemeStep_AccountsThemeShown_StartsWatchingWithoutSaving", () => {
-  const [applied] = nextThemeStep(startKeeping(meera, darkAccount, undefined), "light");
+  const [applied] = nextThemeStep(startKeeping(meera, darkAccount, undefined, "light"), "light");
 
   const [keeping, step] = nextThemeStep(applied, "dark");
 
@@ -72,10 +72,34 @@ test("nextThemeStep_AccountsThemeShown_StartsWatchingWithoutSaving", () => {
   assert.equal(keeping.previous, "dark");
 });
 
+test("nextThemeStep_ThemeChosenOnThisPageBeforeTheAccountWasKnown_SavesTheChoice", () => {
+  const [keeping, step] = nextThemeStep(startKeeping(meera, lightAccount, undefined, "light"), "dark");
+
+  assert.deepEqual(step, { kind: "send", choice: noted("dark", lightAccount.choiceId) });
+  assert.equal(keeping.previous, "dark");
+  assert.equal(keeping.sending, "dark");
+});
+
+test("nextThemeStep_AccountsThemeChosenOnThisPageBeforeTheAccountWasKnown_SavesNothing", () => {
+  const [keeping, step] = nextThemeStep(startKeeping(meera, darkAccount, undefined, "light"), "dark");
+
+  assert.deepEqual(step, { kind: "none" });
+  assert.equal(keeping.previous, "dark");
+});
+
+test("nextThemeStep_ThemeChosenWhileTheAccountsThemeIsPutInPlace_SavesTheChoice", () => {
+  const [applied] = nextThemeStep(startKeeping(meera, darkAccount, undefined, "light"), "light");
+
+  assert.deepEqual(nextThemeStep(applied, "system")[1], {
+    kind: "send",
+    choice: noted("system", darkAccount.choiceId),
+  });
+});
+
 test("nextThemeStep_PageReloadedBeforeTheSaveArrived_SavesTheNotedChoiceAgain", () => {
   const found = noted("dark", null);
 
-  const [keeping, step] = nextThemeStep(startKeeping(meera, systemAccount, found), "dark");
+  const [keeping, step] = nextThemeStep(startKeeping(meera, systemAccount, found, "dark"), "dark");
 
   assert.deepEqual(step, { kind: "send", choice: found });
   assert.equal(keeping.sending, "dark");
@@ -85,7 +109,7 @@ test("nextThemeStep_PageReloadedBeforeTheSaveArrived_SavesTheNotedChoiceAgain", 
 test("nextThemeStep_NotedChoiceTheAccountHoldsAlready_ForgetsItAndSavesNothing", () => {
   const found = noted("dark", darkAccount.choiceId);
 
-  assert.deepEqual(nextThemeStep(startKeeping(meera, darkAccount, found), "dark")[1], {
+  assert.deepEqual(nextThemeStep(startKeeping(meera, darkAccount, found, "dark"), "dark")[1], {
     kind: "forget",
     choice: found,
   });
@@ -93,14 +117,14 @@ test("nextThemeStep_NotedChoiceTheAccountHoldsAlready_ForgetsItAndSavesNothing",
 
 test("nextThemeStep_BrowserShowsAnotherThemeThanTheNotedChoice_AppliesTheAccountsThemeThenForgetsTheNote", () => {
   const found = noted("dark", lightAccount.choiceId);
-  const [applied, step] = nextThemeStep(startKeeping(meera, lightAccount, found), "system");
+  const [applied, step] = nextThemeStep(startKeeping(meera, lightAccount, found, "system"), "system");
 
   assert.deepEqual(step, { kind: "apply", theme: "light" });
   assert.deepEqual(nextThemeStep(applied, "light")[1], { kind: "forget", choice: found });
 });
 
 test("startKeeping_AccountChoseSinceInAnotherBrowser_IgnoresTheNotedChoice", () => {
-  const keeping = startKeeping(meera, darkAccount, noted("light", lightAccount.choiceId));
+  const keeping = startKeeping(meera, darkAccount, noted("light", lightAccount.choiceId), "light");
 
   assert.equal(keeping.noted, undefined);
   assert.deepEqual(nextThemeStep(keeping, "light")[1], { kind: "apply", theme: "dark" });
@@ -109,11 +133,11 @@ test("startKeeping_AccountChoseSinceInAnotherBrowser_IgnoresTheNotedChoice", () 
 test("startKeeping_SameThemeRestoredInAnotherBrowserSince_IgnoresTheNotedChoice", () => {
   const restored: AccountTheme = { theme: "dark", choiceId: "8c3f2e4a-5d6b-8a7c-9d8e-0f1a2b3c4d5e" };
 
-  assert.equal(startKeeping(meera, restored, noted("light", darkAccount.choiceId)).noted, undefined);
+  assert.equal(startKeeping(meera, restored, noted("light", darkAccount.choiceId), "light").noted, undefined);
 });
 
 test("startKeeping_ChoiceNotedWhileAnotherSaveWasOnItsWayThatArrivedSince_SavesTheNotedChoice", () => {
-  const keeping = startKeeping(meera, darkAccount, noted("light", null, { after: "dark" }));
+  const keeping = startKeeping(meera, darkAccount, noted("light", null, { after: "dark" }), "light");
 
   assert.deepEqual(nextThemeStep(keeping, "light")[1], {
     kind: "send",
@@ -122,20 +146,20 @@ test("startKeeping_ChoiceNotedWhileAnotherSaveWasOnItsWayThatArrivedSince_SavesT
 });
 
 test("startKeeping_ChoiceNotedWhileAnotherSaveWasOnItsWayThatNeverArrived_SavesTheNotedChoice", () => {
-  const keeping = startKeeping(meera, systemAccount, noted("light", null, { after: "dark" }));
+  const keeping = startKeeping(meera, systemAccount, noted("light", null, { after: "dark" }), "light");
 
   assert.deepEqual(nextThemeStep(keeping, "light")[1], { kind: "send", choice: noted("light", null) });
 });
 
 test("startKeeping_ChoiceNotedWhileAnotherSaveWasOnItsWayButTheAccountHoldsAThirdTheme_IgnoresIt", () => {
-  const keeping = startKeeping(meera, lightAccount, noted("system", null, { after: "dark" }));
+  const keeping = startKeeping(meera, lightAccount, noted("system", null, { after: "dark" }), "system");
 
   assert.equal(keeping.noted, undefined);
   assert.deepEqual(nextThemeStep(keeping, "system")[1], { kind: "apply", theme: "light" });
 });
 
 test("startKeeping_ChoiceNotedByAnotherPersonOnThisBrowser_IgnoresIt", () => {
-  const keeping = startKeeping(meera, systemAccount, noted("dark", null, { person: arjun }));
+  const keeping = startKeeping(meera, systemAccount, noted("dark", null, { person: arjun }), "dark");
 
   assert.equal(keeping.noted, undefined);
   assert.deepEqual(nextThemeStep(keeping, "dark")[1], { kind: "apply", theme: "system" });

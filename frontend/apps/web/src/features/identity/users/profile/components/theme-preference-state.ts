@@ -23,6 +23,7 @@ export type ThemeKeeping = {
   readonly person: string;
   readonly account: AccountTheme;
   readonly accountKnown: boolean;
+  readonly openedWith: ThemePreference | undefined;
   readonly previous: ThemePreference | undefined;
   readonly noted: UnsavedChoice | undefined;
   readonly sending: ThemePreference | undefined;
@@ -59,6 +60,7 @@ export function startKeeping(
   person: string,
   account: AccountTheme,
   found: UnsavedChoice | undefined,
+  openedWith: ThemePreference | undefined,
 ): ThemeKeeping {
   const counts =
     found?.person === person &&
@@ -67,6 +69,7 @@ export function startKeeping(
     person,
     account,
     accountKnown: true,
+    openedWith,
     previous: undefined,
     noted: counts ? found : undefined,
     sending: undefined,
@@ -75,23 +78,20 @@ export function startKeeping(
 }
 
 // Until the browser shows the theme the account holds, the keeper puts that theme in place, so nothing the browser held
-// before is saved, unless the browser shows a choice noted here that counts: that choice is the person's, so it is saved
-// instead. From then on every change is the person's own choice. One save is on its way at a time: a choice made meanwhile
-// waits for its answer and is then saved unless the account holds it by then. A theme seen again without a change, as when
-// React runs an effect twice, does nothing.
+// before is saved, unless the browser shows the person's own choice, which is saved instead: one noted here that counts, or
+// one made on this page before the keeper knew the account. From then on every change is the person's own choice. One save is
+// on its way at a time: a choice made meanwhile waits for its answer and is then saved unless the account holds it by then. A
+// theme seen again without a change, as when React runs an effect twice, does nothing.
 export function nextThemeStep(
   keeping: ThemeKeeping,
   shown: ThemePreference | undefined,
 ): [ThemeKeeping, ThemeStep] {
   if (keeping.previous === undefined) {
-    const { noted, account } = keeping;
-    if (noted !== undefined && shown === noted.theme) {
-      const watching = { ...keeping, previous: shown };
-      return shown === account.theme ? forget(watching) : send(watching, shown);
-    }
-
-    if (shown !== account.theme) return [keeping, { kind: "apply", theme: account.theme }];
-    return forget({ ...keeping, previous: shown });
+    const { account, noted, openedWith } = keeping;
+    const watching = { ...keeping, previous: shown };
+    if (shown === account.theme) return forget(watching);
+    const chosen = shown !== undefined && (shown === noted?.theme || shown !== openedWith);
+    return chosen ? send(watching, shown) : [keeping, { kind: "apply", theme: account.theme }];
   }
 
   if (shown === undefined || shown === keeping.previous) return [keeping, nothing];

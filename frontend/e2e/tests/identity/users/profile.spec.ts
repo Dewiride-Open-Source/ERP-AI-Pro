@@ -27,6 +27,19 @@ import { AppShell } from "../../../pages/shared/layout/app-shell.page";
 
 const darkClass = /(^|\s)dark(\s|$)/;
 
+// Chooses the theme with the top bar's toggle the moment it answers a click, while the person's saved theme still streams in.
+async function chooseThemeAsThePageOpens(page: Page, theme: ThemeName): Promise<void> {
+  await page.addInitScript((value) => {
+    const watcher = new MutationObserver(() => {
+      const toggle = document.querySelector("[data-testid='theme-toggle']:not([data-hydrating])");
+      if (toggle === null) return;
+      watcher.disconnect();
+      toggle.querySelector<HTMLElement>(`[data-testid='theme-${value}']`)?.click();
+    });
+    watcher.observe(document, { subtree: true, childList: true, attributeFilter: ["data-hydrating"] });
+  }, theme);
+}
+
 // The keeper saves through a Server Function, a POST to the page's own path carrying the next-action header.
 function isThemeSave(route: Route, pathname: string): boolean {
   const request = route.request();
@@ -259,12 +272,12 @@ test.describe("My profile", () => {
     await page.goto("/");
     await shell.waitUntilInteractive();
 
-    await shell.theme("light").click();
+    await shell.chooseTheme("light");
 
     await expect(shell.theme("light")).toHaveAttribute("aria-checked", "true");
     await expect.poll(savedTheme(api), { message: "the theme the person's account holds" }).toBe("light");
 
-    await shell.theme("system").click();
+    await shell.chooseTheme("system");
 
     await expect(shell.theme("system")).toHaveAttribute("aria-checked", "true");
     await expect.poll(savedTheme(api), { message: "the theme the person's account holds" }).toBe("system");
@@ -273,6 +286,16 @@ test.describe("My profile", () => {
     await profile.goto();
     await profile.waitUntilInteractive();
     await expect(profile.themeOption("system")).toBeChecked();
+  });
+
+  test("keeps and saves a theme chosen before the saved one has arrived", async ({ page, api }) => {
+    await chooseThemeAsThePageOpens(page, "dark");
+
+    await page.goto("/");
+
+    await expect.poll(savedTheme(api), { message: "the theme the person's account holds" }).toBe("dark");
+    await expect(new AppShell(page).theme("dark")).toHaveAttribute("aria-checked", "true");
+    await expect(page.locator("html")).toHaveClass(darkClass);
   });
 
   test("moves and saves the theme from the keyboard", async ({ page, api }) => {
