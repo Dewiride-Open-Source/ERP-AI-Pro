@@ -1722,11 +1722,11 @@
           "edition": "community",
           "editionConfirmedOn": "2026-12-26",
           "acceptance": [
-            "Finance and administrators add, change and delete the work agreed with a client on the page of the client: its name, first and last day, how it is billed (time worked, a fixed price, an amount a month or milestones) with the amounts that way of billing needs, the order number of the client with its date, the files of the signed agreement, the person responsible and the days to remind before the end. Managers see all of it, the amounts included, and change nothing; nobody else sees it.",
-            "What does not fit is refused beside its field: no name, an end before the start, an amount the chosen billing has no use for or a missing one, two rates of one designation from the same day, an order number longer than the 16 characters an e-invoice takes. Every amount is in the currency of the client, and the page shows by itself whether the work has not started, is running or has ended.",
-            "Once, the days set before the last day, the person responsible gets an email that names the client, the work and its last day; none is sent for work without an end, for work already ended or deleted, or to somebody who no longer has access, whose place the administrators take.",
-            "The audit trail shows every change of the agreed work, its amounts and files included, under its client and by its name.",
-            "Every control of the list, the form and the page of the agreed work is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation."
+            "Finance and administrators add, change and delete the contracts with a client on the page of the client: the name, the first and last day, how it is billed (time worked, a fixed price, an amount a month or milestones) with the amounts that way of billing needs, the order number of the client with its date, the files of the signed agreement, the person responsible and the days to remind before the end. Managers see all of it, the amounts included, and change nothing; nobody else sees it.",
+            "What does not fit is refused beside its field: no name, an end before the start, an amount the chosen billing has no use for or a missing one, two rates of one designation from the same day, an order number longer than the 16 characters an e-invoice takes. Every amount is in the currency of the client, and the page shows by itself whether a contract has not started, is running or has ended.",
+            "Once, the days set before the last day, the person responsible gets an email that names the client, the contract and its last day; none is sent for a contract without an end, for one already ended or deleted, or to somebody who no longer has access, whose place the administrators take.",
+            "The audit trail shows every change of a contract, its amounts and files included, by the name of the contract, and the page of the contract shows them together.",
+            "Every control of the list, the form and the page of a contract is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation."
           ],
           "tags": [],
           "dependsOn": [],
