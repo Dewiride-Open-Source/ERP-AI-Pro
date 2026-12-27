@@ -1738,7 +1738,7 @@
           "id": "clients-client-tax-profile",
           "title": "Client tax profile",
           "scope": "Implement a tax-profile service returning the GST treatment for a client (intra-State CGST+SGST, inter-State IGST, export/SEZ zero-rated with LUT), expected client-side TDS section/rate and foreign-exchange settings from the statutory store, with a golden-value test table covering every client type.",
-          "status": "blocked",
+          "status": "done",
           "edition": "community",
           "editionConfirmedOn": "2026-12-27",
           "acceptance": [
@@ -1750,8 +1750,8 @@
           "tags": [],
           "dependsOn": [],
           "startedOn": "2026-12-27",
-          "blockedReason": "Built and pushed as e5936e8; waits for the checks of main and the release 0.9.0.",
-          "notes": "From business-building-blocks-statutory-datasets-direct-tax-and-labour (ADR-0064): the entries under which a client deducts tax from the company's invoices from 1 April 2026 are rows of income-tax.tds-entries (keyed in the Act's notation, such as 393(1)-6(iii) for fees for professional or technical services, with the payer and payee as printed), read as of the deduction date (ParameterAsOf.DeductionDate), and income-tax.tds-crosswalk, the ERP's reading, pairs the 41 sections the Finance Act, 2025 lists and section 197 with the provisions of the 2025 Act that govern the same payments (194J with 393(1)-6(iii)) and 194LD with none, for documents that still name the old sections; section 195(6), 197A, 206AA and the first proviso to section 194N are not paired, because no instrument read holds their 1961 side."
+          "completedOn": "2026-12-27",
+          "notes": "The page of a client says which GST an invoice carries today and why, and what the client holds back (TDS) with rate, provision and limit; the GST number of the company and its LUT for each financial year stand on the page GST registration under Finance. IClientTaxes.FindAsync(clientId, on) answers invoices for any date; nothing is stored but the choice (ADR-0076). The foreign exchange part of the scope is the currency of the client; the rupee value of an invoice comes with invoices."
         },
         {
           "id": "clients-web-client-list-wizard-and-import",
