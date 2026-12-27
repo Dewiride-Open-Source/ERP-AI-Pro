@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { expectMissingPage } from "../../../fixtures/navigation";
 import {
   clientApi,
   clientImportChecksApi,
@@ -55,7 +56,6 @@ test.describe("clients with the core module disabled", () => {
     });
 
     test("answer not found for the pages of a client and of a contract with it too", async ({ page }) => {
-      const shell = new AppShell(page);
       const id = randomUUID();
       for (const path of [
         newClientPath,
@@ -66,11 +66,7 @@ test.describe("clients with the core module disabled", () => {
         engagementPath(id, id),
         editEngagementPath(id, id),
       ]) {
-        const response = await page.goto(path);
-
-        expect(response?.status(), path).toBe(404);
-        await expect(page.getByRole("heading", { name: "This page does not exist" }), path).toBeVisible();
-        await shell.waitUntilInteractive();
+        await expectMissingPage(page, path);
       }
     });
   });
