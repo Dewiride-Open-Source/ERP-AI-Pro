@@ -21,15 +21,10 @@ internal sealed class ClientProfiles(CoreDbContext context, IIndianStates states
         }
 
         var profile = read.Value;
-        if (profile.StateCode is { } stateCode
-            && await states.FindAsync(stateCode, IndianStandardTime.Today(timeProvider), cancellationToken).ConfigureAwait(false) is null)
+        var places = await KnownPlaces.ReadAsync(states, countries, IndianStandardTime.Today(timeProvider), cancellationToken).ConfigureAwait(false);
+        if (places.Refuse(profile) is { } refusal)
         {
-            return profile.Gstin is null ? ClientErrors.StateUnknown : ClientErrors.GstinStateUnknown;
-        }
-
-        if (await countries.FindAsync(profile.CountryCode, cancellationToken).ConfigureAwait(false) is null)
-        {
-            return ClientErrors.CountryUnknown;
+            return refusal;
         }
 
         if (profile.Gstin is { } gstin)

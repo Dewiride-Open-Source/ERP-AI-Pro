@@ -1,6 +1,7 @@
 using System.Net;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints.Responses;
 using Dewiride.Erp.Modules.Clients.Core.Contracts.Clients;
+using Dewiride.Erp.Modules.Clients.Core.Contracts.Taxes;
 using Dewiride.Erp.Testing;
 using Dewiride.Erp.Testing.Authentication;
 using Microsoft.Extensions.Logging.Testing;
@@ -83,6 +84,18 @@ public sealed class ClientCreationTests(ErpApiFactory factory) : IClassFixture<E
 
         Assert.Equal((expected, "27", "Maharashtra"), (created.Kind, created.StateCode, created.StateName));
         Assert.Equal(("IN", "INR", 30), (created.CountryCode, created.Currency, created.PaymentDays));
+    }
+
+    [Fact]
+    public async Task Create_WithTheTaxItHoldsBack_KeepsItForAClientInIndiaAndRefusesItForOneOutside()
+    {
+        using var client = Administrator();
+
+        var created = await ClientsApi.CreateAsync(client, ClientBody.Registered() with { TaxDeduction = "professionalServices" });
+        using var refused = await ClientsApi.PostAsync(client, ClientBody.Overseas() with { TaxDeduction = "professionalServices" });
+
+        Assert.Equal(ClientTaxDeduction.ProfessionalServices, created.TaxDeduction);
+        await ClientsApi.AssertInvalidAsync(refused, "client.tax-deduction-not-of-kind", "taxDeduction");
     }
 
     [Fact]

@@ -735,6 +735,16 @@ export interface ChangeTaxDeductionRequest extends AdditionalDataHolder, Parsabl
     version?: string | null;
 }
 export type ChangeValueKind = (typeof ChangeValueKindObject)[keyof typeof ChangeValueKindObject];
+export interface CheckedClientImportResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The known property
+     */
+    known?: KnownClientResponse[] | null;
+    /**
+     * The problems property
+     */
+    problems?: ClientImportProblemResponse[] | null;
+}
 export interface ChooseOwnThemeRequest extends AdditionalDataHolder, Parsable {
     /**
      * Colour theme the signed-in person chose for the web app: system follows the theme of their device.
@@ -766,6 +776,20 @@ export interface ClientGstResponse extends AdditionalDataHolder, Parsable {
      * The treatment property
      */
     treatment?: GstTreatment | null;
+}
+export interface ClientImportProblemResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The member property
+     */
+    member?: string | null;
+    /**
+     * The message property
+     */
+    message?: string | null;
+    /**
+     * The row property
+     */
+    row?: number | null;
 }
 export type ClientKind = (typeof ClientKindObject)[keyof typeof ClientKindObject];
 export interface ClientResponse extends AdditionalDataHolder, Parsable {
@@ -1145,6 +1169,15 @@ export function createChangeTaxDeductionRequestFromDiscriminatorValue(parseNode:
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {CheckedClientImportResponse}
+ */
+// @ts-ignore
+export function createCheckedClientImportResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoCheckedClientImportResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ChooseOwnThemeRequest}
  */
 // @ts-ignore
@@ -1159,6 +1192,15 @@ export function createChooseOwnThemeRequestFromDiscriminatorValue(parseNode: Par
 // @ts-ignore
 export function createClientGstResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoClientGstResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ClientImportProblemResponse}
+ */
+// @ts-ignore
+export function createClientImportProblemResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoClientImportProblemResponse;
 }
 export interface CreateClientRequest extends AdditionalDataHolder, Parsable {
     /**
@@ -1217,6 +1259,10 @@ export interface CreateClientRequest extends AdditionalDataHolder, Parsable {
      * TAN of a client in India, which deducts tax from what it pays.
      */
     tan?: string | null;
+    /**
+     * What a client in India takes the company's work for when it deducts income tax at source (TDS) from a payment: technicalServices, professionalServices, contractWork, or nothing when it deducts none; absent while that is not known, and for a client outside India.
+     */
+    taxDeduction?: ClientTaxDeduction | null;
     /**
      * Name the client trades under, when it is another one.
      */
@@ -1696,6 +1742,24 @@ export function createHttpValidationProblemDetailsFromDiscriminatorValue(parseNo
 /**
  * Creates a new instance of the appropriate class based on discriminator value
  * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ImportClientsRequest}
+ */
+// @ts-ignore
+export function createImportClientsRequestFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoImportClientsRequest;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {ImportedClientsResponse}
+ */
+// @ts-ignore
+export function createImportedClientsResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoImportedClientsResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
  * @returns {ImportedExchangeRateRequest}
  */
 // @ts-ignore
@@ -1800,6 +1864,15 @@ export function createJobRunResponseFromDiscriminatorValue(parseNode: ParseNode 
 // @ts-ignore
 export function createJobScheduleResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
     return deserializeIntoJobScheduleResponse;
+}
+/**
+ * Creates a new instance of the appropriate class based on discriminator value
+ * @param parseNode The parse node to use to read the discriminator value and create the object
+ * @returns {KnownClientResponse}
+ */
+// @ts-ignore
+export function createKnownClientResponseFromDiscriminatorValue(parseNode: ParseNode | undefined) : ((instance?: Parsable) => Record<string, (node: ParseNode) => void>) {
+    return deserializeIntoKnownClientResponse;
 }
 /**
  * Creates a new instance of the appropriate class based on discriminator value
@@ -2789,6 +2862,18 @@ export function deserializeIntoChangeTaxDeductionRequest(changeTaxDeductionReque
 }
 /**
  * The deserialization information for the current model
+ * @param CheckedClientImportResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoCheckedClientImportResponse(checkedClientImportResponse: Partial<CheckedClientImportResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "known": n => { checkedClientImportResponse.known = n.getCollectionOfObjectValues<KnownClientResponse>(createKnownClientResponseFromDiscriminatorValue); },
+        "problems": n => { checkedClientImportResponse.problems = n.getCollectionOfObjectValues<ClientImportProblemResponse>(createClientImportProblemResponseFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ChooseOwnThemeRequest The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -2812,6 +2897,19 @@ export function deserializeIntoClientGstResponse(clientGstResponse: Partial<Clie
         "letterOfUndertaking": n => { clientGstResponse.letterOfUndertaking = n.getStringValue(); },
         "letterOfUndertakingMissing": n => { clientGstResponse.letterOfUndertakingMissing = n.getBooleanValue(); },
         "treatment": n => { clientGstResponse.treatment = n.getEnumValue<GstTreatment>(GstTreatmentObject); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param ClientImportProblemResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoClientImportProblemResponse(clientImportProblemResponse: Partial<ClientImportProblemResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "member": n => { clientImportProblemResponse.member = n.getStringValue(); },
+        "message": n => { clientImportProblemResponse.message = n.getStringValue(); },
+        "row": n => { clientImportProblemResponse.row = n.getNumberValue(); },
     }
 }
 /**
@@ -2934,6 +3032,7 @@ export function deserializeIntoCreateClientRequest(createClientRequest: Partial<
         "postalCode": n => { createClientRequest.postalCode = n.getStringValue(); },
         "stateCode": n => { createClientRequest.stateCode = n.getStringValue(); },
         "tan": n => { createClientRequest.tan = n.getStringValue(); },
+        "taxDeduction": n => { createClientRequest.taxDeduction = n.getEnumValue<ClientTaxDeduction>(ClientTaxDeductionObject); },
         "tradeName": n => { createClientRequest.tradeName = n.getStringValue(); },
     }
 }
@@ -3454,6 +3553,29 @@ export function deserializeIntoHttpValidationProblemDetails_errors(httpValidatio
 }
 /**
  * The deserialization information for the current model
+ * @param ImportClientsRequest The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoImportClientsRequest(importClientsRequest: Partial<ImportClientsRequest> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "clients": n => { importClientsRequest.clients = n.getCollectionOfObjectValues<CreateClientRequest>(createCreateClientRequestFromDiscriminatorValue); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param ImportedClientsResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoImportedClientsResponse(importedClientsResponse: Partial<ImportedClientsResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "added": n => { importedClientsResponse.added = n.getNumberValue(); },
+        "known": n => { importedClientsResponse.known = n.getNumberValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
  * @param ImportedExchangeRateRequest The instance to deserialize into.
  * @returns {Record<string, (node: ParseNode) => void>}
  */
@@ -3631,6 +3753,18 @@ export function deserializeIntoJobScheduleResponse(jobScheduleResponse: Partial<
         "lastRunStatus": n => { jobScheduleResponse.lastRunStatus = n.getEnumValue<JobRunStatus>(JobRunStatusObject); },
         "nextOccurrenceAt": n => { jobScheduleResponse.nextOccurrenceAt = n.getDateValue(); },
         "problem": n => { jobScheduleResponse.problem = n.getStringValue(); },
+    }
+}
+/**
+ * The deserialization information for the current model
+ * @param KnownClientResponse The instance to deserialize into.
+ * @returns {Record<string, (node: ParseNode) => void>}
+ */
+// @ts-ignore
+export function deserializeIntoKnownClientResponse(knownClientResponse: Partial<KnownClientResponse> | undefined = {}) : Record<string, (node: ParseNode) => void> {
+    return {
+        "legalName": n => { knownClientResponse.legalName = n.getStringValue(); },
+        "row": n => { knownClientResponse.row = n.getNumberValue(); },
     }
 }
 /**
@@ -5020,6 +5154,22 @@ export interface HttpValidationProblemDetails extends AdditionalDataHolder, ApiE
 }
 export interface HttpValidationProblemDetails_errors extends AdditionalDataHolder, Parsable {
 }
+export interface ImportClientsRequest extends AdditionalDataHolder, Parsable {
+    /**
+     * The clients of the file, one for each row and in its order, at most 500; added all together or not at all.
+     */
+    clients?: CreateClientRequest[] | null;
+}
+export interface ImportedClientsResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The added property
+     */
+    added?: number | null;
+    /**
+     * The known property
+     */
+    known?: number | null;
+}
 export interface ImportedExchangeRateRequest extends AdditionalDataHolder, Parsable {
     /**
      * ISO 4217 code of the foreign currency, such as USD; never INR.
@@ -5291,6 +5441,16 @@ export interface JobScheduleResponse extends AdditionalDataHolder, Parsable {
      * The problem property
      */
     problem?: string | null;
+}
+export interface KnownClientResponse extends AdditionalDataHolder, Parsable {
+    /**
+     * The legalName property
+     */
+    legalName?: string | null;
+    /**
+     * The row property
+     */
+    row?: number | null;
 }
 export interface LetterOfUndertakingResponse extends AdditionalDataHolder, Parsable {
     /**
@@ -6728,6 +6888,19 @@ export function serializeChangeTaxDeductionRequest(writer: SerializationWriter, 
 }
 /**
  * Serializes information the current object
+ * @param CheckedClientImportResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeCheckedClientImportResponse(writer: SerializationWriter, checkedClientImportResponse: Partial<CheckedClientImportResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!checkedClientImportResponse || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<KnownClientResponse>("known", checkedClientImportResponse.known, serializeKnownClientResponse);
+    writer.writeCollectionOfObjectValues<ClientImportProblemResponse>("problems", checkedClientImportResponse.problems, serializeClientImportProblemResponse);
+    writer.writeAdditionalData(checkedClientImportResponse.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ChooseOwnThemeRequest The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -6754,6 +6927,20 @@ export function serializeClientGstResponse(writer: SerializationWriter, clientGs
     writer.writeBooleanValue("letterOfUndertakingMissing", clientGstResponse.letterOfUndertakingMissing);
     writer.writeEnumValue<GstTreatment>("treatment", clientGstResponse.treatment);
     writer.writeAdditionalData(clientGstResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ClientImportProblemResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeClientImportProblemResponse(writer: SerializationWriter, clientImportProblemResponse: Partial<ClientImportProblemResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!clientImportProblemResponse || isSerializingDerivedType) { return; }
+    writer.writeStringValue("member", clientImportProblemResponse.member);
+    writer.writeStringValue("message", clientImportProblemResponse.message);
+    writer.writeNumberValue("row", clientImportProblemResponse.row);
+    writer.writeAdditionalData(clientImportProblemResponse.additionalData);
 }
 /**
  * Serializes information the current object
@@ -6883,6 +7070,7 @@ export function serializeCreateClientRequest(writer: SerializationWriter, create
     writer.writeStringValue("postalCode", createClientRequest.postalCode);
     writer.writeStringValue("stateCode", createClientRequest.stateCode);
     writer.writeStringValue("tan", createClientRequest.tan);
+    writer.writeEnumValue<ClientTaxDeduction>("taxDeduction", createClientRequest.taxDeduction);
     writer.writeStringValue("tradeName", createClientRequest.tradeName);
     writer.writeAdditionalData(createClientRequest.additionalData);
 }
@@ -7441,6 +7629,31 @@ export function serializeHttpValidationProblemDetails_errors(writer: Serializati
 }
 /**
  * Serializes information the current object
+ * @param ImportClientsRequest The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeImportClientsRequest(writer: SerializationWriter, importClientsRequest: Partial<ImportClientsRequest> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!importClientsRequest || isSerializingDerivedType) { return; }
+    writer.writeCollectionOfObjectValues<CreateClientRequest>("clients", importClientsRequest.clients, serializeCreateClientRequest);
+    writer.writeAdditionalData(importClientsRequest.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param ImportedClientsResponse The instance to serialize from.
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeImportedClientsResponse(writer: SerializationWriter, importedClientsResponse: Partial<ImportedClientsResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!importedClientsResponse || isSerializingDerivedType) { return; }
+    writer.writeNumberValue("added", importedClientsResponse.added);
+    writer.writeNumberValue("known", importedClientsResponse.known);
+    writer.writeAdditionalData(importedClientsResponse.additionalData);
+}
+/**
+ * Serializes information the current object
  * @param ImportedExchangeRateRequest The instance to serialize from.
  * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
  * @param writer Serialization writer to use to serialize this model
@@ -7632,6 +7845,19 @@ export function serializeJobScheduleResponse(writer: SerializationWriter, jobSch
     writer.writeDateValue("nextOccurrenceAt", jobScheduleResponse.nextOccurrenceAt);
     writer.writeStringValue("problem", jobScheduleResponse.problem);
     writer.writeAdditionalData(jobScheduleResponse.additionalData);
+}
+/**
+ * Serializes information the current object
+ * @param isSerializingDerivedType A boolean indicating whether the serialization is for a derived type.
+ * @param KnownClientResponse The instance to serialize from.
+ * @param writer Serialization writer to use to serialize this model
+ */
+// @ts-ignore
+export function serializeKnownClientResponse(writer: SerializationWriter, knownClientResponse: Partial<KnownClientResponse> | undefined | null = {}, isSerializingDerivedType: boolean = false) : void {
+    if (!knownClientResponse || isSerializingDerivedType) { return; }
+    writer.writeStringValue("legalName", knownClientResponse.legalName);
+    writer.writeNumberValue("row", knownClientResponse.row);
+    writer.writeAdditionalData(knownClientResponse.additionalData);
 }
 /**
  * Serializes information the current object

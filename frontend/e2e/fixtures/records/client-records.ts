@@ -7,6 +7,10 @@ export const clientsCoreApi = "/api/clients/core";
 
 export const clientsApi = `${clientsCoreApi}/clients`;
 
+export const clientImportsApi = `${clientsApi}/imports`;
+
+export const clientImportChecksApi = `${clientImportsApi}/check`;
+
 export type ClientKind = "registered" | "unregistered" | "specialEconomicZone" | "overseas";
 
 export type ClientStatus = "active" | "inactive";
@@ -40,6 +44,8 @@ export type AddedClient = {
 };
 
 const gstinCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+const removalsAtOnce = 10;
 
 export function clientApi(id: string): string {
   return `${clientsApi}/${id}`;
@@ -114,9 +120,16 @@ export async function findClients(api: SignedInApi, prefix: string): Promise<rea
   return items ?? [];
 }
 
+// The clients are found a hundred at a time, and a test of an import adds more.
 export async function removeClients(api: SignedInApi, prefix: string): Promise<void> {
-  for (const { id } of await findClients(api, prefix)) {
-    const removed = await api.delete(clientApi(id));
-    expect([204, 404], `the removal of the client ${id}`).toContain(removed.status());
+  for (let found = await findClients(api, prefix); found.length > 0; found = await findClients(api, prefix)) {
+    for (let next = 0; next < found.length; next += removalsAtOnce) {
+      await Promise.all(
+        found.slice(next, next + removalsAtOnce).map(async ({ id }) => {
+          const removed = await api.delete(clientApi(id));
+          expect([204, 404], `the removal of the client ${id}`).toContain(removed.status());
+        }),
+      );
+    }
   }
 }

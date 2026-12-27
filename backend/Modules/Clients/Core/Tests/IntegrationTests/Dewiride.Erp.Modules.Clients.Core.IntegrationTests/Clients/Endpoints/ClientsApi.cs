@@ -42,6 +42,20 @@ internal static class ClientsApi
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
+    public static Task<HttpResponseMessage> ImportAsync(HttpClient client, params ClientBody?[] rows) =>
+        ImportAsync(client, rows, Guid.CreateVersion7().ToString());
+
+    public static async Task<HttpResponseMessage> ImportAsync(HttpClient client, ClientBody?[] rows, string idempotencyKey)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, Path("/imports")) { Content = JsonContent.Create(new { clients = rows }, options: Json) };
+        request.Headers.Add(IdempotencyKeyHeader, idempotencyKey);
+
+        return await client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    public static async Task<HttpResponseMessage> CheckImportAsync(HttpClient client, params ClientBody?[] rows) =>
+        await client.PostAsJsonAsync(Path("/imports/check"), new { clients = rows }, Json, TestContext.Current.CancellationToken);
+
     public static async Task<ClientResponse> CreateAsync(HttpClient client, ClientBody body)
     {
         using var response = await PostAsync(client, body);
@@ -100,10 +114,13 @@ internal static class ClientsApi
 
     public static async Task AssertInvalidAsync(HttpResponseMessage response, string code, string member)
     {
-        var problem = await ReadProblemAsync<HttpValidationProblemDetails>(response, HttpStatusCode.BadRequest, code);
+        var problem = await AssertRefusedAsync(response, code);
 
         Assert.Equal(member, Assert.Single(problem.Errors.Keys));
     }
+
+    public static Task<HttpValidationProblemDetails> AssertRefusedAsync(HttpResponseMessage response, string code) =>
+        ReadProblemAsync<HttpValidationProblemDetails>(response, HttpStatusCode.BadRequest, code);
 
     private static async Task<TProblem> ReadProblemAsync<TProblem>(HttpResponseMessage response, HttpStatusCode status, string code)
         where TProblem : ProblemDetails

@@ -15,12 +15,11 @@ import {
 } from "../../../fixtures/records/exchange-rate-records";
 import { assignRoles } from "../../../fixtures/records/person-records";
 import { triesToCloseWhileSaving } from "../../../fixtures/saving-dialogs";
-import { holdServerFunctionCalls } from "../../../fixtures/server-functions";
+import { holdServerFunctionCalls, isServerFunctionCall } from "../../../fixtures/server-functions";
 import { expect, forEachTheme, test, themes } from "../../../fixtures/test";
 import {
   ExchangeRatePage,
   isRecordingRequest,
-  isServerFunctionCall,
   NewExchangeRatePage,
 } from "../../../pages/platform/reference-data/exchange-rate.page";
 import {

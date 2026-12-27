@@ -74,6 +74,28 @@ internal static class ClientEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
+    public static NewClient ToNewClient(CreateClientRequest request)
+    {
+        var details = new ClientInput(
+            request.Kind,
+            request.Gstin,
+            request.LegalName,
+            request.TradeName,
+            request.AddressLine1,
+            request.AddressLine2,
+            request.City,
+            request.StateCode,
+            request.PostalCode,
+            request.CountryCode,
+            request.InvoiceEmail,
+            request.PhoneNumber,
+            request.Currency,
+            request.PaymentDays!.Value,
+            request.Tan);
+
+        return new NewClient(details, request.TaxDeduction);
+    }
+
     private static ClientResponse ToResponse(ClientDetails details) =>
         new(
             details.Id,
@@ -97,24 +119,6 @@ internal static class ClientEndpoints
             details.TaxDeduction,
             details.Status,
             details.Version);
-
-    private static ClientInput InputOf(CreateClientRequest request) =>
-        new(
-            request.Kind,
-            request.Gstin,
-            request.LegalName,
-            request.TradeName,
-            request.AddressLine1,
-            request.AddressLine2,
-            request.City,
-            request.StateCode,
-            request.PostalCode,
-            request.CountryCode,
-            request.InvoiceEmail,
-            request.PhoneNumber,
-            request.Currency,
-            request.PaymentDays!.Value,
-            request.Tan);
 
     private static ClientInput InputOf(ChangeClientRequest request) =>
         new(
@@ -164,7 +168,7 @@ internal static class ClientEndpoints
         HttpContext httpContext,
         CancellationToken cancellationToken)
     {
-        var created = await handler.HandleAsync(new CreateClientCommand(InputOf(request)), cancellationToken);
+        var created = await handler.HandleAsync(new CreateClientCommand(ToNewClient(request)), cancellationToken);
         if (created.IsFailure)
         {
             return created.Error!.ToProblem();

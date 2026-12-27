@@ -28,6 +28,7 @@ public sealed class GstinLockTests(ErpApiFactory factory) : IClassFixture<ErpApi
 
             var refused = await Task.WhenAll(
                 ClientsApi.PostAsync(client, added),
+                ClientsApi.ImportAsync(client, added),
                 ClientsApi.ChangeAsync(client, existing.Id, kept with { PaymentDays = 45 }, existing.Version));
             using var withoutAGstin = await ClientsApi.PostAsync(client, ClientBody.Unregistered());
 

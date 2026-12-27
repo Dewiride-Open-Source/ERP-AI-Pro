@@ -63,7 +63,7 @@ function nonEmpty(text: string): string | undefined {
   return text === "" ? undefined : text;
 }
 
-function saveFile(file: Blob, fileName: string | undefined): void {
+export function saveFile(file: Blob, fileName: string | undefined): void {
   const address = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = address;

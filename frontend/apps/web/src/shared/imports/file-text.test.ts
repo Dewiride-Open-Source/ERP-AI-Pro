@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { readFileText } from "./rates-file-text.ts";
+import { readFileText } from "./file-text.ts";
 
 const header = "date,currency,unit,rate,source\r\n";
 

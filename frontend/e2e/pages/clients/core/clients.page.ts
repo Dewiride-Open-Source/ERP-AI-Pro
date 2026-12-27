@@ -6,6 +6,8 @@ export const clientsPath = "/clients/core/clients";
 
 export const newClientPath = `${clientsPath}/new`;
 
+export const importClientsPath = `${clientsPath}/import`;
+
 export function clientPath(id: string): string {
   return `${clientsPath}/${id}`;
 }
@@ -19,6 +21,7 @@ export class ClientsPage {
   readonly listCard: Locator;
   readonly list: DataTableRegion;
   readonly addLink: Locator;
+  readonly importLink: Locator;
   readonly unavailable: Locator;
 
   constructor(private readonly page: Page) {
@@ -27,6 +30,7 @@ export class ClientsPage {
     this.listCard = page.getByTestId("clients-list-card");
     this.list = new DataTableRegion(page, this.listCard);
     this.addLink = main.getByRole("link", { name: "Add a client", exact: true });
+    this.importLink = main.getByRole("link", { name: "Add from a file", exact: true });
     this.unavailable = page.getByTestId("clients-unavailable");
   }
 

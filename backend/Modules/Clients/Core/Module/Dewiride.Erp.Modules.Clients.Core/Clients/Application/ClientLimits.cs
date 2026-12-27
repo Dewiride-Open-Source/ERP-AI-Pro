@@ -28,6 +28,8 @@ internal static class ClientLimits
 
     public const int VersionMaxLength = RecordVersion.InputMaxLength;
 
+    public const int MaxImportedClients = 500;
+
     // A number may be typed in groups, with spaces, hyphens and brackets between them.
     public const int NumberInputMaxLength = 32;
 }

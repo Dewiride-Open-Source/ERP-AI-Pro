@@ -1,4 +1,4 @@
-import type { ClientResponse } from "@dewiride/erp-api-client";
+import type { ClientResponse, CreateClientRequest } from "@dewiride/erp-api-client";
 import { z } from "zod";
 
 import { formMessages } from "@/shared/forms/errors/form-messages";
@@ -19,7 +19,7 @@ export const versionMaxLength = 64;
 
 const india = "IN";
 
-const usualPaymentDays = "30";
+export const usualPaymentDays = "30";
 
 const pinCodeMissing = "Enter the PIN code.";
 
@@ -148,7 +148,12 @@ const boxes = z.object({
 
 const record = { id: clientIdSchema, version: clientVersionSchema };
 
-// The form holds every box as text whatever the kind, and the kind then decides which of them are checked and how.
+export const everyKindSchema = z.object({ ...names, ...street, ...contact, paymentDays });
+
+// The form holds every box as text whatever the kind, and the kind then decides which of them are checked and how. A schema
+// that takes more of a client than its boxes adds the rest to each of these.
+export const clientSchemas = { boxes, withGstin, withoutGstin, abroad } as const;
+
 export const newClientSchema = boxes.pipe(z.discriminatedUnion("kind", [withGstin, withoutGstin, abroad]));
 
 export const changeClientSchema = boxes
@@ -184,6 +189,26 @@ export const newClientValues: ClientValues = {
   paymentDays: usualPaymentDays,
   tan: "",
 };
+
+export function clientRequest(details: ClientDetails): CreateClientRequest {
+  return {
+    kind: details.kind,
+    gstin: details.gstin ?? null,
+    legalName: details.legalName,
+    tradeName: details.tradeName ?? null,
+    addressLine1: details.addressLine1,
+    addressLine2: details.addressLine2 ?? null,
+    city: details.city,
+    stateCode: details.stateCode ?? null,
+    postalCode: details.postalCode ?? null,
+    countryCode: details.countryCode ?? null,
+    invoiceEmail: details.invoiceEmail ?? null,
+    phoneNumber: details.phoneNumber ?? null,
+    currency: details.currency ?? null,
+    paymentDays: details.paymentDays,
+    tan: details.tan ?? null,
+  };
+}
 
 // India and the rupee are what a client in India has without being asked, so its country and currency boxes start empty for
 // someone who changes its kind to a client outside India.

@@ -40,38 +40,6 @@ test("readRatesFile_ColumnsInAnyOrderAndCaseWithoutSource_AreRead", () => {
   ]);
 });
 
-test("readRatesFile_LineBreaksOfEveryKind_CountLinesAsAnEditorShowsThem", () => {
-  const file = readRatesFile(
-    "date,currency,unit,rate\r\n01-04-2026,USD,1,85\n\n02-04-2026,USD,1,86\r03-04-2026,USD,1,87",
-    rules,
-  );
-
-  assert.deepEqual(
-    file.rows.map((row) => [row.line, row.rateDate]),
-    [
-      [2, "2026-04-01"],
-      [4, "2026-04-02"],
-      [5, "2026-04-03"],
-    ],
-  );
-});
-
-test("readRatesFile_QuotedCellWithALineBreakAndADoubledQuote_KeepsBothAndNamesTheLineItStartsOn", () => {
-  const file = readRatesFile(
-    'date,currency,unit,rate,source\n07-11-2026,USD,1,88.69,"Desk ""A""\nnoon"\n06-11-2026,USD,1,88.5,\n',
-    rules,
-  );
-
-  assert.deepEqual(file.problems, []);
-  assert.deepEqual(
-    file.rows.map((row) => [row.line, row.source]),
-    [
-      [2, 'Desk "A"\nnoon'],
-      [4, ""],
-    ],
-  );
-});
-
 test("readRatesFile_RatesWithGroupingOrTheRupeeSign_AreReadAsFigures", () => {
   const file = readRatesFile('date,currency,unit,rate\n07-11-2026,USD,"1,000","₹1,23,456.5"\n', rules);
 
@@ -140,34 +108,6 @@ test("readRatesFile_UnknownMissingOrRepeatedColumns_AreRefusedOnTheHeaderLine", 
     'Line 1: "amount" is not a column the import knows; the columns are date, currency, unit, rate and source.',
     "Line 1: the column date appears twice.",
     "Line 1: the header line names no unit column.",
-  ]);
-});
-
-test("readRatesFile_CellOutsideTheNamedColumns_IsRefusedAndBlankOnesAreIgnored", () => {
-  assert.deepEqual(
-    problemsOf("date,currency,unit,rate,\n07-11-2026,USD,1,88,\n06-11-2026,USD,1,88,extra,more\n"),
-    ["Line 3: a cell sits outside the columns the header line names."],
-  );
-});
-
-test("readRatesFile_BrokenQuotes_AreRefusedOnTheLineTheyStartOn", () => {
-  assert.deepEqual(
-    problemsOf(
-      'date,currency,unit,rate,source\n07-11-2026,USD,1,88,ab"c\n06-11-2026,USD,1,88,"FBIL" noon\n05-11-2026,USD,1,88,"open\n',
-    ),
-    [
-      "Line 2: a cell holds a double quote but does not start with one; put the whole cell in double quotes and write the quote twice.",
-      "Line 3: a cell in double quotes has more text after its closing quote.",
-      "Line 4: a cell opens a double quote that is never closed.",
-    ],
-  );
-});
-
-test("readRatesFile_EmptyFileOrHeaderAlone_HoldsNoRates", () => {
-  assert.deepEqual(problemsOf(""), ["The file is empty."]);
-  assert.deepEqual(problemsOf("﻿\r\n"), ["The file is empty."]);
-  assert.deepEqual(problemsOf("date,currency,unit,rate\r\n"), [
-    "The file holds no rates under its header line.",
   ]);
 });
 

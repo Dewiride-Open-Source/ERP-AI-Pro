@@ -36,6 +36,8 @@ internal sealed record ClientBody
 
     public string? Tan { get; init; }
 
+    public string? TaxDeduction { get; init; }
+
     public static ClientBody Registered(string stateCode = "27") => new() { Kind = "registered", Gstin = UniqueGstin(stateCode) };
 
     public static ClientBody SpecialEconomicZone() => new() { Kind = "specialEconomicZone", Gstin = UniqueGstin("27") };

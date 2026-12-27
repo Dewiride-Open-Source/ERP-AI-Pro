@@ -14,6 +14,7 @@ import {
   newEngagementPath,
 } from "../../../pages/clients/core/engagement-form.page";
 import { EngagementPage, engagementPath } from "../../../pages/clients/core/engagement.page";
+import { clientsFileColumns, ImportClientsPage } from "../../../pages/clients/core/import-clients.page";
 
 test.describe("clients without the API", () => {
   test.skip(
@@ -44,7 +45,25 @@ test.describe("clients without the API", () => {
     await expect(listPage.list.table).toHaveCount(0);
     await expect(listPage.list.cardList).toHaveCount(0);
     await expect(listPage.addLink).toBeVisible();
+    await expect(listPage.importLink).toBeVisible();
     await capture("clients-unavailable");
+  });
+
+  forEachTheme("offers no file to choose while it cannot be checked", async ({ page, capture }) => {
+    const importPage = new ImportClientsPage(page);
+    const renewal = sessionRenewed(page);
+    await importPage.goto();
+    expect((await renewal).status(), "the renewal the page sends without its API").toBe(500);
+
+    await expect(page).toHaveTitle("Add clients from a file · ERP-AI-Pro");
+    await expect(importPage.unavailable).toHaveRole("status");
+    await expect(importPage.unavailable).toContainText("A file cannot be checked right now.");
+    await expect(importPage.unavailable).toContainText(
+      "The lists of States, countries and currencies are not available. Try again later.",
+    );
+    await expect(importPage.chooser).toHaveCount(0);
+    await expect(importPage.columns.getByRole("term")).toHaveText([...clientsFileColumns]);
+    await capture("import-clients-unavailable");
   });
 
   forEachTheme("explains that a client's details are not available", async ({ page, capture }) => {

@@ -6,6 +6,7 @@ using Dewiride.Erp.BuildingBlocks.Modules;
 using Dewiride.Erp.BuildingBlocks.Persistence;
 using Dewiride.Erp.BuildingBlocks.Persistence.Auditing.Changes;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application;
+using Dewiride.Erp.Modules.Clients.Core.Clients.Application.Imports;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints;
 using Dewiride.Erp.Modules.Clients.Core.Contacts.Application;
 using Dewiride.Erp.Modules.Clients.Core.Contacts.Endpoints;
@@ -52,6 +53,7 @@ public sealed class CoreModule : IModule
         builder.AddModuleDbContext<CoreDbContext>(CoreDbContext.SchemaName);
         builder.Services.AddHandlersFromAssembly(typeof(CoreModule).Assembly);
         builder.Services.AddScoped<ClientProfiles>();
+        builder.Services.AddScoped<ClientImports>();
         builder.Services.AddScoped<ContactProfiles>();
         builder.Services.AddScoped<EngagementTermsCheck>();
         builder.Services.AddScoped<EngagementReminders>();
@@ -70,6 +72,7 @@ public sealed class CoreModule : IModule
         ArgumentNullException.ThrowIfNull(group);
 
         ClientEndpoints.Map(group);
+        ClientImportEndpoints.Map(group);
         ContactEndpoints.Map(group);
         EngagementEndpoints.Map(group);
         TaxEndpoints.Map(group);

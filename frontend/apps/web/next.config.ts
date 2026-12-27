@@ -33,6 +33,9 @@ export default function nextConfig(phase: string): NextConfig {
     reactStrictMode: true,
     cacheComponents: false,
     images: { unoptimized: true },
+    // `next dev` prints the arguments of every Server Function call, and they hold the personal details a person has typed or
+    // a file has brought.
+    logging: { serverFunctions: false },
     agentRules: false,
     experimental: {
       agentUpgrade: false,

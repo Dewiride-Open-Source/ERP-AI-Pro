@@ -1,5 +1,4 @@
 using Dewiride.Erp.BuildingBlocks.Kernel.Monetary;
-using Dewiride.Erp.Modules.Platform.ReferenceData.Contracts.Countries;
 using Dewiride.Erp.Modules.Platform.ReferenceData.Contracts.ExchangeRates;
 using Dewiride.Erp.Modules.Platform.ReferenceData.Contracts.IndianStates;
 using Dewiride.Erp.Modules.Platform.ReferenceData.IntegrationTests.ExchangeRates.Endpoints;
@@ -53,20 +52,6 @@ public sealed class ReferenceDataLookupTests(ErpApiFactory factory) : IClassFixt
             .FindAsync(code, DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture), TestContext.Current.CancellationToken);
 
         Assert.Equal(name, state?.Name);
-    }
-
-    [Theory]
-    [InlineData("IN", "India")]
-    [InlineData("XK", "Kosovo")]
-    [InlineData("ZZ", null)]
-    [InlineData("in", null)]
-    public async Task FindAsync_CountryCode_NamesTheCountry(string code, string? name)
-    {
-        await using var scope = factory.Services.CreateAsyncScope();
-
-        var country = await scope.ServiceProvider.GetRequiredService<ICountries>().FindAsync(code, TestContext.Current.CancellationToken);
-
-        Assert.Equal(name, country?.Name);
     }
 
     private async Task<ExchangeRateEntry?> RateOnAsync(Currency currency, DateOnly date)

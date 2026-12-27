@@ -11,6 +11,8 @@ public sealed class ClientAccessTests(ClientsHost host) : IClassFixture<ClientsH
     [InlineData("GET", "", CorePermissions.ReadClients)]
     [InlineData("GET", "/{id:guid}", CorePermissions.ReadClients)]
     [InlineData("POST", "", CorePermissions.CreateClients)]
+    [InlineData("POST", "/imports", CorePermissions.CreateClients)]
+    [InlineData("POST", "/imports/check", CorePermissions.CreateClients)]
     [InlineData("PUT", "/{id:guid}", CorePermissions.ChangeClients)]
     [InlineData("PUT", "/{id:guid}/status", CorePermissions.ChangeClients)]
     [InlineData("DELETE", "/{id:guid}", CorePermissions.ChangeClients)]
@@ -57,12 +59,16 @@ public sealed class ClientAccessTests(ClientsHost host) : IClassFixture<ClientsH
         var body = ClientBody.Registered();
 
         var created = await ClientsApi.CreateAsync(finance, body);
+        using var checkedFile = await ClientsApi.CheckImportAsync(finance, body);
+        using var imported = await ClientsApi.ImportAsync(finance, body);
         using var read = await ClientsApi.GetAsync(finance, created.Id);
         using var changed = await ClientsApi.ChangeAsync(finance, created.Id, body with { PaymentDays = 45 }, created.Version);
         var after = await ClientsApi.ReadAsync<ClientResponse>(changed);
         using var inactive = await ClientsApi.ChangeStatusAsync(finance, created.Id, "inactive", after.Version);
         using var deleted = await ClientsApi.DeleteAsync(finance, created.Id);
 
+        Assert.Equal(HttpStatusCode.OK, checkedFile.StatusCode);
+        Assert.Equal(new ImportedClientsResponse(0, 1), await ClientsApi.ReadAsync<ImportedClientsResponse>(imported));
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
         Assert.Equal(45, after.PaymentDays);
         Assert.Equal(HttpStatusCode.OK, inactive.StatusCode);
@@ -72,11 +78,15 @@ public sealed class ClientAccessTests(ClientsHost host) : IClassFixture<ClientsH
     private static async Task AssertMayNotAddOrChangeAsync(HttpClient person, Guid id, ClientBody body, string version)
     {
         using var added = await ClientsApi.PostAsync(person, ClientBody.Registered());
+        using var checkedFile = await ClientsApi.CheckImportAsync(person, ClientBody.Registered());
+        using var imported = await ClientsApi.ImportAsync(person, ClientBody.Registered());
         using var changed = await ClientsApi.ChangeAsync(person, id, body, version);
         using var inactive = await ClientsApi.ChangeStatusAsync(person, id, "inactive", version);
         using var deleted = await ClientsApi.DeleteAsync(person, id);
 
         await ClientsApi.AssertProblemAsync(added, HttpStatusCode.Forbidden, "request.forbidden");
+        await ClientsApi.AssertProblemAsync(checkedFile, HttpStatusCode.Forbidden, "request.forbidden");
+        await ClientsApi.AssertProblemAsync(imported, HttpStatusCode.Forbidden, "request.forbidden");
         await ClientsApi.AssertProblemAsync(changed, HttpStatusCode.Forbidden, "request.forbidden");
         await ClientsApi.AssertProblemAsync(inactive, HttpStatusCode.Forbidden, "request.forbidden");
         await ClientsApi.AssertProblemAsync(deleted, HttpStatusCode.Forbidden, "request.forbidden");

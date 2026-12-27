@@ -47,7 +47,7 @@ const financialYearChooserMarker = "financial-year-chooser";
 
 const exchangeRatesMarker = "No exchange rates match these filters.";
 
-const exchangeRateImportMarker = "exchange-rate-template";
+const exchangeRateImportMarker = "exchange-rates-template.csv";
 
 const referencePickersMarker = "reference-pickers-form";
 
@@ -64,6 +64,8 @@ const parameterSetVersionsMarker = "parameter-set-versions";
 const numberingMarker = "numbering-preview";
 
 const gstRegistrationMarker = "gst-number-save";
+
+const clientsImportMarker = "clients-sample.csv";
 
 const approvalPagesMarker = "approval-page-link";
 
@@ -93,6 +95,7 @@ const otherModuleMarkers = [
   parameterSetVersionsMarker,
   numberingMarker,
   gstRegistrationMarker,
+  clientsImportMarker,
   ...approvalsMarkers,
 ];
 
@@ -457,6 +460,14 @@ const routes: readonly WebRoute[] = [
     foreignMarkers: [
       ...referenceDataMarkers,
       ...otherModuleMarkers.filter((marker) => marker !== gstRegistrationMarker),
+    ],
+  },
+  {
+    path: "/clients/core/clients/import",
+    ownMarkers: [clientsImportMarker],
+    foreignMarkers: [
+      ...referenceDataMarkers,
+      ...otherModuleMarkers.filter((marker) => marker !== clientsImportMarker),
     ],
   },
   {

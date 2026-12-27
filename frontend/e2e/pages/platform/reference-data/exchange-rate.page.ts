@@ -1,15 +1,8 @@
 import { expect, type Locator, type Page, type Request } from "@playwright/test";
 
-import { exchangeRatePath, newExchangeRatePath } from "./exchange-rates.page";
+import { isServerFunctionCall } from "../../../fixtures/server-functions";
 
-// A Server Function call is a POST to the page that renders the form.
-export function isServerFunctionCall(request: Request, pathname: string): boolean {
-  return (
-    request.method() === "POST" &&
-    new URL(request.url()).pathname === pathname &&
-    request.headers()["next-action"] !== undefined
-  );
-}
+import { exchangeRatePath, newExchangeRatePath } from "./exchange-rates.page";
 
 export function isRecordingRequest(request: Request): boolean {
   return isServerFunctionCall(request, newExchangeRatePath);

@@ -4,6 +4,8 @@
 // @ts-ignore
 import { createClientResponseFromDiscriminatorValue, createHttpValidationProblemDetailsFromDiscriminatorValue, createPagedResponseOfClientResponseFromDiscriminatorValue, createProblemDetailsFromDiscriminatorValue, serializeClientResponse, serializeCreateClientRequest, type ClientResponse, type CreateClientRequest, type HttpValidationProblemDetails, type PagedResponseOfClientResponse, type ProblemDetails } from '../../../../models/index.js';
 // @ts-ignore
+import { ImportsRequestBuilderNavigationMetadata, ImportsRequestBuilderRequestsMetadata, type ImportsRequestBuilder } from './imports/index.js';
+// @ts-ignore
 import { ClientsItemRequestBuilderNavigationMetadata, ClientsItemRequestBuilderRequestsMetadata, type ClientsItemRequestBuilder } from './item/index.js';
 // @ts-ignore
 import { type BaseRequestBuilder, type Guid, type KeysToExcludeForNavigationMetadata, type NavigationMetadata, type Parsable, type ParsableFactory, type RequestConfiguration, type RequestInformation, type RequestsMetadata } from '@microsoft/kiota-abstractions';
@@ -12,6 +14,10 @@ import { type BaseRequestBuilder, type Guid, type KeysToExcludeForNavigationMeta
  * Builds and executes requests for operations under /api/clients/core/clients
  */
 export interface ClientsRequestBuilder extends BaseRequestBuilder<ClientsRequestBuilder> {
+    /**
+     * The imports property
+     */
+    get imports(): ImportsRequestBuilder;
     /**
      * Gets an item from the ErpApi.api.clients.core.clients.item collection
      * @param id Unique identifier of the item
@@ -94,6 +100,10 @@ export const ClientsRequestBuilderNavigationMetadata: Record<Exclude<keyof Clien
         requestsMetadata: ClientsItemRequestBuilderRequestsMetadata,
         navigationMetadata: ClientsItemRequestBuilderNavigationMetadata,
         pathParametersMappings: ["id"],
+    },
+    imports: {
+        requestsMetadata: ImportsRequestBuilderRequestsMetadata,
+        navigationMetadata: ImportsRequestBuilderNavigationMetadata,
     },
 };
 /**

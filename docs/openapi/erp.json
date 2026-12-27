@@ -10992,6 +10992,252 @@
         ]
       }
     },
+    "/api/clients/core/clients/imports": {
+      "post": {
+        "tags": [
+          "Clients.Core"
+        ],
+        "summary": "Adds the clients of a file all together, leaving alone those whose GSTIN a client has already, or none of them when a row cannot be added.",
+        "operationId": "Clients.Core.ImportClients",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A UUID chosen by the client for this request; repeating the request with the same key replays the first response instead of acting twice.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportClientsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedClientsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": [],
+            "AntiforgeryToken": []
+          }
+        ]
+      }
+    },
+    "/api/clients/core/clients/imports/check": {
+      "post": {
+        "tags": [
+          "Clients.Core"
+        ],
+        "summary": "Says what an import would do with each row of a file, and stores nothing.",
+        "operationId": "Clients.Core.CheckClientImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportClientsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckedClientImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": [],
+            "AntiforgeryToken": []
+          }
+        ]
+      }
+    },
     "/api/clients/core/clients/{id}/contacts": {
       "get": {
         "tags": [
@@ -14660,6 +14906,27 @@
           "withheld"
         ]
       },
+      "CheckedClientImportResponse": {
+        "required": [
+          "known",
+          "problems"
+        ],
+        "type": "object",
+        "properties": {
+          "known": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnownClientResponse"
+            }
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientImportProblemResponse"
+            }
+          }
+        }
+      },
       "ChooseOwnThemeRequest": {
         "required": [
           "theme"
@@ -14706,6 +14973,26 @@
           },
           "letterOfUndertakingMissing": {
             "type": "boolean"
+          }
+        }
+      },
+      "ClientImportProblemResponse": {
+        "required": [
+          "row",
+          "member",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "member": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
           }
         }
       },
@@ -15019,7 +15306,8 @@
           "phoneNumber",
           "currency",
           "paymentDays",
-          "tan"
+          "tan",
+          "taxDeduction"
         ],
         "type": "object",
         "properties": {
@@ -15153,6 +15441,10 @@
               "string"
             ],
             "description": "TAN of a client in India, which deducts tax from what it pays."
+          },
+          "taxDeduction": {
+            "description": "What a client in India takes the company's work for when it deducts income tax at source (TDS) from a payment: technicalServices, professionalServices, contractWork, or nothing when it deducts none; absent while that is not known, and for a client outside India.",
+            "$ref": "#/components/schemas/ClientTaxDeduction"
           }
         }
       },
@@ -16414,6 +16706,43 @@
           }
         }
       },
+      "ImportClientsRequest": {
+        "required": [
+          "clients"
+        ],
+        "type": "object",
+        "properties": {
+          "clients": {
+            "maxItems": 500,
+            "minItems": 1,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CreateClientRequest"
+            },
+            "description": "The clients of the file, one for each row and in its order, at most 500; added all together or not at all."
+          }
+        }
+      },
+      "ImportedClientsResponse": {
+        "required": [
+          "added",
+          "known"
+        ],
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "known": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ImportedExchangeRateRequest": {
         "required": [
           "currency",
@@ -16930,6 +17259,22 @@
           },
           "lastRunStatus": {
             "$ref": "#/components/schemas/JobRunStatus"
+          }
+        }
+      },
+      "KnownClientResponse": {
+        "required": [
+          "row",
+          "legalName"
+        ],
+        "type": "object",
+        "properties": {
+          "row": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "legalName": {
+            "type": "string"
           }
         }
       },

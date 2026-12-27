@@ -10,4 +10,5 @@ export { NewEngagement, newEngagementTitle } from "./engagement-entry/components
 export { EditClient } from "./entry/components/edit-client";
 export { editClientPageTitle } from "./entry/components/edit-client-page-title";
 export { NewClient, newClientTitle } from "./entry/components/new-client";
+export { ImportClients, importClientsTitle } from "./imports/components/import-clients";
 export { clientsNavigation } from "./nav";

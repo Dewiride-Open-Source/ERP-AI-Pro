@@ -9,10 +9,8 @@ import {
   NewExchangeRatePage,
 } from "../../../pages/platform/reference-data/exchange-rate.page";
 import { ExchangeRatesPage } from "../../../pages/platform/reference-data/exchange-rates.page";
-import {
-  ImportExchangeRatesPage,
-  ratesCsv,
-} from "../../../pages/platform/reference-data/import-exchange-rates.page";
+import { ImportExchangeRatesPage } from "../../../pages/platform/reference-data/import-exchange-rates.page";
+import { csvFile } from "../../../pages/shared/imports/file-import.page";
 
 test.describe("exchange rates without the API", () => {
   test.skip(
@@ -88,8 +86,8 @@ test.describe("exchange rates without the API", () => {
 
     await expect(page).toHaveTitle("Import rates · ERP-AI-Pro");
     await importPage.waitUntilInteractive();
-    await importPage.choose(ratesCsv("rates.csv", ["date,currency,unit,rate", "01-04-2026,USD,1,85"]));
-    await expect(importPage.status).toHaveText("rates.csv holds 1 rate, ready to import.");
+    await importPage.choose(csvFile("rates.csv", ["date,currency,unit,rate", "01-04-2026,USD,1,85"]));
+    await expect(importPage.status).toHaveText("rates.csv holds 1 rate.");
     await expect(importPage.importButton).toHaveText("Import 1 rate");
     await capture("import-exchange-rates-unavailable");
   });

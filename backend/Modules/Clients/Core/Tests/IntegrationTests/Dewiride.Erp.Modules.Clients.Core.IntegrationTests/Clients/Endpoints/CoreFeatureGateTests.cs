@@ -14,6 +14,8 @@ public sealed class CoreFeatureGateTests(CoreFeatureGateTests.Fixture fixture) :
     [InlineData("GET", "/clients")]
     [InlineData("GET", "/clients/{id}")]
     [InlineData("POST", "/clients")]
+    [InlineData("POST", "/clients/imports")]
+    [InlineData("POST", "/clients/imports/check")]
     [InlineData("PUT", "/clients/{id}")]
     [InlineData("PUT", "/clients/{id}/status")]
     [InlineData("PUT", "/clients/{id}/tax-deduction")]

@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import {
   addClient,
   clientApi,
+  clientImportChecksApi,
+  clientImportsApi,
   clientsApi,
   findClients,
   readClient,
@@ -21,6 +23,7 @@ import {
   clientsPath,
   ClientsPage,
   editClientPath,
+  importClientsPath,
   newClientPath,
 } from "../../../pages/clients/core/clients.page";
 import { AppShell } from "../../../pages/shared/layout/app-shell.page";
@@ -238,6 +241,7 @@ test.describe("clients for a manager", () => {
           await listPage.waitUntilInteractive();
           await expect(listPage.nameLink(name)).toBeVisible();
           await expect(listPage.addLink).toHaveCount(0);
+          await expect(listPage.importLink).toHaveCount(0);
           await capture("clients-manager");
 
           await listPage.nameLink(name).click();
@@ -253,7 +257,7 @@ test.describe("clients for a manager", () => {
           await expect(contacts.empty).toHaveText("No contact people are recorded yet.");
           await expect(contacts.card.getByRole("button")).toHaveCount(0);
 
-          for (const path of [newClientPath, editClientPath(client.id)]) {
+          for (const path of [newClientPath, importClientsPath, editClientPath(client.id)]) {
             await page.goto(path);
             await expect(page.getByRole("heading", { name: noAccess, level: 1 }), path).toBeVisible();
             await expect(page, path).toHaveTitle("No access · ERP-AI-Pro");
@@ -266,6 +270,19 @@ test.describe("clients for a manager", () => {
               response: await api.post(clientsApi, {
                 headers: { "Idempotency-Key": randomUUID() },
                 data: registeredClient(`${prefix} Refused`),
+              }),
+            },
+            {
+              request: "a check of a file",
+              response: await api.post(clientImportChecksApi, {
+                data: { clients: [registeredClient(`${prefix} Refused`)] },
+              }),
+            },
+            {
+              request: "an addition from a file",
+              response: await api.post(clientImportsApi, {
+                headers: { "Idempotency-Key": randomUUID() },
+                data: { clients: [registeredClient(`${prefix} Refused`)] },
               }),
             },
             {
@@ -332,7 +349,7 @@ test.describe("clients for an employee", () => {
       await shell.closeDrawer();
 
       const id = randomUUID();
-      for (const path of [newClientPath, clientPath(id), editClientPath(id)]) {
+      for (const path of [newClientPath, importClientsPath, clientPath(id), editClientPath(id)]) {
         await page.goto(path);
 
         await expect(page.getByRole("heading", { name: noAccess, level: 1 }), path).toBeVisible();

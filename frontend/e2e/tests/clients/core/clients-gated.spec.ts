@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 
-import { clientApi, clientsApi, registeredClient } from "../../../fixtures/records/client-records";
+import {
+  clientApi,
+  clientImportChecksApi,
+  clientImportsApi,
+  clientsApi,
+  registeredClient,
+} from "../../../fixtures/records/client-records";
 import { contactsApi } from "../../../fixtures/records/contact-records";
 import {
   engagementApi,
@@ -14,6 +20,7 @@ import {
   clientPath,
   clientsPath,
   editClientPath,
+  importClientsPath,
   newClientPath,
 } from "../../../pages/clients/core/clients.page";
 import { editEngagementPath, newEngagementPath } from "../../../pages/clients/core/engagement-form.page";
@@ -52,6 +59,7 @@ test.describe("clients with the core module disabled", () => {
       const id = randomUUID();
       for (const path of [
         newClientPath,
+        importClientsPath,
         clientPath(id),
         editClientPath(id),
         newEngagementPath(id),
@@ -90,6 +98,19 @@ test.describe("clients with the core module disabled", () => {
         response: await api.post(clientsApi, {
           headers: { "Idempotency-Key": randomUUID() },
           data: registeredClient("Refused while the module is disabled"),
+        }),
+      },
+      {
+        path: clientImportChecksApi,
+        response: await api.post(clientImportChecksApi, {
+          data: { clients: [registeredClient("Refused while the module is disabled")] },
+        }),
+      },
+      {
+        path: clientImportsApi,
+        response: await api.post(clientImportsApi, {
+          headers: { "Idempotency-Key": randomUUID() },
+          data: { clients: [registeredClient("Refused while the module is disabled")] },
         }),
       },
     ];

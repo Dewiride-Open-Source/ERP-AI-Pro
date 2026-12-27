@@ -11,11 +11,8 @@ import {
   ExchangeRatesPage,
   ratesOf,
 } from "../../../pages/platform/reference-data/exchange-rates.page";
-import {
-  byteOrderMark,
-  ImportExchangeRatesPage,
-  ratesCsv,
-} from "../../../pages/platform/reference-data/import-exchange-rates.page";
+import { ImportExchangeRatesPage } from "../../../pages/platform/reference-data/import-exchange-rates.page";
+import { byteOrderMark, csvFile } from "../../../pages/shared/imports/file-import.page";
 
 const template = `${byteOrderMark}date,currency,unit,rate,source\r\n31-03-2026,USD,1,85.0000,Example: replace this row with your own rates\r\n`;
 
@@ -114,7 +111,7 @@ test.describe("importing exchange rates", () => {
           expect(saved.content.toString("utf8")).toBe(template);
 
           await importPage.choose(
-            ratesCsv("problems.csv", [
+            csvFile("problems.csv", [
               "date,currency,unit,rate",
               `${typedDate(first)},HKD,1,`,
               "01-01-2999,HKD,1,10",
@@ -134,14 +131,14 @@ test.describe("importing exchange rates", () => {
           await expect(importPage.importButton).toHaveCount(0);
           await capture("import-exchange-rates-problems", importPage.file);
 
-          const good = ratesCsv("rates.csv", [
+          const good = csvFile("rates.csv", [
             `${byteOrderMark}Currency,Date,Rate,Unit,Source`,
             `HKD,${typedDate(first)},10.5,1,"FBIL reference rate, 1:30 PM"`,
             `hkd,${second},10.75,1,`,
             `NZD,${typedDate(first).replaceAll("-", "/")},48.1234,"100",Test desk`,
           ]);
           await importPage.choose(good);
-          await expect(importPage.status).toHaveText("rates.csv holds 3 rates, ready to import.");
+          await expect(importPage.status).toHaveText("rates.csv holds 3 rates.");
           await expect(importPage.problems).toHaveCount(0);
           await expect(importPage.rows.getByRole("table")).toMatchAriaSnapshot(`
             - table "Rates in the file":
@@ -217,13 +214,13 @@ test.describe("importing exchange rates", () => {
           await importPage.goto();
           await importPage.waitUntilInteractive();
           await importPage.choose(
-            ratesCsv("changed.csv", [
+            csvFile("changed.csv", [
               "date,currency,unit,rate",
               `${typedDate(third)},HKD,1,11`,
               `${typedDate(first)},HKD,1,12`,
             ]),
           );
-          await expect(importPage.status).toHaveText("changed.csv holds 2 rates, ready to import.");
+          await expect(importPage.status).toHaveText("changed.csv holds 2 rates.");
           await importPage.importButton.click();
           await expect(importPage.summary).toBeFocused();
           await expect(importPage.summary.getByRole("listitem")).toHaveText([

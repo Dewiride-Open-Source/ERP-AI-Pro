@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using Dewiride.Erp.Modules.Clients.Core.Clients.Application;
 using Dewiride.Erp.Modules.Clients.Core.Contracts.Clients;
+using Dewiride.Erp.Modules.Clients.Core.Contracts.Taxes;
 
 namespace Dewiride.Erp.Modules.Clients.Core.Clients.Endpoints.Requests;
 
@@ -54,4 +55,7 @@ public sealed record CreateClientRequest(
     int? PaymentDays,
     [property: Description("TAN of a client in India, which deducts tax from what it pays.")]
     [property: StringLength(ClientLimits.NumberInputMaxLength)]
-    string? Tan);
+    string? Tan,
+    [property: Description("What a client in India takes the company's work for when it deducts income tax at source (TDS) from a payment: technicalServices, professionalServices, contractWork, or nothing when it deducts none; absent while that is not known, and for a client outside India.")]
+    [property: EnumDataType(typeof(ClientTaxDeduction))]
+    ClientTaxDeduction? TaxDeduction);

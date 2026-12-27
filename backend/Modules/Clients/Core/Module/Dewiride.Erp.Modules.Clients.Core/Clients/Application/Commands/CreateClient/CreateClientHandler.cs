@@ -1,6 +1,5 @@
 using Dewiride.Erp.BuildingBlocks.Application.Commands;
 using Dewiride.Erp.BuildingBlocks.Kernel.Results;
-using Dewiride.Erp.Modules.Clients.Core.Clients.Domain;
 using Dewiride.Erp.Modules.Clients.Core.Persistence;
 
 namespace Dewiride.Erp.Modules.Clients.Core.Clients.Application.Commands.CreateClient;
@@ -11,15 +10,20 @@ internal sealed class CreateClientHandler(CoreDbContext context, ClientProfiles 
     {
         ArgumentNullException.ThrowIfNull(command);
 
-        var profile = await profiles.CheckAsync(command.Client.ToEntry(), changing: null, cancellationToken).ConfigureAwait(false);
+        var profile = await profiles.CheckAsync(command.Client.Details.ToEntry(), changing: null, cancellationToken).ConfigureAwait(false);
         if (profile.IsFailure)
         {
             return profile.Error!;
         }
 
-        var client = Client.Create(profile.Value);
-        context.Clients.Add(client);
+        var client = command.Client.Create(profile.Value);
+        if (client.IsFailure)
+        {
+            return client.Error!;
+        }
 
-        return client.Id.Value;
+        context.Clients.Add(client.Value);
+
+        return client.Value.Id.Value;
     }
 }

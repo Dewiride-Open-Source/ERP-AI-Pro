@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@dewiride/erp-ui/components/ui/card";
-import { PlusIcon } from "lucide-react";
+import { FileUpIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect, unstable_rethrow } from "next/navigation";
 
@@ -50,12 +50,20 @@ export async function ClientsOverview({ searchParameters }: { searchParameters: 
       <header className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-title">{title}</h1>
         {canCreate ? (
-          <Button asChild>
-            <Link href="/clients/core/clients/new">
-              <PlusIcon aria-hidden />
-              Add a client
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/clients/core/clients/import">
+                <FileUpIcon aria-hidden />
+                Add from a file
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/clients/core/clients/new">
+                <PlusIcon aria-hidden />
+                Add a client
+              </Link>
+            </Button>
+          </div>
         ) : null}
       </header>
 
