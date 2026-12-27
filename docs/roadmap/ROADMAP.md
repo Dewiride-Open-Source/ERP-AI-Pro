@@ -4,7 +4,7 @@
 
 Updated 2026-12-27 · Sub-phases done: 78/270 · Phases done: 9/32
 
-Editions: 193 Community · 77 Enterprise · 185 awaiting the owner's confirmation
+Editions: 193 Community · 77 Enterprise · 184 awaiting the owner's confirmation
 
 `███████░░░░░░░░░░░░░░░░░ 29%`
 
@@ -70,12 +70,12 @@ Edition: Community (this repository, LGPL-3.0-only) · Enterprise (built in the 
 
 ## Next up
 
-- ⏳ **P10.4** Client tax profile (`clients-client-tax-profile`) · Community (confirmed 2026-12-27) — in progress since 2026-12-27
-- **P10.5** Web: client list, wizard and import (`clients-web-client-list-wizard-and-import`) · Community (recommended) — Build the client list with facets, a create/edit wizard with GSTIN formatting and CSV import with dry-run preview, covered by Playwright on desktop and mobile with screenshots.
+- ⏳ **P10.5** Web: client list, wizard and import (`clients-web-client-list-wizard-and-import`) · Community (confirmed 2026-12-27) — in progress since 2026-12-27
 - **P10.6** Web: client 360 (`clients-web-client-360`) · Community (recommended) — Build the client 360 page (overview, contacts, engagements, tax, documents, activity and audit tabs) with inline editing, covered by Playwright on desktop and mobile with screenshots.
 - **P10.7** Activity feed and health widgets (`clients-activity-feed-and-health-widgets`) · Community (recommended) — Aggregate integration events from other modules (invoices, receipts, projects) via `business-building-blocks-transactional-outbox-and-integration-events` into a per-client activity timeline and define the receivables/health widget contract consumed by dashboards.
 - **P10.8** Leads and opportunities (`clients-leads-and-opportunities`) · Community (recommended) — Add Clients/Pipeline with lead and opportunity records (source, stage, value, probability, owner, next step), a stage board UI, conversion to client plus engagement, and pipeline reports, with e2e.
 - **P12.1** Web shared kit extensions (`business-building-blocks-web-shared-kit-extensions`) · Community (confirmed 2026-11-01) — Extend frontend/packages/ui with advanced table features (saved views, bulk actions, CSV export, virtualised rows), list/detail/wizard page templates, entity activity timeline and document tab components, and demonstrate them on a hidden /kit route covered by e2e screenshots.
+- **P12.2** Developer experience (`business-building-blocks-developer-experience`) · Community (confirmed 2026-11-01) — Add a dev container, a one-command local stack (`pnpm dev:all` starting SQL Server, aspire-dashboard, API and web), a seed-data generator for realistic demo data, and a module documentation index with module SDK docs.
 
 ## P01 — Monorepo skeleton, roadmap tooling, engineering docs, CI and Docker skeleton <a id="phase-foundation"></a>
 
@@ -811,7 +811,7 @@ Id `clients` · Milestone: M4 Master data live · Edition: Community · Status: 
   - Every control of the list, the form and the page of a contract is driven by Playwright on desktop and mobile, light and dark, by keyboard too, without a serious accessibility violation.
   - Edition: Community (confirmed 2026-12-26)
   - Note: The contracts with a client stand on the page of the client: name, days, way of billing with its amounts, order number, files of the signed agreement, person responsible and the reminder before the end (ADR-0075); released with v0.8.0.
-- [ ] **P10.4** Client tax profile (`clients-client-tax-profile`) — ⏳ in progress since 2026-12-27 <a id="clients-client-tax-profile"></a>
+- [ ] **P10.4** Client tax profile (`clients-client-tax-profile`) — ⛔ blocked: Built and pushed as e5936e8; waits for the checks of main and the release 0.9.0. <a id="clients-client-tax-profile"></a>
   Implement a tax-profile service returning the GST treatment for a client (intra-State CGST+SGST, inter-State IGST, export/SEZ zero-rated with LUT), expected client-side TDS section/rate and foreign-exchange settings from the statutory store, with a golden-value test table covering every client type.
   - Finance and administrators keep the GST number of the company, which gives its State, and one LUT for each financial year on a page of their own; managers read that page, and nobody else reaches it.
   - The page of a client says which GST an invoice to that client carries on a date: CGST with SGST or UTGST in the State of the company, IGST in another one, and none for a unit in an SEZ or a client outside India while the financial year has a LUT, otherwise IGST with a warning that the LUT is missing; a table of golden values covers every kind of client.
@@ -819,9 +819,13 @@ Id `clients` · Milestone: M4 Master data live · Edition: Community · Status: 
   - Another module reads the same answer for a client and a date through the contract of the clients module, and both pages work on every browser project in both themes for every role.
   - Edition: Community (confirmed 2026-12-27)
   - Note: From business-building-blocks-statutory-datasets-direct-tax-and-labour (ADR-0064): the entries under which a client deducts tax from the company's invoices from 1 April 2026 are rows of income-tax.tds-entries (keyed in the Act's notation, such as 393(1)-6(iii) for fees for professional or technical services, with the payer and payee as printed), read as of the deduction date (ParameterAsOf.DeductionDate), and income-tax.tds-crosswalk, the ERP's reading, pairs the 41 sections the Finance Act, 2025 lists and section 197 with the provisions of the 2025 Act that govern the same payments (194J with 393(1)-6(iii)) and 194LD with none, for documents that still name the old sections; section 195(6), 197A, 206AA and the first proviso to section 194N are not paired, because no instrument read holds their 1961 side.
-- [ ] **P10.5** Web: client list, wizard and import (`clients-web-client-list-wizard-and-import`) <a id="clients-web-client-list-wizard-and-import"></a>
+- [ ] **P10.5** Web: client list, wizard and import (`clients-web-client-list-wizard-and-import`) — ⏳ in progress since 2026-12-27 <a id="clients-web-client-list-wizard-and-import"></a>
   Build the client list with facets, a create/edit wizard with GSTIN formatting and CSV import with dry-run preview, covered by Playwright on desktop and mobile with screenshots.
-  - Edition: Community (recommended)
+  - Finance and administrators open the page for adding clients from a file from the list of clients and download a sample file there with the 16 columns of the approved list; nobody else sees the page or is served by the routes behind it.
+  - A CSV file of at most 500 clients is checked before anything is saved, by the rules of the form for one client: the page shows the clients that will be added, the ones that are there already with the same GST number, and every mistake with its line, its column and what is wrong.
+  - Confirming adds all the new clients together, each with its entry in the change history, or none of them: a file with a mistake adds nothing, a client that is there already is left as it is, and a confirmation sent twice adds nothing twice.
+  - The page works on every browser project in both themes for every role, and a file of 500 clients is checked and added in one go.
+  - Edition: Community (confirmed 2026-12-27)
 - [ ] **P10.6** Web: client 360 (`clients-web-client-360`) <a id="clients-web-client-360"></a>
   Build the client 360 page (overview, contacts, engagements, tax, documents, activity and audit tabs) with inline editing, covered by Playwright on desktop and mobile with screenshots.
   - Edition: Community (recommended)
